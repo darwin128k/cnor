@@ -111,7 +111,11 @@ cnor_db2010_entry(void)
                      "CNOR DB2010: user continuation and blocking IPC OK\n"
                      "CNOR DB2010: user preemption OK\n"
                      "CNOR DB2010: ELF32 process lifecycle OK\n"
-                     "CNOR DB2010: process cancellation OK\n") &&
+                     "CNOR DB2010: process cancellation OK\n"
+#if defined(CNOR_QEMU_USE_VFS)
+                     "CNOR DB2010: VFS ELF file load OK\n"
+#endif
+                     ) &&
              checked(cnor_qemu_task_probe(&physical, runtime.stack, runtime.tasks, runtime.hosts),
                      "CNOR DB2010: tasks OK\n") &&
              checked(cnor_qemu_preempt_probe(&physical, runtime.stack, runtime.mask, runtime.tasks,

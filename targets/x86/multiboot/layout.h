@@ -161,6 +161,16 @@
 #endif
 
 /**
+ * @brief Optional native file-loader proof marker.
+ */
+#ifndef CNOR_X86_VFS_MESSAGE
+#    if defined(CNOR_QEMU_USE_VFS)
+#        define CNOR_X86_VFS_MESSAGE "CNOR: VFS ELF file load OK\n"
+#    else
+#        define CNOR_X86_VFS_MESSAGE ""
+#    endif
+#endif
+/**
  * @brief Successful independent address-space, user-mode and IPC hardware probes.
  */
 #ifndef CNOR_X86_TARGET_SPACE_MESSAGE
@@ -169,6 +179,6 @@
         "CNOR: user continuation and blocking IPC OK\n"                                            \
         "CNOR: user preemption OK\n"                                                               \
         "CNOR: ELF32 process lifecycle OK\n"                                                       \
-        "CNOR: process cancellation OK\n"
+        "CNOR: process cancellation OK\n" CNOR_X86_VFS_MESSAGE
 #endif
 #endif

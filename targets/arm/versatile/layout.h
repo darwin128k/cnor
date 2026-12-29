@@ -216,6 +216,16 @@
 #    define CNOR_VERSATILE_VIRTUAL_MESSAGE "CNOR ARM: virtual memory and exceptions OK\n"
 #endif
 /**
+ * @brief Optional native file-loader proof marker.
+ */
+#ifndef CNOR_ARM_VFS_MESSAGE
+#    if defined(CNOR_QEMU_USE_VFS)
+#        define CNOR_ARM_VFS_MESSAGE "CNOR ARM: VFS ELF file load OK\n"
+#    else
+#        define CNOR_ARM_VFS_MESSAGE ""
+#    endif
+#endif
+/**
  * @brief Successful independent address-space, user-mode and IPC hardware probes.
  */
 #ifndef CNOR_ARM_TARGET_SPACE_MESSAGE
@@ -224,6 +234,6 @@
         "CNOR ARM: user continuation and blocking IPC OK\n"                                        \
         "CNOR ARM: user preemption OK\n"                                                           \
         "CNOR ARM: ELF32 process lifecycle OK\n"                                                   \
-        "CNOR ARM: process cancellation OK\n"
+        "CNOR ARM: process cancellation OK\n" CNOR_ARM_VFS_MESSAGE
 #endif
 #endif

@@ -1,0 +1,48 @@
+/**
+ * @file
+ * @brief Native filesystem provider without block-device or mount-table dependency.
+ */
+#ifndef CNOR_FS_H
+#define CNOR_FS_H
+#include "cnor/fs/open.h"
+#include "cnor/fs/read.h"
+#include "cnor/fs/write.h"
+#include "cnor/fs/size.h"
+#include "cnor/fs/close.h"
+
+/**
+ * @brief Native filesystem operations on existing regular files.
+ * A filesystem may be memory-backed, block-backed or remote.
+ */
+struct cnor_fs
+{
+    /**
+     * @brief Required open callback.
+     */
+    cnor_fs_open_fn_t open;
+    /**
+     * @brief Required read callback.
+     */
+    cnor_fs_read_fn_t read;
+    /**
+     * @brief Optional write callback; null means read-only.
+     */
+    cnor_fs_write_fn_t write;
+    /**
+     * @brief Required current file size query.
+     */
+    cnor_fs_size_fn_t size;
+    /**
+     * @brief Required retry-safe close callback.
+     */
+    cnor_fs_close_fn_t close;
+    /**
+     * @brief Borrowed provider state.
+     */
+    void *context;
+};
+/**
+ * @brief Alias for a native filesystem descriptor.
+ */
+typedef struct cnor_fs cnor_fs_t;
+#endif

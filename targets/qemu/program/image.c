@@ -5,6 +5,9 @@
 #include "targets/qemu/program/image.h"
 #include "targets/qemu/program/layout.h"
 #include "cnor/process/load.h"
+#if defined(CNOR_QEMU_USE_VFS)
+#    include "targets/qemu/program/storage/load.h"
+#endif
 
 /**
  * @brief Complete independently linked ELF byte range.
@@ -51,9 +54,15 @@ cnor_qemu_program_load(cnor_process_pages_t *pages, const cnor_process_image_t *
                                          native->native,
                                          native->continuation,
                                          context};
+#if defined(CNOR_QEMU_USE_VFS)
+    return cnor_qemu_program_storage_load(
+        pages, cnor_qemu_program_elf,
+        (uintptr_t)cnor_qemu_program_elf_end - (uintptr_t)cnor_qemu_program_elf, &config, image);
+#else
     return cnor_process_load_elf32(
         pages, cnor_qemu_program_elf,
         (uintptr_t)cnor_qemu_program_elf_end - (uintptr_t)cnor_qemu_program_elf, &config, image);
+#endif
 }
 
 bool

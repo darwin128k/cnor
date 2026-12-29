@@ -47,6 +47,7 @@ set_target_properties(cnor_x86_multiboot PROPERTIES SUFFIX ".elf"
 set(CNOR_QEMU_X86_EXECUTABLE "" CACHE FILEPATH "Optional x86 QEMU executable for the smoke target")
 add_custom_target(cnor_x86_smoke
     COMMAND "${CMAKE_COMMAND}"
+        "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
         "-DCNOR_SMOKE_TARGET=x86"
         "-DCNOR_ELF=$<TARGET_FILE:cnor_x86_multiboot>"
         "-DCNOR_QEMU=${CNOR_QEMU_X86_EXECUTABLE}"

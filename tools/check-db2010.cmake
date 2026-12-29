@@ -21,6 +21,10 @@ set(markers "kernel entry OK" "physical memory OK" "timer IRQ OK"
     "ELF32 process lifecycle OK" "process cancellation OK"
     "tasks OK" "preemption OK"
     "wait/wake OK" "timed sleep OK" "smoke OK")
+if(CNOR_SMOKE_VFS)
+    list(FIND markers "tasks OK" index)
+    list(INSERT markers ${index} "VFS ELF file load OK")
+endif()
 set(output "${serial}\n${diagnostic}")
 set(previous -1)
 foreach(marker IN LISTS markers)

@@ -81,6 +81,7 @@ if(CNOR_DB2010_USE_USER_SERVICES)
     add_custom_target(cnor_db2010_user_service_smoke
         COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_QEMU=${CNOR_DB2010_QEMU_EXECUTABLE}"
             "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
+            "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
             -DCNOR_DB2010_KEYPAD=ON -DCNOR_DB2010_USER_SERVICES=ON
             "-DCNOR_LCD_CAPTURE=${CMAKE_CURRENT_BINARY_DIR}/panel.hex"
             -P "${PROJECT_SOURCE_DIR}/tools/check-db2010-lcd.cmake"
@@ -89,6 +90,7 @@ elseif(CNOR_DB2010_USE_LCD)
     add_custom_target(cnor_db2010_lcd_smoke
         COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_QEMU=${CNOR_DB2010_QEMU_EXECUTABLE}"
             "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
+            "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
             "-DCNOR_DB2010_KEYPAD=${CNOR_DB2010_USE_KEYPAD}"
             "-DCNOR_LCD_CAPTURE=${CMAKE_CURRENT_BINARY_DIR}/panel.hex"
             -P "${PROJECT_SOURCE_DIR}/tools/check-db2010-lcd.cmake"
@@ -97,12 +99,14 @@ elseif(CNOR_DB2010_USE_KEYPAD)
     add_custom_target(cnor_db2010_keypad_smoke
         COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_QEMU=${CNOR_DB2010_QEMU_EXECUTABLE}"
             "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
+            "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
             -P "${PROJECT_SOURCE_DIR}/tools/check-db2010-keypad.cmake"
         DEPENDS cnor_db2010_image VERBATIM)
 else()
     add_custom_target(cnor_db2010_smoke
         COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_QEMU=${CNOR_DB2010_QEMU_EXECUTABLE}"
             "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
+            "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
             -P "${PROJECT_SOURCE_DIR}/tools/check-db2010.cmake"
         DEPENDS cnor_db2010_image VERBATIM)
 endif()

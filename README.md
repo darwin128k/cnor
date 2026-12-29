@@ -289,3 +289,18 @@ the trusted grant explicitly authorizes waiting. The native ELF fixture now
 blocks until key IRQs instead of yielding in an input polling loop; it also
 cancels a first blocked instance before starting the replacement.
 See [Decision 0038](docs/decisions/0038-user-input-wait.md).
+
+## Optional block devices and VFS
+
+The independent block interface validates logical geometry, ranges and byte
+buffers; a byte adapter preserves adjacent sector contents during partial
+writes. The RAM-disk provider works over caller-owned memory. The VFS mounts
+independent filesystem providers at explicit names and tracks native open
+files, access, cursors and unmount lifetime without knowing their medium.
+
+A minimal fixed-extent filesystem connects the two contracts. Metadata is
+volatile and pre-provisioned; this is not yet a persistent disk format.
+The optional `CNOR_QEMU_USE_VFS=ON` smoke path writes the separately
+linked ELF to `/ram/bin/probe.elf` and loads it through VFS on x86 or ARM,
+using the existing ELF loader. Normal core-only builds still omit storage
+and VFS. See [Decision 0039](docs/decisions/0039-block-vfs.md).

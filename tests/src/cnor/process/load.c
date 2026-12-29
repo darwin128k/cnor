@@ -3,6 +3,9 @@
  * @brief Hosted process loader rollback and managed terminal reclamation.
  */
 #include "cnor/process/load.h"
+#include "cnor/process/load/file.h"
+#include "adapters/storage/ramdisk/ramdisk.h"
+#include "adapters/storage/extent/extent.h"
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
 #include "cnor/event.h"
@@ -389,6 +392,46 @@ detach(void *context, const cnor_process_image_t *image)
 }
 
 /**
+ * @brief Force short successful reads through the actual extent backend.
+ * @param[in,out] context Live extent volume.
+ * @param[in] file Native cookie.
+ * @param[in] offset File byte offset.
+ * @param[out] data Writable destination.
+ * @param[in] size Requested size.
+ * @param[out] actual Actual transferred bytes.
+ * @return true on successful bounded transfer.
+ */
+static bool
+short_read(void *context, uint32_t file, uint64_t offset, uint8_t *data, size_t size,
+           size_t *actual)
+{
+    cnor_extent_t *volume = context;
+    return volume->fs.read(context, file, offset, data, size > 512u ? 512u : size, actual);
+}
+
+/**
+ * @brief Simulate a provider returning unexpected EOF before its advertised size.
+ * @param[in,out] context Unused test context.
+ * @param[in] file Native cookie.
+ * @param[in] offset File offset.
+ * @param[out] data Unmodified output buffer.
+ * @param[in] size Requested bytes.
+ * @param[out] actual Zero byte result.
+ * @return true to model successful EOF.
+ */
+static bool
+early_eof(void *context, uint32_t file, uint64_t offset, uint8_t *data, size_t size, size_t *actual)
+{
+    (void)context;
+    (void)file;
+    (void)offset;
+    (void)data;
+    (void)size;
+    *actual = 0;
+    return true;
+}
+
+/**
  * @brief Run selected loader or reclamation test.
  * @param[in] argc Argument count.
  * @param[in] argv Test selector.
@@ -422,7 +465,54 @@ main(int argc, char **argv)
     CHECK(cnor_virtual_init(&space, CNOR_TEST_PAGE, &backend));
     CHECK(
         cnor_process_pages_init(&pages, &physical, &space, slots, CNOR_TEST_FRAMES, fill, &memory));
-    if (!strcmp(argv[1], "capacity"))
+    if (!strncmp(argv[1], "file_", 5))
+    {
+        uint8_t media[CNOR_TEST_PAGE * 3u], scratch[512], executable[CNOR_TEST_ELF_BYTES];
+        cnor_ramdisk_t disk;
+        cnor_extent_t volume;
+        cnor_extent_entry_t extent = {"probe.elf", 0, sizeof(media), 0, true};
+        cnor_vfs_t vfs;
+        cnor_vfs_mount_t mount = {0};
+        cnor_vfs_mount_t *mounts[1];
+        cnor_vfs_file_t file = {0};
+        CHECK(cnor_ramdisk_init(&disk, media, sizeof(media), sizeof(scratch), true));
+        CHECK(cnor_extent_init(&volume, &disk.block, &extent, 1, scratch, sizeof(scratch)));
+        cnor_fs_t provider = volume.fs;
+        if (!strcmp(argv[1], "file_short"))
+        {
+            provider.read = short_read;
+        }
+        else if (!strcmp(argv[1], "file_eof"))
+        {
+            provider.read = early_eof;
+        }
+        else if (!strcmp(argv[1], "file_bad"))
+        {
+            bytes[0] = 0;
+        }
+        CHECK(cnor_vfs_init(&vfs, mounts, 1) && cnor_vfs_mount(&vfs, &mount, "ram", &provider));
+        CHECK(cnor_vfs_open(&vfs, "/ram/probe.elf", CNOR_FS_WRITE, &file));
+        size_t actual;
+        CHECK(cnor_vfs_write(&file, bytes, sizeof(bytes), &actual) && actual == sizeof(bytes));
+        CHECK(cnor_vfs_close(&file));
+        CHECK(cnor_vfs_open(&vfs, "/ram/probe.elf", CNOR_FS_READ, &file));
+        size_t capacity = sizeof(executable) - (!strcmp(argv[1], "file_capacity") ? 1u : 0u);
+        bool success = !strcmp(argv[1], "file_success") || !strcmp(argv[1], "file_short");
+        CHECK(cnor_process_load_elf_file(&pages, &file, executable, capacity, &config, &image) ==
+              success);
+        if (success)
+        {
+            CHECK(pages.count == 4 && image.entry == CNOR_TEST_ELF_CODE);
+            CHECK(cnor_process_pages_release(&pages));
+        }
+        else
+        {
+            CHECK(!pages.count && !memory.fills);
+        }
+        CHECK(cnor_vfs_close(&file) && cnor_vfs_unmount(&mount));
+        return 0;
+    }
+    else if (!strcmp(argv[1], "capacity"))
     {
         CHECK(cnor_process_pages_init(&pages, &physical, &space, slots, 3, fill, &memory));
     }
