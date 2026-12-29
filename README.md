@@ -316,3 +316,21 @@ the kernel, and terminal detach seals the namespace and closes live
 files. The native `CNOR_QEMU_USE_VFS=ON` fixture executes the same
 unprivileged file round trip on x86 and ARM. See
 [Decision 0040](docs/decisions/0040-user-file-api.md).
+
+## Optional FAT16 filesystem provider
+
+`cnor_fat16` implements the same `cnor_fs_t` contract as the extent
+provider. It reads existing regular files from an immutable FAT16
+volume through `cnor_block_t` only. It supports canonical ASCII short
+names, directory traversal, fragmented files and checked cluster chains.
+It is read-only and needs no heap, OS, board or native storage driver.
+The caller supplies partition bounds, transfer scratch and open slots.
+Long filenames, directory enumeration, writes, automatic partition
+discovery and filesystem-wide repair are outside this milestone.
+
+The optional `CNOR_TEST_FAT16_IMAGE=ON` test reads an image independently
+created by dosfstools/mtools. Add `CNOR_QEMU_USE_FAT16=ON` to an existing
+VFS smoke build to load its separately linked ELF through this provider.
+These opt-in tests require `mkfs.fat`, `mmd` and `mcopy` on the build
+host; the kernel and default hosted builds require none of them.
+See [Decision 0041](docs/decisions/0041-fat16.md).

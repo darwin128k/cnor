@@ -71,6 +71,7 @@ set(CNOR_QEMU_ARM_EXECUTABLE "" CACHE FILEPATH "Optional ARM QEMU executable for
 add_custom_target(cnor_arm_smoke
     COMMAND "${CMAKE_COMMAND}"
         "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
+        "-DCNOR_SMOKE_FAT16=${CNOR_QEMU_USE_FAT16}"
         "-DCNOR_SMOKE_TARGET=arm"
         "-DCNOR_SMOKE_DTB=${CNOR_VERSATILE_USE_DTB}"
         "-DCNOR_ELF=$<TARGET_FILE:cnor_arm_versatile>"

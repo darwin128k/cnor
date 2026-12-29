@@ -112,6 +112,9 @@ cnor_db2010_entry(void)
                      "CNOR DB2010: user preemption OK\n"
                      "CNOR DB2010: ELF32 process lifecycle OK\n"
                      "CNOR DB2010: process cancellation OK\n"
+#if defined(CNOR_QEMU_USE_FAT16)
+                     "CNOR DB2010: FAT16 ELF file load OK\n"
+#endif
 #if defined(CNOR_QEMU_USE_VFS)
                      "CNOR DB2010: VFS ELF file load OK\n"
                      "CNOR DB2010: VFS user file ABI OK\n"

@@ -1,0 +1,43 @@
+cmake_minimum_required(VERSION 3.10)
+# Independent FAT tools run only on the host for the explicit FAT16 smoke composition.
+if(NOT EXISTS "${CNOR_ELF}" OR NOT CNOR_IMAGE OR NOT CNOR_ASSEMBLY)
+    message(FATAL_ERROR "Specify ELF, image and generated assembly")
+endif()
+file(REMOVE "${CNOR_IMAGE}")
+# 4 MiB, 512-byte clusters: the cluster count is in the FAT16 range.
+execute_process(COMMAND "${CNOR_MKFS_FAT}" -F 16 -s 1 -C "${CNOR_IMAGE}" 4096
+    RESULT_VARIABLE result)
+if(NOT result STREQUAL "0")
+    message(FATAL_ERROR "FAT16 image formatting failed: ${result}")
+endif()
+execute_process(COMMAND "${CNOR_MMD}" -i "${CNOR_IMAGE}" ::/BIN RESULT_VARIABLE result)
+if(NOT result STREQUAL "0")
+    message(FATAL_ERROR "FAT16 directory creation failed: ${result}")
+endif()
+execute_process(COMMAND "${CNOR_MCOPY}" -i "${CNOR_IMAGE}" "${CNOR_ELF}" ::/BIN/PROBE.ELF
+    RESULT_VARIABLE result)
+if(NOT result STREQUAL "0")
+    message(FATAL_ERROR "FAT16 executable copy failed: ${result}")
+endif()
+# Store only nonzero sectors in the smoke ELF. This is a lossless representation
+# of the independently generated disk, not a second file format or FAT parser.
+# It keeps the board's existing low-memory test arena available.
+set(lbas "")
+set(sectors "")
+foreach(lba RANGE 0 8191)
+    math(EXPR offset "${lba} * 512")
+    file(READ "${CNOR_IMAGE}" content OFFSET ${offset} LIMIT 512 HEX)
+    string(LENGTH "${content}" length)
+    if(NOT length EQUAL 1024)
+        message(FATAL_ERROR "Truncated FAT16 image at sector ${lba}")
+    endif()
+    if(content MATCHES "[1-9a-fA-F]")
+        string(APPEND lbas ".long ${lba}\n")
+        string(APPEND sectors ".incbin \"${CNOR_IMAGE}\",${offset},512\n")
+    endif()
+endforeach()
+file(READ "${CNOR_IMAGE}" trailing OFFSET 4194304 LIMIT 1 HEX)
+if(trailing)
+    message(FATAL_ERROR "Unexpected FAT16 image length")
+endif()
+file(WRITE "${CNOR_ASSEMBLY}" ".section .rodata,\"a\"\n.balign 4\n.global cnor_qemu_fat_lbas\n.global cnor_qemu_fat_lbas_end\ncnor_qemu_fat_lbas:\n${lbas}cnor_qemu_fat_lbas_end:\n.global cnor_qemu_fat_image\n.global cnor_qemu_fat_image_end\ncnor_qemu_fat_image:\n${sectors}cnor_qemu_fat_image_end:\n.section .note.GNU-stack,\"\",%progbits\n")
