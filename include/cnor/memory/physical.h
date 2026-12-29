@@ -45,4 +45,11 @@ cnor_physical_allocate(cnor_physical_t *state, uint64_t *address);
  */
 bool
 cnor_physical_release(cnor_physical_t *state, uint64_t address);
+/**
+ * @brief Inspect the initialized allocator's page size without exposing state.
+ * @param[in] state Initialized allocator.
+ * @return Page size in bytes, zero for NULL.
+ */
+uint32_t
+cnor_physical_page_size(const cnor_physical_t *state);
 #endif

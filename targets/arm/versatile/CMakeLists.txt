@@ -52,3 +52,6 @@ add_custom_target(cnor_arm_smoke
         -P "${PROJECT_SOURCE_DIR}/tools/check-qemu.cmake"
     DEPENDS cnor_arm_versatile
     VERBATIM)
+
+include("${PROJECT_SOURCE_DIR}/targets/qemu/program/build.cmake")
+cnor_user_program(cnor_arm_versatile arm)

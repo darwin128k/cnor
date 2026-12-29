@@ -1,0 +1,25 @@
+# Build a separate native user executable and embed the unmodified ELF as test input.
+function(cnor_user_program kernel arch)
+    set(program "${kernel}_user_elf")
+    set(root "${PROJECT_SOURCE_DIR}/targets/qemu/program")
+    add_executable(${program} "${root}/main.c" "${root}/${arch}.S")
+    target_include_directories(${program} PRIVATE "${PROJECT_SOURCE_DIR}")
+    target_compile_options(${program} PRIVATE "$<$<COMPILE_LANGUAGE:C>:-Wall;-Wextra;-Wpedantic;-Werror>")
+    if(arch STREQUAL "x86")
+        target_compile_options(${program} PRIVATE ${CNOR_X86_C_FLAGS})
+        set(native_flags "-m32 -no-pie")
+    else()
+        target_compile_options(${program} PRIVATE ${CNOR_ARM_C_FLAGS})
+        set(native_flags "")
+    endif()
+    set_target_properties(${program} PROPERTIES SUFFIX ".elf"
+        LINK_FLAGS "${native_flags} -nostdlib -Wl,-T,${root}/link.ld -Wl,--build-id=none -Wl,--no-undefined"
+        LINK_DEPENDS "${root}/link.ld")
+    set(embedded "${CMAKE_CURRENT_BINARY_DIR}/user-elf.S")
+    add_custom_command(OUTPUT "${embedded}"
+        COMMAND "${CMAKE_COMMAND}" "-DCNOR_ELF=$<TARGET_FILE:${program}>"
+            "-DCNOR_ASSEMBLY=${embedded}" -P "${PROJECT_SOURCE_DIR}/tools/embed-elf.cmake"
+        DEPENDS ${program} "${PROJECT_SOURCE_DIR}/tools/embed-elf.cmake" VERBATIM)
+    target_sources(${kernel} PRIVATE "${embedded}" "${root}/probe.c")
+    target_link_libraries(${kernel} PRIVATE cnor_process_load cnor_process_instance)
+endfunction()

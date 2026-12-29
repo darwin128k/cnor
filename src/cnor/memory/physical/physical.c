@@ -137,3 +137,9 @@ cnor_physical_release(cnor_physical_t *state, uint64_t address)
     state->pages[(size_t)index] = CNOR_PHYSICAL_FREE;
     return true;
 }
+
+uint32_t
+cnor_physical_page_size(const cnor_physical_t *state)
+{
+    return state && state->page_shift < 32u ? UINT32_C(1) << state->page_shift : 0;
+}

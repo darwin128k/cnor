@@ -49,3 +49,6 @@ add_custom_target(cnor_db2010_smoke
         "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
         -P "${PROJECT_SOURCE_DIR}/tools/check-db2010.cmake"
     DEPENDS cnor_db2010_image VERBATIM)
+
+include("${PROJECT_SOURCE_DIR}/targets/qemu/program/build.cmake")
+cnor_user_program(cnor_arm_db2010 arm)

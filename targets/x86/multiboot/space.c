@@ -5,6 +5,8 @@
 #include "targets/x86/multiboot/space.h"
 #include "targets/qemu/memory/space.h"
 #include "targets/qemu/memory/user.h"
+#include "targets/qemu/program/probe.h"
+#include "cnor/elf32/layout.h"
 #include "adapters/hardware/x86/process/process.h"
 #include "targets/qemu/memory/virtual.h"
 #include "adapters/hardware/x86/paging/paging.h"
@@ -79,5 +81,7 @@ cnor_qemu_space_test(cnor_physical_t *physical)
            cnor_qemu_user_probe(physical, &image_a, &image_b, cnor_x86_paging_select,
                                 cnor_x86_process_enter, cnor_qemu_user_code,
                                 (uintptr_t)cnor_qemu_user_code_end - (uintptr_t)cnor_qemu_user_code,
-                                (uintptr_t)cnor_image_start);
+                                (uintptr_t)cnor_image_start) &&
+           cnor_qemu_program_probe(physical, &image_a, &image_b, cnor_x86_paging_select,
+                                   cnor_x86_process_enter, CNOR_ELF32_MACHINE_X86, 1u);
 }

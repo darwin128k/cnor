@@ -5,6 +5,8 @@
 #include "targets/qemu/arm/memory/space.h"
 #include "targets/qemu/memory/space.h"
 #include "targets/qemu/memory/user.h"
+#include "targets/qemu/program/probe.h"
+#include "cnor/elf32/layout.h"
 #include "adapters/hardware/arm/process/process.h"
 #include "targets/qemu/memory/virtual.h"
 #include "adapters/hardware/arm/paging/paging.h"
@@ -48,5 +50,7 @@ cnor_qemu_arm_space_test(cnor_physical_t *physical, const cnor_qemu_arm_memory_t
            cnor_qemu_user_probe(physical, &image_a, &image_b, cnor_arm_paging_select,
                                 cnor_arm_process_enter, cnor_qemu_user_code,
                                 (uintptr_t)cnor_qemu_user_code_end - (uintptr_t)cnor_qemu_user_code,
-                                layout->image_start);
+                                layout->image_start) &&
+           cnor_qemu_program_probe(physical, &image_a, &image_b, cnor_arm_paging_select,
+                                   cnor_arm_process_enter, CNOR_ELF32_MACHINE_ARM, 4u);
 }

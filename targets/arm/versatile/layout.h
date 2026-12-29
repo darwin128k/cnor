@@ -201,6 +201,7 @@
 #    define CNOR_ARM_TARGET_SPACE_MESSAGE                                                          \
         "CNOR ARM: independent spaces OK\nCNOR ARM: user mode, syscalls and IPC OK\n"              \
         "CNOR ARM: user continuation and blocking IPC OK\n"                                        \
-        "CNOR ARM: user preemption OK\n"
+        "CNOR ARM: user preemption OK\n"                                                           \
+        "CNOR ARM: ELF32 process lifecycle OK\n"
 #endif
 #endif

@@ -60,4 +60,11 @@ cnor_virtual_unmap(cnor_virtual_t *space, uint64_t virtual_base);
  */
 bool
 cnor_virtual_lookup(const cnor_virtual_t *space, uint64_t address, cnor_virtual_mapping_t *mapping);
+/**
+ * @brief Inspect the initialized space's mapping granularity.
+ * @param[in] space Initialized virtual address space.
+ * @return Page size in bytes, zero for NULL.
+ */
+uint32_t
+cnor_virtual_page_size(const cnor_virtual_t *space);
 #endif

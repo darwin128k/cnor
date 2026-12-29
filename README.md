@@ -161,3 +161,21 @@ firmware section-table restrictions remain intact.
 
 This is a proof on the emulated board, **not** a firmware ready to flash onto a
 physical phone. LCD and keypad support on DB2010 are separate future work.
+
+## Static ELF32 loading and managed process lifetime
+
+The optional ELF32 reader, private page-set owner, executable loader and
+managed process instance compose with the existing physical allocator,
+virtual mapping, syscall and scheduling mechanisms. An executable is bytes,
+not a filesystem dependency. The loader selects the target machine
+explicitly, validates every loadable segment, initializes code and data,
+zeros BSS and creates a separate guarded stack. Terminal execution removes
+private mappings before releasing the corresponding physical frames, with
+retryable cleanup and an optional native-storage return callback.
+
+All three bare-metal targets now build a separate freestanding C99 ELF
+executable, load two private instances, preempt them through the timer,
+observe a normal exit and a genuine user protection fault, then reacquire
+every released frame. See [Decision 0028](docs/decisions/0028-elf32-process-lifetime.md).
+The supported ELF subset is static ELF32 little-endian ET_EXEC; arbitrary
+untrusted binaries, dynamic linking and process cancellation remain future work.

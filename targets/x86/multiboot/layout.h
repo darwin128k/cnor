@@ -167,6 +167,7 @@
 #    define CNOR_X86_TARGET_SPACE_MESSAGE                                                          \
         "CNOR: independent spaces OK\nCNOR: user mode, syscalls and IPC OK\n"                      \
         "CNOR: user continuation and blocking IPC OK\n"                                            \
-        "CNOR: user preemption OK\n"
+        "CNOR: user preemption OK\n"                                                               \
+        "CNOR: ELF32 process lifecycle OK\n"
 #endif
 #endif

@@ -81,3 +81,9 @@ cnor_virtual_lookup(const cnor_virtual_t *space, uint64_t address, cnor_virtual_
     *mapping = result;
     return true;
 }
+
+uint32_t
+cnor_virtual_page_size(const cnor_virtual_t *space)
+{
+    return space ? space->page_size : 0;
+}

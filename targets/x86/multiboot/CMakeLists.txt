@@ -53,3 +53,6 @@ add_custom_target(cnor_x86_smoke
         -P "${PROJECT_SOURCE_DIR}/tools/check-qemu.cmake"
     DEPENDS cnor_x86_multiboot
     VERBATIM)
+
+include("${PROJECT_SOURCE_DIR}/targets/qemu/program/build.cmake")
+cnor_user_program(cnor_x86_multiboot x86)
