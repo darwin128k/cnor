@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief A virtual address translation and its writable permission.
+ * @brief A virtual address translation and its access permissions.
  */
 #ifndef CNOR_MEMORY_VIRTUAL_MAPPING_H
 #define CNOR_MEMORY_VIRTUAL_MAPPING_H
@@ -8,9 +8,11 @@
 #include <stdint.h>
 
 /**
- * @brief Physical address and write permission for a readable mapping.
+ * @brief Physical address and permissions for a readable mapping.
  *
- * This first contract does not express execution or privilege permissions.
+ * Write permission describes the specified access scope; execution permission
+ * is not expressed. A user-readable mapping may permit kernel writes even
+ * when user writes are denied.
  */
 struct cnor_virtual_mapping
 {
@@ -22,6 +24,10 @@ struct cnor_virtual_mapping
      * @brief Whether writes through the mapping are permitted.
      */
     bool writable;
+    /**
+     * @brief Whether user-mode reads are permitted.
+     */
+    bool user;
 };
 /**
  * @brief Alias for a virtual translation.

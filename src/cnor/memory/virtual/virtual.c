@@ -17,16 +17,40 @@ cnor_virtual_init(cnor_virtual_t *space, uint32_t page_size, const cnor_virtual_
     return true;
 }
 
-bool
-cnor_virtual_map(cnor_virtual_t *space, uint64_t virtual_base, uint64_t physical_base,
-                 bool writable)
+/**
+ * @brief Validate page alignment and install a mapping through its backend.
+ * @param[in,out] space Initialized address space.
+ * @param[in] virtual_base Aligned requested virtual base.
+ * @param[in] physical_base Aligned requested physical base.
+ * @param[in] writable Whether writes are permitted.
+ * @param[in] user Whether user access is allowed.
+ * @return true on success, false for invalid or rejected mappings.
+ */
+static bool
+map_access(cnor_virtual_t *space, uint64_t virtual_base, uint64_t physical_base, bool writable,
+           bool user)
 {
     if (!space || (virtual_base & (space->page_size - 1u)) ||
         (physical_base & (space->page_size - 1u)))
     {
         return false;
     }
-    return space->backend->map(space->backend->context, virtual_base, physical_base, writable);
+    return space->backend->map(space->backend->context, virtual_base, physical_base, writable,
+                               user);
+}
+
+bool
+cnor_virtual_map(cnor_virtual_t *space, uint64_t virtual_base, uint64_t physical_base,
+                 bool writable)
+{
+    return map_access(space, virtual_base, physical_base, writable, false);
+}
+
+bool
+cnor_virtual_map_user(cnor_virtual_t *space, uint64_t virtual_base, uint64_t physical_base,
+                      bool writable)
+{
+    return map_access(space, virtual_base, physical_base, writable, true);
 }
 
 bool

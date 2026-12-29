@@ -9,6 +9,7 @@
 #include "targets/x86/multiboot/clock.h"
 #include "targets/x86/multiboot/memory.h"
 #include "targets/x86/multiboot/virtual.h"
+#include "targets/x86/multiboot/space.h"
 #include "targets/x86/multiboot/runtime.h"
 #include "targets/qemu/task.h"
 #include "targets/qemu/preempt.h"
@@ -89,6 +90,12 @@ cnor_qemu_entry(uint32_t magic, uint32_t information)
                                             sizeof(CNOR_QEMU_VIRTUAL_MESSAGE) - 1) ||
                               !writer.write(writer.context, CNOR_QEMU_EXCEPTION_MESSAGE,
                                             sizeof(CNOR_QEMU_EXCEPTION_MESSAGE) - 1)))
+    {
+        status = CNOR_START_FAILED;
+    }
+    if (status == CNOR_OK && (!cnor_qemu_space_test(&physical) ||
+                              !writer.write(writer.context, CNOR_X86_TARGET_SPACE_MESSAGE,
+                                            sizeof(CNOR_X86_TARGET_SPACE_MESSAGE) - 1)))
     {
         status = CNOR_START_FAILED;
     }

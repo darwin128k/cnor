@@ -35,15 +35,16 @@ page_index(uint32_t address)
 }
 
 /**
- * @brief Install a supervisor mapping without replacing an existing entry.
+ * @brief Install a page mapping without replacing an existing entry.
  * @param[in,out] context Initialized native address space.
  * @param[in] virtual_base Aligned virtual base.
  * @param[in] physical_base Aligned physical base.
  * @param[in] writable Whether writes are permitted.
+ * @param[in] user Whether user-mode reads are permitted.
  * @return true on success, false for unsupported addresses, duplicate or exhausted table pool.
  */
 static bool
-map_page(void *context, uint64_t virtual_base, uint64_t physical_base, bool writable)
+map_page(void *context, uint64_t virtual_base, uint64_t physical_base, bool writable, bool user)
 {
     cnor_x86_paging_t *state = context;
     if (virtual_base > UINT32_MAX || physical_base > UINT32_MAX)
@@ -64,7 +65,8 @@ map_page(void *context, uint64_t virtual_base, uint64_t physical_base, bool writ
             table[i] = 0;
         }
         state->directory[address >> CNOR_X86_DIRECTORY_SHIFT] =
-            (uint32_t)(uintptr_t)table | CNOR_X86_PAGE_PRESENT | CNOR_X86_PAGE_WRITABLE;
+            (uint32_t)(uintptr_t)table | CNOR_X86_PAGE_PRESENT | CNOR_X86_PAGE_WRITABLE |
+            CNOR_X86_PAGE_USER;
         ++state->used;
     }
     size_t index = page_index(address);
@@ -72,8 +74,8 @@ map_page(void *context, uint64_t virtual_base, uint64_t physical_base, bool writ
     {
         return false;
     }
-    table[index] =
-        (uint32_t)physical_base | CNOR_X86_PAGE_PRESENT | (writable ? CNOR_X86_PAGE_WRITABLE : 0u);
+    table[index] = (uint32_t)physical_base | CNOR_X86_PAGE_PRESENT |
+                   (writable ? CNOR_X86_PAGE_WRITABLE : 0u) | (user ? CNOR_X86_PAGE_USER : 0u);
     if (state->active)
     {
         cnor_x86_paging_invalidate(address);
@@ -138,6 +140,7 @@ lookup_page(void *context, uint64_t virtual_base, cnor_virtual_mapping_t *mappin
     }
     mapping->physical = entry & CNOR_X86_FRAME_MASK;
     mapping->writable = (entry & CNOR_X86_PAGE_WRITABLE) != 0;
+    mapping->user = (entry & CNOR_X86_PAGE_USER) != 0;
     return true;
 }
 
@@ -197,4 +200,28 @@ cnor_x86_paging_deactivate(cnor_x86_paging_t *state)
         cnor_x86_paging_disable_register();
         state->active = false;
     }
+}
+
+bool
+cnor_x86_paging_select(void *previous, void *next)
+{
+    cnor_x86_paging_t *old = previous;
+    cnor_x86_paging_t *new_space = next;
+    if ((old && !old->active) || (new_space && new_space->active))
+    {
+        return false;
+    }
+    if (!new_space)
+    {
+        cnor_x86_paging_deactivate(old);
+        return true;
+    }
+    if (!old)
+    {
+        return cnor_x86_paging_activate(new_space);
+    }
+    cnor_x86_paging_switch_register((uint32_t)(uintptr_t)new_space->directory);
+    old->active = false;
+    new_space->active = true;
+    return true;
 }

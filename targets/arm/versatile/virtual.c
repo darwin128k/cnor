@@ -27,28 +27,6 @@ extern uint32_t cnor_arm_page_tables[];
  */
 extern uint32_t cnor_arm_page_tables_end[];
 
-/**
- * @brief Map low vectors, the linked image and both allocated frames.
- * @param[in,out] space Initialized virtual space.
- * @param[in] first First physical frame.
- * @param[in] second Second physical frame.
- * @return true after mapping the complete live execution environment.
- */
-static bool
-map_image(cnor_virtual_t *space, uint64_t first, uint64_t second)
-{
-    for (uint64_t address = 0; address < (uintptr_t)cnor_arm_image_end;
-         address += CNOR_ARM_PAGE_SIZE)
-    {
-        if (!cnor_virtual_map(space, address, address, true))
-        {
-            return false;
-        }
-    }
-    return cnor_virtual_map(space, first, first, true) &&
-           cnor_virtual_map(space, second, second, true);
-}
-
 bool
 cnor_versatile_virtual_test(cnor_physical_t *physical)
 {
@@ -72,7 +50,9 @@ cnor_versatile_virtual_test(cnor_physical_t *physical)
     bool ok = cnor_arm_paging_init(&native, &backend, cnor_arm_page_directory, cnor_arm_page_tables,
                                    capacity) &&
               cnor_virtual_init(&space, CNOR_ARM_PAGE_SIZE, &backend) &&
-              map_image(&space, first, second) &&
+              cnor_qemu_map_image(&space, 0, (uintptr_t)cnor_arm_image_end) &&
+              cnor_virtual_map(&space, first, first, true) &&
+              cnor_virtual_map(&space, second, second, true) &&
               cnor_virtual_map(&space, CNOR_QEMU_VIRTUAL_ALIAS, first, true) &&
               cnor_arm_paging_activate(&native);
     if (ok)

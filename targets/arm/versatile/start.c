@@ -7,6 +7,7 @@
 #include "targets/arm/versatile/clock.h"
 #include "targets/arm/versatile/memory.h"
 #include "targets/arm/versatile/virtual.h"
+#include "targets/arm/versatile/space.h"
 #include "targets/arm/versatile/runtime.h"
 #include "targets/qemu/task.h"
 #include "targets/qemu/preempt.h"
@@ -72,6 +73,9 @@ cnor_arm_versatile_entry(void)
               cnor_versatile_virtual_test(&physical) &&
               writer.write(writer.context, CNOR_VERSATILE_VIRTUAL_MESSAGE,
                            sizeof(CNOR_VERSATILE_VIRTUAL_MESSAGE) - 1) &&
+              cnor_versatile_space_test(&physical) &&
+              writer.write(writer.context, CNOR_ARM_TARGET_SPACE_MESSAGE,
+                           sizeof(CNOR_ARM_TARGET_SPACE_MESSAGE) - 1) &&
               cnor_versatile_clock_wait(&clock) &&
               writer.write(writer.context, CNOR_VERSATILE_TIMER_MESSAGE,
                            sizeof(CNOR_VERSATILE_TIMER_MESSAGE) - 1) &&

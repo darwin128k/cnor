@@ -55,4 +55,14 @@ cnor_arm_paging_invalidate:
     mcr p15, 0, r1, c7, c5, 4
     bx lr
 .size cnor_arm_paging_invalidate, .-cnor_arm_paging_invalidate
+.global cnor_arm_paging_switch_register
+.type cnor_arm_paging_switch_register,%function
+cnor_arm_paging_switch_register:
+    mov r1, #0
+    mcr p15, 0, r1, c7, c10, 4
+    mcr p15, 0, r0, c2, c0, 0
+    mcr p15, 0, r1, c8, c7, 0
+    mcr p15, 0, r1, c7, c5, 4
+    bx lr
+.size cnor_arm_paging_switch_register, .-cnor_arm_paging_switch_register
 .section .note.GNU-stack,"",%progbits

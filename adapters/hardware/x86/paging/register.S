@@ -36,4 +36,11 @@ cnor_x86_paging_invalidate:
     invlpg (%eax)
     ret
 .size cnor_x86_paging_invalidate, .-cnor_x86_paging_invalidate
+.global cnor_x86_paging_switch_register
+.type cnor_x86_paging_switch_register,@function
+cnor_x86_paging_switch_register:
+    mov argument_one(%esp), %eax
+    mov %eax, %cr3
+    ret
+.size cnor_x86_paging_switch_register, .-cnor_x86_paging_switch_register
 .section .note.GNU-stack,"",@progbits

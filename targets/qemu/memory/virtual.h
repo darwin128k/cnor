@@ -15,4 +15,13 @@
  */
 bool
 cnor_qemu_virtual_probe(cnor_virtual_t *space, uint64_t first, uint64_t second);
+/**
+ * @brief Identity-map a supervisor-only range containing the live kernel.
+ * @param[in,out] space Initialized virtual space.
+ * @param[in] start Inclusive physical address.
+ * @param[in] end Exclusive physical address.
+ * @return true on success, false if invalid or a page could not be installed.
+ */
+bool
+cnor_qemu_map_image(cnor_virtual_t *space, uint64_t start, uint64_t end);
 #endif

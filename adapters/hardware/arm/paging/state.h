@@ -9,7 +9,7 @@
 #include <stdint.h>
 
 /**
- * @brief One ARMv5 coarse-table, supervisor-only address space.
+ * @brief One ARMv5 coarse-table, address space.
  *
  * Directory and pool addresses must be identity-mapped while active.
  */

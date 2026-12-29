@@ -35,15 +35,16 @@ page_index(uint32_t address)
 }
 
 /**
- * @brief Install a supervisor mapping without replacing an existing entry.
+ * @brief Install a page mapping without replacing an existing entry.
  * @param[in,out] context Initialized native address space.
  * @param[in] virtual_base Aligned virtual base.
  * @param[in] physical_base Aligned physical base.
  * @param[in] writable Whether writes are permitted.
+ * @param[in] user Whether user-mode reads are permitted.
  * @return true on success, false for unsupported addresses, duplicate or exhausted table pool.
  */
 static bool
-map_page(void *context, uint64_t virtual_base, uint64_t physical_base, bool writable)
+map_page(void *context, uint64_t virtual_base, uint64_t physical_base, bool writable, bool user)
 {
     cnor_arm_paging_t *state = context;
     if (virtual_base > UINT32_MAX || physical_base > UINT32_MAX)
@@ -73,7 +74,7 @@ map_page(void *context, uint64_t virtual_base, uint64_t physical_base, bool writ
         return false;
     }
     table[index] = (uint32_t)physical_base | CNOR_ARM_SMALL_DESCRIPTOR |
-                   (writable ? CNOR_ARM_PAGE_WRITABLE : 0u);
+                   (user ? CNOR_ARM_PAGE_USER : 0u) | (writable ? CNOR_ARM_PAGE_WRITABLE : 0u);
     if (state->active)
     {
         cnor_arm_paging_invalidate();
@@ -138,6 +139,7 @@ lookup_page(void *context, uint64_t virtual_base, cnor_virtual_mapping_t *mappin
     }
     mapping->physical = entry & CNOR_ARM_FRAME_MASK;
     mapping->writable = (entry & CNOR_ARM_PAGE_WRITABLE) == CNOR_ARM_PAGE_WRITABLE;
+    mapping->user = (entry & CNOR_ARM_PAGE_USER) == CNOR_ARM_PAGE_USER;
     return true;
 }
 
@@ -201,4 +203,28 @@ cnor_arm_paging_deactivate(cnor_arm_paging_t *state)
         cnor_arm_paging_disable_register();
         state->active = false;
     }
+}
+
+bool
+cnor_arm_paging_select(void *previous, void *next)
+{
+    cnor_arm_paging_t *old = previous;
+    cnor_arm_paging_t *new_space = next;
+    if ((old && !old->active) || (new_space && new_space->active))
+    {
+        return false;
+    }
+    if (!new_space)
+    {
+        cnor_arm_paging_deactivate(old);
+        return true;
+    }
+    if (!old)
+    {
+        return cnor_arm_paging_activate(new_space);
+    }
+    cnor_arm_paging_switch_register((uint32_t)(uintptr_t)new_space->directory);
+    old->active = false;
+    new_space->active = true;
+    return true;
 }

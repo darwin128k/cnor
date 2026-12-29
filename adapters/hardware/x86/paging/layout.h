@@ -54,4 +54,10 @@
 #    define CNOR_X86_PAGE_WRITABLE (1u << 1)
 #endif
 
+/**
+ * @brief Page user-access permission bit (also enabled in parent directory).
+ */
+#ifndef CNOR_X86_PAGE_USER
+#    define CNOR_X86_PAGE_USER (1u << 2)
+#endif
 #endif

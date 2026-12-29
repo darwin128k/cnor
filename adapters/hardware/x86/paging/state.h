@@ -9,7 +9,7 @@
 #include <stdint.h>
 
 /**
- * @brief One non-PAE, supervisor-only address space.
+ * @brief One non-PAE, address space.
  *
  * Directory and pool addresses must be identity-mapped while active.
  */

@@ -113,3 +113,7 @@ Both QEMU targets now use the same task, preemption, wait/wake and timed sleep p
 ## Shared MMU and page-fault probes
 
 Both x86 and ARM926 now run the same virtual alias and missing-page/protected-write probes. ARM uses native coarse page tables, checks supervisor permissions and resumes the original instructions from a dedicated abort stack. Four real ARM data aborts and matching exception returns are verified, without guessing read/write direction where the hardware cannot report it. See [Decision 0021](docs/decisions/0021-arm-mmu-exceptions.md). This is an optional supervisor-mode MMU component, not yet per-task address spaces or user isolation.
+
+## Independent address spaces
+
+The optional `cnor_memory_space` selector switches independent native page-table roots without disabling translation between them. The same virtual address in two spaces retains different physical data on ARM926 and x86. User-readable mappings are explicit; shared kernel mappings remain supervisor-only. See [Decision 0022](docs/decisions/0022-address-spaces.md). This is the foundation for isolated processes.

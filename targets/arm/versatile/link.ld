@@ -23,6 +23,12 @@ SECTIONS
         cnor_arm_page_tables = .;
         . += 8K;
         cnor_arm_page_tables_end = .;
+        . = ALIGN(16K);
+        cnor_arm_process_directory = .;
+        . += 16K;
+        cnor_arm_process_tables = .;
+        . += 8K;
+        cnor_arm_process_tables_end = .;
         . = ALIGN(8);
         cnor_arm_bss_end = .;
     } :data

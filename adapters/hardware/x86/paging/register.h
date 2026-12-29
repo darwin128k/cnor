@@ -28,4 +28,10 @@ cnor_x86_paging_disable_register(void);
  */
 void
 cnor_x86_paging_invalidate(uint32_t address);
+/**
+ * @brief Replace the directory while paging remains enabled and flush translations.
+ * @param[in] directory Physical base of the new directory.
+ */
+void
+cnor_x86_paging_switch_register(uint32_t directory);
 #endif

@@ -19,7 +19,7 @@ bool
 cnor_virtual_init(cnor_virtual_t *space, uint32_t page_size, const cnor_virtual_backend_t *backend);
 
 /**
- * @brief Map one aligned physical page at an aligned virtual address.
+ * @brief Map one aligned supervisor-only physical page at an aligned virtual address.
  * @param[in,out] space Initialized address space, exclusively accessed.
  * @param[in] virtual_base Virtual page base.
  * @param[in] physical_base Physical page base owned or explicitly borrowed by the caller.
@@ -29,6 +29,18 @@ cnor_virtual_init(cnor_virtual_t *space, uint32_t page_size, const cnor_virtual_
 bool
 cnor_virtual_map(cnor_virtual_t *space, uint64_t virtual_base, uint64_t physical_base,
                  bool writable);
+
+/**
+ * @brief Map one readable user-mode page without replacing an existing entry.
+ * @param[in,out] space Initialized address space, exclusively accessed.
+ * @param[in] virtual_base Aligned virtual page base.
+ * @param[in] physical_base Aligned physical page owned or borrowed by the caller.
+ * @param[in] writable Whether user-mode writes through the mapping are permitted.
+ * @return true on success, false for unaligned, occupied or unsupported addresses.
+ */
+bool
+cnor_virtual_map_user(cnor_virtual_t *space, uint64_t virtual_base, uint64_t physical_base,
+                      bool writable);
 
 /**
  * @brief Remove an aligned mapping without releasing its physical page.

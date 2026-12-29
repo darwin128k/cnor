@@ -42,4 +42,15 @@ cnor_x86_paging_activate(cnor_x86_paging_t *state);
  */
 void
 cnor_x86_paging_deactivate(cnor_x86_paging_t *state);
+/**
+ * @brief Select another initialized native address space.
+ * @param[in,out] previous Active native state, or NULL for flat addressing.
+ * @param[in,out] next Inactive native state, or NULL to disable paging.
+ * @return true after switching, false if the states are inconsistent.
+ *
+ * Requires masked interrupts and the executing supervisor environment
+ * identity mapped in both spaces.
+ */
+bool
+cnor_x86_paging_select(void *previous, void *next);
 #endif

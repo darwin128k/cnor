@@ -1,0 +1,59 @@
+/**
+ * @file
+ * @brief Verify real isolation of mappings through two native page-table roots.
+ */
+#include "targets/qemu/memory/space.h"
+#include "targets/qemu/memory/layout.h"
+#include <stddef.h>
+
+bool
+cnor_qemu_space_probe(cnor_physical_t *physical, cnor_virtual_t *first_space,
+                      cnor_virtual_t *second_space, void *first, void *second,
+                      cnor_space_select_fn_t select)
+{
+    uint64_t frame_a, frame_b;
+    cnor_space_t cpu;
+    if (!cnor_space_init(&cpu, select) || !cnor_physical_allocate(physical, &frame_a))
+    {
+        return false;
+    }
+    if (!cnor_physical_allocate(physical, &frame_b))
+    {
+        (void)cnor_physical_release(physical, frame_a);
+        return false;
+    }
+    volatile uint32_t *a = (volatile uint32_t *)(uintptr_t)frame_a;
+    volatile uint32_t *b = (volatile uint32_t *)(uintptr_t)frame_b;
+    volatile uint32_t *alias = (volatile uint32_t *)(uintptr_t)CNOR_QEMU_VIRTUAL_ALIAS;
+    *a = CNOR_QEMU_MEMORY_PATTERN_FIRST;
+    *b = CNOR_QEMU_MEMORY_PATTERN_SECOND;
+    cnor_virtual_mapping_t ma, mb;
+    bool ok = cnor_virtual_map_user(first_space, CNOR_QEMU_VIRTUAL_ALIAS, frame_a, true) &&
+              cnor_virtual_map_user(second_space, CNOR_QEMU_VIRTUAL_ALIAS, frame_b, true) &&
+              cnor_virtual_lookup(first_space, CNOR_QEMU_VIRTUAL_ALIAS, &ma) &&
+              cnor_virtual_lookup(second_space, CNOR_QEMU_VIRTUAL_ALIAS, &mb) && ma.user &&
+              mb.user && ma.writable && mb.writable && ma.physical == frame_a &&
+              mb.physical == frame_b && cnor_space_select(&cpu, first) &&
+              *alias == CNOR_QEMU_MEMORY_PATTERN_FIRST;
+    if (ok)
+    {
+        *alias = CNOR_QEMU_MEMORY_PATTERN_SECOND;
+        ok = cnor_space_select(&cpu, second) && *alias == CNOR_QEMU_MEMORY_PATTERN_SECOND;
+    }
+    if (ok)
+    {
+        *alias = CNOR_QEMU_MEMORY_PATTERN_FIRST;
+        ok = cnor_space_select(&cpu, first) && *alias == CNOR_QEMU_MEMORY_PATTERN_SECOND &&
+             cnor_space_select(&cpu, second) && *alias == CNOR_QEMU_MEMORY_PATTERN_FIRST;
+    }
+    if (!cnor_space_select(&cpu, NULL))
+    {
+        return false;
+    }
+    ok = ok && *a == CNOR_QEMU_MEMORY_PATTERN_SECOND && *b == CNOR_QEMU_MEMORY_PATTERN_FIRST;
+    bool removed_a = cnor_virtual_unmap(first_space, CNOR_QEMU_VIRTUAL_ALIAS);
+    bool removed_b = cnor_virtual_unmap(second_space, CNOR_QEMU_VIRTUAL_ALIAS);
+    bool released_a = cnor_physical_release(physical, frame_a);
+    bool released_b = cnor_physical_release(physical, frame_b);
+    return ok && removed_a && removed_b && released_a && released_b;
+}

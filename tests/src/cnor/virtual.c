@@ -59,10 +59,11 @@ typedef struct cnor_test_virtual cnor_test_virtual_t;
  * @param[in] virtual_base Requested virtual page.
  * @param[in] physical_base Requested physical page.
  * @param[in] writable Requested write permission.
+ * @param[in] user Requested user visibility.
  * @return true on success, false for a full slot or injected failure.
  */
 static bool
-map(void *context, uint64_t virtual_base, uint64_t physical_base, bool writable)
+map(void *context, uint64_t virtual_base, uint64_t physical_base, bool writable, bool user)
 {
     cnor_test_virtual_t *state = context;
     ++state->requests;
@@ -73,6 +74,7 @@ map(void *context, uint64_t virtual_base, uint64_t physical_base, bool writable)
     state->address = virtual_base;
     state->mapping.physical = physical_base;
     state->mapping.writable = writable;
+    state->mapping.user = user;
     state->present = true;
     return true;
 }
@@ -123,10 +125,10 @@ lookup(void *context, uint64_t virtual_base, cnor_virtual_mapping_t *mapping)
 int
 main(int argc, char **argv)
 {
-    cnor_test_virtual_t state = {0, {0, false}, false, false, 0};
+    cnor_test_virtual_t state = {0, {0, false, false}, false, false, 0};
     cnor_virtual_backend_t backend = {map, unmap, lookup, &state};
     cnor_virtual_t space;
-    cnor_virtual_mapping_t mapping = {0, false};
+    cnor_virtual_mapping_t mapping = {0, false, false};
     CHECK(argc == 2);
     CHECK(cnor_virtual_init(&space, 4096, &backend));
     if (!strcmp(argv[1], "invalid"))
@@ -149,8 +151,21 @@ main(int argc, char **argv)
     {
         CHECK(cnor_virtual_map(&space, 0x1000, 0x2000, false));
         CHECK(cnor_virtual_lookup(&space, 0x1000, &mapping));
-        CHECK(mapping.physical == 0x2000 && !mapping.writable);
+        CHECK(mapping.physical == 0x2000 && !mapping.writable && !mapping.user);
         CHECK(!cnor_virtual_lookup(&space, 0x2000, &mapping));
+    }
+    else if (!strcmp(argv[1], "user"))
+    {
+        CHECK(!cnor_virtual_map_user(&space, 0x1001, 0x2000, true));
+        CHECK(!state.requests);
+        CHECK(cnor_virtual_map_user(&space, 0x1000, 0x2000, false));
+        CHECK(cnor_virtual_lookup(&space, 0x1000, &mapping));
+        CHECK(mapping.user && !mapping.writable);
+        CHECK(!cnor_virtual_map(&space, 0x1000, 0x2000, true));
+        CHECK(cnor_virtual_lookup(&space, 0x1000, &mapping) && mapping.user && !mapping.writable);
+        CHECK(cnor_virtual_unmap(&space, 0x1000));
+        CHECK(cnor_virtual_map(&space, 0x1000, 0x2000, true));
+        CHECK(cnor_virtual_lookup(&space, 0x1000, &mapping) && !mapping.user && mapping.writable);
     }
     else if (!strcmp(argv[1], "duplicate"))
     {

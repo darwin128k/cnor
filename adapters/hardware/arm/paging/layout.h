@@ -90,4 +90,10 @@
 #ifndef CNOR_ARM_PAGE_WRITABLE
 #    define CNOR_ARM_PAGE_WRITABLE 0x550u
 #endif
+/**
+ * @brief AP high bit in every subpage: user readable; AP low bit enables user writes.
+ */
+#ifndef CNOR_ARM_PAGE_USER
+#    define CNOR_ARM_PAGE_USER 0xAA0u
+#endif
 #endif

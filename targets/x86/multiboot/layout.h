@@ -160,4 +160,10 @@
 #    define CNOR_QEMU_SLEEP_MESSAGE "CNOR: timed sleep OK\n"
 #endif
 
+/**
+ * @brief Successful independent address-space hardware probe.
+ */
+#ifndef CNOR_X86_TARGET_SPACE_MESSAGE
+#    define CNOR_X86_TARGET_SPACE_MESSAGE "CNOR: independent spaces OK\n"
+#endif
 #endif
