@@ -11,9 +11,10 @@ add_executable(cnor_x86_multiboot
     sleep.c
     "${PROJECT_SOURCE_DIR}/targets/qemu/stack.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/task.c"
-    "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/task/preempt/preempt.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/preempt.c"
+    "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/interrupt/mask.c"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/interrupt/mask.S"
-    "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/task/task.c"
+    "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/task/context.c"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/task/context.S"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/interrupt/table.S"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/exception/entry.S"
@@ -29,7 +30,7 @@ add_executable(cnor_x86_multiboot
     "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/uart/uart.c"
 )
 target_include_directories(cnor_x86_multiboot PRIVATE "${PROJECT_SOURCE_DIR}")
-target_link_libraries(cnor_x86_multiboot PRIVATE cnor_core cnor_multiboot cnor_irq cnor_exception cnor_timer cnor_scheduler cnor_quantum cnor_sleep cnor_stack_task cnor_memory_physical cnor_memory_virtual)
+target_link_libraries(cnor_x86_multiboot PRIVATE cnor_core cnor_multiboot cnor_irq cnor_exception cnor_timer cnor_scheduler cnor_quantum cnor_sleep cnor_stack_task cnor_preempt cnor_memory_physical cnor_memory_virtual)
 target_compile_options(cnor_x86_multiboot PRIVATE ${CNOR_X86_C_FLAGS})
 set_target_properties(cnor_x86_multiboot PROPERTIES LINK_FLAGS
     "-m32 -nostdlib -no-pie -Wl,-T,${CMAKE_CURRENT_SOURCE_DIR}/link.ld -Wl,--build-id=none -Wl,--no-undefined")

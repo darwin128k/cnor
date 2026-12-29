@@ -167,27 +167,6 @@
 #endif
 
 /**
- * @brief Number of real timer notifications per preemptive execution interval.
- */
-#ifndef CNOR_QEMU_PREEMPT_TICKS
-#    define CNOR_QEMU_PREEMPT_TICKS 2u
-#endif
-
-/**
- * @brief Number of peer-dependent rendezvous rounds.
- */
-#ifndef CNOR_QEMU_PREEMPT_ROUNDS
-#    define CNOR_QEMU_PREEMPT_ROUNDS 3u
-#endif
-
-/**
- * @brief Maximum scheduling decisions before the smoke test fails.
- */
-#ifndef CNOR_QEMU_PREEMPT_MAX_STEPS
-#    define CNOR_QEMU_PREEMPT_MAX_STEPS 128u
-#endif
-
-/**
  * @brief Output emitted only after both non-yielding tasks complete.
  */
 #ifndef CNOR_QEMU_PREEMPT_MESSAGE

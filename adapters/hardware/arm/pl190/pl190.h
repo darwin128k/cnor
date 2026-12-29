@@ -5,6 +5,7 @@
 #ifndef CNOR_ARM_PL190_H
 #define CNOR_ARM_PL190_H
 #include "cnor/irq.h"
+#include "cnor/irq/post.h"
 #include <stdint.h>
 
 /**
@@ -54,4 +55,18 @@ cnor_pl190_detach(cnor_pl190_t *controller);
  */
 void
 cnor_pl190_complete(void *context, uint32_t source);
+/**
+ * @brief Attach a post-acknowledgment hook with normal IRQs masked.
+ * @param[in] hook Required post-delivery callback.
+ * @param[in,out] context Borrowed callback state.
+ * @return true when attached, false when inactive or occupied.
+ */
+bool
+cnor_pl190_post_attach(cnor_irq_post_fn_t hook, void *context);
+
+/**
+ * @brief Detach the callback after all suspended invocations have terminated.
+ */
+void
+cnor_pl190_post_detach(void);
 #endif

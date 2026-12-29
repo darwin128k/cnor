@@ -1,10 +1,8 @@
 /**
  * @file
- * @brief Suspend an acknowledged native IRQ frame using the independent stack switch.
+ * @brief Share preemption session policy across native IRQ and stack backends.
  */
-#include "adapters/hardware/x86/task/preempt.h"
-#include "adapters/hardware/x86/task/task.h"
-#include "adapters/hardware/x86/interrupt/mask.h"
+#include "cnor/task/preempt.h"
 #include "cnor/scheduler.h"
 #include "cnor/task/stack.h"
 
@@ -16,14 +14,14 @@
 static bool
 voluntary_yield(void *context)
 {
-    cnor_x86_preempt_task_t *task = context;
-    if (!cnor_x86_interrupt_enabled())
+    cnor_preempt_task_t *task = context;
+    if (!task->session->mask->enabled())
     {
         return false;
     }
-    cnor_x86_interrupt_disable();
-    bool ok = task->native.execution.control.yield(task->native.execution.control.context);
-    cnor_x86_interrupt_enable();
+    task->session->mask->disable();
+    bool ok = task->execution.control.yield(task->execution.control.context);
+    task->session->mask->enable();
     return ok;
 }
 
@@ -36,17 +34,17 @@ voluntary_yield(void *context)
 static bool
 wait_event(void *context, cnor_event_t *event)
 {
-    cnor_x86_preempt_task_t *task = context;
-    if (!task->scheduler || !cnor_x86_interrupt_enabled())
+    cnor_preempt_task_t *task = context;
+    if (!task->scheduler || !task->session->mask->enabled())
     {
         return false;
     }
-    cnor_x86_interrupt_disable();
+    task->session->mask->disable();
     cnor_scheduler_wait_result_t result = cnor_scheduler_wait(task->scheduler, event);
-    bool ok = result == CNOR_WAIT_READY ||
-              (result == CNOR_WAIT_BLOCKED &&
-               cnor_stack_task_suspend(&task->native.execution, CNOR_TASK_BLOCKED));
-    cnor_x86_interrupt_enable();
+    bool ok =
+        result == CNOR_WAIT_READY || (result == CNOR_WAIT_BLOCKED &&
+                                      cnor_stack_task_suspend(&task->execution, CNOR_TASK_BLOCKED));
+    task->session->mask->enable();
     return ok;
 }
 
@@ -59,14 +57,14 @@ wait_event(void *context, cnor_event_t *event)
 static bool
 signal_event(void *context, cnor_event_t *event)
 {
-    cnor_x86_preempt_task_t *task = context;
-    if (!task->scheduler || !cnor_x86_interrupt_enabled())
+    cnor_preempt_task_t *task = context;
+    if (!task->scheduler || !task->session->mask->enabled())
     {
         return false;
     }
-    cnor_x86_interrupt_disable();
+    task->session->mask->disable();
     bool ok = cnor_scheduler_signal(task->scheduler, event);
-    cnor_x86_interrupt_enable();
+    task->session->mask->enable();
     return ok;
 }
 
@@ -80,33 +78,38 @@ static bool
 run_entry(void *context, const cnor_task_control_t *control)
 {
     (void)control;
-    cnor_x86_preempt_task_t *task = context;
+    cnor_preempt_task_t *task = context;
     cnor_task_control_t safe_control = {voluntary_yield, task, task->scheduler ? wait_event : NULL,
                                         task->scheduler ? signal_event : NULL};
-    cnor_x86_interrupt_enable();
+    task->session->mask->enable();
     bool ok = task->entry(task->argument, &safe_control);
-    cnor_x86_interrupt_disable();
+    task->session->mask->disable();
     return ok;
 }
 
 bool
-cnor_x86_preempt_init(cnor_x86_preempt_session_t *session, uint32_t ticks)
+cnor_preempt_init(cnor_preempt_session_t *session, const cnor_irq_mask_backend_t *mask,
+                  uint32_t ticks)
 {
-    if (!session || !cnor_quantum_init(&session->quantum, ticks))
+    if (!session || !mask || !mask->enable || !mask->disable || !mask->enabled ||
+        !cnor_quantum_init(&session->quantum, ticks))
     {
         return false;
     }
+    session->mask = mask;
     session->current = NULL;
     session->failed = false;
     return true;
 }
 
 bool
-cnor_x86_preempt_task_init(cnor_x86_preempt_task_t *task, cnor_x86_preempt_session_t *session,
-                           void *stack, size_t size, cnor_task_entry_fn_t entry, void *argument)
+cnor_preempt_task_init(cnor_preempt_task_t *task, cnor_preempt_session_t *session,
+                       const cnor_stack_backend_t *backend, void *task_context, void *host_context,
+                       void *stack, size_t size, cnor_task_entry_fn_t entry, void *argument)
 {
     if (!task || !session || !entry || session->current ||
-        !cnor_x86_task_init(&task->native, stack, size, run_entry, task))
+        !cnor_stack_task_init(&task->execution, backend, task_context, host_context, stack, size,
+                              run_entry, task))
     {
         return false;
     }
@@ -115,14 +118,15 @@ cnor_x86_preempt_task_init(cnor_x86_preempt_task_t *task, cnor_x86_preempt_sessi
     task->argument = argument;
     task->preemptions = 0;
     task->scheduler = NULL;
+    task->started = false;
     return true;
 }
 
 bool
-cnor_x86_preempt_bind_wait(cnor_x86_preempt_task_t *task, cnor_scheduler_t *scheduler)
+cnor_preempt_bind_wait(cnor_preempt_task_t *task, cnor_scheduler_t *scheduler)
 {
-    if (!task || !scheduler || task->scheduler || task->native.execution.active ||
-        task->native.execution.result != CNOR_TASK_YIELDED || task->native.host.stack)
+    if (!task || !scheduler || task->scheduler || task->execution.active ||
+        task->execution.result != CNOR_TASK_YIELDED || task->started)
     {
         return false;
     }
@@ -131,35 +135,45 @@ cnor_x86_preempt_bind_wait(cnor_x86_preempt_task_t *task, cnor_scheduler_t *sche
 }
 
 cnor_task_result_t
-cnor_x86_preempt_resume(void *context)
+cnor_preempt_resume(void *context)
 {
-    cnor_x86_preempt_task_t *task = context;
-    if (!task || task->session->current || task->session->failed || cnor_x86_interrupt_enabled())
+    cnor_preempt_task_t *task = context;
+    if (!task || task->session->current || task->session->failed || task->session->mask->enabled())
     {
         return CNOR_TASK_ERROR;
     }
-    cnor_x86_preempt_session_t *session = task->session;
+    cnor_preempt_session_t *session = task->session;
+    task->started = true;
     session->current = task;
     cnor_quantum_reset(&session->quantum);
-    cnor_task_result_t result = cnor_stack_task_resume(&task->native.execution);
+    cnor_task_result_t result = cnor_stack_task_resume(&task->execution);
     session->current = NULL;
     return session->failed ? CNOR_TASK_ERROR : result;
 }
 
 void
-cnor_x86_preempt_tick(void *context)
+cnor_preempt_tick(void *context)
 {
-    cnor_x86_preempt_session_t *session = context;
-    if (!session || !session->current || session->failed || !cnor_quantum_tick(&session->quantum))
+    cnor_preempt_session_t *session = context;
+    if (!session || !session->current || session->failed)
     {
         return;
     }
-    cnor_x86_preempt_task_t *task = session->current;
+    if (session->mask->enabled())
+    {
+        session->failed = true;
+        return;
+    }
+    if (!cnor_quantum_tick(&session->quantum))
+    {
+        return;
+    }
+    cnor_preempt_task_t *task = session->current;
     if (task->preemptions < SIZE_MAX)
     {
         ++task->preemptions;
     }
-    if (!task->native.execution.control.yield(task->native.execution.control.context))
+    if (!task->execution.control.yield(task->execution.control.context))
     {
         session->failed = true;
     }

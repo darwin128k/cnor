@@ -5,7 +5,7 @@
 #ifndef CNOR_X86_IRQ_PIC_H
 #define CNOR_X86_IRQ_PIC_H
 #include "cnor/irq.h"
-#include "adapters/hardware/x86/irq/post.h"
+#include "cnor/irq/post.h"
 
 /**
  * @brief Install the IRQ0 gate in the prepared shared descriptor table.
@@ -58,7 +58,7 @@ cnor_x86_pic_detach(void);
  * @return true when attached, false when the PIC is inactive or hook occupied.
  */
 bool
-cnor_x86_pic_post_attach(cnor_x86_irq_post_fn_t hook, void *context);
+cnor_x86_pic_post_attach(cnor_irq_post_fn_t hook, void *context);
 
 /**
  * @brief Remove the post-acknowledgment hook with delivery masked.

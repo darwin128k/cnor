@@ -12,6 +12,16 @@
  */
 static cnor_pl190_t *current;
 
+/**
+ * @brief Optional callback after controller completion.
+ */
+static cnor_irq_post_fn_t post_hook;
+
+/**
+ * @brief Borrowed post-delivery callback state.
+ */
+static void *post_context;
+
 bool
 cnor_pl190_attach(cnor_pl190_t *controller)
 {
@@ -32,6 +42,7 @@ cnor_pl190_detach(cnor_pl190_t *controller)
 {
     cnor_mmio_write32(controller->base + CNOR_PL190_CLEAR, UINT32_MAX);
     current = NULL;
+    cnor_pl190_post_detach();
 }
 
 void
@@ -44,6 +55,25 @@ cnor_pl190_complete(void *context, uint32_t source)
     }
 }
 
+bool
+cnor_pl190_post_attach(cnor_irq_post_fn_t hook, void *context)
+{
+    if (!current || !hook || post_hook)
+    {
+        return false;
+    }
+    post_hook = hook;
+    post_context = context;
+    return true;
+}
+
+void
+cnor_pl190_post_detach(void)
+{
+    post_hook = NULL;
+    post_context = NULL;
+}
+
 void
 cnor_arm_irq_dispatch(void)
 {
@@ -51,6 +81,9 @@ cnor_arm_irq_dispatch(void)
         (cnor_mmio_read32(current->base + CNOR_PL190_IRQ_STATUS) & (1u << current->source)))
     {
         (void)cnor_mmio_read32(current->base + CNOR_PL190_VECTOR);
-        (void)cnor_irq_dispatch(current->dispatcher, current->source);
+        if (cnor_irq_dispatch(current->dispatcher, current->source) && post_hook)
+        {
+            post_hook(post_context);
+        }
     }
 }

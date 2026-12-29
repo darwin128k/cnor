@@ -15,7 +15,7 @@ static cnor_irq_dispatcher_t *current_dispatcher;
 /**
  * @brief Optional hook invoked only after IRQ completion.
  */
-static cnor_x86_irq_post_fn_t post_hook;
+static cnor_irq_post_fn_t post_hook;
 
 /**
  * @brief Borrowed post-delivery hook state.
@@ -66,7 +66,7 @@ cnor_x86_pic_detach(void)
 }
 
 bool
-cnor_x86_pic_post_attach(cnor_x86_irq_post_fn_t hook, void *context)
+cnor_x86_pic_post_attach(cnor_irq_post_fn_t hook, void *context)
 {
     if (!current_dispatcher || !hook || post_hook)
     {

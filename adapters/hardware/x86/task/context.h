@@ -5,6 +5,7 @@
 #ifndef CNOR_X86_TASK_CONTEXT_H
 #define CNOR_X86_TASK_CONTEXT_H
 #include <stdint.h>
+#include "cnor/task/stack/backend.h"
 
 /**
  * @brief Saved stack pointer for one i386 C calling context.
@@ -33,4 +34,19 @@ typedef struct cnor_x86_context cnor_x86_context_t;
  */
 void
 cnor_x86_context_switch(void *from, const void *to);
+/**
+ * @brief Native x86 stack backend descriptor.
+ */
+extern const cnor_stack_backend_t cnor_x86_stack_backend;
+
+/**
+ * @brief Seed an initial native register frame below an aligned stack top.
+ * @param[out] context Writable native context.
+ * @param[in] stack_top Aligned exclusive end of the stack.
+ * @param[in] bootstrap Required initial continuation.
+ * @param[in,out] argument Borrowed continuation context.
+ */
+void
+cnor_x86_task_seed(void *context, uintptr_t stack_top, cnor_stack_bootstrap_fn_t bootstrap,
+                   void *argument);
 #endif

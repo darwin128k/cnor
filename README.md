@@ -92,7 +92,7 @@ The optional deadline queue orders one-shot logical tick notifications, and the 
 
 ## Second architecture: ARM926
 
-The Versatile/PB direct ELF target reuses the unchanged portable kernel, boot map, lifecycle, physical allocator, IRQ, timer and deadline components with ARMv5TEJ startup and PL011/SP804/PL190 adapters. It writes and reads guest RAM and receives three actual IRQs before reporting `CNOR ARM: smoke OK`. See [Decision 0016](docs/decisions/0016-arm-versatile.md). The remaining portable targets cross-compile; ARM native MMU and preemption adapters are subsequent work. This board is a staging target, not a W810i emulator.
+The Versatile/PB direct ELF target reuses the unchanged portable kernel, boot map, lifecycle, physical allocator, IRQ, timer and deadline components with ARMv5TEJ startup and PL011/SP804/PL190 adapters. It writes and reads guest RAM and receives three actual IRQs before reporting `CNOR ARM: smoke OK`. See [Decision 0016](docs/decisions/0016-arm-versatile.md). The remaining portable targets cross-compile; ARM native MMU and wider exception coverage are subsequent work. This board is a staging target, not a W810i emulator.
 
 ## Optional smoke and formatting targets
 
@@ -100,4 +100,8 @@ The QEMU smoke tests use CMake only; no Python interpreter is needed by the proj
 
 ## Shared stackful execution on x86 and ARM
 
-The optional `cnor_stack_task` lifecycle reuses the same portable implementation with architecture-specific native prepare/switch operations. Both CPUs run the same physical-stack round-robin probe; ARM reports `CNOR ARM: tasks OK`, and x86 keeps its existing preemption, wait and timed-sleep checks. See [Decision 0018](docs/decisions/0018-shared-stack-context.md). ARM runtime preemption is not yet implemented.
+The optional `cnor_stack_task` lifecycle reuses the same portable implementation with architecture-specific native prepare/switch operations. Both CPUs run the same physical-stack round-robin probe; ARM reports `CNOR ARM: tasks OK`, and x86 keeps its existing preemption, wait and timed-sleep checks. See [Decision 0018](docs/decisions/0018-shared-stack-context.md). ARM preemption now uses the shared policy described below.
+
+## Shared hardware preemption
+
+Both ARM926 and x86 run the same non-yielding rendezvous probe through `cnor_preempt`, the same quantum and scheduler and separate IRQ-mask and stack backends. ARM moves its saved IRQ continuation to the interrupted supervisor stack before invoking the post-EOI hook, yielding real `CNOR ARM: preemption OK`. See [Decision 0019](docs/decisions/0019-shared-preemption.md). ARM event waits and timed sleep still need runtime integration.

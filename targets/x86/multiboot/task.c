@@ -4,7 +4,7 @@
  */
 #include "targets/x86/multiboot/task.h"
 #include "targets/qemu/task.h"
-#include "adapters/hardware/x86/task/task.h"
+#include "adapters/hardware/x86/task/context.h"
 
 bool
 cnor_qemu_task_test(cnor_physical_t *physical)

@@ -3,6 +3,7 @@
 .arm
 .set cpsr_mode_mask, 0x1f
 .set cpsr_irq, 0x12
+.set cpsr_svc, 0x13
 .set cpsr_i, 0x80
 .set cpsr_f, 0x40
 .set sctlr_high_vectors, 0x2000
@@ -10,6 +11,11 @@
 .set vector_literal_offset, 24
 .set word_bytes, 4
 .set irq_return_adjust, 4
+.set irq_scratch_bytes, 60
+.set task_irq_frame_bytes, 64
+.set task_irq_saved_lr, 60
+.set irq_frame_words, 15
+.set aapcs_align_mask, 7
 
 .section .text,"ax",%progbits
 .global cnor_arm_vectors_install
@@ -56,8 +62,46 @@ vectors_end:
 irq_entry:
     sub lr, lr, #irq_return_adjust
     stmdb sp!, {r0-r12, lr}
+    mrs r0, spsr
+    and r1, r0, #cpsr_mode_mask
+    cmp r1, #cpsr_svc
+    bne stop
+    stmdb sp!, {r0}
+
+    /* Release the banked IRQ stack before any suspendable C call. */
+    mov r0, sp
+    add sp, sp, #irq_scratch_bytes
+    mrs r1, cpsr
+    bic r1, r1, #cpsr_mode_mask
+    orr r1, r1, #(cpsr_svc | cpsr_i | cpsr_f)
+    msr cpsr_c, r1
+
+    /* Copy SPSR, interrupted general registers and PC onto the SVC task stack. */
+    sub sp, sp, #task_irq_frame_bytes
+    str lr, [sp, #task_irq_saved_lr]
+    mov r1, sp
+    mov r2, #irq_frame_words
+3:
+    ldr r3, [r0], #word_bytes
+    str r3, [r1], #word_bytes
+    subs r2, r2, #1
+    bne 3b
+    mov r4, sp
+    bic sp, sp, #aapcs_align_mask
     bl cnor_arm_irq_dispatch
-    ldmia sp!, {r0-r12, pc}^
+
+    /* Resume the same frame, restore SVC LR/SP, then exception-return in IRQ mode. */
+    mov sp, r4
+    ldr r2, [sp]
+    add r1, sp, #word_bytes
+    ldr lr, [sp, #task_irq_saved_lr]
+    add sp, sp, #task_irq_frame_bytes
+    mrs r0, cpsr
+    bic r0, r0, #cpsr_mode_mask
+    orr r0, r0, #(cpsr_irq | cpsr_i | cpsr_f)
+    msr cpsr_c, r0
+    msr spsr_cxsf, r2
+    ldmia r1, {r0-r12, pc}^
 .size irq_entry, .-irq_entry
 
 .global cnor_arm_irq_enable
@@ -77,6 +121,15 @@ cnor_arm_irq_disable:
     msr cpsr_c, r0
     bx lr
 .size cnor_arm_irq_disable, .-cnor_arm_irq_disable
+.global cnor_arm_irq_enabled
+.type cnor_arm_irq_enabled,%function
+cnor_arm_irq_enabled:
+    mrs r0, cpsr
+    tst r0, #cpsr_i
+    moveq r0, #1
+    movne r0, #0
+    bx lr
+.size cnor_arm_irq_enabled, .-cnor_arm_irq_enabled
 stop:
     b stop
 .ltorg

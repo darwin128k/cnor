@@ -2,9 +2,8 @@
  * @file
  * @brief Native x86 stack preparation for the shared execution lifecycle.
  */
-#include "adapters/hardware/x86/task/task.h"
+#include "adapters/hardware/x86/task/context.h"
 #include "adapters/hardware/x86/task/layout.h"
-#include "cnor/task/stack.h"
 
 /**
  * @brief Validate and seed a native initial stack.
@@ -35,16 +34,3 @@ prepare(void *context, void *stack, size_t size, cnor_stack_bootstrap_fn_t boots
 }
 
 const cnor_stack_backend_t cnor_x86_stack_backend = {prepare, cnor_x86_context_switch};
-
-bool
-cnor_x86_task_init(cnor_x86_task_t *task, void *stack, size_t size, cnor_task_entry_fn_t entry,
-                   void *argument)
-{
-    if (!task)
-    {
-        return false;
-    }
-    task->host.stack = 0;
-    return cnor_stack_task_init(&task->execution, &cnor_x86_stack_backend, &task->task, &task->host,
-                                stack, size, entry, argument);
-}

@@ -160,4 +160,11 @@
 #    define CNOR_VERSATILE_TASK_MESSAGE "CNOR ARM: tasks OK\n"
 #endif
 
+/**
+ * @brief Successful ARM timer-driven task preemption marker.
+ */
+#ifndef CNOR_VERSATILE_PREEMPT_MESSAGE
+#    define CNOR_VERSATILE_PREEMPT_MESSAGE "CNOR ARM: preemption OK\n"
+#endif
+
 #endif

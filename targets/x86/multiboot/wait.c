@@ -6,7 +6,10 @@
 #include "targets/qemu/stack.h"
 #include "targets/x86/multiboot/layout.h"
 #include "adapters/hardware/x86/irq/pic.h"
-#include "adapters/hardware/x86/task/preempt.h"
+#include "cnor/task/preempt.h"
+#include "adapters/hardware/x86/task/context.h"
+#include "adapters/hardware/x86/interrupt/mask.h"
+#include "targets/qemu/preempt.h"
 #include "cnor/scheduler.h"
 #include "cnor/event.h"
 
@@ -123,9 +126,11 @@ cnor_qemu_wait_test(cnor_physical_t *physical)
 {
     cnor_task_entry_fn_t entries[] = {first_entry, second_entry};
     cnor_qemu_stack_t stacks[sizeof(entries) / sizeof(entries[0])];
-    cnor_x86_preempt_task_t tasks[sizeof(entries) / sizeof(entries[0])];
+    cnor_preempt_task_t tasks[sizeof(entries) / sizeof(entries[0])];
+    cnor_x86_context_t native_tasks[sizeof(entries) / sizeof(entries[0])];
+    cnor_x86_context_t native_hosts[sizeof(entries) / sizeof(entries[0])];
     cnor_task_slot_t slots[sizeof(entries) / sizeof(entries[0])];
-    cnor_x86_preempt_session_t session;
+    cnor_preempt_session_t session;
     cnor_scheduler_t scheduler;
     cnor_qemu_wait_t state;
     state.scheduler = &scheduler;
@@ -137,7 +142,7 @@ cnor_qemu_wait_test(cnor_physical_t *physical)
     bool ok = cnor_event_init(&state.early) && cnor_event_init(&state.peer) &&
               cnor_event_init(&state.timer) &&
               cnor_scheduler_init(&scheduler, slots, sizeof(slots) / sizeof(slots[0])) &&
-              cnor_x86_preempt_init(&session, CNOR_QEMU_PREEMPT_TICKS) &&
+              cnor_preempt_init(&session, &cnor_x86_irq_mask_backend, CNOR_QEMU_PREEMPT_TICKS) &&
               cnor_scheduler_signal(&scheduler, &state.early);
 
     size_t allocated = 0;
@@ -150,10 +155,11 @@ cnor_qemu_wait_test(cnor_physical_t *physical)
             break;
         }
         ++allocated;
-        ok = cnor_x86_preempt_task_init(&tasks[i], &session, stacks[i].data, stacks[i].size,
-                                        entries[i], &state) &&
-             cnor_x86_preempt_bind_wait(&tasks[i], &scheduler) &&
-             cnor_scheduler_add(&scheduler, cnor_x86_preempt_resume, &tasks[i]);
+        ok = cnor_preempt_task_init(&tasks[i], &session, &cnor_x86_stack_backend, &native_tasks[i],
+                                    &native_hosts[i], stacks[i].data, stacks[i].size, entries[i],
+                                    &state) &&
+             cnor_preempt_bind_wait(&tasks[i], &scheduler) &&
+             cnor_scheduler_add(&scheduler, cnor_preempt_resume, &tasks[i]);
     }
 
     bool attached = ok && cnor_x86_pic_post_attach(timer_wake, &state);

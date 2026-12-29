@@ -7,6 +7,7 @@
 #include "targets/arm/versatile/clock.h"
 #include "targets/arm/versatile/memory.h"
 #include "targets/arm/versatile/task.h"
+#include "targets/arm/versatile/preempt.h"
 #include "targets/arm/versatile/exit.h"
 #include "adapters/hardware/arm/pl011/pl011.h"
 #include "adapters/boot/versatile/handoff.h"
@@ -66,7 +67,10 @@ cnor_arm_versatile_entry(void)
                            sizeof(CNOR_VERSATILE_TIMER_MESSAGE) - 1) &&
               cnor_versatile_task_test(&physical) &&
               writer.write(writer.context, CNOR_VERSATILE_TASK_MESSAGE,
-                           sizeof(CNOR_VERSATILE_TASK_MESSAGE) - 1);
+                           sizeof(CNOR_VERSATILE_TASK_MESSAGE) - 1) &&
+              cnor_versatile_preempt_test(&physical) &&
+              writer.write(writer.context, CNOR_VERSATILE_PREEMPT_MESSAGE,
+                           sizeof(CNOR_VERSATILE_PREEMPT_MESSAGE) - 1);
     cnor_modules_stop(&session);
     if (ok)
     {
