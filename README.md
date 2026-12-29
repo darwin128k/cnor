@@ -224,3 +224,13 @@ The Versatile/PB probe publishes its hardware-backed logical clock and
 acquires a typed `cnor.time.source` interface, verifies a real IRQ advances
 its counter, then releases and withdraws it safely.
 See [Decision 0032](docs/decisions/0032-service-tree.md).
+
+## Optional Device Tree adapter
+
+The freestanding FDT reader validates a bounded version-17 blob and exposes
+direct node/property queries. With `CNOR_VERSATILE_USE_DTB=ON`, the ARM
+Versatile/PB target compiles the board's DTS using dtc, embeds the resulting
+DTB and normalizes its timer resources to the existing device contract.
+The identical SP804 driver and native time service run with either source.
+Default builds require no dtc and the kernel does not require Device Tree.
+See [Decision 0033](docs/decisions/0033-device-tree.md).

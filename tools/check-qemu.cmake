@@ -54,6 +54,10 @@ elseif(CNOR_SMOKE_TARGET STREQUAL "arm")
         "CNOR ARM: wait/wake OK"
         "CNOR ARM: timed sleep OK"
         "CNOR ARM: smoke OK")
+    if(CNOR_SMOKE_DTB)
+        list(FIND markers "CNOR ARM: native time service OK" service_index)
+        list(INSERT markers ${service_index} "CNOR ARM: DTB timer binding OK")
+    endif()
 else()
     message(FATAL_ERROR "CNOR_SMOKE_TARGET must be x86 or arm")
 endif()

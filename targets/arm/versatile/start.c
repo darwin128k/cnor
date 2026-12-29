@@ -84,6 +84,10 @@ cnor_arm_versatile_entry(void)
                            sizeof(CNOR_VERSATILE_TIMER_MESSAGE) - 1) &&
               writer.write(writer.context, CNOR_VERSATILE_BINDING_MESSAGE,
                            sizeof(CNOR_VERSATILE_BINDING_MESSAGE) - 1) &&
+#if defined(CNOR_VERSATILE_USE_DTB)
+              writer.write(writer.context, CNOR_VERSATILE_DTB_MESSAGE,
+                           sizeof(CNOR_VERSATILE_DTB_MESSAGE) - 1) &&
+#endif
               cnor_versatile_service_probe(&clock) &&
               writer.write(writer.context, CNOR_VERSATILE_SERVICE_MESSAGE,
                            sizeof(CNOR_VERSATILE_SERVICE_MESSAGE) - 1) &&

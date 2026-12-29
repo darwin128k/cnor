@@ -1,0 +1,8 @@
+.section .rodata,"a"
+.balign 8
+.global cnor_versatile_dtb
+.global cnor_versatile_dtb_end
+cnor_versatile_dtb:
+.incbin "@CNOR_VERSATILE_DTB@"
+cnor_versatile_dtb_end:
+.section .note.GNU-stack,"",%progbits

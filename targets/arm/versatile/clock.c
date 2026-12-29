@@ -130,7 +130,11 @@ cnor_versatile_clock_start(void *context, const cnor_boot_info_t *boot)
     cnor_versatile_clock_t *clock = context;
     const cnor_driver_t *drivers[] = {&clock_driver};
     clock->binding = (cnor_device_binding_t){0};
-    return cnor_device_bind(&clock->binding, &cnor_versatile_timer_device, drivers,
+    if (!cnor_versatile_timer_description(&clock->description))
+    {
+        return CNOR_START_FAILED;
+    }
+    return cnor_device_bind(&clock->binding, &clock->description.device, drivers,
                             sizeof(drivers) / sizeof(drivers[0]), clock) == CNOR_BINDING_OK
                ? CNOR_OK
                : CNOR_START_FAILED;

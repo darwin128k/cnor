@@ -36,8 +36,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-arm gcc-arm-none-eabi binutils-arm-none-eabi
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-arm gcc-arm-none-eabi binutils-arm-none-eabi device-tree-compiler
       - run: cmake -S . -B build-arm -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build-arm
       - run: cmake --build build-arm --target cnor_memory_virtual cnor_exception cnor_scheduler cnor_quantum cnor_sleep cnor_stack_task cnor_preempt
       - run: cmake --build build-arm --target cnor_arm_smoke
+      - run: cmake -S . -B build-arm-dtb -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON
+      - run: cmake --build build-arm-dtb --target cnor_arm_smoke

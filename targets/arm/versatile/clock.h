@@ -6,6 +6,7 @@
 #define CNOR_VERSATILE_CLOCK_H
 #include "cnor/timer.h"
 #include "cnor/device/binding.h"
+#include "targets/arm/versatile/clock/descriptor.h"
 #include "cnor/time/deadline.h"
 #include "cnor/module/status.h"
 #include "cnor/boot/info.h"
@@ -22,6 +23,10 @@ struct cnor_versatile_clock
      * @brief Driver binding owned by this clock module.
      */
     cnor_device_binding_t binding;
+    /**
+     * @brief Normalized board timer description held until driver detach.
+     */
+    cnor_versatile_timer_description_t description;
     /**
      * @brief Portable IRQ dispatcher.
      */

@@ -1,0 +1,24 @@
+/dts-v1/;
+
+/ {
+    compatible = "arm,versatile-pb";
+    #address-cells = <1>;
+    #size-cells = <1>;
+
+    vic: interrupt-controller@10140000 {
+        compatible = "arm,pl190";
+        reg = <0x10140000 0x1000>;
+        interrupt-controller;
+        #interrupt-cells = <1>;
+        #address-cells = <0>;
+    };
+
+    timer@101e2000 {
+        compatible = "arm,sp804";
+        reg = <0x101e2000 0x20>;
+        interrupt-parent = <&vic>;
+        interrupts = <4>;
+        clock-frequency = <1000000>;
+        status = "okay";
+    };
+};

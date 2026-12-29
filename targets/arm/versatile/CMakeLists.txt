@@ -18,7 +18,6 @@ add_executable(cnor_arm_versatile
     "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/exception/exception.c"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/exception/entry.S"
     clock.c
-    clock/descriptor.c
     service.c
     runtime.c
     "${PROJECT_SOURCE_DIR}/targets/qemu/wait.c"
@@ -37,6 +36,29 @@ add_executable(cnor_arm_versatile
     "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/sp804/sp804.c"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/mmio.c"
 )
+# Choose the static board description or an independently compiled Device Tree.
+option(CNOR_VERSATILE_USE_DTB "Use compiled DTB to describe the Versatile timer" OFF)
+if(CNOR_VERSATILE_USE_DTB)
+    find_program(CNOR_DTC_EXECUTABLE NAMES dtc)
+    if(NOT CNOR_DTC_EXECUTABLE)
+        message(FATAL_ERROR "Install device-tree-compiler or set CNOR_DTC_EXECUTABLE")
+    endif()
+    set(CNOR_VERSATILE_DTB "${CMAKE_CURRENT_BINARY_DIR}/board.dtb")
+    set(embedded "${CMAKE_CURRENT_BINARY_DIR}/board-dtb.S")
+    add_custom_command(OUTPUT "${CNOR_VERSATILE_DTB}"
+        COMMAND "${CNOR_DTC_EXECUTABLE}" -I dts -O dtb
+            -o "${CNOR_VERSATILE_DTB}" "${CMAKE_CURRENT_SOURCE_DIR}/clock/board.dts"
+        DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/clock/board.dts" VERBATIM)
+    configure_file(clock/embed.S.in "${embedded}" @ONLY)
+    set_source_files_properties("${embedded}" PROPERTIES OBJECT_DEPENDS "${CNOR_VERSATILE_DTB}")
+    add_custom_target(cnor_versatile_dtb_image DEPENDS "${CNOR_VERSATILE_DTB}")
+    add_dependencies(cnor_arm_versatile cnor_versatile_dtb_image)
+    target_sources(cnor_arm_versatile PRIVATE clock/dtb.c clock/normalize.c "${embedded}")
+    target_link_libraries(cnor_arm_versatile PRIVATE cnor_fdt)
+    target_compile_definitions(cnor_arm_versatile PRIVATE CNOR_VERSATILE_USE_DTB=1)
+else()
+    target_sources(cnor_arm_versatile PRIVATE clock/descriptor.c)
+endif()
 target_include_directories(cnor_arm_versatile PRIVATE "${PROJECT_SOURCE_DIR}")
 target_link_libraries(cnor_arm_versatile PRIVATE cnor_core cnor_versatile_handoff
     cnor_device_binding cnor_service cnor_irq cnor_exception cnor_timer cnor_memory_physical cnor_memory_virtual cnor_memory_space cnor_process_preempt cnor_ipc_channel cnor_deadline cnor_scheduler cnor_stack_task cnor_preempt cnor_sleep gcc)
@@ -49,6 +71,7 @@ set(CNOR_QEMU_ARM_EXECUTABLE "" CACHE FILEPATH "Optional ARM QEMU executable for
 add_custom_target(cnor_arm_smoke
     COMMAND "${CMAKE_COMMAND}"
         "-DCNOR_SMOKE_TARGET=arm"
+        "-DCNOR_SMOKE_DTB=${CNOR_VERSATILE_USE_DTB}"
         "-DCNOR_ELF=$<TARGET_FILE:cnor_arm_versatile>"
         "-DCNOR_QEMU=${CNOR_QEMU_ARM_EXECUTABLE}"
         -P "${PROJECT_SOURCE_DIR}/tools/check-qemu.cmake"

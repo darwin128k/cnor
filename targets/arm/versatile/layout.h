@@ -154,6 +154,13 @@
 #endif
 
 /**
+ * @brief Successful driver activation using compiled DTB resources.
+ */
+#ifndef CNOR_VERSATILE_DTB_MESSAGE
+#    define CNOR_VERSATILE_DTB_MESSAGE "CNOR ARM: DTB timer binding OK\n"
+#endif
+
+/**
  * @brief Successful acquisition and reading of the published time service.
  */
 #ifndef CNOR_VERSATILE_SERVICE_MESSAGE
