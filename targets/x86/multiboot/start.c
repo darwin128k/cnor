@@ -8,6 +8,7 @@
 #include "targets/x86/multiboot/layout.h"
 #include "targets/x86/multiboot/clock.h"
 #include "targets/x86/multiboot/memory.h"
+#include "targets/x86/multiboot/virtual.h"
 #include "adapters/boot/multiboot/handoff.h"
 #include "adapters/hardware/x86/port.h"
 #include "adapters/hardware/x86/uart.h"
@@ -66,9 +67,16 @@ cnor_qemu_entry(uint32_t magic, uint32_t information)
             status = CNOR_START_FAILED;
         }
     }
-    if (status == CNOR_OK && (!cnor_qemu_memory_test(&boot, &storage) ||
+    cnor_physical_t physical;
+    if (status == CNOR_OK && (!cnor_qemu_memory_test(&boot, &storage, &physical) ||
                               !writer.write(writer.context, CNOR_QEMU_MEMORY_MESSAGE,
                                             sizeof(CNOR_QEMU_MEMORY_MESSAGE) - 1)))
+    {
+        status = CNOR_START_FAILED;
+    }
+    if (status == CNOR_OK && (!cnor_qemu_virtual_test(&physical) ||
+                              !writer.write(writer.context, CNOR_QEMU_VIRTUAL_MESSAGE,
+                                            sizeof(CNOR_QEMU_VIRTUAL_MESSAGE) - 1)))
     {
         status = CNOR_START_FAILED;
     }

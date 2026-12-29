@@ -32,7 +32,7 @@ Firmware / bootloader
 
 ## Development history
 
-Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, virtual memory, complete interrupt/exception handling and graphics are subsequent experiments; they are not implemented yet.
+Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, complete interrupt/exception handling, task scheduling and graphics are subsequent experiments; they are not implemented yet.
 
 ## Current milestone
 
@@ -64,4 +64,8 @@ Independent IRQ and timer contracts are tested by a minimal i386 PIC/PIT adapter
 
 ## Physical memory
 
-The independent map and optional bounded physical page allocator validate firmware ranges, exclude live kernel and loader storage, and allocate and release physical pages. The i386 QEMU smoke target writes and reads two real guest physical pages and verifies reuse before reporting `CNOR: physical memory OK`. See [Decision 0009](docs/decisions/0009-physical-memory.md). Virtual memory is not implemented yet.
+The independent map and optional bounded physical page allocator validate firmware ranges, exclude live kernel and loader storage, and allocate and release physical pages. The i386 QEMU smoke target writes and reads two real guest physical pages and verifies reuse before reporting `CNOR: physical memory OK`. See [Decision 0009](docs/decisions/0009-physical-memory.md).
+
+## Virtual memory
+
+The optional virtual memory contract maps, unmaps and looks up pages independently of physical allocation. A legacy x86 paging backend enables hardware translation, writes through an alias, and rebinds it to a second frame while invalidating stale TLB entries. The QEMU target reports `CNOR: virtual memory OK`. See [Decision 0010](docs/decisions/0010-virtual-memory.md). Fault recovery, task address spaces and user isolation are not implemented yet.

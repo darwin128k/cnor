@@ -49,7 +49,8 @@ probe_address(const cnor_physical_config_t *config, uint64_t address)
 }
 
 bool
-cnor_qemu_memory_test(const cnor_boot_info_t *boot, const cnor_multiboot_storage_t *storage)
+cnor_qemu_memory_test(const cnor_boot_info_t *boot, const cnor_multiboot_storage_t *storage,
+                      cnor_physical_t *state)
 {
     uintptr_t image_start = (uintptr_t)cnor_image_start;
     uintptr_t image_end = (uintptr_t)cnor_image_end;
@@ -67,11 +68,10 @@ cnor_qemu_memory_test(const cnor_boot_info_t *boot, const cnor_multiboot_storage
         boot->memory_count,
         reserved,
         sizeof(reserved) / sizeof(reserved[0])};
-    cnor_physical_t state;
     uint64_t first;
     uint64_t second;
-    if (!cnor_physical_init(&state, pages, CNOR_QEMU_PAGE_COUNT, &config) ||
-        !cnor_physical_allocate(&state, &first) || !cnor_physical_allocate(&state, &second) ||
+    if (!cnor_physical_init(state, pages, CNOR_QEMU_PAGE_COUNT, &config) ||
+        !cnor_physical_allocate(state, &first) || !cnor_physical_allocate(state, &second) ||
         first == second || first > UINTPTR_MAX || second > UINTPTR_MAX ||
         !probe_address(&config, first) || !probe_address(&config, second))
     {
@@ -83,12 +83,12 @@ cnor_qemu_memory_test(const cnor_boot_info_t *boot, const cnor_multiboot_storage
     *first_word = CNOR_QEMU_MEMORY_PATTERN_FIRST;
     *second_word = CNOR_QEMU_MEMORY_PATTERN_SECOND;
     if (*first_word != CNOR_QEMU_MEMORY_PATTERN_FIRST ||
-        *second_word != CNOR_QEMU_MEMORY_PATTERN_SECOND || !cnor_physical_release(&state, first) ||
-        cnor_physical_release(&state, first))
+        *second_word != CNOR_QEMU_MEMORY_PATTERN_SECOND || !cnor_physical_release(state, first) ||
+        cnor_physical_release(state, first))
     {
         return false;
     }
     uint64_t reused;
-    return cnor_physical_allocate(&state, &reused) && reused == first &&
-           cnor_physical_release(&state, reused) && cnor_physical_release(&state, second);
+    return cnor_physical_allocate(state, &reused) && reused == first &&
+           cnor_physical_release(state, reused) && cnor_physical_release(state, second);
 }

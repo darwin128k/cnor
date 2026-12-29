@@ -131,4 +131,25 @@
 #    define CNOR_QEMU_MEMORY_MESSAGE "CNOR: physical memory OK\n"
 #endif
 
+/**
+ * @brief Distinct virtual address for the paging demonstration.
+ */
+#ifndef CNOR_QEMU_VIRTUAL_ALIAS
+#    define CNOR_QEMU_VIRTUAL_ALIAS 0x40000000u
+#endif
+
+/**
+ * @brief Byte offset used to verify translation within an aliased page.
+ */
+#ifndef CNOR_QEMU_VIRTUAL_OFFSET
+#    define CNOR_QEMU_VIRTUAL_OFFSET 64u
+#endif
+
+/**
+ * @brief Output emitted only after hardware address translation succeeds.
+ */
+#ifndef CNOR_QEMU_VIRTUAL_MESSAGE
+#    define CNOR_QEMU_VIRTUAL_MESSAGE "CNOR: virtual memory OK\n"
+#endif
+
 #endif

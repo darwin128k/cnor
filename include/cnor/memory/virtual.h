@@ -1,0 +1,51 @@
+/**
+ * @file
+ * @brief Portable mapping, unmapping and address translation contract.
+ */
+#ifndef CNOR_MEMORY_VIRTUAL_H
+#define CNOR_MEMORY_VIRTUAL_H
+#include "cnor/memory/virtual/state.h"
+
+/**
+ * @brief Initialize an address-space interface.
+ * @param[out] space Writable address-space state.
+ * @param[in] page_size Nonzero power-of-two page size in bytes.
+ * @param[in] backend Borrowed backend descriptor with all required operations.
+ * @return true for valid input, false otherwise.
+ *
+ * Does not activate hardware or allocate physical frames.
+ */
+bool
+cnor_virtual_init(cnor_virtual_t *space, uint32_t page_size, const cnor_virtual_backend_t *backend);
+
+/**
+ * @brief Map one aligned physical page at an aligned virtual address.
+ * @param[in,out] space Initialized address space, exclusively accessed.
+ * @param[in] virtual_base Virtual page base.
+ * @param[in] physical_base Physical page base owned or explicitly borrowed by the caller.
+ * @param[in] writable Whether writes through the mapping are permitted.
+ * @return true on success, false for unaligned, occupied or unsupported addresses.
+ */
+bool
+cnor_virtual_map(cnor_virtual_t *space, uint64_t virtual_base, uint64_t physical_base,
+                 bool writable);
+
+/**
+ * @brief Remove an aligned mapping without releasing its physical page.
+ * @param[in,out] space Initialized address space, exclusively accessed.
+ * @param[in] virtual_base Mapped virtual page base.
+ * @return true on success, false if invalid or not mapped.
+ */
+bool
+cnor_virtual_unmap(cnor_virtual_t *space, uint64_t virtual_base);
+
+/**
+ * @brief Translate an arbitrary virtual byte address.
+ * @param[in] space Initialized address space, serialized by caller.
+ * @param[in] address Virtual byte address.
+ * @param[out] mapping Writable result; unchanged on failure.
+ * @return true for a mapped address, false for an absent or unsupported translation.
+ */
+bool
+cnor_virtual_lookup(const cnor_virtual_t *space, uint64_t address, cnor_virtual_mapping_t *mapping);
+#endif
