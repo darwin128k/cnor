@@ -5,6 +5,7 @@
 #include "targets/arm/versatile/start.h"
 #include "targets/arm/versatile/layout.h"
 #include "targets/arm/versatile/clock.h"
+#include "targets/arm/versatile/service.h"
 #include "targets/arm/versatile/memory.h"
 #include "targets/arm/versatile/paging.h"
 #include "targets/qemu/arm/memory/virtual.h"
@@ -83,6 +84,9 @@ cnor_arm_versatile_entry(void)
                            sizeof(CNOR_VERSATILE_TIMER_MESSAGE) - 1) &&
               writer.write(writer.context, CNOR_VERSATILE_BINDING_MESSAGE,
                            sizeof(CNOR_VERSATILE_BINDING_MESSAGE) - 1) &&
+              cnor_versatile_service_probe(&clock) &&
+              writer.write(writer.context, CNOR_VERSATILE_SERVICE_MESSAGE,
+                           sizeof(CNOR_VERSATILE_SERVICE_MESSAGE) - 1) &&
               cnor_qemu_task_probe(&physical, runtime->stack, runtime->tasks, runtime->hosts) &&
               writer.write(writer.context, CNOR_VERSATILE_TASK_MESSAGE,
                            sizeof(CNOR_VERSATILE_TASK_MESSAGE) - 1) &&

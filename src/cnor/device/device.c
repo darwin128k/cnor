@@ -3,27 +3,7 @@
  * @brief Validate and query immutable platform device descriptions.
  */
 #include "cnor/device.h"
-
-/**
- * @brief Compare two nonempty terminated strings exactly.
- * @param[in] left First readable string, possibly null.
- * @param[in] right Second readable string, possibly null.
- * @return true only for the same nonempty string.
- */
-static bool
-equal(const char *left, const char *right)
-{
-    if (!left || !right || !*left || !*right)
-    {
-        return false;
-    }
-    while (*left && *left == *right)
-    {
-        ++left;
-        ++right;
-    }
-    return *left == *right;
-}
+#include "cnor/text.h"
 
 bool
 cnor_device_validate(const cnor_device_t *device)
@@ -43,7 +23,7 @@ cnor_device_validate(const cnor_device_t *device)
         }
         for (size_t j = 0; j < i; ++j)
         {
-            if (equal(device->compatible[i], device->compatible[j]))
+            if (cnor_text_equal(device->compatible[i], device->compatible[j]))
             {
                 return false;
             }
@@ -59,7 +39,7 @@ cnor_device_validate(const cnor_device_t *device)
         for (size_t j = 0; j < i; ++j)
         {
             if (resource->kind == device->resources[j].kind &&
-                equal(resource->name, device->resources[j].name))
+                cnor_text_equal(resource->name, device->resources[j].name))
             {
                 return false;
             }
@@ -78,7 +58,7 @@ cnor_device_compatible_rank(const cnor_device_t *device, const char *compatible)
     }
     for (size_t i = 0; i < device->compatible_count; ++i)
     {
-        if (equal(device->compatible[i], compatible))
+        if (cnor_text_equal(device->compatible[i], compatible))
         {
             return i;
         }
@@ -97,7 +77,7 @@ cnor_device_resource(const cnor_device_t *device, cnor_resource_kind_t kind, con
     for (size_t i = 0; i < device->resource_count; ++i)
     {
         const cnor_resource_t *resource = &device->resources[i];
-        if (resource->kind == kind && equal(resource->name, name))
+        if (resource->kind == kind && cnor_text_equal(resource->name, name))
         {
             return resource;
         }

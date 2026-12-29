@@ -154,6 +154,13 @@
 #endif
 
 /**
+ * @brief Successful acquisition and reading of the published time service.
+ */
+#ifndef CNOR_VERSATILE_SERVICE_MESSAGE
+#    define CNOR_VERSATILE_SERVICE_MESSAGE "CNOR ARM: native time service OK\n"
+#endif
+
+/**
  * @brief Successful end of the complete ARM test.
  */
 #ifndef CNOR_VERSATILE_SUCCESS_MESSAGE

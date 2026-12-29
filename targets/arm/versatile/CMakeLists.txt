@@ -19,6 +19,7 @@ add_executable(cnor_arm_versatile
     "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/exception/entry.S"
     clock.c
     clock/descriptor.c
+    service.c
     runtime.c
     "${PROJECT_SOURCE_DIR}/targets/qemu/wait.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/sleep.c"
@@ -38,7 +39,7 @@ add_executable(cnor_arm_versatile
 )
 target_include_directories(cnor_arm_versatile PRIVATE "${PROJECT_SOURCE_DIR}")
 target_link_libraries(cnor_arm_versatile PRIVATE cnor_core cnor_versatile_handoff
-    cnor_device_binding cnor_irq cnor_exception cnor_timer cnor_memory_physical cnor_memory_virtual cnor_memory_space cnor_process_preempt cnor_ipc_channel cnor_deadline cnor_scheduler cnor_stack_task cnor_preempt cnor_sleep gcc)
+    cnor_device_binding cnor_service cnor_irq cnor_exception cnor_timer cnor_memory_physical cnor_memory_virtual cnor_memory_space cnor_process_preempt cnor_ipc_channel cnor_deadline cnor_scheduler cnor_stack_task cnor_preempt cnor_sleep gcc)
 target_compile_options(cnor_arm_versatile PRIVATE ${CNOR_ARM_C_FLAGS})
 set_target_properties(cnor_arm_versatile PROPERTIES SUFFIX ".elf"
     LINK_FLAGS "-nostdlib -Wl,-T,${CMAKE_CURRENT_SOURCE_DIR}/link.ld -Wl,-z,noexecstack -Wl,--build-id=none -Wl,--no-undefined"

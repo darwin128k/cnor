@@ -214,3 +214,13 @@ now starts its native SP804 timer from a static device description rather
 than hard-coding the timer resource values in the connection logic.
 The same description can later originate from a Device Tree adapter without
 changing the driver contract. See [Decision 0031](docs/decisions/0031-device-binding.md).
+
+## Optional service tree and capability leases
+
+`cnor_service` provides a common native contract for published services:
+stable identity, provider relationship, dependencies and exact versioned
+capabilities. A live client lease or dependent service prevents withdrawal.
+The Versatile/PB probe publishes its hardware-backed logical clock and
+acquires a typed `cnor.time.source` interface, verifies a real IRQ advances
+its counter, then releases and withdraws it safely.
+See [Decision 0032](docs/decisions/0032-service-tree.md).
