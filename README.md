@@ -33,3 +33,15 @@ Firmware / bootloader
 ## Development history
 
 Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first step is the boot and module contracts. Hardware boot, dynamic loading and graphics are subsequent experiments; they are not implemented yet.
+
+## Current milestone
+
+The first C11 contract implementation and its hosted tests are documented in [Decision 0001](docs/0001-entry-and-modules.md).
+
+```sh
+cmake -S . -B build
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+```
+
+This tests the portable core, not a bootable operating system.
