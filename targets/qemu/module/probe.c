@@ -6,6 +6,9 @@
 #include "targets/qemu/module/fixture.h"
 #include "cnor/module/image/file.h"
 #include "cnor/service.h"
+#if defined(CNOR_QEMU_USE_SIGNED_MODULE)
+#    include "targets/qemu/module/sign/load.h"
+#endif
 
 /**
  * @brief Module file buffer capacity, independent of the executable arena.
@@ -108,9 +111,15 @@ load_source(void *context, cnor_vfs_t *vfs)
     {
         return false;
     }
+#if defined(CNOR_QEMU_USE_SIGNED_MODULE)
+    bool ok = cnor_qemu_module_signed_load(&image, request->runtime, &file, file_bytes,
+                                           sizeof(file_bytes), request->backend, request->fixture,
+                                           request->bindings);
+#else
     bool ok = cnor_module_image_load_file_bound(&image, request->runtime, &file, file_bytes,
                                                 sizeof(file_bytes), request->backend,
                                                 request->fixture, request->bindings) == CNOR_OK;
+#endif
     return cnor_vfs_close(&file) && ok;
 }
 

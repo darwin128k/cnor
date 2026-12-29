@@ -49,7 +49,11 @@ enum cnor_status
     /**
      * @brief Native image release failed; ownership is retained for retry.
      */
-    CNOR_RELEASE_FAILED = -8
+    CNOR_RELEASE_FAILED = -8,
+    /**
+     * @brief Signed envelope is malformed or fails the trusted authentication policy.
+     */
+    CNOR_AUTH_FAILED = -9
 };
 /**
  * @brief Alias for the named enumeration.

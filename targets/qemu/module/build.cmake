@@ -33,6 +33,44 @@ function(cnor_qemu_module_build kernel arch embed)
     add_custom_command(OUTPUT "${image}"
         COMMAND "${CMAKE_OBJCOPY}" -O binary -j .cnor "$<TARGET_FILE:${program}>" "${image}"
         DEPENDS ${program} VERBATIM)
+    if(CNOR_QEMU_USE_SIGNED_MODULE)
+        if(NOT TARGET cnor_module_ed25519)
+            message(FATAL_ERROR "Signed module smoke requires CNOR_MONOCYPHER_SOURCE_DIR")
+        endif()
+        find_program(CNOR_MODULE_HOST_CC NAMES cc gcc clang NO_CMAKE_FIND_ROOT_PATH)
+        find_program(CNOR_MODULE_OPENSSL NAMES openssl NO_CMAKE_FIND_ROOT_PATH)
+        if(NOT CNOR_MODULE_HOST_CC OR NOT CNOR_MODULE_OPENSSL)
+            message(FATAL_ERROR "Signed module smoke requires a host C99 compiler and OpenSSL")
+        endif()
+        set(tool "${CMAKE_CURRENT_BINARY_DIR}/module-envelope")
+        if(CMAKE_HOST_WIN32)
+            set(tool "${tool}.exe")
+        endif()
+        add_custom_command(OUTPUT "${tool}"
+            COMMAND "${CNOR_MODULE_HOST_CC}" -std=c99 -O2 -Wall -Wextra -Werror
+                "-I${PROJECT_SOURCE_DIR}" "-I${PROJECT_SOURCE_DIR}/include"
+                "${root}/sign/envelope.c" -o "${tool}"
+            DEPENDS "${root}/sign/envelope.c" "${root}/sign/fixture.h"
+                "${PROJECT_SOURCE_DIR}/include/cnor/module/image/signed/format.h" VERBATIM)
+        set(signed "${CMAKE_CURRENT_BINARY_DIR}/runtime-signed.cnm")
+        set(public "${CMAKE_CURRENT_BINARY_DIR}/module-public.h")
+        add_custom_command(OUTPUT "${signed}" "${public}"
+            COMMAND "${CMAKE_COMMAND}" "-DCNOR_ENVELOPE_TOOL=${tool}"
+                "-DCNOR_OPENSSL=${CNOR_MODULE_OPENSSL}" "-DCNOR_UNSIGNED=${image}"
+                "-DCNOR_SIGNED=${signed}" "-DCNOR_PUBLIC_HEADER=${public}"
+                -P "${root}/sign/sign.cmake"
+            DEPENDS "${image}" "${tool}" "${root}/sign/sign.cmake" VERBATIM)
+        add_custom_target(${kernel}_signed_image DEPENDS "${signed}" "${public}")
+        add_dependencies(${kernel} ${kernel}_signed_image)
+        set(CNOR_QEMU_MODULE_TARGET "${kernel}_signed_image" PARENT_SCOPE)
+        set(image "${signed}")
+        target_sources(${kernel} PRIVATE "${root}/sign/load.c")
+        target_include_directories(${kernel} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+        target_compile_definitions(${kernel} PRIVATE CNOR_QEMU_USE_SIGNED_MODULE=1)
+        target_link_libraries(${kernel} PRIVATE cnor_module_image_signed_file cnor_module_ed25519)
+        # Discard unused upstream algorithms, notably their unrelated runtime support.
+        set_property(TARGET ${kernel} APPEND_STRING PROPERTY LINK_FLAGS " -Wl,--gc-sections")
+    endif()
     set(CNOR_QEMU_MODULE_IMAGE "${image}" PARENT_SCOPE)
     target_sources(${kernel} PRIVATE "${root}/probe.c" "${root}/native.c" "${root}/${arch}.S")
     target_link_libraries(${kernel} PRIVATE cnor_module_image_file cnor_module_arena)

@@ -2,6 +2,21 @@
  * @file
  * @brief Compose the same kernel and portable mechanisms on the Versatile/PB.
  */
+#if defined(CNOR_QEMU_USE_SIGNED_MODULE)
+/**
+ * @brief Required diagnostic after authenticated native module proof.
+ */
+#    ifndef CNOR_SIGNED_MODULE_MESSAGE
+#        define CNOR_SIGNED_MODULE_MESSAGE "CNOR ARM: signed module authentication OK\n"
+#    endif
+#else
+/**
+ * @brief No authentication marker in the explicitly unsigned smoke composition.
+ */
+#    ifndef CNOR_SIGNED_MODULE_MESSAGE
+#        define CNOR_SIGNED_MODULE_MESSAGE ""
+#    endif
+#endif
 #if defined(CNOR_QEMU_USE_DYNAMIC_MODULE)
 #    include "targets/arm/versatile/module.h"
 #endif
@@ -110,9 +125,11 @@ cnor_arm_versatile_entry(void)
 #if defined(CNOR_QEMU_USE_DYNAMIC_MODULE)
     ok = ok && cnor_versatile_module_probe(&boot, &paging) &&
          writer.write(writer.context,
+                      CNOR_SIGNED_MODULE_MESSAGE
                       "CNOR ARM: module code write protection OK\nCNOR ARM: dynamic module load "
                       "and unload OK\n",
-                      sizeof("CNOR ARM: module code write protection OK\nCNOR ARM: dynamic module "
+                      sizeof(CNOR_SIGNED_MODULE_MESSAGE
+                             "CNOR ARM: module code write protection OK\nCNOR ARM: dynamic module "
                              "load and unload OK\n") -
                           1u);
 #endif

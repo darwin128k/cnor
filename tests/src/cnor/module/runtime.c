@@ -4,6 +4,8 @@
  */
 #include "cnor/module/image/file.h"
 #include "cnor/module/image/parse.h"
+#include "cnor/module/image/signed/file.h"
+#include "cnor/module/image/signed/format.h"
 #include "cnor/service.h"
 #include "adapters/storage/ramdisk/ramdisk.h"
 #include "adapters/storage/extent/extent.h"
@@ -373,6 +375,189 @@ bound_test(const char *selector, cnor_module_runtime_t *runtime, const cnor_modu
 }
 
 /**
+ * @brief Size of the test signed envelope.
+ */
+#ifndef SIGNED_BYTES
+#    define SIGNED_BYTES                                                                           \
+        (CNOR_MODULE_SIGNED_HEADER_BYTES + 48u + CNOR_MODULE_ED25519_SIGNATURE_BYTES)
+#endif
+
+/**
+ * @brief Mock signature policy state for ordering tests only.
+ * Real signature verification is exercised by the optional Ed25519 adapter.
+ */
+struct signed_peer
+{
+    /**
+     * @brief Canonical envelope bytes expected by the fixture.
+     */
+    const uint8_t *expected;
+    /**
+     * @brief Number of verification calls.
+     */
+    unsigned calls;
+    /**
+     * @brief Explicit policy refusal.
+     */
+    bool deny;
+};
+/**
+ * @brief Alias for one simulated verifier.
+ */
+typedef struct signed_peer signed_peer_t;
+
+/**
+ * @brief Build an envelope with a canonical noncryptographic test signature.
+ * @param[out] data Complete fixture buffer.
+ */
+static void
+signed_fixture(uint8_t *data)
+{
+    memset(data, 0x7b, SIGNED_BYTES);
+    put32(data, CNOR_MODULE_SIGNED_MAGIC);
+    put32(data + CNOR_MODULE_SIGNED_VERSION_OFFSET, CNOR_MODULE_SIGNED_VERSION);
+    put32(data + CNOR_MODULE_SIGNED_ALGORITHM_OFFSET, CNOR_MODULE_SIGNED_ED25519);
+    put32(data + CNOR_MODULE_SIGNED_KEY_OFFSET, 7);
+    put32(data + CNOR_MODULE_SIGNED_IMAGE_OFFSET, 48);
+    put32(data + CNOR_MODULE_SIGNED_SIGNATURE_OFFSET, CNOR_MODULE_ED25519_SIGNATURE_BYTES);
+    fixture(data + CNOR_MODULE_SIGNED_HEADER_BYTES);
+}
+
+/**
+ * @brief Require every header, image and signature byte to match the test fixture.
+ * @param[in,out] context Mock verifier state.
+ * @param[in] algorithm Requested algorithm.
+ * @param[in] key Requested key.
+ * @param[in] message Complete signed prefix.
+ * @param[in] message_size Prefix length.
+ * @param[in] signature Detached signature bytes.
+ * @param[in] signature_size Signature length.
+ * @return true only for the unchanged fixture and permitted policy.
+ */
+static bool
+verify_fixture(void *context, uint32_t algorithm, uint32_t key, const uint8_t *message,
+               size_t message_size, const uint8_t *signature, size_t signature_size)
+{
+    signed_peer_t *peer = context;
+    ++peer->calls;
+    return !peer->deny && algorithm == CNOR_MODULE_SIGNED_ED25519 && key == 7 &&
+           message_size == SIGNED_BYTES - CNOR_MODULE_ED25519_SIGNATURE_BYTES &&
+           signature_size == CNOR_MODULE_ED25519_SIGNATURE_BYTES &&
+           !memcmp(message, peer->expected, message_size) &&
+           !memcmp(signature, peer->expected + message_size, signature_size);
+}
+
+/**
+ * @brief Check authenticated entry ordering and source lifetime.
+ * @param[in] selector Test case name.
+ * @param[in,out] runtime Initialized namespace.
+ * @param[in] base Static prerequisite.
+ * @param[in,out] base_entry Detached prerequisite entry.
+ * @param[in,out] image Detached loaded image.
+ * @param[in] backend Simulated staging backend.
+ * @param[in,out] loaded_state Module callback counters.
+ * @return Zero for successful assertions.
+ */
+static int
+signed_test(const char *selector, cnor_module_runtime_t *runtime, const cnor_module_t *base,
+            cnor_module_runtime_entry_t *base_entry, cnor_module_image_t *image,
+            const cnor_module_image_backend_t *backend, state_t *loaded_state)
+{
+    uint8_t data[SIGNED_BYTES], expected[SIGNED_BYTES];
+    signed_fixture(data);
+    memcpy(expected, data, sizeof(data));
+    signed_peer_t peer = {expected, 0, false};
+    cnor_module_verifier_t verifier = {verify_fixture, &peer};
+    backend_state_t *stage_state = backend->context;
+    if (!strcmp(selector, "signed_malformed"))
+    {
+        for (size_t size = 0; size < sizeof(data); ++size)
+        {
+            CHECK(cnor_module_image_load_signed(image, runtime, data, size, backend, loaded_state,
+                                                NULL, &verifier) == CNOR_AUTH_FAILED);
+        }
+        put32(data + CNOR_MODULE_SIGNED_IMAGE_OFFSET, UINT32_MAX);
+        CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
+                                            loaded_state, NULL, &verifier) == CNOR_AUTH_FAILED);
+        signed_fixture(data);
+        put32(data + CNOR_MODULE_SIGNED_SIGNATURE_OFFSET, UINT32_MAX);
+        CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
+                                            loaded_state, NULL, &verifier) == CNOR_AUTH_FAILED);
+        signed_fixture(data);
+        put32(data + CNOR_MODULE_SIGNED_KEY_OFFSET, 0);
+        CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
+                                            loaded_state, NULL, &verifier) == CNOR_AUTH_FAILED);
+        CHECK(!peer.calls && !stage_state->stages);
+        CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
+                                            loaded_state, NULL, NULL) == CNOR_INVALID);
+        return 0;
+    }
+    if (!strcmp(selector, "signed_tamper"))
+    {
+        /* Change the payload, key, algorithm and signature independently. */
+        size_t offsets[] = {CNOR_MODULE_SIGNED_HEADER_BYTES + 40u, CNOR_MODULE_SIGNED_KEY_OFFSET,
+                            CNOR_MODULE_SIGNED_ALGORITHM_OFFSET, SIGNED_BYTES - 1u};
+        for (size_t i = 0; i < sizeof(offsets) / sizeof(offsets[0]); ++i)
+        {
+            data[offsets[i]] ^= 2u;
+            CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
+                                                loaded_state, NULL, &verifier) == CNOR_AUTH_FAILED);
+            data[offsets[i]] ^= 2u;
+        }
+        peer.deny = true;
+        CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
+                                            loaded_state, NULL, &verifier) == CNOR_AUTH_FAILED);
+        CHECK(peer.calls == 5 && !stage_state->stages && !loaded_state->starts && !image->prepared);
+        return 0;
+    }
+    if (!strcmp(selector, "signed_incompatible"))
+    {
+        put32(data + CNOR_MODULE_SIGNED_HEADER_BYTES + CNOR_MODULE_IMAGE_ABI_OFFSET, 9);
+        memcpy(expected, data, sizeof(data));
+        CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
+                                            loaded_state, NULL, &verifier) == CNOR_INVALID);
+        CHECK(peer.calls == 1 && !stage_state->stages);
+        return 0;
+    }
+    CHECK(cnor_module_runtime_start(runtime, base_entry, base) == CNOR_OK);
+    if (!strcmp(selector, "signed_file"))
+    {
+        uint8_t media[256] = {0}, sector[16], scratch[SIGNED_BYTES];
+        memcpy(media, data, sizeof(data));
+        cnor_ramdisk_t disk;
+        cnor_extent_t volume;
+        cnor_extent_entry_t extent = {"signed.cnm", 0, sizeof(data), sizeof(data), false};
+        cnor_vfs_t vfs;
+        cnor_vfs_mount_t mount = {0}, *mounts[1];
+        cnor_vfs_file_t file = {0};
+        CHECK(cnor_ramdisk_init(&disk, media, sizeof(media), 16, false));
+        CHECK(cnor_extent_init(&volume, &disk.block, &extent, 1, sector, sizeof(sector)));
+        CHECK(cnor_vfs_init(&vfs, mounts, 1) && cnor_vfs_mount(&vfs, &mount, "ram", &volume.fs));
+        CHECK(cnor_vfs_open(&vfs, "/ram/signed.cnm", CNOR_FS_READ, &file));
+        CHECK(cnor_module_image_load_signed_file(image, runtime, &file, scratch, 8, backend,
+                                                 loaded_state, NULL, &verifier) == CNOR_INVALID);
+        CHECK(!peer.calls);
+        CHECK(cnor_module_image_load_signed_file(image, runtime, &file, scratch, sizeof(scratch),
+                                                 backend, loaded_state, NULL,
+                                                 &verifier) == CNOR_OK);
+        CHECK(cnor_vfs_close(&file) && cnor_vfs_unmount(&mount));
+        memset(scratch, 0, sizeof(scratch));
+    }
+    else
+    {
+        CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
+                                            loaded_state, NULL, &verifier) == CNOR_OK);
+    }
+    memset(data, 0, sizeof(data));
+    CHECK(peer.calls == 1 && stage_state->stages == 1 && image->prepared &&
+          loaded_state->starts == 1);
+    CHECK(cnor_module_runtime_stop(base_entry) == CNOR_BUSY);
+    CHECK(cnor_module_image_unload(image) == CNOR_OK && loaded_state->stops == 1);
+    CHECK(cnor_module_runtime_stop(base_entry) == CNOR_OK && !runtime->registry.count);
+    return 0;
+}
+
+/**
  * @brief Run selected runtime and dynamic module test cases.
  * @param[in] argc Argument count.
  * @param[in] argv Test selector.
@@ -395,6 +580,10 @@ main(int argc, char **argv)
     cnor_module_image_backend_t backend = {40, 4, stage, release, &stage_state};
     uint8_t bytes[48];
     fixture(bytes);
+    if (!strncmp(argv[1], "signed_", 7))
+    {
+        return signed_test(argv[1], &runtime, &base, &base_entry, &image, &backend, &loaded_state);
+    }
     if (!strncmp(argv[1], "bound_", 6))
     {
         return bound_test(argv[1], &runtime, &base, &base_entry, &image, &backend, &loaded_state);

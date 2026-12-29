@@ -408,3 +408,14 @@ Linux x86-64 host test (`CNOR_TEST_HOST_WX=ON`) verifies real RW/NX
 and RX transitions. No MMU or hosted operating system is required by
 the portable arena or base kernel.
 See [Decision 0046](docs/decisions/0046-module-code-protection.md).
+
+The optional authenticated loader verifies an entire signed envelope
+before the ordinary native loader can stage executable code. An
+explicit verifier and trusted key policy are mandatory; unsigned or
+modified files cannot fall back to trusted loading. The independent
+standard Ed25519 adapter consumes a pinned external Monocypher 4.0.3
+checkout only when `CNOR_MONOCYPHER_SOURCE_DIR` is explicitly supplied.
+The base kernel has no cryptographic dependency. Enable
+`CNOR_QEMU_USE_SIGNED_MODULE=ON` together with the existing native
+dynamic module profile for the OpenSSL-signed ephemeral test fixture.
+See [Decision 0047](docs/decisions/0047-signed-modules.md).

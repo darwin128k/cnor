@@ -135,6 +135,7 @@ if(CNOR_DB2010_USE_USER_SERVICES)
             "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
             "-DCNOR_DB2010_MSTICK=${CNOR_DB2010_USE_MSTICK}"
             "-DCNOR_DB2010_DYNAMIC_MODULE=${CNOR_DB2010_USE_DYNAMIC_MODULE}"
+            "-DCNOR_DB2010_SIGNED_MODULE=${CNOR_QEMU_USE_SIGNED_MODULE}"
             "-DCNOR_CARD=${CNOR_DB2010_CARD_IMAGE}"
             -DCNOR_DB2010_KEYPAD=ON -DCNOR_DB2010_USER_SERVICES=ON
             "-DCNOR_LCD_CAPTURE=${CMAKE_CURRENT_BINARY_DIR}/panel.hex"
@@ -149,6 +150,7 @@ elseif(CNOR_DB2010_USE_LCD)
             "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
             "-DCNOR_DB2010_MSTICK=${CNOR_DB2010_USE_MSTICK}"
             "-DCNOR_DB2010_DYNAMIC_MODULE=${CNOR_DB2010_USE_DYNAMIC_MODULE}"
+            "-DCNOR_DB2010_SIGNED_MODULE=${CNOR_QEMU_USE_SIGNED_MODULE}"
             "-DCNOR_CARD=${CNOR_DB2010_CARD_IMAGE}"
             "-DCNOR_DB2010_KEYPAD=${CNOR_DB2010_USE_KEYPAD}"
             "-DCNOR_LCD_CAPTURE=${CMAKE_CURRENT_BINARY_DIR}/panel.hex"
@@ -163,6 +165,7 @@ elseif(CNOR_DB2010_USE_KEYPAD)
             "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
             "-DCNOR_DB2010_MSTICK=${CNOR_DB2010_USE_MSTICK}"
             "-DCNOR_DB2010_DYNAMIC_MODULE=${CNOR_DB2010_USE_DYNAMIC_MODULE}"
+            "-DCNOR_DB2010_SIGNED_MODULE=${CNOR_QEMU_USE_SIGNED_MODULE}"
             "-DCNOR_CARD=${CNOR_DB2010_CARD_IMAGE}"
             -P "${PROJECT_SOURCE_DIR}/tools/check-db2010-keypad.cmake"
         DEPENDS cnor_db2010_image VERBATIM)
@@ -172,6 +175,7 @@ elseif(CNOR_DB2010_USE_MSTICK)
             "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
             "-DCNOR_CARD=${CNOR_DB2010_CARD_IMAGE}"
             "-DCNOR_DB2010_DYNAMIC_MODULE=${CNOR_DB2010_USE_DYNAMIC_MODULE}"
+            "-DCNOR_DB2010_SIGNED_MODULE=${CNOR_QEMU_USE_SIGNED_MODULE}"
             -DCNOR_DB2010_MSTICK=ON -P "${PROJECT_SOURCE_DIR}/tools/check-db2010-mstick.cmake"
         DEPENDS cnor_db2010_image VERBATIM)
 else()
@@ -183,6 +187,7 @@ else()
             "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
             "-DCNOR_DB2010_MSTICK=${CNOR_DB2010_USE_MSTICK}"
             "-DCNOR_DB2010_DYNAMIC_MODULE=${CNOR_DB2010_USE_DYNAMIC_MODULE}"
+            "-DCNOR_DB2010_SIGNED_MODULE=${CNOR_QEMU_USE_SIGNED_MODULE}"
             "-DCNOR_CARD=${CNOR_DB2010_CARD_IMAGE}"
             -P "${PROJECT_SOURCE_DIR}/tools/check-db2010.cmake"
         DEPENDS cnor_db2010_image VERBATIM)
@@ -201,6 +206,11 @@ if(CNOR_DB2010_USE_MSTICK)
             -P "${CMAKE_CURRENT_SOURCE_DIR}/storage/card.cmake"
         DEPENDS cnor_arm_db2010_user_elf ${CNOR_DB2010_MODULE_DEPENDS} "${CMAKE_CURRENT_SOURCE_DIR}/storage/card.cmake" VERBATIM)
     add_custom_target(cnor_db2010_card_image DEPENDS "${CNOR_DB2010_CARD_IMAGE}")
+    if(CNOR_QEMU_MODULE_TARGET)
+        # One owner generates the ephemeral signing key and both signed outputs.
+        # The file dependency above still causes regeneration when bytes change.
+        add_dependencies(cnor_db2010_card_image ${CNOR_QEMU_MODULE_TARGET})
+    endif()
     add_dependencies(cnor_db2010_image cnor_db2010_card_image)
     add_custom_target(cnor_db2010_mstick_negative
         COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_QEMU=${CNOR_DB2010_QEMU_EXECUTABLE}"

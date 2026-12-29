@@ -3,6 +3,21 @@
  * @brief Compose optional CNOR mechanisms on the firmware-free DB2010 model.
  */
 #include "targets/arm/db2010/start.h"
+#if defined(CNOR_QEMU_USE_SIGNED_MODULE)
+/**
+ * @brief Required diagnostic after authenticated card-backed native module proof.
+ */
+#    ifndef CNOR_SIGNED_MODULE_MESSAGE
+#        define CNOR_SIGNED_MODULE_MESSAGE "CNOR DB2010: signed module authentication OK\n"
+#    endif
+#else
+/**
+ * @brief No authentication marker in the explicitly unsigned smoke composition.
+ */
+#    ifndef CNOR_SIGNED_MODULE_MESSAGE
+#        define CNOR_SIGNED_MODULE_MESSAGE ""
+#    endif
+#endif
 #if defined(CNOR_DB2010_USE_DYNAMIC_MODULE)
 #    include "targets/arm/db2010/module/probe.h"
 #endif
@@ -140,8 +155,8 @@ cnor_db2010_entry(void)
     if (ok)
     {
         ok = checked(cnor_db2010_module_probe(&boot, &paging),
-                     "CNOR DB2010: module code write protection OK\n"
-                     "CNOR DB2010: dynamic module load and unload OK\n");
+                     CNOR_SIGNED_MODULE_MESSAGE "CNOR DB2010: module code write protection OK\n"
+                                                "CNOR DB2010: dynamic module load and unload OK\n");
     }
 #endif
     cnor_modules_stop(&session);
