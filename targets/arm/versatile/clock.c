@@ -4,6 +4,9 @@
  */
 #include "targets/arm/versatile/clock.h"
 #include "targets/arm/versatile/layout.h"
+#include "targets/arm/versatile/clock/descriptor.h"
+#include "adapters/hardware/arm/sp804/register.h"
+#include "cnor/device.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
 
 /**
@@ -42,52 +45,102 @@ static void
 timer_irq(void *context, uint32_t source)
 {
     cnor_versatile_clock_t *clock = context;
-    if (source != CNOR_VERSATILE_TIMER_SOURCE || !cnor_sp804_acknowledge(&clock->device) ||
+    if (source != clock->controller.source || !cnor_sp804_acknowledge(&clock->device) ||
         !cnor_timer_notify(&clock->timer))
     {
         clock->failed = true;
     }
 }
 
-cnor_status_t
-cnor_versatile_clock_start(void *context, const cnor_boot_info_t *boot)
+/**
+ * @brief Start the timer from its device resources and the board IRQ domain.
+ * @param[in,out] context Caller-owned clock instance.
+ * @param[in] device Validated compatible device description.
+ * @return true on successful activation, otherwise no native attachment remains.
+ */
+static bool
+clock_probe(void *context, const cnor_device_t *device)
 {
-    (void)boot;
     cnor_versatile_clock_t *clock = context;
+    const cnor_resource_t *reg = cnor_device_resource(device, CNOR_RESOURCE_MMIO, "registers");
+    const cnor_resource_t *irq = cnor_device_resource(device, CNOR_RESOURCE_IRQ, "interrupt");
+    const cnor_resource_t *input = cnor_device_resource(device, CNOR_RESOURCE_CLOCK, "input");
+    if (!clock || !reg || !irq || !input || !reg->value.range.base ||
+        reg->value.range.base % sizeof(uint32_t) || reg->value.range.base > UINTPTR_MAX ||
+        reg->value.range.size < CNOR_SP804_MASKED_STATUS + sizeof(uint32_t) ||
+        reg->value.range.size - 1u > UINTPTR_MAX - reg->value.range.base ||
+        irq->value.irq.controller != CNOR_VERSATILE_VIC_DOMAIN ||
+        irq->value.irq.line >= CNOR_PL190_SOURCES || input->value.clock_hz > UINT32_MAX ||
+        input->value.clock_hz < CNOR_VERSATILE_TIMER_HZ ||
+        input->value.clock_hz % CNOR_VERSATILE_TIMER_HZ)
+    {
+        return false;
+    }
     clock->expired = false;
     clock->failed = false;
     clock->controller.base = CNOR_VERSATILE_VIC_BASE;
-    clock->controller.source = CNOR_VERSATILE_TIMER_SOURCE;
+    clock->controller.source = irq->value.irq.line;
     clock->controller.dispatcher = &clock->dispatcher;
-    clock->device.base = CNOR_VERSATILE_TIMER_BASE;
-    clock->device.input_hz = CNOR_VERSATILE_TIMER_INPUT;
+    clock->device.base = (uintptr_t)reg->value.range.base;
+    clock->device.input_hz = (uint32_t)input->value.clock_hz;
     clock->backend.program = cnor_sp804_program;
     clock->backend.stop = cnor_sp804_stop;
     clock->backend.context = &clock->device;
     if (!cnor_irq_init(&clock->dispatcher, clock->slots, CNOR_PL190_SOURCES, cnor_pl190_complete,
                        &clock->controller) ||
-        !cnor_irq_bind(&clock->dispatcher, CNOR_VERSATILE_TIMER_SOURCE, timer_irq, clock) ||
+        !cnor_irq_bind(&clock->dispatcher, clock->controller.source, timer_irq, clock) ||
         !cnor_deadline_init(&clock->deadline, &clock->alarm, 1, 0) ||
         !cnor_deadline_schedule(&clock->deadline, CNOR_VERSATILE_TIMER_TICKS, expire, clock) ||
         !cnor_timer_init(&clock->timer, &clock->backend) || !cnor_pl190_attach(&clock->controller))
     {
-        return CNOR_START_FAILED;
+        return false;
     }
     if (!cnor_timer_start(&clock->timer, CNOR_VERSATILE_TIMER_HZ, tick, clock))
     {
         cnor_pl190_detach(&clock->controller);
-        return CNOR_START_FAILED;
+        return false;
     }
-    return CNOR_OK;
+    return true;
+}
+
+/**
+ * @brief Quiesce the attached timer and controller.
+ * @param[in,out] context Active clock instance with IRQ delivery masked.
+ * @return true after removing all native references.
+ */
+static bool
+clock_remove(void *context)
+{
+    cnor_versatile_clock_t *clock = context;
+    cnor_timer_stop(&clock->timer);
+    cnor_pl190_detach(&clock->controller);
+    (void)cnor_irq_unbind(&clock->dispatcher, clock->controller.source);
+    return true;
+}
+
+/**
+ * @brief Explicit timer driver descriptor for the selected board composition.
+ */
+static const cnor_driver_t clock_driver = {"arm,sp804", clock_probe, clock_remove};
+
+cnor_status_t
+cnor_versatile_clock_start(void *context, const cnor_boot_info_t *boot)
+{
+    (void)boot;
+    cnor_versatile_clock_t *clock = context;
+    const cnor_driver_t *drivers[] = {&clock_driver};
+    clock->binding = (cnor_device_binding_t){0};
+    return cnor_device_bind(&clock->binding, &cnor_versatile_timer_device, drivers,
+                            sizeof(drivers) / sizeof(drivers[0]), clock) == CNOR_BINDING_OK
+               ? CNOR_OK
+               : CNOR_START_FAILED;
 }
 
 void
 cnor_versatile_clock_stop(void *context)
 {
     cnor_versatile_clock_t *clock = context;
-    cnor_timer_stop(&clock->timer);
-    cnor_pl190_detach(&clock->controller);
-    (void)cnor_irq_unbind(&clock->dispatcher, CNOR_VERSATILE_TIMER_SOURCE);
+    (void)cnor_device_unbind(&clock->binding);
 }
 
 bool

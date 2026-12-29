@@ -204,3 +204,13 @@ key transitions with explicit overflow recovery. Both remain optional, with
 no dependency on device discovery or Device Tree. A future board adapter
 can bind the same contracts from static data, DTB or other discovery.
 See [Decision 0030](docs/decisions/0030-device-contracts.md).
+
+## Optional resource descriptions and driver binding
+
+`cnor_resource`, `cnor_device` and `cnor_device_binding` describe named
+hardware resources, select the unique driver matching the most specific
+compatible string, and track explicit activation and teardown. Versatile/PB
+now starts its native SP804 timer from a static device description rather
+than hard-coding the timer resource values in the connection logic.
+The same description can later originate from a Device Tree adapter without
+changing the driver contract. See [Decision 0031](docs/decisions/0031-device-binding.md).

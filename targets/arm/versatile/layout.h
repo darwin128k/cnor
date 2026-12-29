@@ -147,6 +147,13 @@
 #endif
 
 /**
+ * @brief Successful timer activation matched from board resources.
+ */
+#ifndef CNOR_VERSATILE_BINDING_MESSAGE
+#    define CNOR_VERSATILE_BINDING_MESSAGE "CNOR ARM: described timer binding OK\n"
+#endif
+
+/**
  * @brief Successful end of the complete ARM test.
  */
 #ifndef CNOR_VERSATILE_SUCCESS_MESSAGE

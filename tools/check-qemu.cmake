@@ -47,6 +47,7 @@ elseif(CNOR_SMOKE_TARGET STREQUAL "arm")
         "CNOR ARM: ELF32 process lifecycle OK"
         "CNOR ARM: process cancellation OK"
         "CNOR ARM: timer IRQ and deadline OK"
+        "CNOR ARM: described timer binding OK"
         "CNOR ARM: tasks OK"
         "CNOR ARM: preemption OK"
         "CNOR ARM: wait/wake OK"

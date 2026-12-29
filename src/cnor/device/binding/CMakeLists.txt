@@ -1,0 +1,2 @@
+cnor_part(cnor_device_binding binding.c)
+target_link_libraries(cnor_device_binding PUBLIC cnor_device)

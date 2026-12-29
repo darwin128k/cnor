@@ -81,6 +81,8 @@ cnor_arm_versatile_entry(void)
                            sizeof(CNOR_ARM_TARGET_SPACE_MESSAGE) - 1) &&
               writer.write(writer.context, CNOR_VERSATILE_TIMER_MESSAGE,
                            sizeof(CNOR_VERSATILE_TIMER_MESSAGE) - 1) &&
+              writer.write(writer.context, CNOR_VERSATILE_BINDING_MESSAGE,
+                           sizeof(CNOR_VERSATILE_BINDING_MESSAGE) - 1) &&
               cnor_qemu_task_probe(&physical, runtime->stack, runtime->tasks, runtime->hosts) &&
               writer.write(writer.context, CNOR_VERSATILE_TASK_MESSAGE,
                            sizeof(CNOR_VERSATILE_TASK_MESSAGE) - 1) &&
@@ -95,6 +97,10 @@ cnor_arm_versatile_entry(void)
               writer.write(writer.context, CNOR_VERSATILE_SLEEP_MESSAGE,
                            sizeof(CNOR_VERSATILE_SLEEP_MESSAGE) - 1);
     cnor_modules_stop(&session);
+    if (ok && clock.binding.driver)
+    {
+        ok = false;
+    }
     if (ok)
     {
         ok = writer.write(writer.context, CNOR_VERSATILE_SUCCESS_MESSAGE,
