@@ -43,6 +43,7 @@ cnor_exception_init(cnor_exception_dispatcher_t *dispatcher, cnor_exception_hand
     dispatcher->handler = handler;
     dispatcher->context = context;
     dispatcher->dispatching = false;
+    dispatcher->recovery.armed = false;
     return true;
 }
 
@@ -58,4 +59,46 @@ cnor_exception_dispatch(cnor_exception_dispatcher_t *dispatcher,
     cnor_exception_action_t action = dispatcher->handler(dispatcher->context, event);
     dispatcher->dispatching = false;
     return action == CNOR_EXCEPTION_RESUME ? CNOR_EXCEPTION_RESUME : CNOR_EXCEPTION_STOP;
+}
+
+bool
+cnor_exception_arm_recovery(cnor_exception_dispatcher_t *dispatcher, uint64_t address,
+                            uint64_t instruction, uint64_t continuation)
+{
+    if (!dispatcher || !dispatcher->handler || dispatcher->dispatching ||
+        dispatcher->recovery.armed || !instruction || !continuation || instruction == continuation)
+    {
+        return false;
+    }
+    dispatcher->recovery.address = address;
+    dispatcher->recovery.instruction = instruction;
+    dispatcher->recovery.continuation = continuation;
+    dispatcher->recovery.armed = true;
+    return true;
+}
+
+uint64_t
+cnor_exception_resume_address(cnor_exception_dispatcher_t *dispatcher,
+                              const cnor_exception_event_t *event)
+{
+    if (!dispatcher || dispatcher->dispatching || !valid_event(event) || !event->instruction)
+    {
+        return 0;
+    }
+    uint64_t continuation = event->instruction;
+    if (dispatcher->recovery.armed)
+    {
+        if (event->kind != CNOR_EXCEPTION_PAGE_FAULT || event->user_mode ||
+            event->reason != CNOR_EXCEPTION_PROTECTION ||
+            (event->access != CNOR_EXCEPTION_ACCESS_WRITE &&
+             event->access != CNOR_EXCEPTION_ACCESS_UNKNOWN) ||
+            event->address != dispatcher->recovery.address ||
+            event->instruction != dispatcher->recovery.instruction)
+        {
+            return 0;
+        }
+        continuation = dispatcher->recovery.continuation;
+        dispatcher->recovery.armed = false;
+    }
+    return cnor_exception_dispatch(dispatcher, event) == CNOR_EXCEPTION_RESUME ? continuation : 0;
 }

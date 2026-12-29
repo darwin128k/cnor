@@ -5,6 +5,7 @@
 .set cpsr_svc, 0x13
 .set cpsr_user, 0x10
 .set abort_frame_bytes, 56
+.set abort_saved_pc, 52
 .set abort_return_adjust, 8
 .section .text,"ax",%progbits
 .global cnor_arm_data_abort_entry
@@ -22,9 +23,10 @@ cnor_arm_data_abort_entry:
     mrc p15, 0, r0, c6, c0, 0
     mov r1, lr
     mrc p15, 0, r2, c5, c0, 0
-    bl cnor_arm_data_abort_dispatch
+    bl cnor_arm_data_abort_resume
     cmp r0, #0
     beq stop
+    str r0, [sp, #abort_saved_pc]
     ldmia sp!, {r0-r12, pc}^
 user_fault:
     mrc p15, 0, r0, c6, c0, 0

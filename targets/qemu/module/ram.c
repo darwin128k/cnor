@@ -58,11 +58,17 @@ mount_source(cnor_qemu_module_visitor_fn_t visitor, void *context)
 }
 
 bool
-cnor_qemu_module_ram_probe(const cnor_boot_info_t *boot)
+cnor_qemu_module_ram_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space)
 {
     cnor_qemu_module_native_t native;
     cnor_module_image_backend_t backend;
-    return cnor_qemu_module_backend(&backend, &native) &&
-           cnor_qemu_module_probe(boot, &backend, mount_source, "/module/runtime.cnm") &&
-           !native.occupied && cnor_qemu_module_cleared();
+    native.arena.sealed = false;
+    if (cnor_qemu_module_backend(&backend, &native, space, CNOR_MODULE_CODE_WX) ||
+        !cnor_qemu_module_backend(&backend, &native, space,
+                                  space ? CNOR_MODULE_CODE_READ_ONLY : CNOR_MODULE_CODE_FLAT))
+    {
+        return false;
+    }
+    bool ok = cnor_qemu_module_probe(boot, &backend, mount_source, "/module/runtime.cnm");
+    return cnor_qemu_module_finish(&native) && ok;
 }

@@ -27,10 +27,10 @@ cnor_x86_exception_detach(void);
  * @param[in] address Faulting linear address from CR2.
  * @param[in] instruction Saved EIP.
  * @param[in] error Native error code.
- * @return true only if the policy permits retry.
+ * @return Permitted nonzero native continuation, or zero to stop.
  */
-bool
-cnor_x86_page_fault_dispatch(uint32_t address, uint32_t instruction, uint32_t error);
+uint32_t
+cnor_x86_page_fault_resume(uint32_t address, uint32_t instruction, uint32_t error);
 
 /**
  * @brief Dispatch the native breakpoint trap.

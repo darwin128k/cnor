@@ -139,7 +139,8 @@ cnor_db2010_entry(void)
 #if defined(CNOR_DB2010_USE_DYNAMIC_MODULE)
     if (ok)
     {
-        ok = checked(cnor_db2010_module_probe(&boot),
+        ok = checked(cnor_db2010_module_probe(&boot, &paging),
+                     "CNOR DB2010: module code write protection OK\n"
                      "CNOR DB2010: dynamic module load and unload OK\n");
     }
 #endif

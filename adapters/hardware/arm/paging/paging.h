@@ -55,4 +55,15 @@ cnor_arm_paging_deactivate(cnor_arm_paging_t *state);
  */
 bool
 cnor_arm_paging_select(void *previous, void *next);
+/**
+ * @brief Update write permission of an active supervisor identity page in place.
+ * The caller owns the exclusive mapping and must ensure there are no writable aliases.
+ * Legacy paging does not provide non-executable staging.
+ * @param[in,out] state Active native address space.
+ * @param[in] address Aligned identity-mapped page address.
+ * @param[in] writable Desired supervisor write permission.
+ * @return true on success, false without changing the mapping otherwise.
+ */
+bool
+cnor_arm_paging_protect_identity(cnor_arm_paging_t *state, uint32_t address, bool writable);
 #endif

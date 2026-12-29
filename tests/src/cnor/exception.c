@@ -142,6 +142,28 @@ main(int argc, char **argv)
         CHECK(cnor_exception_dispatch(&dispatcher, &event) == CNOR_EXCEPTION_STOP);
         CHECK(state.calls == 1);
     }
+    else if (!strcmp(argv[1], "recovery"))
+    {
+        event.reason = CNOR_EXCEPTION_PROTECTION;
+        event.access = CNOR_EXCEPTION_ACCESS_WRITE;
+        CHECK(cnor_exception_arm_recovery(&dispatcher, 0x4000, 0x1000, 0x1010));
+        CHECK(!cnor_exception_arm_recovery(&dispatcher, 0x4000, 0x1000, 0x1020));
+        event.address = 0x4004;
+        CHECK(!cnor_exception_resume_address(&dispatcher, &event) && !state.calls);
+        event.address = 0x4000;
+        event.user_mode = true;
+        CHECK(!cnor_exception_resume_address(&dispatcher, &event) && !state.calls);
+        event.user_mode = false;
+        event.access = CNOR_EXCEPTION_ACCESS_READ;
+        CHECK(!cnor_exception_resume_address(&dispatcher, &event) && !state.calls);
+        event.access = CNOR_EXCEPTION_ACCESS_WRITE;
+        CHECK(cnor_exception_resume_address(&dispatcher, &event) == 0x1010);
+        CHECK(!dispatcher.recovery.armed && state.calls == 1);
+        CHECK(cnor_exception_resume_address(&dispatcher, &event) == 0x1000);
+        CHECK(cnor_exception_arm_recovery(&dispatcher, 0x4000, 0x1000, 0x1010));
+        state.action = CNOR_EXCEPTION_STOP;
+        CHECK(!cnor_exception_resume_address(&dispatcher, &event) && !dispatcher.recovery.armed);
+    }
     else if (!strcmp(argv[1], "breakpoint"))
     {
         event.kind = CNOR_EXCEPTION_BREAKPOINT;

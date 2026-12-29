@@ -386,8 +386,8 @@ Enable `CNOR_QEMU_USE_DYNAMIC_MODULE=ON` on x86 or ARM Versatile to
 execute an independently built C99 module from a temporary RAM-backed
 file. On the DB2010 card build use `CNOR_DB2010_USE_DYNAMIC_MODULE=ON`
 to read the module from the separate FAT32 Memory Stick itself. The
-native smoke backends test flat executable memory and instruction
-synchronization, not production MMU W^X enforcement.
+original version-one smoke used flat executable memory and instruction
+synchronization; the current protected composition is described below.
 See [Decision 0044](docs/decisions/0044-runtime-modules.md).
 
 Runtime modules can also declare exact-version service imports and exports.
@@ -397,3 +397,14 @@ names and versions, not pointers. Imports pin providers until consumer
 shutdown; incompatible or missing capabilities prevent activation.
 The original unbound version-one loader remains available.
 See [Decision 0045](docs/decisions/0045-module-bindings.md).
+
+
+The optional `cnor_module_arena` now separates code staging and sealing
+through an explicit protection-strength backend. Native legacy x86 and
+ARM926 (including DB2010) enforce supervisor read-only executable code
+and verify a real rejected write without changing the mapping. They
+cannot provide NX/XN and reject a strict W^X requirement. A separate
+Linux x86-64 host test (`CNOR_TEST_HOST_WX=ON`) verifies real RW/NX
+and RX transitions. No MMU or hosted operating system is required by
+the portable arena or base kernel.
+See [Decision 0046](docs/decisions/0046-module-code-protection.md).

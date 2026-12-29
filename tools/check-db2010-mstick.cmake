@@ -19,7 +19,7 @@ foreach(marker "Memory Stick FAT32 LFN ELF file load OK" "VFS user file ABI OK" 
         message(FATAL_ERROR "Missing native proof: ${marker}")
     endif()
 endforeach()
-if(CNOR_DB2010_DYNAMIC_MODULE AND NOT diagnostic MATCHES "CNOR DB2010: dynamic module load and unload OK")
+if(CNOR_DB2010_DYNAMIC_MODULE AND (NOT diagnostic MATCHES "CNOR DB2010: dynamic module load and unload OK" OR NOT diagnostic MATCHES "CNOR DB2010: module code write protection OK"))
     message(FATAL_ERROR "Missing native dynamic module lifecycle proof")
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/check-db2010-mstick-observation.cmake")

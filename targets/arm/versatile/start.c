@@ -3,7 +3,7 @@
  * @brief Compose the same kernel and portable mechanisms on the Versatile/PB.
  */
 #if defined(CNOR_QEMU_USE_DYNAMIC_MODULE)
-#    include "targets/qemu/module/ram.h"
+#    include "targets/arm/versatile/module.h"
 #endif
 #include "targets/arm/versatile/start.h"
 #include "targets/arm/versatile/layout.h"
@@ -108,9 +108,13 @@ cnor_arm_versatile_entry(void)
               writer.write(writer.context, CNOR_VERSATILE_SLEEP_MESSAGE,
                            sizeof(CNOR_VERSATILE_SLEEP_MESSAGE) - 1);
 #if defined(CNOR_QEMU_USE_DYNAMIC_MODULE)
-    ok = ok && cnor_qemu_module_ram_probe(&boot) &&
-         writer.write(writer.context, "CNOR ARM: dynamic module load and unload OK\n",
-                      sizeof("CNOR ARM: dynamic module load and unload OK\n") - 1u);
+    ok = ok && cnor_versatile_module_probe(&boot, &paging) &&
+         writer.write(writer.context,
+                      "CNOR ARM: module code write protection OK\nCNOR ARM: dynamic module load "
+                      "and unload OK\n",
+                      sizeof("CNOR ARM: module code write protection OK\nCNOR ARM: dynamic module "
+                             "load and unload OK\n") -
+                          1u);
 #endif
     cnor_modules_stop(&session);
     if (ok && clock.binding.driver)

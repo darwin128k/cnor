@@ -26,3 +26,17 @@ cnor_qemu_module_sync:
 .size cnor_qemu_module_sync, .-cnor_qemu_module_sync
 
 .section .note.GNU-stack,"",@progbits
+
+.section .text,"ax",@progbits
+.global cnor_qemu_module_try_write
+.global cnor_qemu_module_write_instruction
+.global cnor_qemu_module_write_continuation
+.type cnor_qemu_module_try_write,@function
+cnor_qemu_module_try_write:
+    mov 4(%esp), %eax
+    mov 8(%esp), %edx
+cnor_qemu_module_write_instruction:
+    movb %dl, (%eax)
+cnor_qemu_module_write_continuation:
+    ret
+.size cnor_qemu_module_try_write, .-cnor_qemu_module_try_write

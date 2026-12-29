@@ -228,3 +228,27 @@ cnor_arm_paging_select(void *previous, void *next)
     new_space->active = true;
     return true;
 }
+
+bool
+cnor_arm_paging_protect_identity(cnor_arm_paging_t *state, uint32_t address, bool writable)
+{
+    if (!state || !state->active || (address & (CNOR_ARM_PAGE_SIZE - 1u)))
+    {
+        return false;
+    }
+    volatile uint32_t *table = table_at(state, address);
+    if (!table)
+    {
+        return false;
+    }
+    size_t index = page_index(address);
+    uint32_t entry = table[index];
+    if ((entry & CNOR_ARM_DESCRIPTOR_MASK) != CNOR_ARM_SMALL_DESCRIPTOR ||
+        (entry & CNOR_ARM_FRAME_MASK) != address || (entry & CNOR_ARM_PAGE_USER))
+    {
+        return false;
+    }
+    table[index] = (entry & ~CNOR_ARM_PAGE_WRITABLE) | (writable ? CNOR_ARM_PAGE_WRITABLE : 0u);
+    cnor_arm_paging_invalidate();
+    return true;
+}

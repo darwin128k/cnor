@@ -27,13 +27,13 @@ cnor_arm_exception_detach(void);
  * @param[in] address Faulting virtual address (CP15 FAR, with FCSE disabled).
  * @param[in] instruction Corrected faulting instruction address.
  * @param[in] status CP15 data fault status.
- * @return true only if the policy permits retry.
+ * @return Permitted nonzero native continuation, or zero to stop.
  *
  * Called in abort mode for a supervisor-mode fault with IRQs masked.
  * ARM926 does not report the access direction in its fault status.
  */
-bool
-cnor_arm_data_abort_dispatch(uint32_t address, uint32_t instruction, uint32_t status);
+uint32_t
+cnor_arm_data_abort_resume(uint32_t address, uint32_t instruction, uint32_t status);
 
 /**
  * @brief Native data-abort vector entry; never call as an ordinary function.

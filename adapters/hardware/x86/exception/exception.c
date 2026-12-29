@@ -31,8 +31,8 @@ cnor_x86_exception_detach(void)
     current = NULL;
 }
 
-bool
-cnor_x86_page_fault_dispatch(uint32_t address, uint32_t instruction, uint32_t error)
+uint32_t
+cnor_x86_page_fault_resume(uint32_t address, uint32_t instruction, uint32_t error)
 {
     cnor_exception_event_t event = {CNOR_EXCEPTION_PAGE_FAULT,
                                     (error & CNOR_X86_FAULT_RESERVED)
@@ -45,7 +45,8 @@ cnor_x86_page_fault_dispatch(uint32_t address, uint32_t instruction, uint32_t er
                                     instruction,
                                     address,
                                     (error & CNOR_X86_FAULT_USER) != 0};
-    return cnor_exception_dispatch(current, &event) == CNOR_EXCEPTION_RESUME;
+    uint64_t resume = cnor_exception_resume_address(current, &event);
+    return resume <= UINT32_MAX ? (uint32_t)resume : 0;
 }
 
 bool

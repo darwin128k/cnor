@@ -94,10 +94,10 @@ endif()
 
 if(CNOR_SMOKE_DYNAMIC_MODULE)
     if(CNOR_SMOKE_TARGET STREQUAL "x86")
-        list(APPEND markers "CNOR: dynamic module load and unload OK")
+        list(APPEND markers "CNOR: module code write protection OK" "CNOR: dynamic module load and unload OK")
     else()
         list(FIND markers "CNOR ARM: smoke OK" index)
-        list(INSERT markers ${index} "CNOR ARM: dynamic module load and unload OK")
+        list(INSERT markers ${index} "CNOR ARM: module code write protection OK" "CNOR ARM: dynamic module load and unload OK")
     endif()
 endif()
 

@@ -28,8 +28,8 @@ cnor_arm_exception_detach(void)
     current = NULL;
 }
 
-bool
-cnor_arm_data_abort_dispatch(uint32_t address, uint32_t instruction, uint32_t status)
+uint32_t
+cnor_arm_data_abort_resume(uint32_t address, uint32_t instruction, uint32_t status)
 {
     cnor_exception_reason_t reason;
     switch (status & CNOR_ARM_FAULT_STATUS_MASK)
@@ -43,7 +43,7 @@ cnor_arm_data_abort_dispatch(uint32_t address, uint32_t instruction, uint32_t st
         reason = CNOR_EXCEPTION_PROTECTION;
         break;
     default:
-        return false;
+        return 0;
     }
     cnor_exception_event_t event = {CNOR_EXCEPTION_PAGE_FAULT,
                                     reason,
@@ -51,5 +51,8 @@ cnor_arm_data_abort_dispatch(uint32_t address, uint32_t instruction, uint32_t st
                                     instruction,
                                     address,
                                     false};
-    return cnor_exception_dispatch(current, &event) == CNOR_EXCEPTION_RESUME;
+    uint64_t resume = cnor_exception_resume_address(current, &event);
+    return resume <= UINT32_MAX && !(resume & (CNOR_ARM_EXCEPTION_PC_ALIGNMENT - 1u))
+               ? (uint32_t)resume
+               : 0;
 }

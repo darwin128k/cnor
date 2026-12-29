@@ -27,9 +27,10 @@ cnor_x86_page_fault_entry:
     push fault_error(%ebx)
     push fault_eip(%ebx)
     push %eax
-    call cnor_x86_page_fault_dispatch
-    test %al, %al
+    call cnor_x86_page_fault_resume
+    test %eax, %eax
     jz stop_exception
+    mov %eax, fault_eip(%ebx)
     mov %ebx, %esp
     popa
     add $error_bytes, %esp

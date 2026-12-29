@@ -5,7 +5,7 @@
  * All boot protocol and hardware references remain here, outside the core.
  */
 #if defined(CNOR_QEMU_USE_DYNAMIC_MODULE)
-#    include "targets/qemu/module/ram.h"
+#    include "targets/x86/multiboot/module.h"
 #endif
 #include "targets/x86/multiboot/start.h"
 #include "targets/x86/multiboot/layout.h"
@@ -130,9 +130,13 @@ cnor_qemu_entry(uint32_t magic, uint32_t information)
     }
 #if defined(CNOR_QEMU_USE_DYNAMIC_MODULE)
     if (status == CNOR_OK &&
-        (!cnor_qemu_module_ram_probe(&boot) ||
-         !writer.write(writer.context, "CNOR: dynamic module load and unload OK\n",
-                       sizeof("CNOR: dynamic module load and unload OK\n") - 1u)))
+        (!cnor_qemu_x86_module_probe(&boot) ||
+         !writer.write(
+             writer.context,
+             "CNOR: module code write protection OK\nCNOR: dynamic module load and unload OK\n",
+             sizeof("CNOR: module code write protection OK\nCNOR: dynamic module load and unload "
+                    "OK\n") -
+                 1u)))
     {
         status = CNOR_START_FAILED;
     }

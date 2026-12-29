@@ -34,4 +34,10 @@
 #ifndef CNOR_ARM_FAULT_PAGE_PERMISSION
 #    define CNOR_ARM_FAULT_PAGE_PERMISSION 0xFu
 #endif
+/**
+ * @brief Required instruction alignment in the supervisor ARM state.
+ */
+#ifndef CNOR_ARM_EXCEPTION_PC_ALIGNMENT
+#    define CNOR_ARM_EXCEPTION_PC_ALIGNMENT 4u
+#endif
 #endif

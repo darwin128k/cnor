@@ -5,6 +5,7 @@
 #ifndef CNOR_EXCEPTION_DISPATCHER_H
 #define CNOR_EXCEPTION_DISPATCHER_H
 #include "cnor/exception/handler.h"
+#include "cnor/exception/recovery.h"
 
 /**
  * @brief One serialized exception policy.
@@ -23,6 +24,10 @@ struct cnor_exception_dispatcher
      * @brief Guard against nested policy evaluation.
      */
     bool dispatching;
+    /**
+     * @brief Optional one-shot supervisor fault recovery.
+     */
+    cnor_exception_recovery_t recovery;
 };
 /**
  * @brief Alias for exception dispatcher state.
