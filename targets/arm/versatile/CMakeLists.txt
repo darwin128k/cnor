@@ -25,7 +25,7 @@ add_executable(cnor_arm_versatile
     "${PROJECT_SOURCE_DIR}/targets/qemu/stack.c"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/task/context.c"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/task/entry.S"
-    exit.S
+    "${PROJECT_SOURCE_DIR}/targets/qemu/arm/semihost.S"
     "${PROJECT_SOURCE_DIR}/adapters/boot/versatile/entry.S"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/interrupt/entry.S"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/pl190/pl190.c"

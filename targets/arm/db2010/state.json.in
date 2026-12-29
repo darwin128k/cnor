@@ -1,0 +1,67 @@
+{
+  "format_version": 1,
+  "entry": 1275068416,
+  "cpsr": 211,
+  "sctlr": 589944,
+  "research_guards": false,
+  "timebase": {
+    "profile": "qemu-virtual-v1",
+    "icount_shift": 3
+  },
+  "record_diagnostics": true,
+  "regions": [
+    {
+      "name": "external_ram",
+      "address": 1275068416,
+      "size": 16777216,
+      "seeds": [
+        {
+          "address": 1275068416,
+          "file": "@CNOR_DB2010_IMAGE@"
+        }
+      ],
+      "assumed_fill": 0
+    }
+  ],
+  "executable_ranges": [
+    {
+      "start": 1275068416,
+      "end": 1291845632
+    }
+  ],
+  "timer_irq": {
+    "profile": "tick1-paired-upcounter-irq-assumption",
+    "frequency_hz": 32768,
+    "max_irqs": 200000
+  },
+  "device_registers": [
+    {
+      "address": 4211212548,
+      "width": 4,
+      "initial_value": null,
+      "read_or_mask": 0,
+      "name": "primary-mask"
+    },
+    {
+      "address": 4211212804,
+      "width": 4,
+      "initial_value": null,
+      "read_or_mask": 0,
+      "name": "secondary-mask"
+    },
+    {
+      "address": 4211212568,
+      "width": 4,
+      "initial_value": null,
+      "read_or_mask": 0,
+      "name": "primary-ack"
+    },
+    {
+      "address": 4211212824,
+      "width": 4,
+      "initial_value": null,
+      "read_or_mask": 0,
+      "name": "secondary-ack"
+    }
+  ]
+}

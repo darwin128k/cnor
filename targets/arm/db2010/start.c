@@ -1,0 +1,107 @@
+/**
+ * @file
+ * @brief Compose optional CNOR mechanisms on the firmware-free DB2010 model.
+ */
+#include "targets/arm/db2010/start.h"
+#include "targets/arm/db2010/layout.h"
+#include "targets/arm/db2010/memory.h"
+#include "targets/arm/db2010/clock.h"
+#include "adapters/boot/db2010/handoff.h"
+#include "adapters/hardware/arm/interrupt/entry.h"
+#include "adapters/hardware/arm/task/context.h"
+#include "targets/qemu/arm/semihost.h"
+#include "targets/qemu/runtime.h"
+#include "targets/qemu/wait.h"
+#include "targets/qemu/sleep.h"
+#include "cnor/kernel.h"
+
+/**
+ * @brief End of the linked external RAM image.
+ */
+extern uint8_t cnor_db2010_image_end[];
+
+/**
+ * @brief Report entry from inside the normal module lifecycle.
+ * @param[in,out] context Unused diagnostic context.
+ * @param[in] boot Valid boot information.
+ * @return CNOR_OK for a populated memory map.
+ */
+static cnor_status_t
+report(void *context, const cnor_boot_info_t *boot)
+{
+    (void)context;
+    if (!boot->memory_count)
+    {
+        return CNOR_START_FAILED;
+    }
+    cnor_arm_semihost_write("CNOR DB2010: kernel entry OK\n");
+    return CNOR_OK;
+}
+
+/**
+ * @brief Print a marker only after the supplied probe succeeds.
+ * @param[in] success Probe result.
+ * @param[in] marker NUL-terminated marker.
+ * @return The supplied probe result.
+ */
+static bool
+checked(bool success, const char *marker)
+{
+    if (success)
+    {
+        cnor_arm_semihost_write(marker);
+    }
+    return success;
+}
+
+void
+cnor_db2010_entry(void)
+{
+    cnor_memory_range_t ranges[CNOR_DB2010_BOOT_RANGES];
+    cnor_boot_info_t boot;
+    if (!cnor_db2010_handoff((uintptr_t)cnor_db2010_image_end, ranges, &boot))
+    {
+        cnor_arm_semihost_exit(1);
+        return;
+    }
+    cnor_module_t module = {CNOR_MODULE_VERSION, CNOR_DB2010_MODULE, NULL, 0, report, NULL, NULL};
+    const cnor_module_t *modules[] = {&module};
+    const cnor_module_t *started[sizeof(modules) / sizeof(modules[0])];
+    cnor_module_session_t session = {started, sizeof(started) / sizeof(started[0]), 0};
+    cnor_physical_t physical;
+    cnor_db2010_clock_t clock;
+    cnor_arm_context_t tasks[CNOR_QEMU_TASK_COUNT], hosts[CNOR_QEMU_TASK_COUNT];
+    cnor_qemu_runtime_t runtime;
+    runtime.stack = &cnor_arm_stack_backend;
+    runtime.mask = &cnor_arm_irq_mask_backend;
+    runtime.attach = cnor_db2010_irq_post_attach;
+    runtime.detach = cnor_db2010_irq_post_detach;
+    runtime.idle = cnor_arm_irq_wait;
+    for (size_t i = 0; i < CNOR_QEMU_TASK_COUNT; ++i)
+    {
+        runtime.tasks[i] = &tasks[i];
+        runtime.hosts[i] = &hosts[i];
+    }
+    bool ok =
+        cnor_kernel_enter(&boot, &session, modules, sizeof(modules) / sizeof(modules[0])) ==
+            CNOR_OK &&
+        checked(cnor_db2010_memory_test(&boot, &physical), "CNOR DB2010: physical memory OK\n") &&
+        checked(cnor_db2010_clock_start(&clock), "CNOR DB2010: timer IRQ OK\n");
+    if (ok)
+    {
+        ok = checked(cnor_qemu_task_probe(&physical, runtime.stack, runtime.tasks, runtime.hosts),
+                     "CNOR DB2010: tasks OK\n") &&
+             checked(cnor_qemu_preempt_probe(&physical, runtime.stack, runtime.mask, runtime.tasks,
+                                             runtime.hosts, runtime.attach, runtime.detach),
+                     "CNOR DB2010: preemption OK\n") &&
+             checked(cnor_qemu_wait_probe(&physical, &runtime), "CNOR DB2010: wait/wake OK\n") &&
+             checked(cnor_qemu_sleep_probe(&physical, &runtime), "CNOR DB2010: timed sleep OK\n");
+        cnor_db2010_clock_stop(&clock);
+    }
+    cnor_modules_stop(&session);
+    if (ok)
+    {
+        cnor_arm_semihost_write("CNOR DB2010: smoke OK\n");
+    }
+    cnor_arm_semihost_exit(ok ? 0u : 1u);
+}

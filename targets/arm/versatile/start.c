@@ -13,7 +13,7 @@
 #include "targets/qemu/preempt.h"
 #include "targets/qemu/wait.h"
 #include "targets/qemu/sleep.h"
-#include "targets/arm/versatile/exit.h"
+#include "targets/qemu/arm/semihost.h"
 #include "adapters/hardware/arm/pl011/pl011.h"
 #include "adapters/boot/versatile/handoff.h"
 #include "cnor/kernel.h"

@@ -138,3 +138,17 @@ The optional `cnor_process_task` composition runs user intervals with the same r
 ## Timer-driven user preemption
 
 The optional `cnor_process_preempt` composition reuses the same round-robin policy and logical quantum as supervisor tasks. Native user IRQ paths acknowledge the timer, preserve the complete integer continuation on trusted storage, and return to the scheduler without suspending a shared interrupt stack. Both x86 and ARM926 run two non-yielding user processes in private address spaces. The only intentional shared mapping is a rendezvous page; neither process can finish without hardware timer switches. See [Decision 0025](docs/decisions/0025-user-preemption.md). Single CPU and controlled integer fixtures only; this is not yet a full general-purpose process loader or security boundary.
+
+## Third board: W810i / DB2010
+
+The optional DB2010 target boots a new CNOR image in the W810i model's 16 MiB
+external RAM, with no Sony Ericsson firmware, flash image or Boot ROM. The
+existing ARM context switch, portable allocator, module lifecycle, IRQ, timer,
+scheduler, preemption, wait/wake and sleep tests run unchanged. Only the board
+handoff, TIMER1 and cascaded interrupt adapters are new. Build and reproduce
+the emulator test using [Decision 0026](docs/decisions/0026-db2010.md).
+
+This is a proof on the emulated board, **not** a firmware ready to flash onto a
+physical phone. The existing DB2010 model restricts MMU mappings to its original
+firmware's section-table contract. Independent user address spaces, LCD and
+keypad support on DB2010 have not yet been verified.
