@@ -1,0 +1,7 @@
+set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_SYSTEM_PROCESSOR arm)
+set(CMAKE_C_COMPILER arm-none-eabi-gcc CACHE FILEPATH "ARM bare-metal C compiler")
+set(CMAKE_ASM_COMPILER arm-none-eabi-gcc CACHE FILEPATH "ARM bare-metal assembler driver")
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+set(CMAKE_C_FLAGS_INIT "-mcpu=arm926ej-s -marm -mfloat-abi=soft")
+set(CMAKE_ASM_FLAGS_INIT "-mcpu=arm926ej-s -marm -mfloat-abi=soft")

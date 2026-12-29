@@ -1,0 +1,156 @@
+/**
+ * @file
+ * @brief Versatile/PB board-specific smoke target configuration.
+ */
+#ifndef CNOR_VERSATILE_LAYOUT_H
+#define CNOR_VERSATILE_LAYOUT_H
+
+/**
+ * @brief Configured RAM size for the direct ELF test (32 MiB).
+ */
+#ifndef CNOR_VERSATILE_RAM_SIZE
+#    define CNOR_VERSATILE_RAM_SIZE 0x02000000u
+#endif
+
+/**
+ * @brief PL011 UART0 native register base.
+ */
+#ifndef CNOR_VERSATILE_UART_BASE
+#    define CNOR_VERSATILE_UART_BASE 0x101F1000u
+#endif
+
+/**
+ * @brief Integer divisor for board UART clock and 115200 baud.
+ */
+#ifndef CNOR_VERSATILE_UART_INTEGER
+#    define CNOR_VERSATILE_UART_INTEGER 13u
+#endif
+
+/**
+ * @brief Fractional divisor for board UART clock and 115200 baud.
+ */
+#ifndef CNOR_VERSATILE_UART_FRACTION
+#    define CNOR_VERSATILE_UART_FRACTION 1u
+#endif
+
+/**
+ * @brief PL190 native register base.
+ */
+#ifndef CNOR_VERSATILE_VIC_BASE
+#    define CNOR_VERSATILE_VIC_BASE 0x10140000u
+#endif
+
+/**
+ * @brief SP804 channel zero native register base.
+ */
+#ifndef CNOR_VERSATILE_TIMER_BASE
+#    define CNOR_VERSATILE_TIMER_BASE 0x101E2000u
+#endif
+
+/**
+ * @brief PL190 source wired to the first SP804.
+ */
+#ifndef CNOR_VERSATILE_TIMER_SOURCE
+#    define CNOR_VERSATILE_TIMER_SOURCE 4u
+#endif
+
+/**
+ * @brief Emulated SP804 input clock in hertz.
+ */
+#ifndef CNOR_VERSATILE_TIMER_INPUT
+#    define CNOR_VERSATILE_TIMER_INPUT 1000000u
+#endif
+
+/**
+ * @brief Requested timer notification frequency in hertz.
+ */
+#ifndef CNOR_VERSATILE_TIMER_HZ
+#    define CNOR_VERSATILE_TIMER_HZ 100u
+#endif
+
+/**
+ * @brief Number of delivered ticks required for deadline success.
+ */
+#ifndef CNOR_VERSATILE_TIMER_TICKS
+#    define CNOR_VERSATILE_TIMER_TICKS 3u
+#endif
+
+/**
+ * @brief Bounded test arena starting above low vectors.
+ */
+#ifndef CNOR_VERSATILE_ARENA_BASE
+#    define CNOR_VERSATILE_ARENA_BASE 0x10000u
+#endif
+
+/**
+ * @brief Exclusive end of the bounded test arena.
+ */
+#ifndef CNOR_VERSATILE_ARENA_LIMIT
+#    define CNOR_VERSATILE_ARENA_LIMIT 0x100000u
+#endif
+
+/**
+ * @brief Page size selected for the portable allocator.
+ */
+#ifndef CNOR_VERSATILE_PAGE_SIZE
+#    define CNOR_VERSATILE_PAGE_SIZE 4096u
+#endif
+
+/**
+ * @brief Number of caller-owned physical page states.
+ */
+#ifndef CNOR_VERSATILE_PAGE_COUNT
+#    define CNOR_VERSATILE_PAGE_COUNT                                                              \
+        ((CNOR_VERSATILE_ARENA_LIMIT - CNOR_VERSATILE_ARENA_BASE) / CNOR_VERSATILE_PAGE_SIZE)
+#endif
+
+/**
+ * @brief Identifier of the diagnostic module.
+ */
+#ifndef CNOR_VERSATILE_REPORT_MODULE
+#    define CNOR_VERSATILE_REPORT_MODULE 1u
+#endif
+
+/**
+ * @brief Identifier of the timer demonstration module.
+ */
+#ifndef CNOR_VERSATILE_CLOCK_MODULE
+#    define CNOR_VERSATILE_CLOCK_MODULE 2u
+#endif
+
+/**
+ * @brief Distinct test word written to allocated ARM guest RAM.
+ */
+#ifndef CNOR_VERSATILE_RAM_PATTERN
+#    define CNOR_VERSATILE_RAM_PATTERN 0xC4A01234u
+#endif
+
+/**
+ * @brief Successful entry marker.
+ */
+#ifndef CNOR_VERSATILE_ENTRY_MESSAGE
+#    define CNOR_VERSATILE_ENTRY_MESSAGE "CNOR ARM: kernel entry OK\n"
+#endif
+
+/**
+ * @brief Successful physical RAM probe marker.
+ */
+#ifndef CNOR_VERSATILE_MEMORY_MESSAGE
+#    define CNOR_VERSATILE_MEMORY_MESSAGE "CNOR ARM: physical memory OK\n"
+#endif
+
+/**
+ * @brief Successful timer and independent deadline marker.
+ */
+#ifndef CNOR_VERSATILE_TIMER_MESSAGE
+#    define CNOR_VERSATILE_TIMER_MESSAGE "CNOR ARM: timer IRQ and deadline OK\n"
+#endif
+
+/**
+ * @brief Successful end of the complete ARM test.
+ */
+#ifndef CNOR_VERSATILE_SUCCESS_MESSAGE
+#    define CNOR_VERSATILE_SUCCESS_MESSAGE "CNOR ARM: smoke OK\n"
+#endif
+
+#endif

@@ -1,0 +1,57 @@
+/**
+ * @file
+ * @brief PL190 interrupt controller backend.
+ */
+#ifndef CNOR_ARM_PL190_H
+#define CNOR_ARM_PL190_H
+#include "cnor/irq.h"
+#include <stdint.h>
+
+/**
+ * @brief One native controller with one enabled source for the smoke target.
+ */
+struct cnor_pl190
+{
+    /**
+     * @brief Native register base.
+     */
+    uintptr_t base;
+    /**
+     * @brief Selected native IRQ source index.
+     */
+    uint32_t source;
+    /**
+     * @brief Borrowed portable dispatcher.
+     */
+    cnor_irq_dispatcher_t *dispatcher;
+};
+/**
+ * @brief Alias for native controller state.
+ */
+typedef struct cnor_pl190 cnor_pl190_t;
+
+/**
+ * @brief Mask all sources, attach a dispatcher and enable the selected IRQ.
+ * @param[in,out] controller Valid controller state.
+ * @return true if attached, false for invalid or occupied state.
+ *
+ * Requires CPU IRQs masked until the device is ready.
+ */
+bool
+cnor_pl190_attach(cnor_pl190_t *controller);
+
+/**
+ * @brief Mask all sources and remove the native controller reference.
+ * @param[in,out] controller Attached controller state.
+ */
+void
+cnor_pl190_detach(cnor_pl190_t *controller);
+
+/**
+ * @brief Complete the selected controller interrupt after the handler.
+ * @param[in,out] context Borrowed native controller state.
+ * @param[in] source Controller-local source identifier.
+ */
+void
+cnor_pl190_complete(void *context, uint32_t source);
+#endif

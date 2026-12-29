@@ -1,0 +1,72 @@
+/**
+ * @file
+ * @brief Compose the same kernel and portable mechanisms on the Versatile/PB.
+ */
+#include "targets/arm/versatile/start.h"
+#include "targets/arm/versatile/layout.h"
+#include "targets/arm/versatile/clock.h"
+#include "targets/arm/versatile/memory.h"
+#include "targets/arm/versatile/exit.h"
+#include "adapters/hardware/arm/pl011/pl011.h"
+#include "adapters/boot/versatile/handoff.h"
+#include "cnor/kernel.h"
+
+/**
+ * @brief Exclusive end of reserved low memory and the linked image.
+ */
+extern uint8_t cnor_arm_image_end[];
+
+/**
+ * @brief Report entry only through the portable module lifecycle.
+ * @param[in,out] context Borrowed console writer.
+ * @param[in] boot Valid normalized boot information.
+ * @return CNOR_OK on output success, otherwise CNOR_START_FAILED.
+ */
+static cnor_status_t
+report_start(void *context, const cnor_boot_info_t *boot)
+{
+    cnor_console_writer_t *writer = context;
+    return boot->memory_count && writer->write(writer->context, CNOR_VERSATILE_ENTRY_MESSAGE,
+                                               sizeof(CNOR_VERSATILE_ENTRY_MESSAGE) - 1)
+               ? CNOR_OK
+               : CNOR_START_FAILED;
+}
+
+void
+cnor_arm_versatile_entry(void)
+{
+    cnor_pl011_t uart = {CNOR_VERSATILE_UART_BASE};
+    cnor_pl011_init(&uart, CNOR_VERSATILE_UART_INTEGER, CNOR_VERSATILE_UART_FRACTION);
+    cnor_console_writer_t writer = {cnor_pl011_write, &uart};
+    cnor_memory_range_t ranges[CNOR_VERSATILE_BOOT_RANGES];
+    cnor_boot_info_t boot;
+    if (!cnor_versatile_handoff(CNOR_VERSATILE_RAM_SIZE, (uintptr_t)cnor_arm_image_end, ranges,
+                                &boot))
+    {
+        cnor_arm_semihost_exit(1u);
+        return;
+    }
+    cnor_module_t report = {
+        CNOR_MODULE_VERSION, CNOR_VERSATILE_REPORT_MODULE, NULL, 0, report_start, NULL, &writer};
+    cnor_versatile_clock_t clock;
+    cnor_module_t timer = {CNOR_MODULE_VERSION,        CNOR_VERSATILE_CLOCK_MODULE, NULL,  0,
+                           cnor_versatile_clock_start, cnor_versatile_clock_stop,   &clock};
+    const cnor_module_t *modules[] = {&report, &timer};
+    const cnor_module_t *started[sizeof(modules) / sizeof(modules[0])];
+    cnor_module_session_t session = {started, sizeof(started) / sizeof(started[0]), 0};
+    cnor_status_t status =
+        cnor_kernel_enter(&boot, &session, modules, sizeof(modules) / sizeof(modules[0]));
+    bool ok = status == CNOR_OK && cnor_versatile_memory_test(&boot) &&
+              writer.write(writer.context, CNOR_VERSATILE_MEMORY_MESSAGE,
+                           sizeof(CNOR_VERSATILE_MEMORY_MESSAGE) - 1) &&
+              cnor_versatile_clock_wait(&clock) &&
+              writer.write(writer.context, CNOR_VERSATILE_TIMER_MESSAGE,
+                           sizeof(CNOR_VERSATILE_TIMER_MESSAGE) - 1);
+    cnor_modules_stop(&session);
+    if (ok)
+    {
+        ok = writer.write(writer.context, CNOR_VERSATILE_SUCCESS_MESSAGE,
+                          sizeof(CNOR_VERSATILE_SUCCESS_MESSAGE) - 1);
+    }
+    cnor_arm_semihost_exit(ok ? 0u : 1u);
+}
