@@ -32,7 +32,7 @@ Firmware / bootloader
 
 ## Development history
 
-Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, complete interrupt/exception handling, preemptive scheduling and graphics are subsequent experiments; they are not implemented yet.
+Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, complete interrupt/exception handling, protected user tasks and graphics are subsequent experiments; they are not implemented yet.
 
 ## Current milestone
 
@@ -77,3 +77,7 @@ The optional exception contract is separate from controller IRQs. The x86 backen
 ## Cooperative tasks
 
 The optional round-robin scheduler is independent of CPU context switching. The native x86 task backend saves and restores separate stacks at C call boundaries. Two tasks execute in alternating order and preserve local state before completing, releasing their physical stack pages and reporting `CNOR: tasks OK`. See [Decision 0012](docs/decisions/0012-cooperative-tasks.md). This is cooperative execution, not time-sliced preemption.
+
+## Timer-driven preemption
+
+The independent quantum component accounts for delivered timer events. A post-acknowledgment native IRQ hook suspends a task's interrupt frame through the existing stack switch. Two tasks which never call yield complete peer-dependent work, with actual PIT interrupts on distinct task stacks, before reporting `CNOR: preemption OK`. See [Decision 0013](docs/decisions/0013-preemptive-tasks.md). This is an initial single-CPU supervisor-mode mechanism, not protected user processes.

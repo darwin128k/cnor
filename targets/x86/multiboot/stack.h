@@ -1,0 +1,49 @@
+/**
+ * @file
+ * @brief Target-owned guarded physical page used for a task stack.
+ */
+#ifndef CNOR_QEMU_STACK_H
+#define CNOR_QEMU_STACK_H
+#include "cnor/memory/physical.h"
+
+/**
+ * @brief Stack backed by an allocated identity-addressable physical page.
+ */
+struct cnor_qemu_stack
+{
+    /**
+     * @brief Owned page base.
+     */
+    uint64_t frame;
+    /**
+     * @brief Usable stack storage, excluding the low-boundary canary word.
+     */
+    void *data;
+    /**
+     * @brief Usable extent in bytes.
+     */
+    size_t size;
+};
+/**
+ * @brief Alias for a guarded target stack.
+ */
+typedef struct cnor_qemu_stack cnor_qemu_stack_t;
+
+/**
+ * @brief Allocate one physical page and initialize its low-boundary canary.
+ * @param[in,out] physical Initialized allocator.
+ * @param[out] stack Writable stack descriptor.
+ * @return true on allocation, false otherwise.
+ */
+bool
+cnor_qemu_stack_acquire(cnor_physical_t *physical, cnor_qemu_stack_t *stack);
+
+/**
+ * @brief Verify the canary and release a stack no longer in use.
+ * @param[in,out] physical Allocator that owns the frame.
+ * @param[in] stack Descriptor of an inactive acquired stack.
+ * @return true if guard and release succeeded.
+ */
+bool
+cnor_qemu_stack_release(cnor_physical_t *physical, const cnor_qemu_stack_t *stack);
+#endif

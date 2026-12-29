@@ -7,7 +7,7 @@
 #include "cnor/task/result.h"
 
 /**
- * @brief Resume one cooperative task until it yields, finishes or fails.
+ * @brief Resume one task until it is suspended, finishes or fails.
  * @param[in,out] context Borrowed task backend state.
  * @return Outcome of the execution interval.
  *

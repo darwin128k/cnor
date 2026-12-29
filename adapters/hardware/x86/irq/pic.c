@@ -12,6 +12,16 @@
  */
 static cnor_irq_dispatcher_t *current_dispatcher;
 
+/**
+ * @brief Optional hook invoked only after IRQ completion.
+ */
+static cnor_x86_irq_post_fn_t post_hook;
+
+/**
+ * @brief Borrowed post-delivery hook state.
+ */
+static void *post_context;
+
 bool
 cnor_x86_irq0_prepare(void)
 {
@@ -52,13 +62,33 @@ cnor_x86_pic_detach(void)
     cnor_x86_port_write8(CNOR_X86_PIC_MASTER_DATA, CNOR_X86_PIC_MASK_ALL);
     cnor_x86_port_write8(CNOR_X86_PIC_SLAVE_DATA, CNOR_X86_PIC_MASK_ALL);
     current_dispatcher = NULL;
+    cnor_x86_pic_post_detach();
+}
+
+bool
+cnor_x86_pic_post_attach(cnor_x86_irq_post_fn_t hook, void *context)
+{
+    if (!current_dispatcher || !hook || post_hook)
+    {
+        return false;
+    }
+    post_hook = hook;
+    post_context = context;
+    return true;
+}
+
+void
+cnor_x86_pic_post_detach(void)
+{
+    post_hook = NULL;
+    post_context = NULL;
 }
 
 void
 cnor_x86_irq0_dispatch(void)
 {
-    if (current_dispatcher)
+    if (current_dispatcher && cnor_irq_dispatch(current_dispatcher, CNOR_X86_PIT_IRQ) && post_hook)
     {
-        (void)cnor_irq_dispatch(current_dispatcher, CNOR_X86_PIT_IRQ);
+        post_hook(post_context);
     }
 }

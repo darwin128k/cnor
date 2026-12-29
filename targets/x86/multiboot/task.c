@@ -3,6 +3,7 @@
  * @brief Compose round-robin scheduling and native stacks on guest RAM pages.
  */
 #include "targets/x86/multiboot/task.h"
+#include "targets/x86/multiboot/stack.h"
 #include "targets/x86/multiboot/layout.h"
 #include "adapters/hardware/x86/task/task.h"
 #include "cnor/scheduler.h"
@@ -89,7 +90,7 @@ entry(void *context, const cnor_task_control_t *control)
 bool
 cnor_qemu_task_test(cnor_physical_t *physical)
 {
-    uint64_t frames[CNOR_QEMU_TASK_COUNT];
+    cnor_qemu_stack_t stacks[CNOR_QEMU_TASK_COUNT];
     cnor_x86_task_t tasks[CNOR_QEMU_TASK_COUNT];
     cnor_qemu_task_argument_t arguments[CNOR_QEMU_TASK_COUNT];
     cnor_task_slot_t slots[CNOR_QEMU_TASK_COUNT];
@@ -101,24 +102,17 @@ cnor_qemu_task_test(cnor_physical_t *physical)
     while (ok && allocated < CNOR_QEMU_TASK_COUNT)
     {
         size_t i = allocated;
-        if (!cnor_physical_allocate(physical, &frames[i]))
+        if (!cnor_qemu_stack_acquire(physical, &stacks[i]))
         {
             ok = false;
             break;
         }
         ++allocated;
-        if (frames[i] > UINTPTR_MAX - CNOR_QEMU_PAGE_SIZE)
-        {
-            ok = false;
-            break;
-        }
-        uintptr_t base = (uintptr_t)frames[i];
-        *(volatile uint32_t *)base = CNOR_QEMU_TASK_GUARD;
+        uintptr_t base = (uintptr_t)stacks[i].frame;
         arguments[i].identifier = i;
         arguments[i].base = base;
         arguments[i].trace = &trace;
-        ok = cnor_x86_task_init(&tasks[i], (void *)(base + sizeof(uint32_t)),
-                                CNOR_QEMU_PAGE_SIZE - sizeof(uint32_t), entry, &arguments[i]) &&
+        ok = cnor_x86_task_init(&tasks[i], stacks[i].data, stacks[i].size, entry, &arguments[i]) &&
              cnor_scheduler_add(&scheduler, cnor_x86_task_resume, &tasks[i]);
     }
 
@@ -136,10 +130,9 @@ cnor_qemu_task_test(cnor_physical_t *physical)
     {
         if (ok)
         {
-            ok = slots[i].status == CNOR_TASK_COMPLETE &&
-                 *(volatile uint32_t *)(uintptr_t)frames[i] == CNOR_QEMU_TASK_GUARD;
+            ok = slots[i].status == CNOR_TASK_COMPLETE;
         }
-        if (!cnor_physical_release(physical, frames[i]))
+        if (!cnor_qemu_stack_release(physical, &stacks[i]))
         {
             ok = false;
         }

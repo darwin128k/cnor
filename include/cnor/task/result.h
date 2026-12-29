@@ -11,7 +11,7 @@
 enum cnor_task_result
 {
     /**
-     * @brief Task voluntarily suspended and can run again.
+     * @brief Task suspended voluntarily or by its execution backend and can run again.
      */
     CNOR_TASK_YIELDED = 0,
     /**

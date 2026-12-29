@@ -10,6 +10,7 @@
 #include "targets/x86/multiboot/memory.h"
 #include "targets/x86/multiboot/virtual.h"
 #include "targets/x86/multiboot/task.h"
+#include "targets/x86/multiboot/preempt.h"
 #include "adapters/boot/multiboot/handoff.h"
 #include "adapters/hardware/x86/port.h"
 #include "adapters/hardware/x86/interrupt/table.h"
@@ -88,6 +89,12 @@ cnor_qemu_entry(uint32_t magic, uint32_t information)
     if (status == CNOR_OK &&
         (!cnor_qemu_task_test(&physical) ||
          !writer.write(writer.context, CNOR_QEMU_TASK_MESSAGE, sizeof(CNOR_QEMU_TASK_MESSAGE) - 1)))
+    {
+        status = CNOR_START_FAILED;
+    }
+    if (status == CNOR_OK && (!cnor_qemu_preempt_test(&physical) ||
+                              !writer.write(writer.context, CNOR_QEMU_PREEMPT_MESSAGE,
+                                            sizeof(CNOR_QEMU_PREEMPT_MESSAGE) - 1)))
     {
         status = CNOR_START_FAILED;
     }

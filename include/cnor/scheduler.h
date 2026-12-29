@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief Platform-independent round-robin scheduling of voluntary task intervals.
+ * @brief Platform-independent round-robin scheduling of task execution intervals.
  */
 #ifndef CNOR_SCHEDULER_H
 #define CNOR_SCHEDULER_H
@@ -35,7 +35,7 @@ cnor_scheduler_add(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume, vo
  * @param[in,out] scheduler Initialized scheduler, serialized by caller.
  * @return Progress, idle when no ready task remains, or failure.
  *
- * The task backend returns to this call only after yielding or ending.
+ * The task backend returns to this call only after suspension or ending.
  * Failed and finished slots are skipped; a failure does not remove other tasks.
  */
 cnor_scheduler_result_t
