@@ -52,7 +52,7 @@ On Linux with GNU C, GNU assembler/linker and QEMU:
 ```sh
 cmake -S . -B build-x86 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF
 cmake --build build-x86
-python3 tools/check-multiboot.py build-x86/targets/x86/multiboot/cnor_x86_multiboot.elf
+cmake --build build-x86 --target cnor_x86_smoke
 ```
 
 The QEMU debug-exit device is only a smoke-test mechanism. No graphics, FS or

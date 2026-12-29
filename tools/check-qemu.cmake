@@ -1,0 +1,72 @@
+cmake_minimum_required(VERSION 3.10)
+
+if(NOT DEFINED CNOR_ELF OR NOT EXISTS "${CNOR_ELF}")
+    message(FATAL_ERROR "Specify an existing smoke-test ELF with CNOR_ELF")
+endif()
+get_filename_component(elf "${CNOR_ELF}" ABSOLUTE)
+
+if(CNOR_SMOKE_TARGET STREQUAL "x86")
+    set(qemu_name qemu-system-i386)
+    set(expected_exit 33)
+    set(arguments
+        -machine pc -m 64M -display none -vga none -serial stdio
+        -monitor none -no-reboot -net none
+        -device isa-debug-exit,iobase=0xf4,iosize=0x04 -kernel "${elf}")
+    set(markers
+        "CNOR: kernel entry OK"
+        "CNOR: timer IRQ OK"
+        "CNOR: physical memory OK"
+        "CNOR: virtual memory OK"
+        "CNOR: exceptions OK"
+        "CNOR: tasks OK"
+        "CNOR: preemption OK"
+        "CNOR: wait/wake OK"
+        "CNOR: timed sleep OK")
+elseif(CNOR_SMOKE_TARGET STREQUAL "arm")
+    set(qemu_name qemu-system-arm)
+    set(expected_exit 0)
+    set(arguments
+        -machine versatilepb -cpu arm926 -m 32M -display none
+        -serial stdio -monitor none -net none
+        -semihosting-config enable=on,target=native
+        -device "loader,file=${elf},cpu-num=0")
+    set(markers
+        "CNOR ARM: kernel entry OK"
+        "CNOR ARM: physical memory OK"
+        "CNOR ARM: timer IRQ and deadline OK"
+        "CNOR ARM: smoke OK")
+else()
+    message(FATAL_ERROR "CNOR_SMOKE_TARGET must be x86 or arm")
+endif()
+
+if(NOT CNOR_QEMU)
+    unset(CNOR_QEMU)
+    unset(CNOR_QEMU CACHE)
+    find_program(CNOR_QEMU NAMES "${qemu_name}")
+endif()
+if(NOT CNOR_QEMU)
+    message(FATAL_ERROR "Install ${qemu_name} or supply its path with CNOR_QEMU")
+endif()
+
+execute_process(
+    COMMAND "${CMAKE_COMMAND}" -E env QEMU_AUDIO_DRV=none
+        "${CNOR_QEMU}" ${arguments}
+    RESULT_VARIABLE result OUTPUT_VARIABLE serial ERROR_VARIABLE diagnostic
+    TIMEOUT 25)
+message("${serial}")
+if(diagnostic)
+    message("${diagnostic}")
+endif()
+if(NOT result STREQUAL "${expected_exit}")
+    message(FATAL_ERROR "CNOR ${CNOR_SMOKE_TARGET} smoke failed: QEMU result ${result}")
+endif()
+
+set(previous -1)
+foreach(marker IN LISTS markers)
+    string(FIND "${serial}" "${marker}" position)
+    if(position LESS 0 OR position LESS previous)
+        message(FATAL_ERROR "Missing or out-of-order marker: ${marker}")
+    endif()
+    set(previous "${position}")
+endforeach()
+message(STATUS "CNOR ${CNOR_SMOKE_TARGET} smoke test passed")

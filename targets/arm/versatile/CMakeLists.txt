@@ -18,3 +18,13 @@ target_compile_options(cnor_arm_versatile PRIVATE ${CNOR_ARM_C_FLAGS})
 set_target_properties(cnor_arm_versatile PROPERTIES SUFFIX ".elf"
     LINK_FLAGS "-nostdlib -Wl,-T,${CMAKE_CURRENT_SOURCE_DIR}/link.ld -Wl,-z,noexecstack -Wl,--build-id=none -Wl,--no-undefined"
     LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/link.ld")
+
+set(CNOR_QEMU_ARM_EXECUTABLE "" CACHE FILEPATH "Optional ARM QEMU executable for the smoke target")
+add_custom_target(cnor_arm_smoke
+    COMMAND "${CMAKE_COMMAND}"
+        "-DCNOR_SMOKE_TARGET=arm"
+        "-DCNOR_ELF=$<TARGET_FILE:cnor_arm_versatile>"
+        "-DCNOR_QEMU=${CNOR_QEMU_ARM_EXECUTABLE}"
+        -P "${PROJECT_SOURCE_DIR}/tools/check-qemu.cmake"
+    DEPENDS cnor_arm_versatile
+    VERBATIM)

@@ -93,3 +93,7 @@ The optional deadline queue orders one-shot logical tick notifications, and the 
 ## Second architecture: ARM926
 
 The Versatile/PB direct ELF target reuses the unchanged portable kernel, boot map, lifecycle, physical allocator, IRQ, timer and deadline components with ARMv5TEJ startup and PL011/SP804/PL190 adapters. It writes and reads guest RAM and receives three actual IRQs before reporting `CNOR ARM: smoke OK`. See [Decision 0016](docs/decisions/0016-arm-versatile.md). The remaining portable targets cross-compile; ARM runtime task switching and MMU adapters are subsequent work. This board is a staging target, not a W810i emulator.
+
+## Optional smoke and formatting targets
+
+The QEMU smoke tests use CMake only; no Python interpreter is needed by the project. Build the appropriate configured target with `cmake --build build-x86 --target cnor_x86_smoke` or `cmake --build build-arm --target cnor_arm_smoke`. The formatter is checked with `cmake -P tools/check-format.cmake`. See [Decision 0017](docs/decisions/0017-cmake-smoke.md).

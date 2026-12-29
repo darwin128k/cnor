@@ -20,19 +20,18 @@ jobs:
       - run: cmake -S . -B build-docs -DCNOR_BUILD_DOCS=ON -DBUILD_TESTING=OFF
       - run: cmake --build build-docs --target cnor_docs
   formatting:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
-      - run: python -m pip install clang-format==19.1.7
-      - run: find include src tests adapters targets -type f \( -name '*.c' -o -name '*.h' \) -print0 | xargs -0 clang-format --dry-run --Werror
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang-format-19
+      - run: cmake -P tools/check-format.cmake
   multiboot:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 gcc-multilib
       - run: cmake -S . -B build-x86 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
-      - run: cmake --build build-x86
-      - run: python3 tools/check-multiboot.py build-x86/targets/x86/multiboot/cnor_x86_multiboot.elf
+      - run: cmake --build build-x86 --target cnor_x86_smoke
   arm-versatile:
     runs-on: ubuntu-latest
     steps:
@@ -41,4 +40,4 @@ jobs:
       - run: cmake -S . -B build-arm -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build-arm
       - run: cmake --build build-arm --target cnor_memory_virtual cnor_exception cnor_scheduler cnor_quantum cnor_sleep
-      - run: python3 tools/check-versatile.py build-arm/targets/arm/versatile/cnor_arm_versatile.elf
+      - run: cmake --build build-arm --target cnor_arm_smoke

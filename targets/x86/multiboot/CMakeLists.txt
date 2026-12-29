@@ -34,3 +34,13 @@ set_target_properties(cnor_x86_multiboot PROPERTIES LINK_FLAGS
     "-m32 -nostdlib -no-pie -Wl,-T,${CMAKE_CURRENT_SOURCE_DIR}/link.ld -Wl,--build-id=none -Wl,--no-undefined")
 set_target_properties(cnor_x86_multiboot PROPERTIES SUFFIX ".elf"
     LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/link.ld")
+
+set(CNOR_QEMU_X86_EXECUTABLE "" CACHE FILEPATH "Optional x86 QEMU executable for the smoke target")
+add_custom_target(cnor_x86_smoke
+    COMMAND "${CMAKE_COMMAND}"
+        "-DCNOR_SMOKE_TARGET=x86"
+        "-DCNOR_ELF=$<TARGET_FILE:cnor_x86_multiboot>"
+        "-DCNOR_QEMU=${CNOR_QEMU_X86_EXECUTABLE}"
+        -P "${PROJECT_SOURCE_DIR}/tools/check-qemu.cmake"
+    DEPENDS cnor_x86_multiboot
+    VERBATIM)

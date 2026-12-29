@@ -62,7 +62,7 @@ To reproduce with GNU ARM bare-metal tools and QEMU:
 cmake -S . -B build-arm -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake \
   -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build build-arm
-python3 tools/check-versatile.py build-arm/targets/arm/versatile/cnor_arm_versatile.elf
+cmake --build build-arm --target cnor_arm_smoke
 ```
 
 The cross build links compiler-provided arithmetic helpers from libgcc,

@@ -7,6 +7,8 @@ Read before changing the project. These are design constraints, not just style.
 - CNOR is a modular C99 kernel, not a monolithic bundle of services.
 - Each folder is an isolation boundary and a namespace. A part can be selected
   and built separately with only its declared dependencies.
+- Keep build and test orchestration in CMake. Do not introduce Python scripts
+  or a Python runtime requirement. Smoke tests are explicit optional targets.
 - The root build file composes independent parts. Place each part's build
   definition next to its implementation. Do not silently include all parts.
 - Keep external boot adapters separate from internal hardware adapters.
