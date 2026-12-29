@@ -98,3 +98,18 @@ Read before changing the project. These are design constraints, not just style.
 - A subsystem's constants, contract versions and optional slots stay with
   that subsystem. A build option selects a component, not a second portable
   implementation. Avoid adding settings without a concrete use.
+
+## Formatting and readable Doxygen
+
+- Use the repository's `.clang-format` with clang-format 19.1.7.
+  Allman braces, four spaces, no tabs, 100-column code width.
+- Place the return type on its own line above the function name and signature;
+  keep declarations and definitions consistent. No compressed one-line bodies.
+- For Doxygen, write complete thoughts. Break after a sentence, a comma or
+  another natural clause boundary, never leave a dangling article, preposition
+  or a single unrelated word at the end of a line merely to meet column width.
+  Prefer rewriting a phrase or moving the whole phrase to the next line.
+  A slight overrun in a documentation line is better than stilted prose.
+  `ReflowComments: false` keeps formatting from changing this layout.
+- Inspect documentation and the formatted diff by hand. Run the formatting
+  check, Doxygen and tests before committing changes.

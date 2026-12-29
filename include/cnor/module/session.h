@@ -14,7 +14,8 @@
  * @brief Caller-owned module lifecycle session.
  * The caller supplies storage; descriptors and contexts outlive the session.
  */
-struct cnor_module_session {
+struct cnor_module_session
+{
     /**
      * @brief Writable storage for activated descriptors in start order.
      */

@@ -15,7 +15,8 @@
  * @brief Optional physical framebuffer description.
  * The adapter describes an existing framebuffer; the core does not access pixels.
  */
-struct cnor_framebuffer {
+struct cnor_framebuffer
+{
     /**
      * @brief Physical starting address.
      */

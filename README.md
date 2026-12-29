@@ -51,3 +51,5 @@ Contributor conventions: [AGENTS.md](AGENTS.md) and [Decision 0002](docs/0002-pr
 API documentation: run `doxygen Doxyfile`. See [Decision 0003](docs/0003-documentation.md).
 
 Portability baseline: [Decision 0004](docs/0004-c99.md).
+
+Formatting: [Decision 0005](docs/0005-formatting.md), clang-format 19.1.7.

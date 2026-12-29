@@ -17,14 +17,15 @@
  * @brief Version accepted by this boot contract.
  */
 #ifndef CNOR_BOOT_VERSION
-#define CNOR_BOOT_VERSION 1u
+#    define CNOR_BOOT_VERSION 1u
 #endif
 
 /**
  * @brief Normalized boot handoff.
  * Native C handoff, not a serialized ABI. Data is borrowed until kernel shutdown.
  */
-struct cnor_boot_info {
+struct cnor_boot_info
+{
     /**
      * @brief Boot contract version identifier.
      */

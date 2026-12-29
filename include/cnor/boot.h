@@ -16,6 +16,7 @@
  * @param[in] info Borrowed handoff; NULL is invalid. Non-null descriptor pointers must be readable.
  * @return true for valid ranges and optional framebuffer, false for invalid input.
  */
-bool cnor_boot_validate(const cnor_boot_info_t *info);
+bool
+cnor_boot_validate(const cnor_boot_info_t *info);
 
 #endif

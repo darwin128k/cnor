@@ -12,7 +12,8 @@
  * @brief Supported framebuffer pixel formats.
  * Each format defines byte width and ordering per pixel.
  */
-enum cnor_pixel_format {
+enum cnor_pixel_format
+{
     /**
      * @brief Four bytes per pixel: red, green, blue, unused.
      */
@@ -35,14 +36,14 @@ typedef enum cnor_pixel_format cnor_pixel_format_t;
  * @brief Byte width of RGBX8888 or BGRX8888 pixels.
  */
 #ifndef CNOR_PIXEL_8888_BYTES
-#define CNOR_PIXEL_8888_BYTES 4u
+#    define CNOR_PIXEL_8888_BYTES 4u
 #endif
 
 /**
  * @brief Byte width of RGB565 pixels.
  */
 #ifndef CNOR_PIXEL_RGB565_BYTES
-#define CNOR_PIXEL_RGB565_BYTES 2u
+#    define CNOR_PIXEL_RGB565_BYTES 2u
 #endif
 
 #endif

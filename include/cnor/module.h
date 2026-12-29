@@ -24,14 +24,15 @@
  * @retval CNOR_START_FAILED Callback reported failure.
  * @note Any successfully activated modules are rolled back in reverse order on failure.
  */
-cnor_status_t cnor_modules_start(cnor_module_session_t *session,
-                                const cnor_module_t *const *modules,
-                                size_t count, const cnor_boot_info_t *boot);
+cnor_status_t
+cnor_modules_start(cnor_module_session_t *session, const cnor_module_t *const *modules,
+                   size_t count, const cnor_boot_info_t *boot);
 
 /**
  * @brief Stop active modules in reverse activation order.
  * @param[in,out] session Initialized session to clear; NULL is a no-op.
  */
-void cnor_modules_stop(cnor_module_session_t *session);
+void
+cnor_modules_stop(cnor_module_session_t *session);
 
 #endif

@@ -20,8 +20,8 @@
  * @see cnor_modules_start
  * @note Not yet a hardware entry point, scheduler or persistent kernel loop.
  */
-cnor_status_t cnor_kernel_enter(const cnor_boot_info_t *boot,
-                               cnor_module_session_t *session,
-                               const cnor_module_t *const *modules, size_t count);
+cnor_status_t
+cnor_kernel_enter(const cnor_boot_info_t *boot, cnor_module_session_t *session,
+                  const cnor_module_t *const *modules, size_t count);
 
 #endif

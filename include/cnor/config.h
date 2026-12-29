@@ -13,14 +13,14 @@
  * @brief Unknown or unreported C standard version.
  */
 #ifndef CNOR_CONFIG_C_STANDARD_UNKNOWN
-#define CNOR_CONFIG_C_STANDARD_UNKNOWN 0L
+#    define CNOR_CONFIG_C_STANDARD_UNKNOWN 0L
 #endif
 
 /**
  * @brief ISO C99 standard version value used by the preprocessor.
  */
 #ifndef CNOR_CONFIG_C99_STANDARD
-#define CNOR_CONFIG_C99_STANDARD 199901L
+#    define CNOR_CONFIG_C99_STANDARD 199901L
 #endif
 
 /**
@@ -30,16 +30,16 @@
  * An unknown version does not prove C99 compliance; the source must compile.
  */
 #ifndef CNOR_CONFIG_C_STANDARD
-#ifdef __STDC_VERSION__
-#define CNOR_CONFIG_C_STANDARD __STDC_VERSION__
-#else
-#define CNOR_CONFIG_C_STANDARD CNOR_CONFIG_C_STANDARD_UNKNOWN
-#endif
+#    ifdef __STDC_VERSION__
+#        define CNOR_CONFIG_C_STANDARD __STDC_VERSION__
+#    else
+#        define CNOR_CONFIG_C_STANDARD CNOR_CONFIG_C_STANDARD_UNKNOWN
+#    endif
 #endif
 
-#if CNOR_CONFIG_C_STANDARD != CNOR_CONFIG_C_STANDARD_UNKNOWN && \
+#if CNOR_CONFIG_C_STANDARD != CNOR_CONFIG_C_STANDARD_UNKNOWN &&                                    \
     CNOR_CONFIG_C_STANDARD < CNOR_CONFIG_C99_STANDARD
-#error "CNOR requires ISO C99 or later"
+#    error "CNOR requires ISO C99 or later"
 #endif
 
 #endif

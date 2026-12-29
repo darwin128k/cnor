@@ -15,7 +15,8 @@
  * @brief Description of one physical memory interval.
  * The interval begins at base and covers size bytes.
  */
-struct cnor_memory_range {
+struct cnor_memory_range
+{
     /**
      * @brief Starting physical address in bytes.
      */

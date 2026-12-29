@@ -18,7 +18,6 @@
  * @return CNOR_OK on success; any other status on failure.
  * @note A failing callback cleans up its own partial changes.
  */
-typedef cnor_status_t (*cnor_module_start_fn_t)(void *context,
-                                                const cnor_boot_info_t *boot);
+typedef cnor_status_t (*cnor_module_start_fn_t)(void *context, const cnor_boot_info_t *boot);
 
 #endif

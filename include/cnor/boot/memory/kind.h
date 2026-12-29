@@ -12,7 +12,8 @@
  * @brief Classification of physical memory ranges.
  * The boot adapter provides the classification before entering the kernel.
  */
-enum cnor_memory_kind {
+enum cnor_memory_kind
+{
     /**
      * @brief Usable physical memory.
      */

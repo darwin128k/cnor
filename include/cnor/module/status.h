@@ -12,7 +12,8 @@
  * @brief Module lifecycle status values.
  * Errors are explicit and returned to the caller.
  */
-enum cnor_status {
+enum cnor_status
+{
     /**
      * @brief Operation completed successfully.
      */
