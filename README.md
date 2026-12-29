@@ -32,7 +32,7 @@ Firmware / bootloader
 
 ## Development history
 
-Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, complete interrupt/exception handling, task scheduling and graphics are subsequent experiments; they are not implemented yet.
+Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, complete interrupt/exception handling, preemptive scheduling and graphics are subsequent experiments; they are not implemented yet.
 
 ## Current milestone
 
@@ -73,3 +73,7 @@ The optional virtual memory contract maps, unmaps and looks up pages independent
 ## Synchronous exceptions
 
 The optional exception contract is separate from controller IRQs. The x86 backend handles a real missing-page read, a supervisor write-protection fault and a breakpoint; the policy repairs the mapping and retries the original instructions. QEMU prints `CNOR: exceptions OK`. See [Decision 0011](docs/decisions/0011-exceptions.md). Only these native exceptions are supported so far.
+
+## Cooperative tasks
+
+The optional round-robin scheduler is independent of CPU context switching. The native x86 task backend saves and restores separate stacks at C call boundaries. Two tasks execute in alternating order and preserve local state before completing, releasing their physical stack pages and reporting `CNOR: tasks OK`. See [Decision 0012](docs/decisions/0012-cooperative-tasks.md). This is cooperative execution, not time-sliced preemption.

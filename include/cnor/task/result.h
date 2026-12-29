@@ -1,0 +1,30 @@
+/**
+ * @file
+ * @brief Outcome returned by a resumed cooperative task.
+ */
+#ifndef CNOR_TASK_RESULT_H
+#define CNOR_TASK_RESULT_H
+
+/**
+ * @brief Outcome of one task execution interval.
+ */
+enum cnor_task_result
+{
+    /**
+     * @brief Task voluntarily suspended and can run again.
+     */
+    CNOR_TASK_YIELDED = 0,
+    /**
+     * @brief Task returned successfully and must not run again.
+     */
+    CNOR_TASK_FINISHED,
+    /**
+     * @brief Task failed and must not run again.
+     */
+    CNOR_TASK_ERROR
+};
+/**
+ * @brief Alias for task execution outcome.
+ */
+typedef enum cnor_task_result cnor_task_result_t;
+#endif
