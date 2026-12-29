@@ -1,0 +1,35 @@
+# CNOR
+
+CNOR is an experimental, contract-driven, modular operating-system kernel written in C11.
+
+## Goal
+
+The kernel is the source of truth for reusable mechanisms. Platform-specific implementations connect through explicit contracts; the portable subset can eventually be extracted reproducibly into Legacy Helper (LH), which targets hosted systems. CNOR and LH remain independent projects. The existing LH architecture is a reference for comparison, not an implementation to copy blindly.
+
+## Architecture
+
+```text
+Firmware / bootloader
+          |
+    External boot adapter
+          |
+    Boot contract
+          |
+    CNOR entry
+          |
+    Module lifecycle & independent mechanisms
+          |
+    Internal hardware adapters
+          |
+    Processor / board / devices
+```
+
+- A boot adapter translates its environment into one CNOR entry contract.
+- Shared mechanisms must not depend on platform-specific headers.
+- A module has an explicit lifecycle and dependencies; built-in and future loadable implementations must use the same contract.
+- Filesystems, graphics, networking and other optional services may be absent.
+- The initial target is a small, testable kernel, not a feature-complete OS.
+
+## Development history
+
+Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first step is the boot and module contracts. Hardware boot, dynamic loading and graphics are subsequent experiments; they are not implemented yet.
