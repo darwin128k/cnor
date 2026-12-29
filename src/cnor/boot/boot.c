@@ -1,6 +1,6 @@
 #include "cnor/boot.h"
 
-int cnor_boot_validate(const struct cnor_boot_info *info)
+int cnor_boot_validate(const cnor_boot_info_t *info)
 {
     size_t i;
     uint64_t end = 0;
@@ -10,7 +10,7 @@ int cnor_boot_validate(const struct cnor_boot_info *info)
         return 0;
 
     for (i = 0; i < info->memory_count; ++i) {
-        const struct cnor_memory_range *range = &info->memory[i];
+        const cnor_memory_range_t *range = &info->memory[i];
         if (!range->size || range->base < end ||
             range->size > UINT64_MAX - range->base ||
             range->kind < CNOR_MEMORY_AVAILABLE ||
@@ -20,7 +20,7 @@ int cnor_boot_validate(const struct cnor_boot_info *info)
     }
 
     if (info->framebuffer) {
-        const struct cnor_framebuffer *fb = info->framebuffer;
+        const cnor_framebuffer_t *fb = info->framebuffer;
         uint64_t bytes_per_pixel;
         switch (fb->format) {
         case CNOR_PIXEL_RGBX8888:

@@ -1,0 +1,54 @@
+# CNOR — project rules
+
+Read before changing the project. These are design constraints, not just style.
+
+## Architecture
+
+- CNOR is a modular C11 kernel, not a monolithic bundle of services.
+- Each folder is an isolation boundary and a namespace. A part can be selected
+  and built separately with only its declared dependencies.
+- The root build file composes independent parts. Place each part's build
+  definition next to its implementation. Do not silently include all parts.
+- Keep external boot adapters separate from internal hardware adapters.
+  Contracts are owned by the independent mechanisms, not by an architecture,
+  board, bootloader or operating system.
+- There is no mandatory FS, UI, network or graphics subsystem. Modules must
+  remain replaceable; an absent optional module is a normal situation.
+- Keep platform calls out of portable mechanisms. Use C11; architecture-specific
+  assembly belongs at a hardware boundary. No hosted libc requirement in the
+  portable core.
+
+## Names and files
+
+- Use lowercase snake_case for C variables, functions, struct and enum tags,
+  and typedefs. Public symbols start with `cnor_`; names follow the part's
+  path, not an arbitrary global namespace. Macro constants use uppercase
+  snake_case; type aliases end in `_t`.
+- Use lowercase, preferably single-word directory names. Represent hierarchy
+  through directories, not flattened folder names joined by underscores.
+- Declare a named structure or enum first, followed immediately by its typedef:
+  `struct cnor_example { ... };` then
+  `typedef struct cnor_example cnor_example_t;`.
+- One header / source pair is one independently useful entity or mechanism.
+  Data-only types have headers, not empty source files. Keep callbacks,
+  descriptors and auxiliary types in their own small headers and subfolders.
+  Include exactly the headers needed; no global types umbrella or all-in-one
+  include.
+- Keep implementation paths aligned with their public headers under
+  `src/cnor/` and `include/cnor/`. A root API header may compose only the
+  entities required by its own contract.
+- Reuse small mechanisms rather than duplicating their implementation.
+  Do not introduce needless wrappers, macros that generate functions, or
+  gratuitous static inline functions. Ordinary C is preferred.
+
+## History and verification
+
+- Preserve decisions in numbered Markdown documents under `docs/`. Explain
+  what changed, why, boundaries, and measured or tested results.
+- Every independent mechanism should have focused tests. Test build and
+  compositions too; do not describe host tests as hardware boot tests.
+- Work in small reviewable commits in the agreed branch. No AI attribution.
+  Do not mix unrelated UI or other experimental work into the main kernel.
+- The existing LH project is a comparison point, not CNOR's implementation
+  or a requirement to inherit all of its present contracts. The kernel is
+  intended to become the source of truth for a reproducible portable slice.

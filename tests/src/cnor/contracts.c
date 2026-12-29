@@ -1,4 +1,5 @@
 #include "cnor/kernel.h"
+#include "cnor/boot.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -7,7 +8,7 @@
 static unsigned events[16];
 static size_t event_count;
 struct state { unsigned id; int fail; };
-static int start(void *ctx, const struct cnor_boot_info *boot)
+static cnor_status_t start(void *ctx, const cnor_boot_info_t *boot)
 {
     struct state *state = ctx;
     if (!boot || state->fail)
@@ -22,15 +23,15 @@ static void stop(void *ctx)
 }
 int main(int argc, char **argv)
 {
-    struct cnor_memory_range memory = {4096, 65536, CNOR_MEMORY_AVAILABLE};
-    struct cnor_boot_info boot = {CNOR_BOOT_VERSION, &memory, 1, NULL};
-    const struct cnor_module *storage[3] = {NULL};
-    struct cnor_module_session session = {storage, 3, 0};
+    cnor_memory_range_t memory = {4096, 65536, CNOR_MEMORY_AVAILABLE};
+    cnor_boot_info_t boot = {CNOR_BOOT_VERSION, &memory, 1, NULL};
+    const cnor_module_t *storage[3] = {NULL};
+    cnor_module_session_t session = {storage, 3, 0};
     struct state sa = {1, 0}, sb = {2, 0};
     uint32_t req_a = 1, req_b = 2, req_missing = 3;
-    struct cnor_module a = {CNOR_MODULE_VERSION, 1, NULL, 0, start, stop, &sa};
-    struct cnor_module b = {CNOR_MODULE_VERSION, 2, &req_a, 1, start, stop, &sb};
-    const struct cnor_module *modules[] = {&b, &a};
+    cnor_module_t a = {CNOR_MODULE_VERSION, 1, NULL, 0, start, stop, &sa};
+    cnor_module_t b = {CNOR_MODULE_VERSION, 2, &req_a, 1, start, stop, &sb};
+    const cnor_module_t *modules[] = {&b, &a};
     CHECK(argc == 2);
     if (!strcmp(argv[1], "headless")) {
         CHECK(cnor_kernel_enter(&boot, &session, NULL, 0) == CNOR_OK);
@@ -41,7 +42,7 @@ int main(int argc, char **argv)
         CHECK(cnor_kernel_enter(&boot, &session, modules, 2) == CNOR_INVALID);
         CHECK(event_count == 0);
     } else if (!strcmp(argv[1], "framebuffer")) {
-        struct cnor_framebuffer fb = {0x400000, 800u*600u*4u, 800, 600, 3200, CNOR_PIXEL_RGBX8888};
+        cnor_framebuffer_t fb = {0x400000, 800u*600u*4u, 800, 600, 3200, CNOR_PIXEL_RGBX8888};
         boot.framebuffer = &fb;
         CHECK(cnor_boot_validate(&boot));
         --fb.stride;
