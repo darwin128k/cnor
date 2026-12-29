@@ -4,6 +4,7 @@
   "cpsr": 211,
   "sctlr": 589944,
   "research_guards": false,
+  "mmu_profile": "native-arm926",
   "timebase": {
     "profile": "qemu-virtual-v1",
     "icount_shift": 3

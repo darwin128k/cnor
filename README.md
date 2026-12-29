@@ -148,7 +148,16 @@ scheduler, preemption, wait/wake and sleep tests run unchanged. Only the board
 handoff, TIMER1 and cascaded interrupt adapters are new. Build and reproduce
 the emulator test using [Decision 0026](docs/decisions/0026-db2010.md).
 
+## DB2010 native MMU and protected processes
+
+On the separate [W810i CNOR model branch](https://github.com/darwin128k/w810i/tree/cnor),
+an explicitly selected firmware-free native ARM926 MMU profile allows CNOR to
+own its directory and coarse tables. Both ARM boards use the same common native
+memory probes: alias remapping, four recoverable supervisor data aborts,
+independent address spaces, protected user execution, blocking IPC and
+timer-driven user preemption. See [Decision 0027](docs/decisions/0027-db2010-mmu.md)
+for the current emulator build and verification steps. The original model's
+firmware section-table restrictions remain intact.
+
 This is a proof on the emulated board, **not** a firmware ready to flash onto a
-physical phone. The existing DB2010 model restricts MMU mappings to its original
-firmware's section-table contract. Independent user address spaces, LCD and
-keypad support on DB2010 have not yet been verified.
+physical phone. LCD and keypad support on DB2010 are separate future work.

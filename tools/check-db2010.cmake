@@ -15,7 +15,10 @@ message("${diagnostic}")
 if(NOT result STREQUAL "0")
     message(FATAL_ERROR "CNOR DB2010 smoke failed: QEMU result ${result}")
 endif()
-set(markers "kernel entry OK" "physical memory OK" "timer IRQ OK" "tasks OK" "preemption OK"
+set(markers "kernel entry OK" "physical memory OK" "timer IRQ OK"
+    "virtual memory and exceptions OK" "independent spaces OK"
+    "user mode, syscalls and IPC OK" "user continuation and blocking IPC OK" "user preemption OK"
+    "tasks OK" "preemption OK"
     "wait/wake OK" "timed sleep OK" "smoke OK")
 set(output "${serial}\n${diagnostic}")
 set(previous -1)

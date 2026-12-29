@@ -1,6 +1,16 @@
 enable_language(ASM)
 add_executable(cnor_arm_db2010
-    start.c memory.c clock.c
+    start.c memory.c clock.c paging.c
+    "${PROJECT_SOURCE_DIR}/targets/qemu/arm/user.S"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/arm/memory/layout.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/arm/memory/virtual.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/arm/memory/space.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/memory/virtual.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/memory/fault.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/memory/space.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/memory/user.c"
+    "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/paging/paging.c"
+    "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/paging/register.S"
     "${PROJECT_SOURCE_DIR}/adapters/boot/db2010/entry.S"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/db2010/irq/irq.c"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/db2010/timer/timer.c"
@@ -21,7 +31,7 @@ add_executable(cnor_arm_db2010
     "${PROJECT_SOURCE_DIR}/targets/qemu/sleep.c")
 target_include_directories(cnor_arm_db2010 PRIVATE "${PROJECT_SOURCE_DIR}")
 target_link_libraries(cnor_arm_db2010 PRIVATE cnor_core cnor_db2010_handoff
-    cnor_memory_physical cnor_irq cnor_timer cnor_exception cnor_process cnor_scheduler
+    cnor_memory_physical cnor_irq cnor_timer cnor_exception cnor_process_preempt cnor_ipc_channel cnor_scheduler
     cnor_stack_task cnor_preempt cnor_sleep gcc)
 target_compile_options(cnor_arm_db2010 PRIVATE ${CNOR_ARM_C_FLAGS})
 set_target_properties(cnor_arm_db2010 PROPERTIES SUFFIX ".elf"

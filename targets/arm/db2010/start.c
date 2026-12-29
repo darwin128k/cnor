@@ -6,6 +6,9 @@
 #include "targets/arm/db2010/layout.h"
 #include "targets/arm/db2010/memory.h"
 #include "targets/arm/db2010/clock.h"
+#include "targets/arm/db2010/paging.h"
+#include "targets/qemu/arm/memory/virtual.h"
+#include "targets/qemu/arm/memory/space.h"
 #include "adapters/boot/db2010/handoff.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
 #include "adapters/hardware/arm/task/context.h"
@@ -70,6 +73,8 @@ cnor_db2010_entry(void)
     cnor_module_session_t session = {started, sizeof(started) / sizeof(started[0]), 0};
     cnor_physical_t physical;
     cnor_db2010_clock_t clock;
+    cnor_qemu_arm_memory_t paging;
+    cnor_db2010_paging_layout(&paging);
     cnor_arm_context_t tasks[CNOR_QEMU_TASK_COUNT], hosts[CNOR_QEMU_TASK_COUNT];
     cnor_qemu_runtime_t runtime;
     runtime.stack = &cnor_arm_stack_backend;
@@ -89,7 +94,14 @@ cnor_db2010_entry(void)
         checked(cnor_db2010_clock_start(&clock), "CNOR DB2010: timer IRQ OK\n");
     if (ok)
     {
-        ok = checked(cnor_qemu_task_probe(&physical, runtime.stack, runtime.tasks, runtime.hosts),
+        ok = checked(cnor_qemu_arm_virtual_test(&physical, &paging),
+                     "CNOR DB2010: virtual memory and exceptions OK\n") &&
+             checked(cnor_qemu_arm_space_test(&physical, &paging),
+                     "CNOR DB2010: independent spaces OK\n"
+                     "CNOR DB2010: user mode, syscalls and IPC OK\n"
+                     "CNOR DB2010: user continuation and blocking IPC OK\n"
+                     "CNOR DB2010: user preemption OK\n") &&
+             checked(cnor_qemu_task_probe(&physical, runtime.stack, runtime.tasks, runtime.hosts),
                      "CNOR DB2010: tasks OK\n") &&
              checked(cnor_qemu_preempt_probe(&physical, runtime.stack, runtime.mask, runtime.tasks,
                                              runtime.hosts, runtime.attach, runtime.detach),

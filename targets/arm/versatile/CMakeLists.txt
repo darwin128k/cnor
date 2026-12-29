@@ -2,9 +2,11 @@ enable_language(ASM)
 add_executable(cnor_arm_versatile
     start.c
     memory.c
-    virtual.c
-    space.c
-    user.S
+    paging.c
+    "${PROJECT_SOURCE_DIR}/targets/qemu/arm/user.S"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/arm/memory/layout.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/arm/memory/virtual.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/arm/memory/space.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/memory/user.c"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/process/entry.S"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/process/process.c"

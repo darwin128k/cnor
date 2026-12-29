@@ -1,0 +1,52 @@
+/**
+ * @file
+ * @brief Compose independent native ARM926 roots on any prepared board.
+ */
+#include "targets/qemu/arm/memory/space.h"
+#include "targets/qemu/memory/space.h"
+#include "targets/qemu/memory/user.h"
+#include "adapters/hardware/arm/process/process.h"
+#include "targets/qemu/memory/virtual.h"
+#include "adapters/hardware/arm/paging/paging.h"
+#include "adapters/hardware/arm/paging/layout.h"
+
+/**
+ * @brief Beginning of the native position-independent user fixture.
+ */
+extern uint8_t cnor_qemu_user_code[];
+/**
+ * @brief Exclusive end of the user fixture.
+ */
+extern uint8_t cnor_qemu_user_code_end[];
+
+bool
+cnor_qemu_arm_space_test(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout)
+{
+    if (!layout)
+    {
+        return false;
+    }
+    cnor_arm_paging_t first, second;
+    cnor_virtual_backend_t backend_a, backend_b;
+    cnor_virtual_t a, b;
+    bool ok = cnor_arm_paging_init(&first, &backend_a, layout->first.directory,
+                                   layout->first.tables, layout->first.count) &&
+              cnor_arm_paging_init(&second, &backend_b, layout->second.directory,
+                                   layout->second.tables, layout->second.count) &&
+              cnor_virtual_init(&a, CNOR_ARM_PAGE_SIZE, &backend_a) &&
+              cnor_virtual_init(&b, CNOR_ARM_PAGE_SIZE, &backend_b) &&
+              cnor_qemu_arm_map_kernel(&a, layout) && cnor_qemu_arm_map_kernel(&b, layout) &&
+              cnor_qemu_space_probe(physical, &a, &b, &first, &second, cnor_arm_paging_select) &&
+              cnor_virtual_map(&a, layout->irq, layout->irq, true) &&
+              cnor_virtual_map(&b, layout->irq, layout->irq, true) &&
+              cnor_virtual_map(&a, layout->timer, layout->timer, true) &&
+              cnor_virtual_map(&b, layout->timer, layout->timer, true);
+    cnor_arm_process_context_t context_a, context_b;
+    cnor_process_image_t image_a = {&a, &first, 0, 0, NULL, &context_a, NULL, NULL};
+    cnor_process_image_t image_b = {&b, &second, 0, 0, NULL, &context_b, NULL, NULL};
+    return ok &&
+           cnor_qemu_user_probe(physical, &image_a, &image_b, cnor_arm_paging_select,
+                                cnor_arm_process_enter, cnor_qemu_user_code,
+                                (uintptr_t)cnor_qemu_user_code_end - (uintptr_t)cnor_qemu_user_code,
+                                layout->image_start);
+}

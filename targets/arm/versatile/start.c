@@ -6,8 +6,9 @@
 #include "targets/arm/versatile/layout.h"
 #include "targets/arm/versatile/clock.h"
 #include "targets/arm/versatile/memory.h"
-#include "targets/arm/versatile/virtual.h"
-#include "targets/arm/versatile/space.h"
+#include "targets/arm/versatile/paging.h"
+#include "targets/qemu/arm/memory/virtual.h"
+#include "targets/qemu/arm/memory/space.h"
 #include "targets/arm/versatile/runtime.h"
 #include "targets/qemu/task.h"
 #include "targets/qemu/preempt.h"
@@ -67,13 +68,15 @@ cnor_arm_versatile_entry(void)
     cnor_qemu_arm_runtime_t native_runtime;
     cnor_qemu_arm_runtime_init(&native_runtime);
     const cnor_qemu_runtime_t *runtime = &native_runtime.runtime;
+    cnor_qemu_arm_memory_t paging;
+    cnor_versatile_paging_layout(&paging);
     bool ok = status == CNOR_OK && cnor_versatile_memory_test(&boot, &physical) &&
               writer.write(writer.context, CNOR_VERSATILE_MEMORY_MESSAGE,
                            sizeof(CNOR_VERSATILE_MEMORY_MESSAGE) - 1) &&
-              cnor_versatile_virtual_test(&physical) &&
+              cnor_qemu_arm_virtual_test(&physical, &paging) &&
               writer.write(writer.context, CNOR_VERSATILE_VIRTUAL_MESSAGE,
                            sizeof(CNOR_VERSATILE_VIRTUAL_MESSAGE) - 1) &&
-              cnor_versatile_clock_wait(&clock) && cnor_versatile_space_test(&physical) &&
+              cnor_versatile_clock_wait(&clock) && cnor_qemu_arm_space_test(&physical, &paging) &&
               writer.write(writer.context, CNOR_ARM_TARGET_SPACE_MESSAGE,
                            sizeof(CNOR_ARM_TARGET_SPACE_MESSAGE) - 1) &&
               writer.write(writer.context, CNOR_VERSATILE_TIMER_MESSAGE,
