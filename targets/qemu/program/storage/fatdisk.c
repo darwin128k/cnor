@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief Losslessly reconstruct sectors of a host-generated FAT16 test image.
+ * @brief Losslessly reconstruct sectors of a host-generated FAT test image.
  */
 #include "targets/qemu/program/storage/fatdisk.h"
 
@@ -11,11 +11,9 @@
 #    define CNOR_QEMU_FATDISK_BLOCK 512u
 #endif
 /**
- * @brief Total size of the generated 4 MiB disk in sectors.
+ * @brief Total size of the independently generated disk in logical sectors.
  */
-#ifndef CNOR_QEMU_FATDISK_SECTORS
-#    define CNOR_QEMU_FATDISK_SECTORS 8192u
-#endif
+extern const uint32_t cnor_qemu_fat_total_sectors;
 /**
  * @brief Sorted logical block addresses for all nonzero sectors.
  */
@@ -89,7 +87,7 @@ static bool
 read_blocks(void *context, uint64_t first, size_t count, uint8_t *data)
 {
     (void)context;
-    if (first >= CNOR_QEMU_FATDISK_SECTORS || count > CNOR_QEMU_FATDISK_SECTORS - first)
+    if (first >= cnor_qemu_fat_total_sectors || count > cnor_qemu_fat_total_sectors - first)
     {
         return false;
     }
@@ -104,7 +102,8 @@ bool
 cnor_qemu_fatdisk_init(cnor_block_t *disk)
 {
     size_t count = stored_count();
-    if (!disk || !count || count > CNOR_QEMU_FATDISK_SECTORS ||
+    if (!disk || !count || count > cnor_qemu_fat_total_sectors ||
+        count > SIZE_MAX / CNOR_QEMU_FATDISK_BLOCK ||
         (uintptr_t)cnor_qemu_fat_image_end - (uintptr_t)cnor_qemu_fat_image !=
             count * CNOR_QEMU_FATDISK_BLOCK)
     {
@@ -112,14 +111,14 @@ cnor_qemu_fatdisk_init(cnor_block_t *disk)
     }
     for (size_t i = 0; i < count; ++i)
     {
-        if (cnor_qemu_fat_lbas[i] >= CNOR_QEMU_FATDISK_SECTORS ||
+        if (cnor_qemu_fat_lbas[i] >= cnor_qemu_fat_total_sectors ||
             (i && cnor_qemu_fat_lbas[i] <= cnor_qemu_fat_lbas[i - 1u]))
         {
             return false;
         }
     }
     disk->geometry.bytes = CNOR_QEMU_FATDISK_BLOCK;
-    disk->geometry.count = CNOR_QEMU_FATDISK_SECTORS;
+    disk->geometry.count = cnor_qemu_fat_total_sectors;
     disk->read = read_blocks;
     disk->write = NULL;
     disk->flush = NULL;

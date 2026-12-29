@@ -164,7 +164,11 @@
  * @brief Optional native file-loader proof marker.
  */
 #ifndef CNOR_X86_VFS_MESSAGE
-#    if defined(CNOR_QEMU_USE_FAT16)
+#    if defined(CNOR_QEMU_USE_FAT32)
+#        define CNOR_X86_VFS_MESSAGE                                                               \
+            "CNOR: FAT32 LFN ELF file load OK\nCNOR: VFS ELF file load OK\nCNOR: VFS user file "   \
+            "ABI OK\n"
+#    elif defined(CNOR_QEMU_USE_FAT16)
 #        define CNOR_X86_VFS_MESSAGE                                                               \
             "CNOR: FAT16 ELF file load OK\nCNOR: VFS ELF file load OK\nCNOR: VFS user file ABI "   \
             "OK\n"

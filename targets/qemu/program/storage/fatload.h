@@ -7,7 +7,7 @@
 #include "cnor/process/load.h"
 
 /**
- * @brief Load the separate ELF fixture from an independently prepared read-only FAT16 image.
+ * @brief Load the separate ELF fixture from an independently prepared read-only FAT image.
  * @param[in,out] pages Empty target process page set.
  * @param[in] bytes Independently linked ELF fixture bytes.
  * @param[in] size File length.

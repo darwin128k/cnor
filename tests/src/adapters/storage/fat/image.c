@@ -1,8 +1,9 @@
 /**
  * @file
- * @brief Interoperability test with an independently formatted FAT16 disk image.
+ * @brief Interoperability test with an independently formatted FAT16 or FAT32 disk image.
  */
 #include "adapters/storage/fat16/fat16.h"
+#include "adapters/storage/fat32/fat32.h"
 #include "adapters/storage/ramdisk/ramdisk.h"
 #include "cnor/vfs.h"
 #include <stdio.h>
@@ -69,30 +70,36 @@ load_image(const char *path, size_t *size)
 /**
  * @brief Compare every file byte read through the VFS against the original host file.
  * @param[in] argc Argument count.
- * @param[in] argv Image path, reference file path and optional block size selector.
+ * @param[in] argv Image and reference file paths, FAT variant and optional block size selector.
  * @return Zero when both data and read-only semantics agree.
  */
 int
 main(int argc, char **argv)
 {
-    CHECK(argc == 3 || argc == 4);
+    CHECK(argc == 4 || argc == 5);
+    bool wide = !strcmp(argv[3], "32");
+    CHECK(wide || !strcmp(argv[3], "16"));
     size_t image_size, expected_size;
     uint8_t *image = load_image(argv[1], &image_size);
     uint8_t *expected = load_image(argv[2], &expected_size);
     CHECK(image && expected);
     cnor_ramdisk_t disk;
-    CHECK(cnor_ramdisk_init(&disk, image, image_size, argc == 4 ? IMAGE_SECTOR : 512u, false));
-    cnor_fat16_t volume;
-    cnor_fat16_slot_t slots[2];
+    CHECK(cnor_ramdisk_init(&disk, image, image_size, argc == 5 ? IMAGE_SECTOR : 512u, false));
+    cnor_fat_t volume;
+    cnor_fat_slot_t slots[2];
     uint8_t scratch[IMAGE_SECTOR], buffer[997];
-    CHECK(cnor_fat16_init(&volume, &disk.block, 0, image_size, slots, 2, scratch, sizeof(scratch)));
+    CHECK(wide ? cnor_fat32_init(&volume, &disk.block, 0, image_size, slots, 2, scratch,
+                                 sizeof(scratch))
+               : cnor_fat16_init(&volume, &disk.block, 0, image_size, slots, 2, scratch,
+                                 sizeof(scratch)));
+    const char *path = "/disk/long folder/long payload file.txt";
     cnor_vfs_t vfs;
     cnor_vfs_mount_t mount = {0}, *mounts[1];
     cnor_vfs_file_t file = {0};
     CHECK(cnor_vfs_init(&vfs, mounts, 1));
     CHECK(cnor_vfs_mount(&vfs, &mount, "disk", &volume.fs));
-    CHECK(!cnor_vfs_open(&vfs, "/disk/bin/payload.txt", CNOR_FS_WRITE, &file));
-    CHECK(cnor_vfs_open(&vfs, "/disk/bin/payload.txt", CNOR_FS_READ, &file));
+    CHECK(!cnor_vfs_open(&vfs, path, CNOR_FS_WRITE, &file));
+    CHECK(cnor_vfs_open(&vfs, path, CNOR_FS_READ, &file));
     uint64_t bytes;
     CHECK(cnor_vfs_size(&file, &bytes) && bytes == expected_size);
     size_t offset = 0;
@@ -107,7 +114,7 @@ main(int argc, char **argv)
     size_t actual;
     CHECK(cnor_vfs_read(&file, buffer, sizeof(buffer), &actual) && !actual);
     CHECK(cnor_vfs_close(&file) && cnor_vfs_unmount(&mount));
-    printf("FAT16 image: %zu bytes matched through VFS\n", offset);
+    printf("FAT%s image: %zu bytes matched through VFS\n", argv[3], offset);
     free(expected);
     free(image);
     return 0;

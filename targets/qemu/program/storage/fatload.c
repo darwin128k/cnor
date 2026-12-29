@@ -1,9 +1,13 @@
 /**
  * @file
- * @brief Native ELF proof on an independently formatted read-only FAT16 image.
+ * @brief Native ELF proof on an independently formatted read-only FAT image.
  */
 #include "targets/qemu/program/storage/fatload.h"
-#include "adapters/storage/fat16/fat16.h"
+#if defined(CNOR_QEMU_USE_FAT32)
+#    include "adapters/storage/fat32/fat32.h"
+#else
+#    include "adapters/storage/fat16/fat16.h"
+#endif
 #include "targets/qemu/program/storage/fatdisk.h"
 #include "cnor/process/load/file.h"
 
@@ -34,8 +38,8 @@ cnor_qemu_program_fat_load(cnor_process_pages_t *pages, const uint8_t *bytes, si
 {
     uint64_t disk_size;
     cnor_block_t disk;
-    cnor_fat16_t volume;
-    cnor_fat16_slot_t slot;
+    cnor_fat_t volume;
+    cnor_fat_slot_t slot;
     cnor_vfs_t vfs;
     cnor_vfs_mount_t mount;
     cnor_vfs_mount_t *mounts[1];
@@ -44,12 +48,21 @@ cnor_qemu_program_fat_load(cnor_process_pages_t *pages, const uint8_t *bytes, si
     file.mount = NULL;
     if (!bytes || !size || size > sizeof(executable) || !cnor_qemu_fatdisk_init(&disk) ||
         !cnor_block_capacity(&disk, &disk_size) ||
+#if defined(CNOR_QEMU_USE_FAT32)
+        !cnor_fat32_init(&volume, &disk, 0, disk_size, &slot, 1, sector, sizeof(sector)) ||
+#else
         !cnor_fat16_init(&volume, &disk, 0, disk_size, &slot, 1, sector, sizeof(sector)) ||
+#endif
         !cnor_vfs_init(&vfs, mounts, 1) || !cnor_vfs_mount(&vfs, &mount, "fat", &volume.fs))
     {
         return false;
     }
-    bool opened = cnor_vfs_open(&vfs, "/fat/bin/probe.elf", CNOR_FS_READ, &file);
+#if defined(CNOR_QEMU_USE_FAT32)
+    const char *path = "/fat/long program folder/user process payload.elf";
+#else
+    const char *path = "/fat/bin/probe.elf";
+#endif
+    bool opened = cnor_vfs_open(&vfs, path, CNOR_FS_READ, &file);
     uint64_t file_size;
     bool ok =
         opened && cnor_vfs_size(&file, &file_size) && file_size == size &&

@@ -6,56 +6,12 @@
 #define CNOR_FAT16_H
 #include "adapters/storage/fat16/geometry.h"
 #include "adapters/storage/fat16/slot.h"
-#include "cnor/block.h"
-#include "cnor/fs.h"
+#include "adapters/storage/fat/fat.h"
 
 /**
- * @brief Serialized volume backed by an immutable FAT16 partition or image.
- * No global state, allocation, partition parsing or hosted library is required.
+ * @brief Alias for one shared FAT volume initialized as FAT16.
  */
-struct cnor_fat16
-{
-    /**
-     * @brief Borrowed readable block provider.
-     */
-    const cnor_block_t *block;
-    /**
-     * @brief Byte offset of the partition on the block provider.
-     */
-    uint64_t base;
-    /**
-     * @brief Validated volume length in bytes.
-     */
-    uint64_t length;
-    /**
-     * @brief Checked FAT16 layout.
-     */
-    cnor_fat16_geometry_t geometry;
-    /**
-     * @brief Stable caller-owned open-file slots.
-     */
-    cnor_fat16_slot_t *slots;
-    /**
-     * @brief Number of accessible slots.
-     */
-    size_t count;
-    /**
-     * @brief Disjoint logical-block transfer scratch.
-     */
-    uint8_t *scratch;
-    /**
-     * @brief Accessible scratch size in bytes.
-     */
-    size_t scratch_size;
-    /**
-     * @brief Read-only provider to mount through VFS.
-     */
-    cnor_fs_t fs;
-};
-/**
- * @brief Alias for an independent FAT16 volume.
- */
-typedef struct cnor_fat16 cnor_fat16_t;
+typedef cnor_fat_t cnor_fat16_t;
 
 /**
  * @brief Validate the boot parameter block and initialize a read-only volume.

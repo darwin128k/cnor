@@ -83,6 +83,7 @@ if(CNOR_DB2010_USE_USER_SERVICES)
             "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
             "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
             "-DCNOR_SMOKE_FAT16=${CNOR_QEMU_USE_FAT16}"
+            "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
             -DCNOR_DB2010_KEYPAD=ON -DCNOR_DB2010_USER_SERVICES=ON
             "-DCNOR_LCD_CAPTURE=${CMAKE_CURRENT_BINARY_DIR}/panel.hex"
             -P "${PROJECT_SOURCE_DIR}/tools/check-db2010-lcd.cmake"
@@ -93,6 +94,7 @@ elseif(CNOR_DB2010_USE_LCD)
             "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
             "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
             "-DCNOR_SMOKE_FAT16=${CNOR_QEMU_USE_FAT16}"
+            "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
             "-DCNOR_DB2010_KEYPAD=${CNOR_DB2010_USE_KEYPAD}"
             "-DCNOR_LCD_CAPTURE=${CMAKE_CURRENT_BINARY_DIR}/panel.hex"
             -P "${PROJECT_SOURCE_DIR}/tools/check-db2010-lcd.cmake"
@@ -103,6 +105,7 @@ elseif(CNOR_DB2010_USE_KEYPAD)
             "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
             "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
             "-DCNOR_SMOKE_FAT16=${CNOR_QEMU_USE_FAT16}"
+            "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
             -P "${PROJECT_SOURCE_DIR}/tools/check-db2010-keypad.cmake"
         DEPENDS cnor_db2010_image VERBATIM)
 else()
@@ -111,6 +114,7 @@ else()
             "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
             "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
             "-DCNOR_SMOKE_FAT16=${CNOR_QEMU_USE_FAT16}"
+            "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
             -P "${PROJECT_SOURCE_DIR}/tools/check-db2010.cmake"
         DEPENDS cnor_db2010_image VERBATIM)
 endif()

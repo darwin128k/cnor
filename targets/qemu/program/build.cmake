@@ -29,19 +29,27 @@ function(cnor_user_program kernel arch)
         target_link_libraries(${kernel} PRIVATE cnor_process_load_file cnor_ramdisk cnor_extent
             cnor_user_file)
         target_compile_definitions(${kernel} PRIVATE CNOR_QEMU_USE_VFS=1)
-        if(CNOR_QEMU_USE_FAT16)
-            set(fat_assembly "${CMAKE_CURRENT_BINARY_DIR}/user-fat.S")
-            set(fat_image "${CMAKE_CURRENT_BINARY_DIR}/user-fat.img")
+        if(CNOR_QEMU_USE_FAT16 OR CNOR_QEMU_USE_FAT32)
+            if(CNOR_QEMU_USE_FAT32)
+                set(fat_variant 32)
+                target_link_libraries(${kernel} PRIVATE cnor_fat32)
+                target_compile_definitions(${kernel} PRIVATE CNOR_QEMU_USE_FAT32=1)
+            else()
+                set(fat_variant 16)
+                target_link_libraries(${kernel} PRIVATE cnor_fat16)
+                target_compile_definitions(${kernel} PRIVATE CNOR_QEMU_USE_FAT16=1)
+            endif()
+            set(fat_assembly "${CMAKE_CURRENT_BINARY_DIR}/user-fat${fat_variant}.S")
+            set(fat_image "${CMAKE_CURRENT_BINARY_DIR}/user-fat${fat_variant}.img")
             add_custom_command(OUTPUT "${fat_assembly}" "${fat_image}"
                 COMMAND "${CMAKE_COMMAND}" "-DCNOR_ELF=$<TARGET_FILE:${program}>"
                     "-DCNOR_IMAGE=${fat_image}" "-DCNOR_ASSEMBLY=${fat_assembly}"
+                    "-DCNOR_FAT_VARIANT=${fat_variant}"
                     "-DCNOR_MKFS_FAT=${CNOR_MKFS_FAT}" "-DCNOR_MMD=${CNOR_MMD}"
                     "-DCNOR_MCOPY=${CNOR_MCOPY}" -P "${root}/storage/fatimage.cmake"
                 DEPENDS ${program} "${root}/storage/fatimage.cmake" VERBATIM)
             set_source_files_properties("${fat_assembly}" PROPERTIES OBJECT_DEPENDS "${fat_image}")
             target_sources(${kernel} PRIVATE "${fat_assembly}" "${root}/storage/fatload.c" "${root}/storage/fatdisk.c")
-            target_link_libraries(${kernel} PRIVATE cnor_fat16)
-            target_compile_definitions(${kernel} PRIVATE CNOR_QEMU_USE_FAT16=1)
         else()
             target_sources(${kernel} PRIVATE "${root}/storage/load.c")
         endif()

@@ -49,6 +49,7 @@ add_custom_target(cnor_x86_smoke
     COMMAND "${CMAKE_COMMAND}"
         "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
         "-DCNOR_SMOKE_FAT16=${CNOR_QEMU_USE_FAT16}"
+        "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
         "-DCNOR_SMOKE_TARGET=x86"
         "-DCNOR_ELF=$<TARGET_FILE:cnor_x86_multiboot>"
         "-DCNOR_QEMU=${CNOR_QEMU_X86_EXECUTABLE}"

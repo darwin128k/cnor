@@ -1,10 +1,10 @@
 /**
  * @file
- * @brief FAT16 cluster addresses and exact finite chain validation.
+ * @brief FAT cluster addresses and exact finite chain validation.
  */
-#ifndef CNOR_FAT16_CHAIN_H
-#define CNOR_FAT16_CHAIN_H
-#include "adapters/storage/fat16/fat16.h"
+#ifndef CNOR_FAT_CHAIN_H
+#define CNOR_FAT_CHAIN_H
+#include "adapters/storage/fat/fat.h"
 
 /**
  * @brief Test whether a cluster references an accessible data region.
@@ -13,7 +13,7 @@
  * @return true for an allocated-data address, not a reserved marker.
  */
 bool
-cnor_fat16_valid_cluster(const cnor_fat16_t *volume, uint16_t cluster);
+cnor_fat_valid_cluster(const cnor_fat_t *volume, uint32_t cluster);
 
 /**
  * @brief Resolve a cluster to a checked relative byte offset.
@@ -22,17 +22,17 @@ cnor_fat16_valid_cluster(const cnor_fat16_t *volume, uint16_t cluster);
  * @return Offset of the cluster.
  */
 uint64_t
-cnor_fat16_cluster_offset(const cnor_fat16_t *volume, uint16_t cluster);
+cnor_fat_cluster_offset(const cnor_fat_t *volume, uint32_t cluster);
 
 /**
  * @brief Read an allocation entry and require agreement between its copies.
  * @param[in] volume Live volume.
  * @param[in] cluster Valid data cluster.
- * @param[out] next Next cluster or end marker.
+ * @param[out] next Next cluster or normalized CNOR_FAT_CHAIN_END marker.
  * @return true for readable matching entries and a supported successor.
  */
 bool
-cnor_fat16_next_cluster(const cnor_fat16_t *volume, uint16_t cluster, uint16_t *next);
+cnor_fat_next_cluster(const cnor_fat_t *volume, uint32_t cluster, uint32_t *next);
 
 /**
  * @brief Validate a finite chain before exposing any of its file data.
@@ -43,6 +43,5 @@ cnor_fat16_next_cluster(const cnor_fat16_t *volume, uint16_t cluster, uint16_t *
  * @return true for a terminating chain with the requested length.
  */
 bool
-cnor_fat16_chain_length(const cnor_fat16_t *volume, uint16_t first, uint32_t expected,
-                        uint32_t *count);
+cnor_fat_chain_length(const cnor_fat_t *volume, uint32_t first, uint32_t expected, uint32_t *count);
 #endif

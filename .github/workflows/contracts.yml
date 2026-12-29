@@ -15,11 +15,11 @@ jobs:
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends dosfstools mtools
       - if: runner.os == 'Linux'
-        run: cmake -S . -B build -DCNOR_TEST_FAT16_IMAGE=ON
+        run: cmake -S . -B build -DCNOR_TEST_FAT16_IMAGE=ON -DCNOR_TEST_FAT32_IMAGE=ON
       - if: runner.os == 'Linux'
-        run: cmake --build build --config Release --target cnor_fat16_image_tests
+        run: cmake --build build --config Release --target cnor_fat_image_tests
       - if: runner.os == 'Linux'
-        run: ctest --test-dir build -C Release -R fat16.external_image --output-on-failure
+        run: ctest --test-dir build -C Release -R external_image --output-on-failure
   documentation:
     runs-on: ubuntu-latest
     steps:
@@ -44,6 +44,8 @@ jobs:
       - run: cmake --build build-x86-vfs --target cnor_x86_smoke
       - run: cmake -S . -B build-x86-fat -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT16=ON
       - run: cmake --build build-x86-fat --target cnor_x86_smoke
+      - run: cmake -S . -B build-x86-fat32 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON
+      - run: cmake --build build-x86-fat32 --target cnor_x86_smoke
   arm-versatile:
     runs-on: ubuntu-latest
     steps:
@@ -57,3 +59,5 @@ jobs:
       - run: cmake --build build-arm-dtb --target cnor_arm_smoke
       - run: cmake -S . -B build-arm-fat -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT16=ON
       - run: cmake --build build-arm-fat --target cnor_arm_smoke
+      - run: cmake -S . -B build-arm-fat32 -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON
+      - run: cmake --build build-arm-fat32 --target cnor_arm_smoke

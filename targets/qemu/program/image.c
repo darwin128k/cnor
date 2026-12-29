@@ -5,7 +5,7 @@
 #include "targets/qemu/program/image.h"
 #include "targets/qemu/program/layout.h"
 #include "cnor/process/load.h"
-#if defined(CNOR_QEMU_USE_FAT16)
+#if defined(CNOR_QEMU_USE_FAT16) || defined(CNOR_QEMU_USE_FAT32)
 #    include "targets/qemu/program/storage/fatload.h"
 #elif defined(CNOR_QEMU_USE_VFS)
 #    include "targets/qemu/program/storage/load.h"
@@ -56,7 +56,7 @@ cnor_qemu_program_load(cnor_process_pages_t *pages, const cnor_process_image_t *
                                          native->native,
                                          native->continuation,
                                          context};
-#if defined(CNOR_QEMU_USE_FAT16)
+#if defined(CNOR_QEMU_USE_FAT16) || defined(CNOR_QEMU_USE_FAT32)
     return cnor_qemu_program_fat_load(
         pages, cnor_qemu_program_elf,
         (uintptr_t)cnor_qemu_program_elf_end - (uintptr_t)cnor_qemu_program_elf, &config, image);
