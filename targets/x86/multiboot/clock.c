@@ -50,7 +50,10 @@ cnor_qemu_clock_start(void *context, const cnor_boot_info_t *boot)
     {
         return CNOR_START_FAILED;
     }
-    cnor_x86_irq0_prepare();
+    if (!cnor_x86_irq0_prepare())
+    {
+        return CNOR_START_FAILED;
+    }
     cnor_x86_pic_prepare(&clock->dispatcher);
     if (!cnor_timer_start(&clock->timer, CNOR_QEMU_CLOCK_HZ, tick, clock))
     {

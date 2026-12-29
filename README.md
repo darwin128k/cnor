@@ -68,4 +68,8 @@ The independent map and optional bounded physical page allocator validate firmwa
 
 ## Virtual memory
 
-The optional virtual memory contract maps, unmaps and looks up pages independently of physical allocation. A legacy x86 paging backend enables hardware translation, writes through an alias, and rebinds it to a second frame while invalidating stale TLB entries. The QEMU target reports `CNOR: virtual memory OK`. See [Decision 0010](docs/decisions/0010-virtual-memory.md). Fault recovery, task address spaces and user isolation are not implemented yet.
+The optional virtual memory contract maps, unmaps and looks up pages independently of physical allocation. A legacy x86 paging backend enables hardware translation, writes through an alias, and rebinds it to a second frame while invalidating stale TLB entries. The QEMU target reports `CNOR: virtual memory OK`. See [Decision 0010](docs/decisions/0010-virtual-memory.md). General fault recovery, task address spaces and user isolation are not implemented yet.
+
+## Synchronous exceptions
+
+The optional exception contract is separate from controller IRQs. The x86 backend handles a real missing-page read, a supervisor write-protection fault and a breakpoint; the policy repairs the mapping and retries the original instructions. QEMU prints `CNOR: exceptions OK`. See [Decision 0011](docs/decisions/0011-exceptions.md). Only these native exceptions are supported so far.

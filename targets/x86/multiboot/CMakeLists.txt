@@ -4,6 +4,10 @@ add_executable(cnor_x86_multiboot
     clock.c
     memory.c
     virtual.c
+    exception.c
+    "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/interrupt/table.S"
+    "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/exception/entry.S"
+    "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/exception/exception.c"
     paging.S
     "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/paging/paging.c"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/paging/register.S"
@@ -15,7 +19,7 @@ add_executable(cnor_x86_multiboot
     "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/uart/uart.c"
 )
 target_include_directories(cnor_x86_multiboot PRIVATE "${PROJECT_SOURCE_DIR}")
-target_link_libraries(cnor_x86_multiboot PRIVATE cnor_core cnor_multiboot cnor_irq cnor_timer cnor_memory_physical cnor_memory_virtual)
+target_link_libraries(cnor_x86_multiboot PRIVATE cnor_core cnor_multiboot cnor_irq cnor_exception cnor_timer cnor_memory_physical cnor_memory_virtual)
 target_compile_options(cnor_x86_multiboot PRIVATE ${CNOR_X86_C_FLAGS})
 set_target_properties(cnor_x86_multiboot PROPERTIES LINK_FLAGS
     "-m32 -nostdlib -no-pie -Wl,-T,${CMAKE_CURRENT_SOURCE_DIR}/link.ld -Wl,--build-id=none -Wl,--no-undefined")

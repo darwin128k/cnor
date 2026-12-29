@@ -7,12 +7,19 @@
 #include "cnor/irq.h"
 
 /**
- * @brief Install a flat GDT and a minimal IRQ0 gate.
+ * @brief Install the IRQ0 gate in the prepared shared descriptor table.
  *
+ * @return true when the gate is installed.
  * The caller enters with interrupts disabled. Only IRQ0 may be unmasked.
  */
-void
+bool
 cnor_x86_irq0_prepare(void);
+
+/**
+ * @brief Native assembly IRQ0 gate entry; do not call as a C function.
+ */
+void
+cnor_x86_irq0_entry(void);
 
 /**
  * @brief Wait for one interrupt and return with interrupts disabled.

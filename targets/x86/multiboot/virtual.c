@@ -3,6 +3,7 @@
  * @brief Compose the portable virtual contract with actual legacy x86 paging.
  */
 #include "targets/x86/multiboot/virtual.h"
+#include "targets/x86/multiboot/exception.h"
 #include "targets/x86/multiboot/layout.h"
 #include "cnor/memory/virtual.h"
 #include "adapters/hardware/x86/paging/paging.h"
@@ -133,7 +134,7 @@ cnor_qemu_virtual_test(cnor_physical_t *physical)
               cnor_x86_paging_activate(&native);
     if (ok)
     {
-        ok = probe(&space, first, second);
+        ok = probe(&space, first, second) && cnor_qemu_exception_test(&space, first);
         cnor_x86_paging_deactivate(&native);
         (void)cnor_virtual_unmap(&space, CNOR_QEMU_VIRTUAL_ALIAS);
         ok = cnor_virtual_unmap(&space, first) && cnor_virtual_unmap(&space, second) && ok;

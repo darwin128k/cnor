@@ -152,4 +152,11 @@
 #    define CNOR_QEMU_VIRTUAL_MESSAGE "CNOR: virtual memory OK\n"
 #endif
 
+/**
+ * @brief Output emitted only after CPU fault retry and breakpoint continuation work.
+ */
+#ifndef CNOR_QEMU_EXCEPTION_MESSAGE
+#    define CNOR_QEMU_EXCEPTION_MESSAGE "CNOR: exceptions OK\n"
+#endif
+
 #endif

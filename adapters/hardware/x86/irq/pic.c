@@ -3,6 +3,7 @@
  * @brief Configure and acknowledge the PC's legacy interrupt controller.
  */
 #include "adapters/hardware/x86/irq/pic.h"
+#include "adapters/hardware/x86/interrupt/table.h"
 #include "adapters/hardware/x86/irq/register.h"
 #include "adapters/hardware/x86/port.h"
 
@@ -10,6 +11,12 @@
  * @brief Active dispatcher for this single-CPU interrupt bridge.
  */
 static cnor_irq_dispatcher_t *current_dispatcher;
+
+bool
+cnor_x86_irq0_prepare(void)
+{
+    return cnor_x86_interrupt_gate(CNOR_X86_PIC_MASTER_VECTOR, cnor_x86_irq0_entry);
+}
 
 void
 cnor_x86_pic_prepare(cnor_irq_dispatcher_t *dispatcher)

@@ -11,6 +11,7 @@
 #include "targets/x86/multiboot/virtual.h"
 #include "adapters/boot/multiboot/handoff.h"
 #include "adapters/hardware/x86/port.h"
+#include "adapters/hardware/x86/interrupt/table.h"
 #include "adapters/hardware/x86/uart.h"
 #include "cnor/kernel.h"
 
@@ -48,6 +49,7 @@ cnor_qemu_entry(uint32_t magic, uint32_t information)
         cnor_x86_port_write32(CNOR_QEMU_EXIT_PORT, CNOR_QEMU_EXIT_FAILURE);
         return;
     }
+    cnor_x86_interrupt_prepare();
     cnor_module_t module = {
         CNOR_MODULE_VERSION, CNOR_QEMU_REPORT_MODULE, NULL, 0, report_start, NULL, &writer};
     cnor_qemu_clock_t clock;
@@ -76,7 +78,9 @@ cnor_qemu_entry(uint32_t magic, uint32_t information)
     }
     if (status == CNOR_OK && (!cnor_qemu_virtual_test(&physical) ||
                               !writer.write(writer.context, CNOR_QEMU_VIRTUAL_MESSAGE,
-                                            sizeof(CNOR_QEMU_VIRTUAL_MESSAGE) - 1)))
+                                            sizeof(CNOR_QEMU_VIRTUAL_MESSAGE) - 1) ||
+                              !writer.write(writer.context, CNOR_QEMU_EXCEPTION_MESSAGE,
+                                            sizeof(CNOR_QEMU_EXCEPTION_MESSAGE) - 1)))
     {
         status = CNOR_START_FAILED;
     }
