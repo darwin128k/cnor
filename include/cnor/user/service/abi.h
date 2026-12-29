@@ -1,0 +1,29 @@
+/**
+ * @file
+ * @brief Register-only user service ABI, version one.
+ */
+#ifndef CNOR_USER_SERVICE_ABI_H
+#define CNOR_USER_SERVICE_ABI_H
+/**
+ * @brief Open a kernel-assigned grant ID; second argument must be zero.
+ */
+#ifndef CNOR_USER_SERVICE_OPEN
+#    define CNOR_USER_SERVICE_OPEN 0x100u
+#endif
+/**
+ * @brief Invoke the operation bound to a handle, with one scalar argument.
+ */
+#ifndef CNOR_USER_SERVICE_INVOKE
+#    define CNOR_USER_SERVICE_INVOKE 0x101u
+#endif
+/**
+ * @brief Close a handle; second argument must be zero.
+ */
+#ifndef CNOR_USER_SERVICE_CLOSE
+#    define CNOR_USER_SERVICE_CLOSE 0x102u
+#endif
+#if CNOR_USER_SERVICE_OPEN != 0x100u || CNOR_USER_SERVICE_INVOKE != 0x101u ||                      \
+    CNOR_USER_SERVICE_CLOSE != 0x102u
+#    error "Incompatible version-one user service ABI"
+#endif
+#endif

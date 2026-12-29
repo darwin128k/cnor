@@ -1,0 +1,44 @@
+/**
+ * @file
+ * @brief Immutable trusted grant policy for one user process.
+ */
+#ifndef CNOR_USER_SERVICE_GRANT_H
+#define CNOR_USER_SERVICE_GRANT_H
+#include "cnor/user/service/invoke.h"
+
+/**
+ * @brief One allowed operation on one versioned native service.
+ * Grant IDs are assigned by the trusted process creator, never by the user.
+ */
+struct cnor_user_service_grant
+{
+    /**
+     * @brief Nonzero process-local grant ID.
+     */
+    uint32_t id;
+    /**
+     * @brief Published service identity.
+     */
+    uint32_t service;
+    /**
+     * @brief Exact native capability name.
+     */
+    const char *contract;
+    /**
+     * @brief Exact capability version.
+     */
+    uint32_t version;
+    /**
+     * @brief Only operation callable through the resulting handle.
+     */
+    cnor_user_service_invoke_fn_t invoke;
+    /**
+     * @brief Borrowed trusted operation context.
+     */
+    void *context;
+};
+/**
+ * @brief Alias for one grant policy.
+ */
+typedef struct cnor_user_service_grant cnor_user_service_grant_t;
+#endif

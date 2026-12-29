@@ -177,4 +177,10 @@
 #ifndef CNOR_QEMU_PROGRAM_SUSPEND
 #    define CNOR_QEMU_PROGRAM_SUSPEND 6
 #endif
+/**
+ * @brief Role exercising the device-independent user service ABI.
+ */
+#ifndef CNOR_QEMU_PROGRAM_SERVICES
+#    define CNOR_QEMU_PROGRAM_SERVICES 7u
+#endif
 #endif

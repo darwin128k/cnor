@@ -1,0 +1,15 @@
+/**
+ * @file
+ * @brief Independent user application exercising granted scalar device operations.
+ */
+#ifndef CNOR_QEMU_PROGRAM_SERVICES_APP_H
+#define CNOR_QEMU_PROGRAM_SERVICES_APP_H
+#include <stdbool.h>
+
+/**
+ * @brief Receive a button press and release, then submit a checked rectangle.
+ * @return true only after successful calls and rejection of invalid ones.
+ */
+bool
+cnor_qemu_program_services(void);
+#endif

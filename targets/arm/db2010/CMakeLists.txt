@@ -62,12 +62,30 @@ if(CNOR_DB2010_USE_KEYPAD)
     target_link_libraries(cnor_arm_db2010 PRIVATE cnor_db2010_keypad_matrix cnor_device_binding cnor_service)
     target_compile_definitions(cnor_arm_db2010 PRIVATE CNOR_DB2010_USE_KEYPAD=1)
 endif()
+option(CNOR_DB2010_USE_USER_SERVICES "Enable the unprivileged user device service proof" OFF)
+if(CNOR_DB2010_USE_USER_SERVICES)
+    if(NOT CNOR_DB2010_USE_LCD OR NOT CNOR_DB2010_USE_KEYPAD)
+        message(FATAL_ERROR "The user device proof requires both optional providers")
+    endif()
+    target_sources(cnor_arm_db2010 PRIVATE user/probe.c)
+    target_link_libraries(cnor_arm_db2010 PRIVATE cnor_user_service cnor_user_device_input
+        cnor_user_device_display)
+    target_compile_definitions(cnor_arm_db2010 PRIVATE CNOR_DB2010_USE_USER_SERVICES=1)
+endif()
 configure_file(state.json.in state.json @ONLY)
 add_custom_command(OUTPUT "${CNOR_DB2010_IMAGE}"
     COMMAND "${CMAKE_OBJCOPY}" -O binary "$<TARGET_FILE:cnor_arm_db2010>" "${CNOR_DB2010_IMAGE}"
     DEPENDS cnor_arm_db2010 VERBATIM)
 add_custom_target(cnor_db2010_image DEPENDS "${CNOR_DB2010_IMAGE}")
-if(CNOR_DB2010_USE_LCD)
+if(CNOR_DB2010_USE_USER_SERVICES)
+    add_custom_target(cnor_db2010_user_service_smoke
+        COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_QEMU=${CNOR_DB2010_QEMU_EXECUTABLE}"
+            "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
+            -DCNOR_DB2010_KEYPAD=ON -DCNOR_DB2010_USER_SERVICES=ON
+            "-DCNOR_LCD_CAPTURE=${CMAKE_CURRENT_BINARY_DIR}/panel.hex"
+            -P "${PROJECT_SOURCE_DIR}/tools/check-db2010-lcd.cmake"
+        DEPENDS cnor_db2010_image VERBATIM)
+elseif(CNOR_DB2010_USE_LCD)
     add_custom_target(cnor_db2010_lcd_smoke
         COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_QEMU=${CNOR_DB2010_QEMU_EXECUTABLE}"
             "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"

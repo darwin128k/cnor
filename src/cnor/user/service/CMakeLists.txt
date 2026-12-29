@@ -1,0 +1,2 @@
+cnor_part(cnor_user_service service.c)
+target_link_libraries(cnor_user_service PUBLIC cnor_service)

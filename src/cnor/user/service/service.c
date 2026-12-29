@@ -1,0 +1,209 @@
+/**
+ * @file
+ * @brief Process-local, nonrecycling scalar handles to explicitly granted capabilities.
+ */
+#include "cnor/user/service.h"
+#include "cnor/user/service/abi.h"
+#include "cnor/service.h"
+
+bool
+cnor_user_service_init(cnor_user_service_t *table, cnor_service_registry_t *registry,
+                       const cnor_user_service_grant_t *grants, size_t count,
+                       cnor_user_service_slot_t *slots, size_t capacity)
+{
+    if (!table || !registry || !registry->slots || (!grants && count) || !slots || !capacity ||
+        capacity > SIZE_MAX / sizeof(*slots) || count > SIZE_MAX / sizeof(*grants))
+    {
+        return false;
+    }
+    for (size_t i = 0; i < count; ++i)
+    {
+        const cnor_user_service_grant_t *grant = &grants[i];
+        if (!grant->id || !grant->service || !grant->contract || !*grant->contract ||
+            !grant->version || !grant->invoke)
+        {
+            return false;
+        }
+        for (size_t j = 0; j < i; ++j)
+        {
+            if (grant->id == grants[j].id)
+            {
+                return false;
+            }
+        }
+    }
+    table->registry = registry;
+    table->grants = grants;
+    table->grant_count = count;
+    table->slots = slots;
+    table->capacity = capacity;
+    table->next = 1u;
+    table->sealed = false;
+    for (size_t i = 0; i < capacity; ++i)
+    {
+        slots[i].token = 0;
+        slots[i].grant = NULL;
+        slots[i].lease.registry = NULL;
+        slots[i].lease.next = NULL;
+        slots[i].lease.id = 0;
+        slots[i].lease.capability = NULL;
+    }
+    return true;
+}
+
+/**
+ * @brief Find an immutable policy by its process-local grant identifier.
+ * @param[in] table Initialized descriptor namespace.
+ * @param[in] id Requested grant ID.
+ * @return Borrowed grant or null if not authorized.
+ */
+static const cnor_user_service_grant_t *
+grant_of(const cnor_user_service_t *table, uint32_t id)
+{
+    for (size_t i = 0; i < table->grant_count; ++i)
+    {
+        if (table->grants[i].id == id)
+        {
+            return &table->grants[i];
+        }
+    }
+    return NULL;
+}
+
+/**
+ * @brief Locate a live descriptor by its nonzero opaque token.
+ * @param[in,out] table Initialized descriptor namespace.
+ * @param[in] token Requested handle.
+ * @return Live slot or null.
+ */
+static cnor_user_service_slot_t *
+slot_of(cnor_user_service_t *table, uint32_t token)
+{
+    if (token)
+    {
+        for (size_t i = 0; i < table->capacity; ++i)
+        {
+            if (table->slots[i].token == token)
+            {
+                return &table->slots[i];
+            }
+        }
+    }
+    return NULL;
+}
+
+/**
+ * @brief Pin an authorized exact capability, without reusing issued tokens.
+ * @param[in,out] table Initialized descriptor namespace.
+ * @param[in] id Requested grant.
+ * @return Scalar status and nonzero handle on success.
+ */
+static cnor_syscall_result_t
+open_grant(cnor_user_service_t *table, uint32_t id)
+{
+    cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
+    const cnor_user_service_grant_t *grant = grant_of(table, id);
+    if (!grant)
+    {
+        return result;
+    }
+    result.status = CNOR_SYSCALL_UNAVAILABLE;
+    if (!table->next)
+    {
+        return result;
+    }
+    for (size_t i = 0; i < table->capacity; ++i)
+    {
+        cnor_user_service_slot_t *slot = &table->slots[i];
+        if (!slot->token)
+        {
+            if (cnor_service_acquire(table->registry, grant->service, grant->contract,
+                                     grant->version, &slot->lease) == CNOR_SERVICE_OK)
+            {
+                slot->grant = grant;
+                slot->token = table->next++;
+                result.status = CNOR_SYSCALL_OK;
+                result.value = slot->token;
+            }
+            break;
+        }
+    }
+    return result;
+}
+
+/**
+ * @brief Release one capability before making its descriptor slot free.
+ * @param[in,out] slot Live slot or empty initialized slot.
+ * @return true on release, false for untracked storage.
+ */
+static bool
+close_slot(cnor_user_service_slot_t *slot)
+{
+    if (!cnor_service_release(&slot->lease))
+    {
+        return false;
+    }
+    slot->grant = NULL;
+    slot->token = 0;
+    return true;
+}
+
+cnor_syscall_result_t
+cnor_user_service_call(void *context, const cnor_syscall_request_t *request)
+{
+    cnor_user_service_t *table = context;
+    cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
+    if (!table || !table->slots || table->sealed || !request)
+    {
+        return result;
+    }
+    if (request->number == CNOR_USER_SERVICE_OPEN)
+    {
+        return request->second ? result : open_grant(table, request->first);
+    }
+    if (request->number != CNOR_USER_SERVICE_CLOSE && request->number != CNOR_USER_SERVICE_INVOKE)
+    {
+        result.status = CNOR_SYSCALL_UNSUPPORTED;
+        return result;
+    }
+    cnor_user_service_slot_t *slot = slot_of(table, request->first);
+    if (!slot)
+    {
+        return result;
+    }
+    if (request->number == CNOR_USER_SERVICE_CLOSE)
+    {
+        if (!request->second && close_slot(slot))
+        {
+            result.status = CNOR_SYSCALL_OK;
+        }
+        return result;
+    }
+    const void *provider = cnor_service_interface(&slot->lease);
+    if (provider)
+    {
+        cnor_syscall_result_t invoked =
+            slot->grant->invoke(slot->grant->context, provider, request->second);
+        if (invoked.action == CNOR_SYSCALL_RETURN)
+        {
+            return invoked;
+        }
+    }
+    return result;
+}
+
+bool
+cnor_user_service_close_all(cnor_user_service_t *table)
+{
+    if (!table || !table->slots)
+    {
+        return false;
+    }
+    table->sealed = true;
+    bool ok = true;
+    for (size_t i = 0; i < table->capacity; ++i)
+    {
+        ok = close_slot(&table->slots[i]) && ok;
+    }
+    return ok;
+}

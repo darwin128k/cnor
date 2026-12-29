@@ -260,3 +260,21 @@ consumers wait for IRQs and drain the queue, not continuously scan the matrix.
 See [Decision 0035](docs/decisions/0035-db2010-keypad.md) for the initial
 provider and [Decision 0036](docs/decisions/0036-db2010-keypad-irq.md)
 for interrupt-driven input.
+
+## Optional user service API
+
+A process can open only explicitly assigned grants, invoke one typed
+operation through an opaque process-local handle, and close it. Native
+capability leases remain in the kernel; terminal detach revokes every
+remaining handle before private memory is released. The initial user device
+operations read a normalized key event and submit a bounded RGB565 rectangle
+using a checked, fixed-size user memory request. No UI, filesystem, native
+interface pointer or hardware address is exposed.
+
+The optional DB2010 user-service smoke loads the separate C99 ELF in an
+ARM user address space; injecting a physical up-key press and release via
+QMP causes the process to change the LCD rectangle to magenta. With
+`CNOR_DB2010_USE_LCD=ON`, `CNOR_DB2010_USE_KEYPAD=ON` and
+`CNOR_DB2010_USE_USER_SERVICES=ON`, run
+`cnor_db2010_user_service_smoke`. See
+[Decision 0037](docs/decisions/0037-user-service-api.md).

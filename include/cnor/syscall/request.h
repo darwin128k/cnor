@@ -9,7 +9,8 @@
 /**
  * @brief System call number and two scalar arguments.
  *
- * The initial ABI passes no user pointers to kernel handlers.
+ * Arguments are untrusted scalar words. An operation that interprets a word
+ * as a user address must validate its full range before accessing it.
  */
 struct cnor_syscall_request
 {

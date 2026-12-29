@@ -1,0 +1,44 @@
+/**
+ * @file
+ * @brief Scalar input events and little-endian RGB565 rectangle request ABI.
+ */
+#ifndef CNOR_USER_DEVICE_ABI_H
+#define CNOR_USER_DEVICE_ABI_H
+/**
+ * @brief Input key occupies low sixteen bits, action occupies the high sixteen.
+ */
+#ifndef CNOR_USER_INPUT_ACTION_SHIFT
+#    define CNOR_USER_INPUT_ACTION_SHIFT 16u
+#endif
+/**
+ * @brief Explicit queue-loss indication, not a key event.
+ */
+#ifndef CNOR_USER_INPUT_LOST
+#    define CNOR_USER_INPUT_LOST 0xffffffffu
+#endif
+/**
+ * @brief Rectangle request contains x, y, width, height and RGB565 color.
+ * Each member is a 32-bit little-endian word in this order.
+ */
+#ifndef CNOR_USER_FILL_WORDS
+#    define CNOR_USER_FILL_WORDS 5u
+#endif
+/**
+ * @brief Size in bytes of each little-endian word.
+ */
+#ifndef CNOR_USER_FILL_WORD_BYTES
+#    define CNOR_USER_FILL_WORD_BYTES 4u
+#endif
+/**
+ * @brief Maximum RGB565 color word.
+ */
+#ifndef CNOR_USER_FILL_COLOR_MAX
+#    define CNOR_USER_FILL_COLOR_MAX 0xffffu
+#endif
+/* These wire constants cannot vary between the user program and the kernel. */
+#if CNOR_USER_FILL_WORDS != 5u || CNOR_USER_FILL_WORD_BYTES != 4u ||                               \
+    CNOR_USER_INPUT_ACTION_SHIFT != 16u || CNOR_USER_FILL_COLOR_MAX != 0xffffu ||                  \
+    CNOR_USER_INPUT_LOST != 0xffffffffu
+#    error "Incompatible version-one user device ABI"
+#endif
+#endif

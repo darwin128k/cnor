@@ -6,7 +6,8 @@ endif()
 # Do not accept a pre-existing capture as evidence of this run.
 file(REMOVE "${CNOR_LCD_CAPTURE}")
 execute_process(
-    COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_KEYPAD=${CNOR_DB2010_KEYPAD}" -DCNOR_LCD_OBSERVE=ON
+    COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_KEYPAD=${CNOR_DB2010_KEYPAD}"
+        "-DCNOR_DB2010_USER_SERVICES=${CNOR_DB2010_USER_SERVICES}" -DCNOR_LCD_OBSERVE=ON
         -P "${CMAKE_CURRENT_LIST_DIR}/db2010-qmp.cmake"
     COMMAND "${CMAKE_COMMAND}" -E env QEMU_AUDIO_DRV=none
         "${CNOR_DB2010_QEMU}" -machine "db2010,state=${CNOR_DB2010_STATE},research-guards=off"
@@ -23,7 +24,15 @@ if(service LESS 0 OR finished LESS service)
     message(FATAL_ERROR "The guest did not report completed LCD service and smoke markers")
 endif()
 
-if(CNOR_DB2010_KEYPAD)
+if(CNOR_DB2010_USER_SERVICES)
+    string(FIND "${diagnostic}" "CNOR DB2010: user device ready" ready)
+    string(FIND "${diagnostic}" "CNOR DB2010: user device service OK" user)
+    if(ready LESS service OR user LESS ready OR finished LESS user)
+        message(FATAL_ERROR "The protected ELF user service proof did not complete")
+    endif()
+    include("${CMAKE_CURRENT_LIST_DIR}/check-db2010-keypad-observation.cmake")
+    set(overlay "f81f")
+elseif(CNOR_DB2010_KEYPAD)
     string(FIND "${diagnostic}" "CNOR DB2010: keypad IRQ and timer coexist OK" irq)
     string(FIND "${diagnostic}" "CNOR DB2010: keypad service OK" keypad)
     if(irq LESS service OR keypad LESS irq OR finished LESS keypad OR observer MATCHES "\"error\"[ \t]*:")
@@ -35,6 +44,9 @@ endif()
 
 # Independent expected GRAM picture, in model big-endian RGB565 pixel order.
 # Four quadrants, with a yellow 32x24 rectangle at (72,98).
+if(NOT DEFINED overlay)
+    set(overlay "ffe0")
+endif()
 set(expected "")
 foreach(y RANGE 0 219)
     if(y LESS 110)
@@ -47,7 +59,7 @@ foreach(y RANGE 0 219)
     set(row "")
     foreach(x RANGE 0 175)
         if(x GREATER_EQUAL 72 AND x LESS 104 AND y GREATER_EQUAL 98 AND y LESS 122)
-            string(APPEND row "ffe0")
+            string(APPEND row "${overlay}")
         elseif(x LESS 88)
             string(APPEND row "${left}")
         else()

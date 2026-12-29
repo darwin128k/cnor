@@ -17,6 +17,9 @@
 #include "targets/qemu/wait.h"
 #include "targets/qemu/sleep.h"
 #include "cnor/kernel.h"
+#if defined(CNOR_DB2010_USE_USER_SERVICES)
+#    include "targets/arm/db2010/user/probe.h"
+#endif
 #if defined(CNOR_DB2010_USE_KEYPAD)
 #    include "targets/arm/db2010/keypad/probe.h"
 #endif
@@ -125,7 +128,12 @@ cnor_db2010_entry(void)
         ok = checked(cnor_db2010_lcd_probe(), "CNOR DB2010: LCD service OK\n");
     }
 #endif
-#if defined(CNOR_DB2010_USE_KEYPAD)
+#if defined(CNOR_DB2010_USE_USER_SERVICES)
+    if (ok)
+    {
+        ok = cnor_db2010_user_service_probe(&physical, &paging);
+    }
+#elif defined(CNOR_DB2010_USE_KEYPAD)
     if (ok)
     {
         ok = checked(cnor_db2010_keypad_probe(), "CNOR DB2010: keypad service OK\n");
