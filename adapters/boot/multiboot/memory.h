@@ -6,7 +6,7 @@
  */
 #ifndef CNOR_MULTIBOOT_MEMORY_H
 #define CNOR_MULTIBOOT_MEMORY_H
-#include "cnor/boot/memory/range.h"
+#include "cnor/memory/range.h"
 #include <stdbool.h>
 #include <stddef.h>
 

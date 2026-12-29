@@ -5,8 +5,8 @@
  * The boot adapter provides the classification before entering the kernel.
  */
 
-#ifndef CNOR_BOOT_MEMORY_KIND_H
-#define CNOR_BOOT_MEMORY_KIND_H
+#ifndef CNOR_MEMORY_KIND_H
+#define CNOR_MEMORY_KIND_H
 
 /**
  * @brief Classification of physical memory ranges.

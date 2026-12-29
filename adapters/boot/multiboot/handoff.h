@@ -5,6 +5,7 @@
 #ifndef CNOR_MULTIBOOT_HANDOFF_H
 #define CNOR_MULTIBOOT_HANDOFF_H
 #include "cnor/boot/info.h"
+#include "adapters/boot/multiboot/storage.h"
 #include <stdbool.h>
 
 /**
@@ -14,12 +15,14 @@
  * @param[out] ranges Caller-supplied writable memory range storage.
  * @param[in] capacity Number of range slots.
  * @param[out] boot Writable handoff; valid only on success.
+ * @param[out] storage Writable description of consumed raw metadata, valid on success.
  * @return true on successful translation, false if the required map is not valid.
  *
  * The loader's physical pointers are assumed readable in the entered flat address space.
  * The caller owns the normalized range storage and keeps it alive until shutdown.
+ * Loader modules are not supported; no unused loader data pointers are retained.
  */
 bool
 cnor_multiboot_handoff(uint32_t magic, uint32_t information, cnor_memory_range_t *ranges,
-                       size_t capacity, cnor_boot_info_t *boot);
+                       size_t capacity, cnor_boot_info_t *boot, cnor_multiboot_storage_t *storage);
 #endif

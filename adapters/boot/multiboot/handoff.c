@@ -8,16 +8,18 @@
 
 bool
 cnor_multiboot_handoff(uint32_t magic, uint32_t information, cnor_memory_range_t *ranges,
-                       size_t capacity, cnor_boot_info_t *boot)
+                       size_t capacity, cnor_boot_info_t *boot, cnor_multiboot_storage_t *storage)
 {
-    if (!boot || magic != CNOR_MULTIBOOT_LOADER_MAGIC || !information ||
+    if (!boot || !storage || magic != CNOR_MULTIBOOT_LOADER_MAGIC || !information ||
         information > UINT32_MAX - CNOR_MULTIBOOT_MAP_ADDRESS_OFFSET - sizeof(uint32_t))
     {
         return false;
     }
     const uint8_t *info = (const uint8_t *)(uintptr_t)information;
     uint32_t flags = cnor_multiboot_read_u32(info + CNOR_MULTIBOOT_FLAGS_OFFSET);
-    if (!(flags & CNOR_MULTIBOOT_MAP_FLAG))
+    if (!(flags & CNOR_MULTIBOOT_MAP_FLAG) ||
+        ((flags & CNOR_MULTIBOOT_MODULES_FLAG) &&
+         cnor_multiboot_read_u32(info + CNOR_MULTIBOOT_MODULE_COUNT_OFFSET)))
     {
         return false;
     }
@@ -34,5 +36,9 @@ cnor_multiboot_handoff(uint32_t magic, uint32_t information, cnor_memory_range_t
     boot->memory = ranges;
     boot->memory_count = count;
     boot->framebuffer = NULL;
+    storage->information.base = information;
+    storage->information.size = CNOR_MULTIBOOT_MAP_ADDRESS_OFFSET + sizeof(uint32_t);
+    storage->map.base = map_address;
+    storage->map.size = map_length;
     return true;
 }

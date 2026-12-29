@@ -32,7 +32,7 @@ Firmware / bootloader
 
 ## Development history
 
-Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, memory allocation, complete interrupt/exception handling and graphics are subsequent experiments; they are not implemented yet.
+Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, virtual memory, complete interrupt/exception handling and graphics are subsequent experiments; they are not implemented yet.
 
 ## Current milestone
 
@@ -61,3 +61,7 @@ The optional i386 QEMU Multiboot target executes the portable kernel entry, star
 ## First periodic interrupt
 
 Independent IRQ and timer contracts are tested by a minimal i386 PIC/PIT adapter. The QEMU smoke test waits for three actual IRQ0 events before reporting `CNOR: timer IRQ OK` and exiting. See [Decision 0007](docs/decisions/0007-irq-timer.md). Neither part is required by the base kernel.
+
+## Physical memory
+
+The independent map and optional bounded physical page allocator validate firmware ranges, exclude live kernel and loader storage, and allocate and release physical pages. The i386 QEMU smoke target writes and reads two real guest physical pages and verifies reuse before reporting `CNOR: physical memory OK`. See [Decision 0009](docs/decisions/0009-physical-memory.md). Virtual memory is not implemented yet.

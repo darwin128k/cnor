@@ -81,4 +81,54 @@
 #    define CNOR_QEMU_CLOCK_MESSAGE "CNOR: timer IRQ OK\n"
 #endif
 
+/**
+ * @brief First address of the QEMU page arena, excluding conventional low RAM.
+ */
+#ifndef CNOR_QEMU_PHYSICAL_BASE
+#    define CNOR_QEMU_PHYSICAL_BASE 0x100000u
+#endif
+
+/**
+ * @brief Exclusive address limit of the demonstration arena (64 MiB).
+ */
+#ifndef CNOR_QEMU_PHYSICAL_LIMIT
+#    define CNOR_QEMU_PHYSICAL_LIMIT 0x4000000u
+#endif
+
+/**
+ * @brief Physical page size used by this target in bytes.
+ */
+#ifndef CNOR_QEMU_PAGE_SIZE
+#    define CNOR_QEMU_PAGE_SIZE 4096u
+#endif
+
+/**
+ * @brief Number of page slots covering the bounded QEMU arena.
+ */
+#ifndef CNOR_QEMU_PAGE_COUNT
+#    define CNOR_QEMU_PAGE_COUNT                                                                   \
+        ((CNOR_QEMU_PHYSICAL_LIMIT - CNOR_QEMU_PHYSICAL_BASE) / CNOR_QEMU_PAGE_SIZE)
+#endif
+
+/**
+ * @brief First RAM probe pattern.
+ */
+#ifndef CNOR_QEMU_MEMORY_PATTERN_FIRST
+#    define CNOR_QEMU_MEMORY_PATTERN_FIRST 0xC0DEC0DEu
+#endif
+
+/**
+ * @brief Second distinct RAM probe pattern.
+ */
+#ifndef CNOR_QEMU_MEMORY_PATTERN_SECOND
+#    define CNOR_QEMU_MEMORY_PATTERN_SECOND 0x53A9F18Bu
+#endif
+
+/**
+ * @brief Message emitted only after the physical RAM probe succeeds.
+ */
+#ifndef CNOR_QEMU_MEMORY_MESSAGE
+#    define CNOR_QEMU_MEMORY_MESSAGE "CNOR: physical memory OK\n"
+#endif
+
 #endif

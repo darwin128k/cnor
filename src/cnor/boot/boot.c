@@ -6,27 +6,15 @@
  */
 
 #include "cnor/boot.h"
+#include "cnor/memory/map.h"
 
 bool
 cnor_boot_validate(const cnor_boot_info_t *info)
 {
-    size_t i;
-    uint64_t end = 0;
-
-    if (!info || info->version != CNOR_BOOT_VERSION || !info->memory || !info->memory_count)
+    if (!info || info->version != CNOR_BOOT_VERSION ||
+        !cnor_memory_map_validate(info->memory, info->memory_count))
     {
         return false;
-    }
-
-    for (i = 0; i < info->memory_count; ++i)
-    {
-        const cnor_memory_range_t *range = &info->memory[i];
-        if (!range->size || range->base < end || range->size > UINT64_MAX - range->base ||
-            range->kind < CNOR_MEMORY_AVAILABLE || range->kind > CNOR_MEMORY_DEVICE)
-        {
-            return false;
-        }
-        end = range->base + range->size;
     }
 
     if (info->framebuffer)

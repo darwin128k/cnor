@@ -7,6 +7,7 @@
 #include "targets/x86/multiboot/start.h"
 #include "targets/x86/multiboot/layout.h"
 #include "targets/x86/multiboot/clock.h"
+#include "targets/x86/multiboot/memory.h"
 #include "adapters/boot/multiboot/handoff.h"
 #include "adapters/hardware/x86/port.h"
 #include "adapters/hardware/x86/uart.h"
@@ -39,7 +40,9 @@ cnor_qemu_entry(uint32_t magic, uint32_t information)
 
     cnor_memory_range_t ranges[CNOR_QEMU_MEMORY_CAPACITY];
     cnor_boot_info_t boot;
-    if (!cnor_multiboot_handoff(magic, information, ranges, CNOR_QEMU_MEMORY_CAPACITY, &boot))
+    cnor_multiboot_storage_t storage;
+    if (!cnor_multiboot_handoff(magic, information, ranges, CNOR_QEMU_MEMORY_CAPACITY, &boot,
+                                &storage))
     {
         cnor_x86_port_write32(CNOR_QEMU_EXIT_PORT, CNOR_QEMU_EXIT_FAILURE);
         return;
@@ -62,6 +65,12 @@ cnor_qemu_entry(uint32_t magic, uint32_t information)
         {
             status = CNOR_START_FAILED;
         }
+    }
+    if (status == CNOR_OK && (!cnor_qemu_memory_test(&boot, &storage) ||
+                              !writer.write(writer.context, CNOR_QEMU_MEMORY_MESSAGE,
+                                            sizeof(CNOR_QEMU_MEMORY_MESSAGE) - 1)))
+    {
+        status = CNOR_START_FAILED;
     }
     cnor_modules_stop(&session);
     cnor_x86_port_write32(CNOR_QEMU_EXIT_PORT,

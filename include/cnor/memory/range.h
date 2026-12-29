@@ -5,11 +5,11 @@
  * The interval begins at base and covers size bytes.
  */
 
-#ifndef CNOR_BOOT_MEMORY_RANGE_H
-#define CNOR_BOOT_MEMORY_RANGE_H
+#ifndef CNOR_MEMORY_RANGE_H
+#define CNOR_MEMORY_RANGE_H
 
 #include <stdint.h>
-#include "cnor/boot/memory/kind.h"
+#include "cnor/memory/kind.h"
 
 /**
  * @brief Description of one physical memory interval.

@@ -10,7 +10,7 @@
 
 #include <stddef.h>
 #include "cnor/config.h"
-#include "cnor/boot/memory/range.h"
+#include "cnor/memory/range.h"
 #include "cnor/boot/framebuffer.h"
 
 /**

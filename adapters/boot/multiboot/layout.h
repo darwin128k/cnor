@@ -22,6 +22,20 @@
 #endif
 
 /**
+ * @brief Bit indicating the presence of a loader module list.
+ */
+#ifndef CNOR_MULTIBOOT_MODULES_FLAG
+#    define CNOR_MULTIBOOT_MODULES_FLAG (1u << 3)
+#endif
+
+/**
+ * @brief Offset of the loader module count in bytes.
+ */
+#ifndef CNOR_MULTIBOOT_MODULE_COUNT_OFFSET
+#    define CNOR_MULTIBOOT_MODULE_COUNT_OFFSET 20u
+#endif
+
+/**
  * @brief Byte offset of flags in the information record.
  */
 #ifndef CNOR_MULTIBOOT_FLAGS_OFFSET
