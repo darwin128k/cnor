@@ -3,8 +3,9 @@ add_executable(cnor_arm_versatile
     start.c
     memory.c
     clock.c
-    task.c
-    preempt.c
+    runtime.c
+    "${PROJECT_SOURCE_DIR}/targets/qemu/wait.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/sleep.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/preempt.c"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/interrupt/mask.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/task.c"
@@ -21,7 +22,7 @@ add_executable(cnor_arm_versatile
 )
 target_include_directories(cnor_arm_versatile PRIVATE "${PROJECT_SOURCE_DIR}")
 target_link_libraries(cnor_arm_versatile PRIVATE cnor_core cnor_versatile_handoff
-    cnor_irq cnor_timer cnor_memory_physical cnor_deadline cnor_scheduler cnor_stack_task cnor_preempt gcc)
+    cnor_irq cnor_timer cnor_memory_physical cnor_deadline cnor_scheduler cnor_stack_task cnor_preempt cnor_sleep gcc)
 target_compile_options(cnor_arm_versatile PRIVATE ${CNOR_ARM_C_FLAGS})
 set_target_properties(cnor_arm_versatile PROPERTIES SUFFIX ".elf"
     LINK_FLAGS "-nostdlib -Wl,-T,${CMAKE_CURRENT_SOURCE_DIR}/link.ld -Wl,-z,noexecstack -Wl,--build-id=none -Wl,--no-undefined"

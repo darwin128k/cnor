@@ -45,6 +45,14 @@ cnor_pl190_detach(cnor_pl190_t *controller)
     cnor_pl190_post_detach();
 }
 
+bool
+cnor_pl190_pending(const cnor_pl190_t *controller)
+{
+    return controller && controller->source < CNOR_PL190_SOURCES &&
+           (cnor_mmio_read32(controller->base + CNOR_PL190_IRQ_STATUS) &
+            (1u << controller->source)) != 0;
+}
+
 void
 cnor_pl190_complete(void *context, uint32_t source)
 {
@@ -77,8 +85,7 @@ cnor_pl190_post_detach(void)
 void
 cnor_arm_irq_dispatch(void)
 {
-    if (current &&
-        (cnor_mmio_read32(current->base + CNOR_PL190_IRQ_STATUS) & (1u << current->source)))
+    if (cnor_pl190_pending(current))
     {
         (void)cnor_mmio_read32(current->base + CNOR_PL190_VECTOR);
         if (cnor_irq_dispatch(current->dispatcher, current->source) && post_hook)

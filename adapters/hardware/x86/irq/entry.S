@@ -14,12 +14,4 @@ cnor_x86_irq0_entry:
     iret
 .size cnor_x86_irq0_entry, .-cnor_x86_irq0_entry
 
-.global cnor_x86_irq_wait
-.type cnor_x86_irq_wait,@function
-cnor_x86_irq_wait:
-    sti
-    hlt
-    cli
-    ret
-.size cnor_x86_irq_wait, .-cnor_x86_irq_wait
 .section .note.GNU-stack,"",@progbits

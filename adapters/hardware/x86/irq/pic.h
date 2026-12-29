@@ -23,14 +23,6 @@ void
 cnor_x86_irq0_entry(void);
 
 /**
- * @brief Wait for one interrupt and return with interrupts disabled.
- *
- * The STI/HLT sequence avoids a lost wake between enabling and sleeping.
- */
-void
-cnor_x86_irq_wait(void);
-
-/**
  * @brief Remap both PICs, mask all sources and attach a dispatcher.
  * @param[in,out] dispatcher Borrowed dispatcher, which must remain live.
  */

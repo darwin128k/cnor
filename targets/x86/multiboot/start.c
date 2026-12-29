@@ -9,10 +9,11 @@
 #include "targets/x86/multiboot/clock.h"
 #include "targets/x86/multiboot/memory.h"
 #include "targets/x86/multiboot/virtual.h"
-#include "targets/x86/multiboot/task.h"
-#include "targets/x86/multiboot/preempt.h"
-#include "targets/x86/multiboot/wait.h"
-#include "targets/x86/multiboot/sleep.h"
+#include "targets/x86/multiboot/runtime.h"
+#include "targets/qemu/task.h"
+#include "targets/qemu/preempt.h"
+#include "targets/qemu/wait.h"
+#include "targets/qemu/sleep.h"
 #include "adapters/boot/multiboot/handoff.h"
 #include "adapters/hardware/x86/port.h"
 #include "adapters/hardware/x86/interrupt/table.h"
@@ -74,6 +75,9 @@ cnor_qemu_entry(uint32_t magic, uint32_t information)
         }
     }
     cnor_physical_t physical;
+    cnor_qemu_x86_runtime_t native_runtime;
+    cnor_qemu_x86_runtime_init(&native_runtime);
+    const cnor_qemu_runtime_t *runtime = &native_runtime.runtime;
     if (status == CNOR_OK && (!cnor_qemu_memory_test(&boot, &storage, &physical) ||
                               !writer.write(writer.context, CNOR_QEMU_MEMORY_MESSAGE,
                                             sizeof(CNOR_QEMU_MEMORY_MESSAGE) - 1)))
@@ -89,26 +93,28 @@ cnor_qemu_entry(uint32_t magic, uint32_t information)
         status = CNOR_START_FAILED;
     }
     if (status == CNOR_OK &&
-        (!cnor_qemu_task_test(&physical) ||
+        (!cnor_qemu_task_probe(&physical, runtime->stack, runtime->tasks, runtime->hosts) ||
          !writer.write(writer.context, CNOR_QEMU_TASK_MESSAGE, sizeof(CNOR_QEMU_TASK_MESSAGE) - 1)))
     {
         status = CNOR_START_FAILED;
     }
-    if (status == CNOR_OK && (!cnor_qemu_preempt_test(&physical) ||
-                              !writer.write(writer.context, CNOR_QEMU_PREEMPT_MESSAGE,
-                                            sizeof(CNOR_QEMU_PREEMPT_MESSAGE) - 1)))
+    if (status == CNOR_OK &&
+        (!cnor_qemu_preempt_probe(&physical, runtime->stack, runtime->mask, runtime->tasks,
+                                  runtime->hosts, runtime->attach, runtime->detach) ||
+         !writer.write(writer.context, CNOR_QEMU_PREEMPT_MESSAGE,
+                       sizeof(CNOR_QEMU_PREEMPT_MESSAGE) - 1)))
     {
         status = CNOR_START_FAILED;
     }
     if (status == CNOR_OK &&
-        (!cnor_qemu_wait_test(&physical) ||
+        (!cnor_qemu_wait_probe(&physical, runtime) ||
          !writer.write(writer.context, CNOR_QEMU_WAIT_MESSAGE, sizeof(CNOR_QEMU_WAIT_MESSAGE) - 1)))
     {
         status = CNOR_START_FAILED;
     }
-    if (status == CNOR_OK &&
-        (!cnor_qemu_sleep_test(&physical) || !writer.write(writer.context, CNOR_QEMU_SLEEP_MESSAGE,
-                                                           sizeof(CNOR_QEMU_SLEEP_MESSAGE) - 1)))
+    if (status == CNOR_OK && (!cnor_qemu_sleep_probe(&physical, runtime) ||
+                              !writer.write(writer.context, CNOR_QEMU_SLEEP_MESSAGE,
+                                            sizeof(CNOR_QEMU_SLEEP_MESSAGE) - 1)))
     {
         status = CNOR_START_FAILED;
     }

@@ -28,6 +28,16 @@ void
 cnor_arm_irq_disable(void);
 
 /**
+ * @brief Wait for a pending or new IRQ with the scheduler state protected.
+ *
+ * ARM926 CP15 WFI is entered while normal IRQ delivery is masked, then
+ * pending delivery is enabled before restoring the mask. May return spuriously;
+ * the caller must recheck its state. Entry and return both have IRQs masked.
+ */
+void
+cnor_arm_irq_wait(void);
+
+/**
  * @brief Inspect normal IRQ enable state.
  * @return true when normal IRQ delivery is enabled.
  */

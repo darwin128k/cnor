@@ -6,8 +6,11 @@
 #include "targets/arm/versatile/layout.h"
 #include "targets/arm/versatile/clock.h"
 #include "targets/arm/versatile/memory.h"
-#include "targets/arm/versatile/task.h"
-#include "targets/arm/versatile/preempt.h"
+#include "targets/arm/versatile/runtime.h"
+#include "targets/qemu/task.h"
+#include "targets/qemu/preempt.h"
+#include "targets/qemu/wait.h"
+#include "targets/qemu/sleep.h"
 #include "targets/arm/versatile/exit.h"
 #include "adapters/hardware/arm/pl011/pl011.h"
 #include "adapters/boot/versatile/handoff.h"
@@ -59,18 +62,28 @@ cnor_arm_versatile_entry(void)
     cnor_status_t status =
         cnor_kernel_enter(&boot, &session, modules, sizeof(modules) / sizeof(modules[0]));
     cnor_physical_t physical;
+    cnor_qemu_arm_runtime_t native_runtime;
+    cnor_qemu_arm_runtime_init(&native_runtime);
+    const cnor_qemu_runtime_t *runtime = &native_runtime.runtime;
     bool ok = status == CNOR_OK && cnor_versatile_memory_test(&boot, &physical) &&
               writer.write(writer.context, CNOR_VERSATILE_MEMORY_MESSAGE,
                            sizeof(CNOR_VERSATILE_MEMORY_MESSAGE) - 1) &&
               cnor_versatile_clock_wait(&clock) &&
               writer.write(writer.context, CNOR_VERSATILE_TIMER_MESSAGE,
                            sizeof(CNOR_VERSATILE_TIMER_MESSAGE) - 1) &&
-              cnor_versatile_task_test(&physical) &&
+              cnor_qemu_task_probe(&physical, runtime->stack, runtime->tasks, runtime->hosts) &&
               writer.write(writer.context, CNOR_VERSATILE_TASK_MESSAGE,
                            sizeof(CNOR_VERSATILE_TASK_MESSAGE) - 1) &&
-              cnor_versatile_preempt_test(&physical) &&
+              cnor_qemu_preempt_probe(&physical, runtime->stack, runtime->mask, runtime->tasks,
+                                      runtime->hosts, runtime->attach, runtime->detach) &&
               writer.write(writer.context, CNOR_VERSATILE_PREEMPT_MESSAGE,
-                           sizeof(CNOR_VERSATILE_PREEMPT_MESSAGE) - 1);
+                           sizeof(CNOR_VERSATILE_PREEMPT_MESSAGE) - 1) &&
+              cnor_qemu_wait_probe(&physical, runtime) &&
+              writer.write(writer.context, CNOR_VERSATILE_WAIT_MESSAGE,
+                           sizeof(CNOR_VERSATILE_WAIT_MESSAGE) - 1) &&
+              cnor_qemu_sleep_probe(&physical, runtime) &&
+              writer.write(writer.context, CNOR_VERSATILE_SLEEP_MESSAGE,
+                           sizeof(CNOR_VERSATILE_SLEEP_MESSAGE) - 1);
     cnor_modules_stop(&session);
     if (ok)
     {

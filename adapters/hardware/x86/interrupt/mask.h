@@ -28,4 +28,12 @@ cnor_x86_interrupt_enabled(void);
  * @brief x86 mask backend for supervisor execution.
  */
 extern const cnor_irq_mask_backend_t cnor_x86_irq_mask_backend;
+/**
+ * @brief Wait for one interrupt and return with interrupts disabled.
+ *
+ * The STI/HLT sequence avoids a lost wake between enabling and sleeping.
+ */
+void
+cnor_x86_irq_wait(void);
+
 #endif

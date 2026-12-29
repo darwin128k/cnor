@@ -36,6 +36,8 @@ elseif(CNOR_SMOKE_TARGET STREQUAL "arm")
         "CNOR ARM: timer IRQ and deadline OK"
         "CNOR ARM: tasks OK"
         "CNOR ARM: preemption OK"
+        "CNOR ARM: wait/wake OK"
+        "CNOR ARM: timed sleep OK"
         "CNOR ARM: smoke OK")
 else()
     message(FATAL_ERROR "CNOR_SMOKE_TARGET must be x86 or arm")

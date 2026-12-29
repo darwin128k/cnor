@@ -181,27 +181,6 @@
 #endif
 
 /**
- * @brief Short task sleep measured in actual timer notifications.
- */
-#ifndef CNOR_QEMU_SLEEP_SHORT
-#    define CNOR_QEMU_SLEEP_SHORT 4u
-#endif
-
-/**
- * @brief Longer task sleep measured in actual timer notifications.
- */
-#ifndef CNOR_QEMU_SLEEP_LONG
-#    define CNOR_QEMU_SLEEP_LONG 8u
-#endif
-
-/**
- * @brief Bound the number of scheduling and idle-wait decisions.
- */
-#ifndef CNOR_QEMU_SLEEP_MAX_STEPS
-#    define CNOR_QEMU_SLEEP_MAX_STEPS 128u
-#endif
-
-/**
  * @brief Output emitted only after both timed sleeps expire and finish.
  */
 #ifndef CNOR_QEMU_SLEEP_MESSAGE

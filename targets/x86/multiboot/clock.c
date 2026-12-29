@@ -5,6 +5,7 @@
 #include "targets/x86/multiboot/clock.h"
 #include "targets/x86/multiboot/layout.h"
 #include "adapters/hardware/x86/irq/pic.h"
+#include "adapters/hardware/x86/interrupt/mask.h"
 #include "adapters/hardware/x86/irq/register.h"
 #include "adapters/hardware/x86/pit/pit.h"
 

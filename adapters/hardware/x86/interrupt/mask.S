@@ -22,4 +22,12 @@ cnor_x86_interrupt_enabled:
     and $1, %eax
     ret
 .size cnor_x86_interrupt_enabled, .-cnor_x86_interrupt_enabled
+.global cnor_x86_irq_wait
+.type cnor_x86_irq_wait,@function
+cnor_x86_irq_wait:
+    sti
+    hlt
+    cli
+    ret
+.size cnor_x86_irq_wait, .-cnor_x86_irq_wait
 .section .note.GNU-stack,"",@progbits

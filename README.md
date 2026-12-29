@@ -104,4 +104,8 @@ The optional `cnor_stack_task` lifecycle reuses the same portable implementation
 
 ## Shared hardware preemption
 
-Both ARM926 and x86 run the same non-yielding rendezvous probe through `cnor_preempt`, the same quantum and scheduler and separate IRQ-mask and stack backends. ARM moves its saved IRQ continuation to the interrupted supervisor stack before invoking the post-EOI hook, yielding real `CNOR ARM: preemption OK`. See [Decision 0019](docs/decisions/0019-shared-preemption.md). ARM event waits and timed sleep still need runtime integration.
+Both ARM926 and x86 run the same non-yielding rendezvous probe through `cnor_preempt`, the same quantum and scheduler and separate IRQ-mask and stack backends. ARM moves its saved IRQ continuation to the interrupted supervisor stack before invoking the post-EOI hook, yielding real `CNOR ARM: preemption OK`. See [Decision 0019](docs/decisions/0019-shared-preemption.md). ARM event waits and timed sleep now use the same common runtime probes described below.
+
+## Shared idle, event waits and timed sleep
+
+Both QEMU targets now use the same task, preemption, wait/wake and timed sleep probes, with a board-specific runtime binding. The native idle contract preserves IRQ masking; x86 uses STI/HLT/CLI and ARM926 uses CP15 WFI before pending IRQ delivery. A deliberate already-pending ARM IRQ and the common idle/wake and two-deadline tests pass. See [Decision 0020](docs/decisions/0020-shared-idle-wait.md). No portable kernel code changed.

@@ -93,11 +93,23 @@ cnor_versatile_clock_stop(void *context)
 bool
 cnor_versatile_clock_wait(cnor_versatile_clock_t *clock)
 {
-    cnor_arm_irq_enable();
+    /* Deliberately arrange an already-asserted IRQ while masked before WFI.
+     * This is a startup test only; normal scheduler idle does not poll. */
+    while (!cnor_pl190_pending(&clock->controller))
+    {
+    }
+    for (size_t i = 0; !clock->deadline.now && i < CNOR_VERSATILE_PENDING_IDLE_LIMIT; ++i)
+    {
+        cnor_arm_irq_wait();
+    }
+    if (!clock->deadline.now || cnor_arm_irq_enabled())
+    {
+        cnor_arm_irq_disable();
+        return false;
+    }
     while (!clock->expired && !clock->failed)
     {
-        /* Initial board probe: wait for actual IRQs, not for software ticks. */
+        cnor_arm_irq_wait();
     }
-    cnor_arm_irq_disable();
     return clock->expired && !clock->failed;
 }

@@ -167,4 +167,25 @@
 #    define CNOR_VERSATILE_PREEMPT_MESSAGE "CNOR ARM: preemption OK\n"
 #endif
 
+/**
+ * @brief ARM peer and IRQ-woken task completion marker.
+ */
+#ifndef CNOR_VERSATILE_WAIT_MESSAGE
+#    define CNOR_VERSATILE_WAIT_MESSAGE "CNOR ARM: wait/wake OK\n"
+#endif
+
+/**
+ * @brief ARM timed-sleep completion marker.
+ */
+#ifndef CNOR_VERSATILE_SLEEP_MESSAGE
+#    define CNOR_VERSATILE_SLEEP_MESSAGE "CNOR ARM: timed sleep OK\n"
+#endif
+
+/**
+ * @brief Bound the deliberate already-pending IRQ idle probe.
+ */
+#ifndef CNOR_VERSATILE_PENDING_IDLE_LIMIT
+#    define CNOR_VERSATILE_PENDING_IDLE_LIMIT 32u
+#endif
+
 #endif

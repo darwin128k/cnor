@@ -49,6 +49,14 @@ void
 cnor_pl190_detach(cnor_pl190_t *controller);
 
 /**
+ * @brief Query whether the selected enabled IRQ is currently asserted.
+ * @param[in] controller Initialized native controller.
+ * @return true when its selected source is pending.
+ */
+bool
+cnor_pl190_pending(const cnor_pl190_t *controller);
+
+/**
  * @brief Complete the selected controller interrupt after the handler.
  * @param[in,out] context Borrowed native controller state.
  * @param[in] source Controller-local source identifier.

@@ -121,6 +121,20 @@ cnor_arm_irq_disable:
     msr cpsr_c, r0
     bx lr
 .size cnor_arm_irq_disable, .-cnor_arm_irq_disable
+/* Keep normal IRQs masked until the level-sensitive wake has arrived. */
+.global cnor_arm_irq_wait
+.type cnor_arm_irq_wait,%function
+cnor_arm_irq_wait:
+    mrs r0, cpsr
+    mov r1, #0
+    mcr p15, 0, r1, c7, c0, 4
+    bic r1, r0, #cpsr_i
+    msr cpsr_c, r1
+    nop
+    msr cpsr_c, r0
+    bx lr
+.size cnor_arm_irq_wait, .-cnor_arm_irq_wait
+
 .global cnor_arm_irq_enabled
 .type cnor_arm_irq_enabled,%function
 cnor_arm_irq_enabled:

@@ -2,13 +2,12 @@ enable_language(ASM)
 add_executable(cnor_x86_multiboot
     start.c
     clock.c
+    runtime.c
+    "${PROJECT_SOURCE_DIR}/targets/qemu/wait.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/sleep.c"
     memory.c
     virtual.c
     exception.c
-    task.c
-    preempt.c
-    wait.c
-    sleep.c
     "${PROJECT_SOURCE_DIR}/targets/qemu/stack.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/task.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/preempt.c"
