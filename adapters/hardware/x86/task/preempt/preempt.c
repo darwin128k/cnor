@@ -6,6 +6,7 @@
 #include "adapters/hardware/x86/task/task.h"
 #include "adapters/hardware/x86/interrupt/mask.h"
 #include "cnor/scheduler.h"
+#include "cnor/task/stack.h"
 
 /**
  * @brief Voluntarily suspend a preemptible task with a masked transition.
@@ -21,7 +22,7 @@ voluntary_yield(void *context)
         return false;
     }
     cnor_x86_interrupt_disable();
-    bool ok = task->native.control.yield(task->native.control.context);
+    bool ok = task->native.execution.control.yield(task->native.execution.control.context);
     cnor_x86_interrupt_enable();
     return ok;
 }
@@ -42,9 +43,9 @@ wait_event(void *context, cnor_event_t *event)
     }
     cnor_x86_interrupt_disable();
     cnor_scheduler_wait_result_t result = cnor_scheduler_wait(task->scheduler, event);
-    bool ok =
-        result == CNOR_WAIT_READY ||
-        (result == CNOR_WAIT_BLOCKED && cnor_x86_task_suspend(&task->native, CNOR_TASK_BLOCKED));
+    bool ok = result == CNOR_WAIT_READY ||
+              (result == CNOR_WAIT_BLOCKED &&
+               cnor_stack_task_suspend(&task->native.execution, CNOR_TASK_BLOCKED));
     cnor_x86_interrupt_enable();
     return ok;
 }
@@ -120,8 +121,8 @@ cnor_x86_preempt_task_init(cnor_x86_preempt_task_t *task, cnor_x86_preempt_sessi
 bool
 cnor_x86_preempt_bind_wait(cnor_x86_preempt_task_t *task, cnor_scheduler_t *scheduler)
 {
-    if (!task || !scheduler || task->scheduler || task->native.active ||
-        task->native.result != CNOR_TASK_YIELDED || task->native.host.stack)
+    if (!task || !scheduler || task->scheduler || task->native.execution.active ||
+        task->native.execution.result != CNOR_TASK_YIELDED || task->native.host.stack)
     {
         return false;
     }
@@ -140,7 +141,7 @@ cnor_x86_preempt_resume(void *context)
     cnor_x86_preempt_session_t *session = task->session;
     session->current = task;
     cnor_quantum_reset(&session->quantum);
-    cnor_task_result_t result = cnor_x86_task_resume(&task->native);
+    cnor_task_result_t result = cnor_stack_task_resume(&task->native.execution);
     session->current = NULL;
     return session->failed ? CNOR_TASK_ERROR : result;
 }
@@ -158,7 +159,7 @@ cnor_x86_preempt_tick(void *context)
     {
         ++task->preemptions;
     }
-    if (!task->native.control.yield(task->native.control.context))
+    if (!task->native.execution.control.yield(task->native.execution.control.context))
     {
         session->failed = true;
     }

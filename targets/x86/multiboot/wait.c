@@ -3,7 +3,7 @@
  * @brief Exercise a serialized wait transition and an interrupt-driven wake from HLT.
  */
 #include "targets/x86/multiboot/wait.h"
-#include "targets/x86/multiboot/stack.h"
+#include "targets/qemu/stack.h"
 #include "targets/x86/multiboot/layout.h"
 #include "adapters/hardware/x86/irq/pic.h"
 #include "adapters/hardware/x86/task/preempt.h"

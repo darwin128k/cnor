@@ -47,6 +47,8 @@ Read before changing the project. These are design constraints, not just style.
 
 - Preserve decisions in numbered Markdown documents under `docs/decisions/`. Explain
   what changed, why, boundaries, and measured or tested results.
+- Use plain C99 hosted test programs and CTest; do not require C++ or
+  external unit-test frameworks.
 - Every independent mechanism should have focused tests. Test build and
   compositions too; do not describe host tests as hardware boot tests.
 - Work in small reviewable commits in the agreed branch. No AI attribution.

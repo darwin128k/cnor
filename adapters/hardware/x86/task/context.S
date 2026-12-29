@@ -2,6 +2,7 @@
 .set arg_one, 4
 .set arg_two, 8
 .set arg_three, 12
+.set arg_four, 16
 .set saved_register_bytes, 16
 .set from_arg, arg_one + saved_register_bytes
 .set to_arg, arg_two + saved_register_bytes
@@ -40,8 +41,9 @@ cnor_x86_task_seed:
     mov arg_one(%esp), %edx
     mov %eax, (%edx)
     movl $0, frame_edi(%eax)
-    movl $0, frame_esi(%eax)
     mov arg_three(%esp), %edx
+    mov %edx, frame_esi(%eax)
+    mov arg_four(%esp), %edx
     mov %edx, frame_ebx(%eax)
     movl $0, frame_ebp(%eax)
     movl $task_trampoline, frame_return(%eax)
@@ -53,7 +55,7 @@ task_trampoline:
     cld
     sub $call_padding, %esp
     push %ebx
-    call cnor_x86_task_bootstrap
+    call *%esi
     cli
 1:
     hlt

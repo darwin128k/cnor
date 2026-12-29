@@ -153,4 +153,11 @@
 #    define CNOR_VERSATILE_SUCCESS_MESSAGE "CNOR ARM: smoke OK\n"
 #endif
 
+/**
+ * @brief Success marker of the shared native task probe.
+ */
+#ifndef CNOR_VERSATILE_TASK_MESSAGE
+#    define CNOR_VERSATILE_TASK_MESSAGE "CNOR ARM: tasks OK\n"
+#endif
+
 #endif

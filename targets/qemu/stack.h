@@ -7,6 +7,13 @@
 #include "cnor/memory/physical.h"
 
 /**
+ * @brief Pattern placed at each task stack's low boundary.
+ */
+#ifndef CNOR_QEMU_TASK_GUARD
+#    define CNOR_QEMU_TASK_GUARD 0xC0A57AC5u
+#endif
+
+/**
  * @brief Stack backed by an allocated identity-addressable physical page.
  */
 struct cnor_qemu_stack

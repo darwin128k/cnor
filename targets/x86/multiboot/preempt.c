@@ -3,7 +3,8 @@
  * @brief Demonstrate interrupt-driven task switching without cooperative yields.
  */
 #include "targets/x86/multiboot/preempt.h"
-#include "targets/x86/multiboot/stack.h"
+#include "targets/qemu/stack.h"
+#include "targets/qemu/task.h"
 #include "targets/x86/multiboot/layout.h"
 #include "adapters/hardware/x86/irq/pic.h"
 #include "adapters/hardware/x86/interrupt/mask.h"

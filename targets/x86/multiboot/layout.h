@@ -160,34 +160,6 @@
 #endif
 
 /**
- * @brief Number of tasks in the cooperative demonstration.
- */
-#ifndef CNOR_QEMU_TASK_COUNT
-#    define CNOR_QEMU_TASK_COUNT 2u
-#endif
-
-/**
- * @brief Number of intervals executed by each demonstration task.
- */
-#ifndef CNOR_QEMU_TASK_INTERVALS
-#    define CNOR_QEMU_TASK_INTERVALS 3u
-#endif
-
-/**
- * @brief Total expected scheduling intervals.
- */
-#ifndef CNOR_QEMU_TASK_EVENTS
-#    define CNOR_QEMU_TASK_EVENTS (CNOR_QEMU_TASK_COUNT * CNOR_QEMU_TASK_INTERVALS)
-#endif
-
-/**
- * @brief Pattern placed at each task stack's low boundary.
- */
-#ifndef CNOR_QEMU_TASK_GUARD
-#    define CNOR_QEMU_TASK_GUARD 0xC0A57AC5u
-#endif
-
-/**
  * @brief Output emitted only after both stackful tasks finish.
  */
 #ifndef CNOR_QEMU_TASK_MESSAGE

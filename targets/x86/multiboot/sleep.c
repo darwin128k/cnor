@@ -3,7 +3,7 @@
  * @brief Compose task sleep notifications with the actual timer and idle boundary.
  */
 #include "targets/x86/multiboot/sleep.h"
-#include "targets/x86/multiboot/stack.h"
+#include "targets/qemu/stack.h"
 #include "targets/x86/multiboot/layout.h"
 #include "adapters/hardware/x86/irq/pic.h"
 #include "adapters/hardware/x86/interrupt/mask.h"

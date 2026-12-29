@@ -32,5 +32,5 @@ typedef struct cnor_x86_context cnor_x86_context_t;
  * Requires the same address space, masked IRQs and integer C calling convention.
  */
 void
-cnor_x86_context_switch(cnor_x86_context_t *from, const cnor_x86_context_t *to);
+cnor_x86_context_switch(void *from, const void *to);
 #endif
