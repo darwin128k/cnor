@@ -63,6 +63,24 @@ cnor_module_image_load(cnor_module_image_t *image, cnor_module_runtime_t *runtim
                        const cnor_module_image_backend_t *backend, void *context);
 
 /**
+ * @brief Load a version-two image whose declarations match the native binding plan.
+ * The plan is trusted caller-owned ABI storage, never read as pointers from disk.
+ * @param[in,out] image Stable released image instance.
+ * @param[in,out] runtime Initialized namespace.
+ * @param[in] bytes Readable complete image, borrowed for this call.
+ * @param[in] size Image length in bytes.
+ * @param[in] backend Stable exclusive native code backend.
+ * @param[in,out] context Trusted callback context, live through shutdown.
+ * @param[in,out] bindings Stable binding plan or null for version one.
+ * @return Explicit load or lifecycle status.
+ */
+cnor_status_t
+cnor_module_image_load_bound(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
+                             const uint8_t *bytes, size_t size,
+                             const cnor_module_image_backend_t *backend, void *context,
+                             const cnor_module_bindings_t *bindings);
+
+/**
  * @brief Stop only an unreferenced module and release its staged code.
  * @param[in,out] image Stable prepared module, active or pending release.
  * @return CNOR_BUSY while dependents or leases exist; release failure can be retried.

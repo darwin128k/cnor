@@ -6,15 +6,17 @@ SECTIONS
     .cnor :
     {
         LONG(0x524f4e43) /* CNOR */
-        LONG(1)          /* container format */
+        LONG(2)          /* bound container format */
         LONG(1)          /* module ABI */
         LONG(@CNOR_QEMU_MODULE_MACHINE@) /* native ELF machine */
         LONG(2)          /* module ID */
-        LONG(1)          /* dependency count */
+        LONG(0)          /* no plain module-ID dependency */
         LONG(payload_end - payload_begin)
         LONG(cnor_native_module_start - payload_begin)
         LONG(cnor_native_module_stop - payload_begin)
-        LONG(1)          /* static prerequisite */
+        LONG(1)          /* import count */
+        LONG(1)          /* export count */
+        KEEP(*(.cnor.contracts))
         payload_begin = .;
         *(.text*) *(.rodata*)
         payload_end = .;

@@ -5,6 +5,7 @@
 #ifndef CNOR_MODULE_RUNTIME_ENTRY_H
 #define CNOR_MODULE_RUNTIME_ENTRY_H
 #include "cnor/module/runtime/state.h"
+#include "cnor/module/runtime/bindings.h"
 
 /**
  * @brief Caller-owned lifecycle identity; never copy or move while attached.
@@ -20,9 +21,21 @@ struct cnor_module_runtime_entry
      */
     const cnor_module_t *module;
     /**
-     * @brief Private capability borrowing the module descriptor.
+     * @brief Private active-module capability followed by the declared exports.
      */
-    cnor_service_capability_t capability;
+    cnor_service_capability_t capabilities[CNOR_MODULE_BINDING_MAX + 1u];
+    /**
+     * @brief Internal stable leases for resolved imports.
+     */
+    cnor_service_lease_t imports[CNOR_MODULE_BINDING_MAX];
+    /**
+     * @brief Stable binding plan while active, null when unbound.
+     */
+    const cnor_module_bindings_t *bindings;
+    /**
+     * @brief Number of successfully acquired import leases.
+     */
+    size_t import_count;
     /**
      * @brief Private service node for dependency and lease tracking.
      */

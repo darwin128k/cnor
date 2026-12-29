@@ -5,24 +5,13 @@
 #include "targets/qemu/module/probe.h"
 #include "targets/qemu/module/fixture.h"
 #include "cnor/module/image/file.h"
+#include "cnor/service.h"
 
 /**
  * @brief Module file buffer capacity, independent of the executable arena.
  */
 #ifndef CNOR_QEMU_MODULE_FILE_BYTES
 #    define CNOR_QEMU_MODULE_FILE_BYTES 8192u
-#endif
-/**
- * @brief Identity of a static prerequisite.
- */
-#ifndef CNOR_QEMU_MODULE_BASE_ID
-#    define CNOR_QEMU_MODULE_BASE_ID 1u
-#endif
-/**
- * @brief Identity of the independent file-backed module.
- */
-#ifndef CNOR_QEMU_MODULE_DYNAMIC_ID
-#    define CNOR_QEMU_MODULE_DYNAMIC_ID 2u
 #endif
 /**
  * @brief Caller-owned image buffer, never used for execution.
@@ -50,6 +39,10 @@ struct cnor_qemu_module_request
      * @brief Trusted module context.
      */
     cnor_qemu_module_fixture_t *fixture;
+    /**
+     * @brief Trusted exact binding declarations for the file.
+     */
+    const cnor_module_bindings_t *bindings;
     /**
      * @brief Canonical module path within the source namespace.
      */
@@ -89,6 +82,17 @@ base_stop(void *context)
 }
 
 /**
+ * @brief Read the static provider's value through the imported native interface.
+ * @param[in] context Active provider flag.
+ * @return Expected sentinel only while the provider remains active.
+ */
+static uint32_t
+base_read(const void *context)
+{
+    return *(const bool *)context ? CNOR_QEMU_MODULE_COOKIE : 0;
+}
+
+/**
  * @brief Open and load the separately compiled module through the temporary mount.
  * @param[in,out] context Trusted load request.
  * @param[in,out] vfs Borrowed source namespace.
@@ -104,9 +108,9 @@ load_source(void *context, cnor_vfs_t *vfs)
     {
         return false;
     }
-    bool ok =
-        cnor_module_image_load_file(&image, request->runtime, &file, file_bytes, sizeof(file_bytes),
-                                    request->backend, request->fixture) == CNOR_OK;
+    bool ok = cnor_module_image_load_file_bound(&image, request->runtime, &file, file_bytes,
+                                                sizeof(file_bytes), request->backend,
+                                                request->fixture, request->bindings) == CNOR_OK;
     return cnor_vfs_close(&file) && ok;
 }
 
@@ -122,20 +126,30 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, const cnor_module_image_bac
     cnor_module_t base = {
         CNOR_MODULE_VERSION, CNOR_QEMU_MODULE_BASE_ID, NULL, 0, base_start, base_stop,
         &base_active};
-    cnor_qemu_module_fixture_t fixture = {CNOR_QEMU_MODULE_COOKIE, 0, 0};
+    cnor_qemu_module_fixture_t fixture = {CNOR_QEMU_MODULE_COOKIE, 0, 0, NULL, {0}};
+    cnor_qemu_module_input_t input = {&base_active, base_read};
+    cnor_service_capability_t base_export = {CNOR_QEMU_MODULE_INPUT,
+                                             CNOR_QEMU_MODULE_SERVICE_VERSION, &input};
+    cnor_module_bindings_t base_bindings = {NULL, 0, NULL, &base_export, 1};
+    cnor_module_import_t required = {CNOR_QEMU_MODULE_BASE_ID, CNOR_QEMU_MODULE_INPUT,
+                                     CNOR_QEMU_MODULE_SERVICE_VERSION};
+    cnor_service_capability_t result_export = {CNOR_QEMU_MODULE_RESULT,
+                                               CNOR_QEMU_MODULE_SERVICE_VERSION, &fixture.result};
+    cnor_module_bindings_t bindings = {&required, 1, &fixture.input, &result_export, 1};
     cnor_service_lease_t lease;
     lease.registry = NULL;
     lease.next = NULL;
     lease.id = 0;
     lease.capability = NULL;
     if (!mount || !path || !backend || !cnor_module_runtime_init(&runtime, slots, 2, boot) ||
-        cnor_module_runtime_start(&runtime, &base_entry, &base) != CNOR_OK)
+        cnor_module_runtime_start_bound(&runtime, &base_entry, &base, &base_bindings) != CNOR_OK)
     {
         return false;
     }
-    cnor_qemu_module_request_t request = {&runtime, backend, &fixture, path};
+    cnor_qemu_module_request_t request = {&runtime, backend, &fixture, &bindings, path};
     bool ok = mount(load_source, &request) && image.prepared && fixture.starts == 1u &&
-              !fixture.stops && fixture.cookie == CNOR_QEMU_MODULE_STARTED && base_active;
+              !fixture.stops && fixture.cookie == CNOR_QEMU_MODULE_STARTED && base_active &&
+              fixture.result.value == CNOR_QEMU_MODULE_COOKIE;
     /* Destroy the original file buffer; the source mount has already been released. */
     for (size_t i = 0; i < sizeof(file_bytes); ++i)
     {
@@ -144,8 +158,10 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, const cnor_module_image_bac
     if (ok)
     {
         ok = cnor_module_runtime_stop(&base_entry) == CNOR_BUSY &&
-             cnor_module_runtime_acquire(&runtime, CNOR_QEMU_MODULE_DYNAMIC_ID, &lease) &&
-             cnor_module_runtime_descriptor(&lease) == &image.module &&
+             cnor_module_runtime_acquire_service(
+                 &runtime, CNOR_QEMU_MODULE_DYNAMIC_ID, CNOR_QEMU_MODULE_RESULT,
+                 CNOR_QEMU_MODULE_SERVICE_VERSION, &lease) == CNOR_SERVICE_OK &&
+             cnor_service_interface(&lease) == &fixture.result &&
              cnor_module_image_unload(&image) == CNOR_BUSY &&
              fixture.cookie == CNOR_QEMU_MODULE_STARTED;
     }
@@ -155,9 +171,13 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, const cnor_module_image_bac
     }
     if (image.prepared)
     {
+        /* Prove the stop callback reads its still-pinned import, not a stale result. */
+        fixture.result.value = 0;
         ok = cnor_module_image_unload(&image) == CNOR_OK && ok;
     }
     bool stopped = cnor_module_runtime_stop(&base_entry) == CNOR_OK;
-    return ok && stopped && !base_active && !runtime.registry.count && fixture.starts == 1u &&
-           fixture.stops == 1u && fixture.cookie == CNOR_QEMU_MODULE_STOPPED;
+    return ok && stopped && !base_active && !runtime.registry.count && !runtime.registry.leases &&
+           fixture.starts == 1u && fixture.stops == 1u &&
+           fixture.cookie == CNOR_QEMU_MODULE_STOPPED && !fixture.input &&
+           fixture.result.value == CNOR_QEMU_MODULE_COOKIE;
 }

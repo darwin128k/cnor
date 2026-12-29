@@ -22,7 +22,7 @@ function(cnor_qemu_module_build kernel arch embed)
     endif()
     set(link "${CMAKE_CURRENT_BINARY_DIR}/module-link.ld")
     configure_file("${root}/link.ld.in" "${link}" @ONLY)
-    add_executable(${program} "${root}/payload.c")
+    add_executable(${program} "${root}/payload.c" "${root}/manifest.S")
     target_include_directories(${program} PRIVATE "${PROJECT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/include")
     target_compile_options(${program} PRIVATE ${flags} -fPIC ${debug_option} -Wall -Wextra -Wpedantic -Werror)
     set_target_properties(${program} PROPERTIES SUFFIX ".elf"

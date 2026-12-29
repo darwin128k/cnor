@@ -46,13 +46,124 @@ cnor_module_runtime_init(cnor_module_runtime_t *runtime, const cnor_service_t **
     return true;
 }
 
+/**
+ * @brief Validate plan storage and reserve the internal active-module capability.
+ * @param[in] module Module descriptor.
+ * @param[in] bindings Optional stable plan.
+ * @return true for structurally valid distinct import slots and export keys.
+ */
+static bool
+valid_bindings(const cnor_module_t *module, const cnor_module_bindings_t *bindings)
+{
+    if (!bindings)
+    {
+        return true;
+    }
+    if (bindings->import_count > CNOR_MODULE_BINDING_MAX ||
+        bindings->export_count > CNOR_MODULE_BINDING_MAX ||
+        (bindings->import_count && (!bindings->imports || !bindings->interfaces)) ||
+        (bindings->export_count && !bindings->exports))
+    {
+        return false;
+    }
+    for (size_t i = 0; i < bindings->import_count; ++i)
+    {
+        const cnor_module_import_t *import = &bindings->imports[i];
+        if (!import->provider || import->provider == module->id || !import->contract ||
+            !*import->contract || !import->version || bindings->interfaces[i] ||
+            cnor_text_equal(import->contract, CNOR_MODULE_RUNTIME_CONTRACT))
+        {
+            return false;
+        }
+        for (size_t j = 0; j < i; ++j)
+        {
+            const cnor_module_import_t *prior = &bindings->imports[j];
+            if (prior->provider == import->provider && prior->version == import->version &&
+                cnor_text_equal(prior->contract, import->contract))
+            {
+                return false;
+            }
+        }
+    }
+    for (size_t i = 0; i < bindings->export_count; ++i)
+    {
+        const cnor_service_capability_t *exported = &bindings->exports[i];
+        if (!exported->contract || !*exported->contract || !exported->version ||
+            !exported->interface ||
+            cnor_text_equal(exported->contract, CNOR_MODULE_RUNTIME_CONTRACT))
+        {
+            return false;
+        }
+        for (size_t j = 0; j < i; ++j)
+        {
+            if (bindings->exports[j].version == exported->version &&
+                cnor_text_equal(bindings->exports[j].contract, exported->contract))
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+/**
+ * @brief Clear the borrowed interface slots and release all acquired imports.
+ * @param[in,out] entry Runtime-owned instance, not exposed to consumers.
+ */
+static void
+release_imports(cnor_module_runtime_entry_t *entry)
+{
+    while (entry->import_count)
+    {
+        --entry->import_count;
+        entry->bindings->interfaces[entry->import_count] = NULL;
+        (void)cnor_service_release(&entry->imports[entry->import_count]);
+    }
+    entry->bindings = NULL;
+}
+
+/**
+ * @brief Pin the exact providers before any module code runs.
+ * @param[in,out] runtime Serialized runtime.
+ * @param[in,out] entry Stable entry with initialized plan and empty leases.
+ * @return CNOR_OK or CNOR_DEPENDENCY after partial rollback.
+ */
+static cnor_status_t
+acquire_imports(cnor_module_runtime_t *runtime, cnor_module_runtime_entry_t *entry)
+{
+    if (entry->bindings)
+    {
+        for (size_t i = 0; i < entry->bindings->import_count; ++i)
+        {
+            const cnor_module_import_t *import = &entry->bindings->imports[i];
+            entry->imports[i].registry = NULL;
+            if (cnor_service_acquire(&runtime->registry, import->provider, import->contract,
+                                     import->version, &entry->imports[i]) != CNOR_SERVICE_OK)
+            {
+                release_imports(entry);
+                return CNOR_DEPENDENCY;
+            }
+            ++entry->import_count;
+            entry->bindings->interfaces[i] = cnor_service_interface(&entry->imports[i]);
+        }
+    }
+    return CNOR_OK;
+}
+
 cnor_status_t
 cnor_module_runtime_start(cnor_module_runtime_t *runtime, cnor_module_runtime_entry_t *entry,
                           const cnor_module_t *module)
 {
+    return cnor_module_runtime_start_bound(runtime, entry, module, NULL);
+}
+
+cnor_status_t
+cnor_module_runtime_start_bound(cnor_module_runtime_t *runtime, cnor_module_runtime_entry_t *entry,
+                                const cnor_module_t *module, const cnor_module_bindings_t *bindings)
+{
     if (!runtime || !entry || !module || entry->owner || !runtime->boot ||
         module->version != CNOR_MODULE_VERSION || !module->id || !module->start ||
-        (module->requires_count && !module->requires))
+        (module->requires_count && !module->requires) || !valid_bindings(module, bindings))
     {
         return CNOR_INVALID;
     }
@@ -60,9 +171,19 @@ cnor_module_runtime_start(cnor_module_runtime_t *runtime, cnor_module_runtime_en
     {
         return CNOR_BUSY;
     }
-    entry->capability.contract = CNOR_MODULE_RUNTIME_CONTRACT;
-    entry->capability.version = CNOR_MODULE_VERSION;
-    entry->capability.interface = module;
+    entry->bindings = bindings;
+    entry->import_count = 0;
+    entry->capabilities[0].contract = CNOR_MODULE_RUNTIME_CONTRACT;
+    entry->capabilities[0].version = CNOR_MODULE_VERSION;
+    entry->capabilities[0].interface = module;
+    entry->service.capability_count = 1u;
+    if (bindings)
+    {
+        for (size_t i = 0; i < bindings->export_count; ++i)
+        {
+            entry->capabilities[entry->service.capability_count++] = bindings->exports[i];
+        }
+    }
     entry->service.id = module->id;
     entry->service.parent = 0;
     entry->service.
@@ -70,26 +191,53 @@ cnor_module_runtime_start(cnor_module_runtime_t *runtime, cnor_module_runtime_en
     = module->
           requires;
     entry->service.requires_count = module->requires_count;
-    entry->service.capabilities = &entry->capability;
-    entry->service.capability_count = 1u;
+    entry->service.capabilities = entry->capabilities;
     /* Publication is invisible to runtime callers until activation finishes. */
     runtime->busy = true;
-    cnor_status_t status = normalize(cnor_service_publish(&runtime->registry, &entry->service));
+    cnor_status_t status = acquire_imports(runtime, entry);
     if (status == CNOR_OK)
     {
-        if (module->start(module->context, runtime->boot) != CNOR_OK)
+        status = normalize(cnor_service_publish(&runtime->registry, &entry->service));
+        if (status == CNOR_OK)
         {
-            (void)cnor_service_withdraw(&runtime->registry, module->id);
-            status = CNOR_START_FAILED;
+            if (module->start(module->context, runtime->boot) != CNOR_OK)
+            {
+                (void)cnor_service_withdraw(&runtime->registry, module->id);
+                status = CNOR_START_FAILED;
+            }
+            else
+            {
+                entry->owner = runtime;
+                entry->module = module;
+            }
         }
-        else
-        {
-            entry->owner = runtime;
-            entry->module = module;
-        }
+    }
+    if (status != CNOR_OK)
+    {
+        release_imports(entry);
     }
     runtime->busy = false;
     return status;
+}
+
+cnor_service_status_t
+cnor_module_runtime_acquire_service(cnor_module_runtime_t *runtime, uint32_t id,
+                                    const char *contract, uint32_t version,
+                                    cnor_service_lease_t *lease)
+{
+    if (!runtime || !contract)
+    {
+        return CNOR_SERVICE_INVALID;
+    }
+    if (runtime->busy)
+    {
+        return CNOR_SERVICE_BUSY;
+    }
+    if (cnor_text_equal(contract, CNOR_MODULE_RUNTIME_CONTRACT))
+    {
+        return CNOR_SERVICE_INVALID;
+    }
+    return cnor_service_acquire(&runtime->registry, id, contract, version, lease);
 }
 
 cnor_status_t
@@ -125,6 +273,7 @@ cnor_module_runtime_stop(cnor_module_runtime_entry_t *entry)
         {
             entry->module->stop(entry->module->context);
         }
+        release_imports(entry);
         entry->owner = NULL;
         entry->module = NULL;
     }

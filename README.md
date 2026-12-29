@@ -389,3 +389,11 @@ to read the module from the separate FAT32 Memory Stick itself. The
 native smoke backends test flat executable memory and instruction
 synchronization, not production MMU W^X enforcement.
 See [Decision 0044](docs/decisions/0044-runtime-modules.md).
+
+Runtime modules can also declare exact-version service imports and exports.
+Built-in and file-loaded modules use the same binding plan and service
+registry. The version-two native manifest contains provider IDs, contract
+names and versions, not pointers. Imports pin providers until consumer
+shutdown; incompatible or missing capabilities prevent activation.
+The original unbound version-one loader remains available.
+See [Decision 0045](docs/decisions/0045-module-bindings.md).

@@ -89,4 +89,53 @@
 #ifndef CNOR_MODULE_IMAGE_BYTE_SHIFT
 #    define CNOR_MODULE_IMAGE_BYTE_SHIFT 8u
 #endif
+/**
+ * @brief Container version carrying explicit versioned capability binding declarations.
+ */
+#ifndef CNOR_MODULE_IMAGE_BOUND_FORMAT
+#    define CNOR_MODULE_IMAGE_BOUND_FORMAT 2u
+#endif
+/**
+ * @brief Version two fixed header including the two capability counts.
+ */
+#ifndef CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES
+#    define CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES 44u
+#endif
+/**
+ * @brief Import count offset in version two.
+ */
+#ifndef CNOR_MODULE_IMAGE_IMPORT_COUNT_OFFSET
+#    define CNOR_MODULE_IMAGE_IMPORT_COUNT_OFFSET 36u
+#endif
+/**
+ * @brief Export count offset in version two.
+ */
+#ifndef CNOR_MODULE_IMAGE_EXPORT_COUNT_OFFSET
+#    define CNOR_MODULE_IMAGE_EXPORT_COUNT_OFFSET 40u
+#endif
+/**
+ * @brief Offset of exact version within a capability record.
+ */
+#ifndef CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET
+#    define CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET 4u
+#endif
+/**
+ * @brief Offset of the zero-padded terminated contract name.
+ */
+#ifndef CNOR_MODULE_IMAGE_CAP_NAME_OFFSET
+#    define CNOR_MODULE_IMAGE_CAP_NAME_OFFSET 8u
+#endif
+/**
+ * @brief Fixed capacity of the encoded contract including its terminator.
+ */
+#ifndef CNOR_MODULE_IMAGE_CAP_NAME_BYTES
+#    define CNOR_MODULE_IMAGE_CAP_NAME_BYTES 32u
+#endif
+/**
+ * @brief Encoded capability record size in bytes.
+ */
+#ifndef CNOR_MODULE_IMAGE_CAP_BYTES
+#    define CNOR_MODULE_IMAGE_CAP_BYTES                                                            \
+        (CNOR_MODULE_IMAGE_CAP_NAME_OFFSET + CNOR_MODULE_IMAGE_CAP_NAME_BYTES)
+#endif
 #endif

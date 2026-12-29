@@ -6,6 +6,7 @@
 #define CNOR_MODULE_IMAGE_PARSE_H
 #include "cnor/module/image/view.h"
 #include <stdbool.h>
+#include "cnor/module/runtime/bindings.h"
 
 /**
  * @brief Read an encoded dependency identifier from a validated view.
@@ -28,4 +29,14 @@ cnor_module_image_requirement(const cnor_module_image_view_t *view, size_t index
 bool
 cnor_module_image_parse(const uint8_t *bytes, size_t size, uint32_t machine, uint32_t alignment,
                         cnor_module_image_view_t *view);
+/**
+ * @brief Match encoded module declarations against a trusted native binding plan.
+ * The file contains identities and versions only, never native interface pointers.
+ * @param[in] view Validated image view.
+ * @param[in] bindings Trusted plan with stable arrays, or null for version one.
+ * @return true when counts, order, provider, names and versions match exactly.
+ */
+bool
+cnor_module_image_matches(const cnor_module_image_view_t *view,
+                          const cnor_module_bindings_t *bindings);
 #endif

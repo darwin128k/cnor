@@ -23,4 +23,21 @@ cnor_status_t
 cnor_module_image_load_file(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
                             cnor_vfs_file_t *file, uint8_t *scratch, size_t capacity,
                             const cnor_module_image_backend_t *backend, void *context);
+/**
+ * @brief Read and load a module file with a matching versioned binding plan.
+ * @param[in,out] image Stable released module instance.
+ * @param[in,out] runtime Initialized namespace.
+ * @param[in,out] file Live readable source file.
+ * @param[out] scratch Disjoint caller-owned image buffer.
+ * @param[in] capacity Buffer size in bytes.
+ * @param[in] backend Stable exclusive code backend.
+ * @param[in,out] context Trusted callback context.
+ * @param[in,out] bindings Stable binding plan, null for version one.
+ * @return Explicit load or lifecycle status.
+ */
+cnor_status_t
+cnor_module_image_load_file_bound(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
+                                  cnor_vfs_file_t *file, uint8_t *scratch, size_t capacity,
+                                  const cnor_module_image_backend_t *backend, void *context,
+                                  const cnor_module_bindings_t *bindings);
 #endif

@@ -17,6 +17,22 @@ struct cnor_module_image_view
      */
     uint32_t id;
     /**
+     * @brief Validated wire-format version.
+     */
+    uint32_t format;
+    /**
+     * @brief Borrowed encoded capability declarations, imports then exports.
+     */
+    const uint8_t *capabilities;
+    /**
+     * @brief Count of required capability records.
+     */
+    size_t import_count;
+    /**
+     * @brief Count of advertised capability records.
+     */
+    size_t export_count;
+    /**
      * @brief Borrowed encoded dependency words, not native pointers.
      */
     const uint8_t *

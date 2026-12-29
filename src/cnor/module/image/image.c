@@ -30,10 +30,20 @@ cnor_module_image_load(cnor_module_image_t *image, cnor_module_runtime_t *runtim
                        const uint8_t *bytes, size_t size,
                        const cnor_module_image_backend_t *backend, void *context)
 {
+    return cnor_module_image_load_bound(image, runtime, bytes, size, backend, context, NULL);
+}
+
+cnor_status_t
+cnor_module_image_load_bound(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
+                             const uint8_t *bytes, size_t size,
+                             const cnor_module_image_backend_t *backend, void *context,
+                             const cnor_module_bindings_t *bindings)
+{
     cnor_module_image_view_t view;
     if (!image || image->prepared || image->self || image->entry.owner || !runtime || !backend ||
         !backend->stage || !backend->release ||
-        !cnor_module_image_parse(bytes, size, backend->machine, backend->alignment, &view))
+        !cnor_module_image_parse(bytes, size, backend->machine, backend->alignment, &view) ||
+        !cnor_module_image_matches(&view, bindings))
     {
         return CNOR_INVALID;
     }
@@ -66,7 +76,8 @@ cnor_module_image_load(cnor_module_image_t *image, cnor_module_runtime_t *runtim
     image->module.start = start;
     image->module.stop = stop;
     image->module.context = context;
-    cnor_status_t status = cnor_module_runtime_start(runtime, &image->entry, &image->module);
+    cnor_status_t status =
+        cnor_module_runtime_start_bound(runtime, &image->entry, &image->module, bindings);
     if (status != CNOR_OK && release(image) != CNOR_OK)
     {
         return CNOR_RELEASE_FAILED;

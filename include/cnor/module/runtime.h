@@ -5,6 +5,7 @@
 #ifndef CNOR_MODULE_RUNTIME_H
 #define CNOR_MODULE_RUNTIME_H
 #include "cnor/module/runtime/entry.h"
+#include "cnor/service/status.h"
 
 /**
  * @brief Identity of the private active-module capability.
@@ -37,6 +38,36 @@ cnor_module_runtime_init(cnor_module_runtime_t *runtime, const cnor_service_t **
 cnor_status_t
 cnor_module_runtime_start(cnor_module_runtime_t *runtime, cnor_module_runtime_entry_t *entry,
                           const cnor_module_t *module);
+
+/**
+ * @brief Activate a module with exact-version service imports and exports.
+ * Imports are resolved before start and retained through stop.
+ * Advertised exports become accessible only after successful start.
+ * @param[in,out] runtime Initialized serialized namespace.
+ * @param[in,out] entry Stable detached instance storage.
+ * @param[in] module Ordinary immutable module descriptor.
+ * @param[in,out] bindings Stable plan with distinct, initially empty import slots, or null.
+ * @return Explicit lifecycle status, including CNOR_DEPENDENCY for incompatible imports.
+ */
+cnor_status_t
+cnor_module_runtime_start_bound(cnor_module_runtime_t *runtime, cnor_module_runtime_entry_t *entry,
+                                const cnor_module_t *module,
+                                const cnor_module_bindings_t *bindings);
+
+/**
+ * @brief Acquire an exported capability with an exact contract and version.
+ * The resulting lease prevents provider shutdown until release.
+ * @param[in,out] runtime Initialized runtime namespace.
+ * @param[in] id Provider module identity.
+ * @param[in] contract Nonempty terminated contract name.
+ * @param[in] version Exact nonzero version.
+ * @param[in,out] lease Stable empty or released service lease.
+ * @return Explicit service acquisition status.
+ */
+cnor_service_status_t
+cnor_module_runtime_acquire_service(cnor_module_runtime_t *runtime, uint32_t id,
+                                    const char *contract, uint32_t version,
+                                    cnor_service_lease_t *lease);
 
 /**
  * @brief Stop an active module only after all dependents and leases are withdrawn.

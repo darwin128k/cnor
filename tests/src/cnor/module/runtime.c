@@ -4,6 +4,7 @@
  */
 #include "cnor/module/image/file.h"
 #include "cnor/module/image/parse.h"
+#include "cnor/service.h"
 #include "adapters/storage/ramdisk/ramdisk.h"
 #include "adapters/storage/extent/extent.h"
 #include <stdio.h>
@@ -190,6 +191,188 @@ fixture(uint8_t *bytes)
 }
 
 /**
+ * @brief Size of the version-two fixture with one import and one export.
+ */
+#ifndef BOUND_BYTES
+#    define BOUND_BYTES                                                                            \
+        (CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES + 2u * CNOR_MODULE_IMAGE_CAP_BYTES + 8u)
+#endif
+
+/**
+ * @brief Construct a canonical image with capability declarations but no module ID dependency.
+ * @param[out] data Complete fixture buffer.
+ */
+static void
+bound_fixture(uint8_t *data)
+{
+    uint8_t prior[48];
+    fixture(prior);
+    memset(data, 0, BOUND_BYTES);
+    memcpy(data, prior, CNOR_MODULE_IMAGE_HEADER_BYTES);
+    put32(data + CNOR_MODULE_IMAGE_FORMAT_OFFSET, CNOR_MODULE_IMAGE_BOUND_FORMAT);
+    put32(data + CNOR_MODULE_IMAGE_REQUIRES_OFFSET, 0);
+    put32(data + CNOR_MODULE_IMAGE_IMPORT_COUNT_OFFSET, 1);
+    put32(data + CNOR_MODULE_IMAGE_EXPORT_COUNT_OFFSET, 1);
+    uint8_t *record = data + CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES;
+    put32(record, 1);
+    put32(record + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET, 3);
+    memcpy(record + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET, "test.input", sizeof("test.input"));
+    record += CNOR_MODULE_IMAGE_CAP_BYTES;
+    put32(record, 2);
+    put32(record + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET, 4);
+    memcpy(record + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET, "test.result", sizeof("test.result"));
+    memcpy(record + CNOR_MODULE_IMAGE_CAP_BYTES, prior + 40, 8);
+}
+
+/**
+ * @brief Exercise exact capability matching and transactional runtime binding.
+ * @param[in] selector Test case name.
+ * @param[in,out] runtime Initialized namespace.
+ * @param[in] base Static module descriptor.
+ * @param[in,out] base_entry Detached base entry.
+ * @param[in,out] image Detached native image.
+ * @param[in] backend Fake staging peer.
+ * @param[in,out] loaded_state Module callback counters.
+ * @return Zero for successful assertions.
+ */
+static int
+bound_test(const char *selector, cnor_module_runtime_t *runtime, const cnor_module_t *base,
+           cnor_module_runtime_entry_t *base_entry, cnor_module_image_t *image,
+           const cnor_module_image_backend_t *backend, state_t *loaded_state)
+{
+    unsigned input = 17, result = 42;
+    cnor_service_capability_t provided = {"test.input", 3, &input};
+    cnor_service_capability_t exported = {"test.result", 4, &result};
+    cnor_module_import_t imports[2] = {{1, "test.input", 3}, {1, "missing", 1}};
+    const void *interfaces[2] = {NULL, NULL};
+    cnor_module_bindings_t base_plan = {NULL, 0, NULL, &provided, 1};
+    cnor_module_bindings_t plan = {imports, 1, interfaces, &exported, 1};
+    uint8_t data[BOUND_BYTES];
+    bound_fixture(data);
+    cnor_module_image_view_t view;
+    CHECK(cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
+    CHECK(cnor_module_image_matches(&view, &plan));
+    if (!strcmp(selector, "bound_parse"))
+    {
+        for (size_t size = 0; size < sizeof(data); ++size)
+        {
+            CHECK(!cnor_module_image_parse(data, size, 40, 4, &view));
+        }
+        put32(data + CNOR_MODULE_IMAGE_IMPORT_COUNT_OFFSET, UINT32_MAX);
+        CHECK(!cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
+        bound_fixture(data);
+        data[CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES + CNOR_MODULE_IMAGE_CAP_BYTES - 1u] = 1;
+        CHECK(!cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
+        bound_fixture(data);
+        put32(data + CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES, 2);
+        CHECK(!cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
+        bound_fixture(data);
+        put32(data + CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES + CNOR_MODULE_IMAGE_CAP_BYTES, 1);
+        CHECK(!cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
+        bound_fixture(data);
+        put32(data + CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET,
+              0);
+        CHECK(!cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
+        return 0;
+    }
+    CHECK(cnor_module_runtime_start_bound(runtime, base_entry, base, &base_plan) == CNOR_OK);
+    if (!strcmp(selector, "bound_mismatch"))
+    {
+        imports[0].version = 2;
+        CHECK(cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
+                                           loaded_state, &plan) == CNOR_INVALID);
+        imports[0].version = 3;
+        exported.version = 9;
+        CHECK(cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
+                                           loaded_state, &plan) == CNOR_INVALID);
+        CHECK(cnor_module_image_load(image, runtime, data, sizeof(data), backend, loaded_state) ==
+              CNOR_INVALID);
+        CHECK(!((backend_state_t *)backend->context)->stages && !loaded_state->starts);
+    }
+    else if (!strcmp(selector, "bound_missing"))
+    {
+        /* Alter consumer declarations instead of immutable already-published metadata. */
+        put32(data + CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET,
+              2);
+        imports[0].version = 2;
+        CHECK(cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
+                                           loaded_state, &plan) == CNOR_DEPENDENCY);
+        CHECK(!image->prepared && !interfaces[0] && !loaded_state->starts &&
+              !runtime->registry.leases);
+    }
+    else if (!strcmp(selector, "bound_invalid"))
+    {
+        cnor_module_t consumer = {CNOR_MODULE_VERSION, 2, NULL, 0, start, stop, loaded_state};
+        cnor_module_runtime_entry_t consumer_entry = {0};
+        imports[1] = imports[0];
+        plan.import_count = 2;
+        CHECK(cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer, &plan) ==
+              CNOR_INVALID);
+        plan.import_count = 1;
+        imports[0].provider = 2;
+        CHECK(cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer, &plan) ==
+              CNOR_INVALID);
+        imports[0].provider = 1;
+        exported.contract = CNOR_MODULE_RUNTIME_CONTRACT;
+        CHECK(cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer, &plan) ==
+              CNOR_INVALID);
+        exported.contract = "test.result";
+        interfaces[0] = &input;
+        CHECK(cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer, &plan) ==
+                  CNOR_INVALID &&
+              interfaces[0] == &input);
+        interfaces[0] = NULL;
+        CHECK(!loaded_state->starts && !runtime->registry.leases && !consumer_entry.owner);
+    }
+    else if (!strcmp(selector, "bound_rollback"))
+    {
+        cnor_module_t consumer = {CNOR_MODULE_VERSION, 2, NULL, 0, start, stop, loaded_state};
+        cnor_module_runtime_entry_t consumer_entry = {0};
+        plan.import_count = 2;
+        CHECK(cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer, &plan) ==
+              CNOR_DEPENDENCY);
+        CHECK(!interfaces[0] && !interfaces[1] && !runtime->registry.leases);
+        plan.import_count = 1;
+        loaded_state->fail = true;
+        CHECK(cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
+                                           loaded_state, &plan) == CNOR_START_FAILED);
+        CHECK(!image->prepared && !interfaces[0] && !runtime->registry.leases &&
+              runtime->registry.count == 1 && !loaded_state->starts);
+    }
+    else
+    {
+        CHECK(cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
+                                           loaded_state, &plan) == CNOR_OK);
+        CHECK(interfaces[0] == &input && loaded_state->starts == 1);
+        memset(data, 0, sizeof(data));
+        CHECK(cnor_module_runtime_stop(base_entry) == CNOR_BUSY);
+        cnor_service_lease_t lease = {0};
+        CHECK(cnor_module_runtime_acquire_service(runtime, 2, "test.result", 3, &lease) ==
+              CNOR_SERVICE_NO_CAPABILITY);
+        CHECK(cnor_module_runtime_acquire_service(runtime, 2, "test.result", 4, &lease) ==
+              CNOR_SERVICE_OK);
+        CHECK(cnor_service_interface(&lease) == &result);
+        CHECK(cnor_module_image_unload(image) == CNOR_BUSY);
+        CHECK(cnor_module_runtime_release(runtime, &lease));
+        /* A static module imports the dynamically loaded provider using the same API. */
+        cnor_module_t consumer = {CNOR_MODULE_VERSION, 3, NULL, 0, start, stop, loaded_state};
+        cnor_module_import_t required = {2, "test.result", 4};
+        const void *value = NULL;
+        cnor_module_bindings_t consumer_plan = {&required, 1, &value, NULL, 0};
+        cnor_module_runtime_entry_t consumer_entry = {0};
+        CHECK(cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer,
+                                              &consumer_plan) == CNOR_OK &&
+              value == &result);
+        CHECK(cnor_module_image_unload(image) == CNOR_BUSY);
+        CHECK(cnor_module_runtime_stop(&consumer_entry) == CNOR_OK && !value);
+        CHECK(cnor_module_image_unload(image) == CNOR_OK && !interfaces[0]);
+    }
+    CHECK(cnor_module_runtime_stop(base_entry) == CNOR_OK && !runtime->registry.count &&
+          !runtime->registry.leases);
+    return 0;
+}
+
+/**
  * @brief Run selected runtime and dynamic module test cases.
  * @param[in] argc Argument count.
  * @param[in] argv Test selector.
@@ -212,6 +395,10 @@ main(int argc, char **argv)
     cnor_module_image_backend_t backend = {40, 4, stage, release, &stage_state};
     uint8_t bytes[48];
     fixture(bytes);
+    if (!strncmp(argv[1], "bound_", 6))
+    {
+        return bound_test(argv[1], &runtime, &base, &base_entry, &image, &backend, &loaded_state);
+    }
     if (!strcmp(argv[1], "parse"))
     {
         cnor_module_image_view_t view;
