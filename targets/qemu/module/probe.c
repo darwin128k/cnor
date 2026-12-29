@@ -1,0 +1,163 @@
+/**
+ * @file
+ * @brief Actual native module independent of the source mount lifetime.
+ */
+#include "targets/qemu/module/probe.h"
+#include "targets/qemu/module/fixture.h"
+#include "cnor/module/image/file.h"
+
+/**
+ * @brief Module file buffer capacity, independent of the executable arena.
+ */
+#ifndef CNOR_QEMU_MODULE_FILE_BYTES
+#    define CNOR_QEMU_MODULE_FILE_BYTES 8192u
+#endif
+/**
+ * @brief Identity of a static prerequisite.
+ */
+#ifndef CNOR_QEMU_MODULE_BASE_ID
+#    define CNOR_QEMU_MODULE_BASE_ID 1u
+#endif
+/**
+ * @brief Identity of the independent file-backed module.
+ */
+#ifndef CNOR_QEMU_MODULE_DYNAMIC_ID
+#    define CNOR_QEMU_MODULE_DYNAMIC_ID 2u
+#endif
+/**
+ * @brief Caller-owned image buffer, never used for execution.
+ */
+static uint8_t file_bytes[CNOR_QEMU_MODULE_FILE_BYTES];
+/**
+ * @brief Stable loaded module storage.
+ */
+static cnor_module_image_t image;
+
+/**
+ * @brief Trusted context borrowed by the synchronous source visitor.
+ */
+struct cnor_qemu_module_request
+{
+    /**
+     * @brief Live runtime namespace.
+     */
+    cnor_module_runtime_t *runtime;
+    /**
+     * @brief Trusted native image backend.
+     */
+    const cnor_module_image_backend_t *backend;
+    /**
+     * @brief Trusted module context.
+     */
+    cnor_qemu_module_fixture_t *fixture;
+    /**
+     * @brief Canonical module path within the source namespace.
+     */
+    const char *path;
+};
+/**
+ * @brief Alias for one module load request.
+ */
+typedef struct cnor_qemu_module_request cnor_qemu_module_request_t;
+
+/**
+ * @brief Start the static prerequisite using the same lifecycle descriptor.
+ * @param[in,out] context Caller-owned active flag.
+ * @param[in] boot Valid boot contract.
+ * @return CNOR_OK after activation.
+ */
+static cnor_status_t
+base_start(void *context, const cnor_boot_info_t *boot)
+{
+    bool *active = context;
+    if (!boot || *active)
+    {
+        return CNOR_START_FAILED;
+    }
+    *active = true;
+    return CNOR_OK;
+}
+
+/**
+ * @brief Stop the static prerequisite.
+ * @param[in,out] context Caller-owned active flag.
+ */
+static void
+base_stop(void *context)
+{
+    *(bool *)context = false;
+}
+
+/**
+ * @brief Open and load the separately compiled module through the temporary mount.
+ * @param[in,out] context Trusted load request.
+ * @param[in,out] vfs Borrowed source namespace.
+ * @return true after successful module activation and close.
+ */
+static bool
+load_source(void *context, cnor_vfs_t *vfs)
+{
+    cnor_qemu_module_request_t *request = context;
+    cnor_vfs_file_t file;
+    file.mount = NULL;
+    if (!cnor_vfs_open(vfs, request->path, CNOR_FS_READ, &file))
+    {
+        return false;
+    }
+    bool ok =
+        cnor_module_image_load_file(&image, request->runtime, &file, file_bytes, sizeof(file_bytes),
+                                    request->backend, request->fixture) == CNOR_OK;
+    return cnor_vfs_close(&file) && ok;
+}
+
+bool
+cnor_qemu_module_probe(const cnor_boot_info_t *boot, const cnor_module_image_backend_t *backend,
+                       cnor_qemu_module_mount_fn_t mount, const char *path)
+{
+    cnor_module_runtime_t runtime;
+    const cnor_service_t *slots[2];
+    cnor_module_runtime_entry_t base_entry;
+    base_entry.owner = NULL;
+    bool base_active = false;
+    cnor_module_t base = {
+        CNOR_MODULE_VERSION, CNOR_QEMU_MODULE_BASE_ID, NULL, 0, base_start, base_stop,
+        &base_active};
+    cnor_qemu_module_fixture_t fixture = {CNOR_QEMU_MODULE_COOKIE, 0, 0};
+    cnor_service_lease_t lease;
+    lease.registry = NULL;
+    lease.next = NULL;
+    lease.id = 0;
+    lease.capability = NULL;
+    if (!mount || !path || !backend || !cnor_module_runtime_init(&runtime, slots, 2, boot) ||
+        cnor_module_runtime_start(&runtime, &base_entry, &base) != CNOR_OK)
+    {
+        return false;
+    }
+    cnor_qemu_module_request_t request = {&runtime, backend, &fixture, path};
+    bool ok = mount(load_source, &request) && image.prepared && fixture.starts == 1u &&
+              !fixture.stops && fixture.cookie == CNOR_QEMU_MODULE_STARTED && base_active;
+    /* Destroy the original file buffer; the source mount has already been released. */
+    for (size_t i = 0; i < sizeof(file_bytes); ++i)
+    {
+        file_bytes[i] = 0;
+    }
+    if (ok)
+    {
+        ok = cnor_module_runtime_stop(&base_entry) == CNOR_BUSY &&
+             cnor_module_runtime_acquire(&runtime, CNOR_QEMU_MODULE_DYNAMIC_ID, &lease) &&
+             cnor_module_runtime_descriptor(&lease) == &image.module &&
+             cnor_module_image_unload(&image) == CNOR_BUSY &&
+             fixture.cookie == CNOR_QEMU_MODULE_STARTED;
+    }
+    if (lease.registry)
+    {
+        ok = cnor_module_runtime_release(&runtime, &lease) && ok;
+    }
+    if (image.prepared)
+    {
+        ok = cnor_module_image_unload(&image) == CNOR_OK && ok;
+    }
+    bool stopped = cnor_module_runtime_stop(&base_entry) == CNOR_OK;
+    return ok && stopped && !base_active && !runtime.registry.count && fixture.starts == 1u &&
+           fixture.stops == 1u && fixture.cookie == CNOR_QEMU_MODULE_STOPPED;
+}

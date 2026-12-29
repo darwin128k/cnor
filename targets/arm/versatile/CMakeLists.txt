@@ -73,6 +73,7 @@ add_custom_target(cnor_arm_smoke
         "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
         "-DCNOR_SMOKE_FAT16=${CNOR_QEMU_USE_FAT16}"
         "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
+        "-DCNOR_SMOKE_DYNAMIC_MODULE=${CNOR_QEMU_USE_DYNAMIC_MODULE}"
         "-DCNOR_SMOKE_TARGET=arm"
         "-DCNOR_SMOKE_DTB=${CNOR_VERSATILE_USE_DTB}"
         "-DCNOR_ELF=$<TARGET_FILE:cnor_arm_versatile>"
@@ -83,3 +84,8 @@ add_custom_target(cnor_arm_smoke
 
 include("${PROJECT_SOURCE_DIR}/targets/qemu/program/build.cmake")
 cnor_user_program(cnor_arm_versatile arm)
+
+if(CNOR_QEMU_USE_DYNAMIC_MODULE)
+    include("${PROJECT_SOURCE_DIR}/targets/qemu/module/build.cmake")
+    cnor_qemu_module_build(cnor_arm_versatile arm ON)
+endif()

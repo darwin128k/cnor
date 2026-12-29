@@ -1,0 +1,343 @@
+/**
+ * @file
+ * @brief Hosted module activation, lease and native image lifecycle regressions.
+ */
+#include "cnor/module/image/file.h"
+#include "cnor/module/image/parse.h"
+#include "adapters/storage/ramdisk/ramdisk.h"
+#include "adapters/storage/extent/extent.h"
+#include <stdio.h>
+#include <string.h>
+
+/**
+ * @brief Return test failure at the assertion site.
+ * @param[in] condition Test assertion.
+ */
+#ifndef CHECK
+#    define CHECK(condition)                                                                       \
+        do                                                                                         \
+        {                                                                                          \
+            if (!(condition))                                                                      \
+            {                                                                                      \
+                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
+                return 1;                                                                          \
+            }                                                                                      \
+        } while (0)
+#endif
+/**
+ * @brief Writable fixture state for lifecycle callback effects.
+ */
+struct state
+{
+    /**
+     * @brief Successful start count.
+     */
+    unsigned starts;
+    /**
+     * @brief Stop count.
+     */
+    unsigned stops;
+    /**
+     * @brief Inject a callback failure.
+     */
+    bool fail;
+    /**
+     * @brief Optional namespace to test callback reentry.
+     */
+    cnor_module_runtime_t *runtime;
+};
+/**
+ * @brief Alias for one test module context.
+ */
+typedef struct state state_t;
+
+/**
+ * @brief Independent staging peer with failure injection.
+ */
+struct backend_state
+{
+    /**
+     * @brief Number of stage calls.
+     */
+    unsigned stages;
+    /**
+     * @brief Number of release calls.
+     */
+    unsigned releases;
+    /**
+     * @brief Inject a stage failure without retaining ownership.
+     */
+    bool fail_stage;
+    /**
+     * @brief Inject a retryable release failure.
+     */
+    bool fail_release;
+    /**
+     * @brief Return a wrong callback descriptor after staging.
+     */
+    bool bad_callback;
+};
+/**
+ * @brief Alias for one fake native backend state.
+ */
+typedef struct backend_state backend_state_t;
+
+/**
+ * @brief Test start that also checks provisional entries cannot be acquired.
+ * @param[in,out] context Test callback state.
+ * @param[in] boot Borrowed boot contract.
+ * @return CNOR_OK on valid start.
+ */
+static cnor_status_t
+start(void *context, const cnor_boot_info_t *boot)
+{
+    state_t *state = context;
+    if (!boot || state->fail)
+    {
+        return CNOR_START_FAILED;
+    }
+    if (state->runtime)
+    {
+        cnor_service_lease_t lease = {0};
+        if (cnor_module_runtime_acquire(state->runtime, 2, &lease))
+        {
+            return CNOR_START_FAILED;
+        }
+    }
+    ++state->starts;
+    return CNOR_OK;
+}
+
+/**
+ * @brief Record exactly one module stop.
+ * @param[in,out] context Test callback state.
+ */
+static void
+stop(void *context)
+{
+    ++((state_t *)context)->stops;
+}
+
+/**
+ * @brief Fake staging endpoint receives only a validated view.
+ * @param[in,out] context Test backend state.
+ * @param[in] view Validated image.
+ * @param[out] start_fn Typed start result.
+ * @param[out] stop_fn Typed stop result.
+ * @return true on valid successful staging.
+ */
+static bool
+stage(void *context, const cnor_module_image_view_t *view, cnor_module_start_fn_t *start_fn,
+      cnor_module_stop_fn_t *stop_fn)
+{
+    backend_state_t *backend = context;
+    ++backend->stages;
+    if (backend->fail_stage || view->payload_size != 8 || view->payload[0] != 0x5a)
+    {
+        return false;
+    }
+    *start_fn = backend->bad_callback ? NULL : start;
+    *stop_fn = view->stop == UINT32_MAX ? NULL : stop;
+    return true;
+}
+
+/**
+ * @brief Simulate release success or a temporary backend failure.
+ * @param[in,out] context Test backend.
+ * @return true when released.
+ */
+static bool
+release(void *context)
+{
+    backend_state_t *backend = context;
+    ++backend->releases;
+    return !backend->fail_release;
+}
+
+/**
+ * @brief Encode one little-endian fixture word.
+ * @param[out] data Four destination bytes.
+ * @param[in] value Test value.
+ */
+static void
+put32(uint8_t *data, uint32_t value)
+{
+    for (unsigned i = 0; i < 4; ++i)
+    {
+        data[i] = (uint8_t)(value >> (i * 8u));
+    }
+}
+
+/**
+ * @brief Prepare a small pointer-free module with one static dependency.
+ * @param[out] bytes Writable 48-byte fixture.
+ */
+static void
+fixture(uint8_t *bytes)
+{
+    memset(bytes, 0, 48);
+    put32(bytes, 0x524f4e43);
+    put32(bytes + 4, 1);
+    put32(bytes + 8, 1);
+    put32(bytes + 12, 40);
+    put32(bytes + 16, 2);
+    put32(bytes + 20, 1);
+    put32(bytes + 24, 8);
+    put32(bytes + 28, 0);
+    put32(bytes + 32, 4);
+    put32(bytes + 36, 1);
+    bytes[40] = 0x5a;
+}
+
+/**
+ * @brief Run selected runtime and dynamic module test cases.
+ * @param[in] argc Argument count.
+ * @param[in] argv Test selector.
+ * @return Zero for successful assertions.
+ */
+int
+main(int argc, char **argv)
+{
+    CHECK(argc == 2);
+    cnor_memory_range_t memory = {4096, 65536, CNOR_MEMORY_AVAILABLE};
+    cnor_boot_info_t boot = {CNOR_BOOT_VERSION, &memory, 1, NULL};
+    cnor_module_runtime_t runtime;
+    const cnor_service_t *slots[3];
+    CHECK(cnor_module_runtime_init(&runtime, slots, 3, &boot));
+    state_t base_state = {0}, loaded_state = {0}, peer_state = {0};
+    cnor_module_t base = {CNOR_MODULE_VERSION, 1, NULL, 0, start, stop, &base_state};
+    cnor_module_runtime_entry_t base_entry = {0}, peer_entry = {0};
+    cnor_module_image_t image = {0};
+    backend_state_t stage_state = {0};
+    cnor_module_image_backend_t backend = {40, 4, stage, release, &stage_state};
+    uint8_t bytes[48];
+    fixture(bytes);
+    if (!strcmp(argv[1], "parse"))
+    {
+        cnor_module_image_view_t view;
+        CHECK(cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
+        CHECK(view.id == 2 && view.payload_size == 8 && view.start == 0 && view.stop == 4);
+        CHECK(cnor_module_image_requirement(&view, 0) == 1 &&
+              !cnor_module_image_requirement(&view, 1));
+        for (size_t size = 0; size < sizeof(bytes); ++size)
+        {
+            CHECK(!cnor_module_image_parse(bytes, size, 40, 4, &view));
+        }
+        CHECK(!cnor_module_image_parse(bytes, sizeof(bytes), 3, 4, &view));
+        CHECK(!cnor_module_image_parse(bytes, sizeof(bytes), 40, 3, &view));
+        put32(bytes + 8, 2);
+        CHECK(!cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
+        fixture(bytes);
+        put32(bytes + 28, 2);
+        CHECK(!cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
+        fixture(bytes);
+        put32(bytes + 32, 8);
+        CHECK(!cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
+        fixture(bytes);
+        put32(bytes + 36, 2);
+        CHECK(!cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
+        fixture(bytes);
+        put32(bytes + 20, UINT32_MAX);
+        CHECK(!cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
+        return 0;
+    }
+    if (!strcmp(argv[1], "missing"))
+    {
+        CHECK(cnor_module_image_load(&image, &runtime, bytes, sizeof(bytes), &backend,
+                                     &loaded_state) == CNOR_DEPENDENCY);
+        CHECK(!image.prepared && stage_state.releases == 1 && !loaded_state.starts &&
+              !runtime.registry.count);
+        return 0;
+    }
+    CHECK(cnor_module_runtime_start(&runtime, &base_entry, &base) == CNOR_OK);
+    if (!strcmp(argv[1], "duplicate"))
+    {
+        CHECK(cnor_module_runtime_start(&runtime, &peer_entry, &base) == CNOR_DUPLICATE);
+        CHECK(base_state.starts == 1 && !peer_entry.owner);
+        CHECK(cnor_module_runtime_stop(&base_entry) == CNOR_OK);
+        return 0;
+    }
+    if (!strcmp(argv[1], "stage_fail") || !strcmp(argv[1], "start_fail") ||
+        !strcmp(argv[1], "bad_backend") || !strcmp(argv[1], "rollback_retry"))
+    {
+        stage_state.fail_stage = !strcmp(argv[1], "stage_fail");
+        loaded_state.fail = !strcmp(argv[1], "start_fail") || !strcmp(argv[1], "rollback_retry");
+        stage_state.bad_callback = !strcmp(argv[1], "bad_backend");
+        stage_state.fail_release = !strcmp(argv[1], "rollback_retry");
+        cnor_status_t expected = stage_state.fail_release ? CNOR_RELEASE_FAILED
+                                 : loaded_state.fail      ? CNOR_START_FAILED
+                                                          : CNOR_LOAD_FAILED;
+        CHECK(cnor_module_image_load(&image, &runtime, bytes, sizeof(bytes), &backend,
+                                     &loaded_state) == expected);
+        CHECK(!loaded_state.starts && !loaded_state.stops && runtime.registry.count == 1);
+        CHECK(image.prepared == stage_state.fail_release);
+        if (image.prepared)
+        {
+            stage_state.fail_release = false;
+            CHECK(cnor_module_image_unload(&image) == CNOR_OK);
+        }
+        CHECK(cnor_module_runtime_stop(&base_entry) == CNOR_OK);
+        return 0;
+    }
+    if (!strcmp(argv[1], "file"))
+    {
+        uint8_t media[128] = {0}, sector[16], scratch[64];
+        memcpy(media, bytes, sizeof(bytes));
+        cnor_ramdisk_t disk;
+        cnor_extent_t volume;
+        cnor_extent_entry_t extent = {"module.cnm", 0, sizeof(bytes), sizeof(bytes), false};
+        cnor_vfs_t vfs;
+        cnor_vfs_mount_t mount = {0}, *mounts[1];
+        cnor_vfs_file_t file = {0};
+        CHECK(cnor_ramdisk_init(&disk, media, sizeof(media), 16, false));
+        CHECK(cnor_extent_init(&volume, &disk.block, &extent, 1, sector, sizeof(sector)));
+        CHECK(cnor_vfs_init(&vfs, mounts, 1) && cnor_vfs_mount(&vfs, &mount, "ram", &volume.fs));
+        CHECK(cnor_vfs_open(&vfs, "/ram/module.cnm", CNOR_FS_READ, &file));
+        CHECK(cnor_module_image_load_file(&image, &runtime, &file, scratch, 8, &backend,
+                                          &loaded_state) == CNOR_INVALID);
+        CHECK(cnor_module_image_load_file(&image, &runtime, &file, scratch, sizeof(scratch),
+                                          &backend, &loaded_state) == CNOR_OK);
+        CHECK(cnor_vfs_close(&file) && cnor_vfs_unmount(&mount));
+        memset(scratch, 0, sizeof(scratch));
+    }
+    else
+    {
+        loaded_state.runtime = &runtime;
+        if (!strcmp(argv[1], "no_stop"))
+        {
+            put32(bytes + 32, UINT32_MAX);
+        }
+        CHECK(cnor_module_image_load(&image, &runtime, bytes, sizeof(bytes), &backend,
+                                     &loaded_state) == CNOR_OK);
+    }
+    CHECK(image.prepared && loaded_state.starts == 1 &&
+          cnor_module_runtime_stop(&base_entry) == CNOR_BUSY);
+    cnor_module_image_t copied = image;
+    CHECK(cnor_module_image_unload(&copied) == CNOR_INVALID);
+    cnor_module_runtime_entry_t copied_base = base_entry;
+    CHECK(cnor_module_runtime_stop(&copied_base) == CNOR_INVALID);
+    cnor_service_lease_t lease = {0};
+    CHECK(cnor_module_runtime_acquire(&runtime, 2, &lease));
+    CHECK(cnor_module_runtime_descriptor(&lease) == &image.module);
+    CHECK(cnor_module_image_unload(&image) == CNOR_BUSY && !loaded_state.stops &&
+          !stage_state.releases);
+    CHECK(cnor_module_runtime_release(&runtime, &lease));
+    uint32_t dependency = 2;
+    cnor_module_t peer = {CNOR_MODULE_VERSION, 3, &dependency, 1, start, stop, &peer_state};
+    CHECK(cnor_module_runtime_start(&runtime, &peer_entry, &peer) == CNOR_OK);
+    CHECK(cnor_module_image_unload(&image) == CNOR_BUSY);
+    CHECK(cnor_module_runtime_stop(&peer_entry) == CNOR_OK);
+    if (!strcmp(argv[1], "release_retry"))
+    {
+        stage_state.fail_release = true;
+        CHECK(cnor_module_image_unload(&image) == CNOR_RELEASE_FAILED && image.prepared &&
+              loaded_state.stops == 1);
+        CHECK(!cnor_module_runtime_acquire(&runtime, 2, &lease));
+        stage_state.fail_release = false;
+    }
+    CHECK(cnor_module_image_unload(&image) == CNOR_OK && !image.prepared);
+    CHECK(loaded_state.stops == (strcmp(argv[1], "no_stop") ? 1u : 0u));
+    CHECK(cnor_module_runtime_stop(&base_entry) == CNOR_OK && !runtime.registry.count);
+    CHECK(base_state.stops == 1);
+    return 0;
+}

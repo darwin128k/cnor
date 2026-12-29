@@ -37,7 +37,19 @@ enum cnor_status
     /**
      * @brief Insufficient caller-provided session storage.
      */
-    CNOR_CAPACITY = -5
+    CNOR_CAPACITY = -5,
+    /**
+     * @brief Module has dependencies, live leases, or an active lifecycle operation.
+     */
+    CNOR_BUSY = -6,
+    /**
+     * @brief Native module image could not be staged.
+     */
+    CNOR_LOAD_FAILED = -7,
+    /**
+     * @brief Native image release failed; ownership is retained for retry.
+     */
+    CNOR_RELEASE_FAILED = -8
 };
 /**
  * @brief Alias for the named enumeration.

@@ -365,3 +365,27 @@ No new filesystem dependency enters the core; the transport is polling
 and read-only. Physical phone operation, DMA, card hotplug, USB Mass
 Storage, and raw NAND/NOR flash drivers are not verified here.
 See [Decision 0043](docs/decisions/0043-mstick.md).
+
+## Optional runtime modules and native image loading
+
+`cnor_module_runtime` activates both built-in and dynamically loaded
+descriptors through the same `cnor_module_t` lifecycle. It reuses the
+service registry for explicit dependencies and leases; a module cannot
+be stopped while a dependent or live lease remains.
+
+`cnor_module_image` validates a pointer-free native container,
+compatible machine and module ABI, then uses a replaceable executable
+staging backend. The optional `cnor_module_image_file` reads a bounded
+trusted module from any VFS provider. The file and the mount are not
+retained by the active module. Version one accepts position-independent,
+import-free code only: no arbitrary ELF relocation, external symbol
+resolution or signature verification. It is privileged trusted code,
+not an untrusted extension sandbox.
+
+Enable `CNOR_QEMU_USE_DYNAMIC_MODULE=ON` on x86 or ARM Versatile to
+execute an independently built C99 module from a temporary RAM-backed
+file. On the DB2010 card build use `CNOR_DB2010_USE_DYNAMIC_MODULE=ON`
+to read the module from the separate FAT32 Memory Stick itself. The
+native smoke backends test flat executable memory and instruction
+synchronization, not production MMU W^X enforcement.
+See [Decision 0044](docs/decisions/0044-runtime-modules.md).

@@ -1,0 +1,2 @@
+cnor_part(cnor_module_image_file file.c)
+target_link_libraries(cnor_module_image_file PUBLIC cnor_module_image cnor_vfs)

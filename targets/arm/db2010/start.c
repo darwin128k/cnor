@@ -3,6 +3,9 @@
  * @brief Compose optional CNOR mechanisms on the firmware-free DB2010 model.
  */
 #include "targets/arm/db2010/start.h"
+#if defined(CNOR_DB2010_USE_DYNAMIC_MODULE)
+#    include "targets/arm/db2010/module/probe.h"
+#endif
 #include "targets/arm/db2010/layout.h"
 #include "targets/arm/db2010/memory.h"
 #include "targets/arm/db2010/clock.h"
@@ -133,6 +136,13 @@ cnor_db2010_entry(void)
              checked(cnor_qemu_sleep_probe(&physical, &runtime), "CNOR DB2010: timed sleep OK\n");
         cnor_db2010_clock_stop(&clock);
     }
+#if defined(CNOR_DB2010_USE_DYNAMIC_MODULE)
+    if (ok)
+    {
+        ok = checked(cnor_db2010_module_probe(&boot),
+                     "CNOR DB2010: dynamic module load and unload OK\n");
+    }
+#endif
     cnor_modules_stop(&session);
 #if defined(CNOR_DB2010_USE_LCD)
     if (ok)

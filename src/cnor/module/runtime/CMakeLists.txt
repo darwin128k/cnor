@@ -1,0 +1,2 @@
+cnor_part(cnor_module_runtime runtime.c)
+target_link_libraries(cnor_module_runtime PUBLIC cnor_module cnor_service cnor_text)

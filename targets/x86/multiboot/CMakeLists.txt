@@ -50,6 +50,7 @@ add_custom_target(cnor_x86_smoke
         "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
         "-DCNOR_SMOKE_FAT16=${CNOR_QEMU_USE_FAT16}"
         "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
+        "-DCNOR_SMOKE_DYNAMIC_MODULE=${CNOR_QEMU_USE_DYNAMIC_MODULE}"
         "-DCNOR_SMOKE_TARGET=x86"
         "-DCNOR_ELF=$<TARGET_FILE:cnor_x86_multiboot>"
         "-DCNOR_QEMU=${CNOR_QEMU_X86_EXECUTABLE}"
@@ -59,3 +60,8 @@ add_custom_target(cnor_x86_smoke
 
 include("${PROJECT_SOURCE_DIR}/targets/qemu/program/build.cmake")
 cnor_user_program(cnor_x86_multiboot x86)
+
+if(CNOR_QEMU_USE_DYNAMIC_MODULE)
+    include("${PROJECT_SOURCE_DIR}/targets/qemu/module/build.cmake")
+    cnor_qemu_module_build(cnor_x86_multiboot x86 ON)
+endif()

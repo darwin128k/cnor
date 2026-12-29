@@ -1,0 +1,25 @@
+OUTPUT_FORMAT(@CNOR_QEMU_MODULE_FORMAT@)
+ENTRY(cnor_native_module_start)
+SECTIONS
+{
+    . = 0;
+    .cnor :
+    {
+        LONG(0x524f4e43) /* CNOR */
+        LONG(1)          /* container format */
+        LONG(1)          /* module ABI */
+        LONG(@CNOR_QEMU_MODULE_MACHINE@) /* native ELF machine */
+        LONG(2)          /* module ID */
+        LONG(1)          /* dependency count */
+        LONG(payload_end - payload_begin)
+        LONG(cnor_native_module_start - payload_begin)
+        LONG(cnor_native_module_stop - payload_begin)
+        LONG(1)          /* static prerequisite */
+        payload_begin = .;
+        *(.text*) *(.rodata*)
+        payload_end = .;
+    }
+    .forbidden : { *(.data*) *(.bss*) *(COMMON) *(.got*) *(.plt*) *(.rel*) }
+    ASSERT(SIZEOF(.forbidden) == 0, "Native fixture must have no global data or relocation tables")
+    /DISCARD/ : { *(.comment) *(.note*) *(.ARM.exidx*) *(.ARM.extab*) *(.ARM.attributes*) }
+}

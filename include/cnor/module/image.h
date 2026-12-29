@@ -1,0 +1,72 @@
+/**
+ * @file
+ * @brief Load a trusted native module image into the ordinary lifecycle contract.
+ */
+#ifndef CNOR_MODULE_IMAGE_H
+#define CNOR_MODULE_IMAGE_H
+#include "cnor/module/image/backend.h"
+#include "cnor/module/image/format.h"
+#include "cnor/module/runtime.h"
+
+/**
+ * @brief Stable caller-owned loaded module; do not copy, move or reinitialize while prepared.
+ * No source file buffer is retained.
+ */
+struct cnor_module_image
+{
+    /**
+     * @brief True after successful staging, until the backend releases code.
+     */
+    bool prepared;
+    /**
+     * @brief Identity of this stable prepared storage, preventing copied releases.
+     */
+    struct cnor_module_image *self;
+    /**
+     * @brief Borrowed exclusive native staging backend while prepared.
+     */
+    const cnor_module_image_backend_t *backend;
+    /**
+     * @brief Ordinary lifecycle descriptor, same as a built-in module.
+     */
+    cnor_module_t module;
+    /**
+     * @brief Decoded stable dependency storage.
+     */
+    uint32_t
+        requires[
+            CNOR_MODULE_IMAGE_MAX_REQUIRES];
+    /**
+     * @brief Stable active runtime entry, if attached.
+     */
+    cnor_module_runtime_entry_t entry;
+};
+/**
+ * @brief Alias for a dynamically staged module instance.
+ */
+typedef struct cnor_module_image cnor_module_image_t;
+
+/**
+ * @brief Validate and stage a trusted image, then activate its ordinary module contract.
+ * This is a privileged native-code loader, not a sandbox or signature verifier.
+ * @param[in,out] image Stable zero-initialized or fully released state.
+ * @param[in,out] runtime Initialized module namespace.
+ * @param[in] bytes Borrowed image bytes, not retained beyond this call.
+ * @param[in] size Image length in bytes.
+ * @param[in] backend Stable exclusive native code backend.
+ * @param[in,out] context Trusted module callback context kept live through shutdown.
+ * @return Explicit lifecycle status; CNOR_RELEASE_FAILED retains staged ownership for retry.
+ */
+cnor_status_t
+cnor_module_image_load(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
+                       const uint8_t *bytes, size_t size,
+                       const cnor_module_image_backend_t *backend, void *context);
+
+/**
+ * @brief Stop only an unreferenced module and release its staged code.
+ * @param[in,out] image Stable prepared module, active or pending release.
+ * @return CNOR_BUSY while dependents or leases exist; release failure can be retried.
+ */
+cnor_status_t
+cnor_module_image_unload(cnor_module_image_t *image);
+#endif
