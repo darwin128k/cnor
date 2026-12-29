@@ -13,13 +13,7 @@
 static bool
 yield_task(void *context)
 {
-    cnor_x86_task_t *task = context;
-    if (!task || !task->active || task->result != CNOR_TASK_YIELDED)
-    {
-        return false;
-    }
-    cnor_x86_context_switch(&task->task, &task->host);
-    return true;
+    return cnor_x86_task_suspend(context, CNOR_TASK_YIELDED);
 }
 
 bool
@@ -41,6 +35,8 @@ cnor_x86_task_init(cnor_x86_task_t *task, void *stack, size_t size, cnor_task_en
     task->argument = argument;
     task->control.yield = yield_task;
     task->control.context = task;
+    task->control.wait = NULL;
+    task->control.signal = NULL;
     task->result = CNOR_TASK_YIELDED;
     task->active = false;
     cnor_x86_task_seed(&task->task, top, task);
@@ -51,14 +47,29 @@ cnor_task_result_t
 cnor_x86_task_resume(void *context)
 {
     cnor_x86_task_t *task = context;
-    if (!task || task->active || task->result != CNOR_TASK_YIELDED)
+    if (!task || task->active ||
+        (task->result != CNOR_TASK_YIELDED && task->result != CNOR_TASK_BLOCKED))
     {
         return CNOR_TASK_ERROR;
     }
+    task->result = CNOR_TASK_YIELDED;
     task->active = true;
     cnor_x86_context_switch(&task->host, &task->task);
     task->active = false;
     return task->result;
+}
+
+bool
+cnor_x86_task_suspend(cnor_x86_task_t *task, cnor_task_result_t result)
+{
+    if (!task || !task->active || task->result != CNOR_TASK_YIELDED ||
+        (result != CNOR_TASK_YIELDED && result != CNOR_TASK_BLOCKED))
+    {
+        return false;
+    }
+    task->result = result;
+    cnor_x86_context_switch(&task->task, &task->host);
+    return true;
 }
 
 void

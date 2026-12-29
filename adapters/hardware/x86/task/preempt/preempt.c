@@ -5,6 +5,7 @@
 #include "adapters/hardware/x86/task/preempt.h"
 #include "adapters/hardware/x86/task/task.h"
 #include "adapters/hardware/x86/interrupt/mask.h"
+#include "cnor/scheduler.h"
 
 /**
  * @brief Voluntarily suspend a preemptible task with a masked transition.
@@ -26,6 +27,49 @@ voluntary_yield(void *context)
 }
 
 /**
+ * @brief Register and suspend a waiting task in one masked transition.
+ * @param[in,out] context Current preemptible task.
+ * @param[in,out] event Scheduler-associated binary event.
+ * @return true after notification delivery, false on invalid state.
+ */
+static bool
+wait_event(void *context, cnor_event_t *event)
+{
+    cnor_x86_preempt_task_t *task = context;
+    if (!task->scheduler || !cnor_x86_interrupt_enabled())
+    {
+        return false;
+    }
+    cnor_x86_interrupt_disable();
+    cnor_scheduler_wait_result_t result = cnor_scheduler_wait(task->scheduler, event);
+    bool ok =
+        result == CNOR_WAIT_READY ||
+        (result == CNOR_WAIT_BLOCKED && cnor_x86_task_suspend(&task->native, CNOR_TASK_BLOCKED));
+    cnor_x86_interrupt_enable();
+    return ok;
+}
+
+/**
+ * @brief Deliver an event with scheduler mutation serialized by interrupt masking.
+ * @param[in,out] context Current preemptible task.
+ * @param[in,out] event Scheduler-associated binary event.
+ * @return true on delivery or pending notification.
+ */
+static bool
+signal_event(void *context, cnor_event_t *event)
+{
+    cnor_x86_preempt_task_t *task = context;
+    if (!task->scheduler || !cnor_x86_interrupt_enabled())
+    {
+        return false;
+    }
+    cnor_x86_interrupt_disable();
+    bool ok = cnor_scheduler_signal(task->scheduler, event);
+    cnor_x86_interrupt_enable();
+    return ok;
+}
+
+/**
  * @brief Enable interrupt delivery only while executing task code.
  * @param[in,out] context Current preemptible task.
  * @param[in] control Underlying stackful controls, not exposed to the task.
@@ -36,7 +80,8 @@ run_entry(void *context, const cnor_task_control_t *control)
 {
     (void)control;
     cnor_x86_preempt_task_t *task = context;
-    cnor_task_control_t safe_control = {voluntary_yield, task};
+    cnor_task_control_t safe_control = {voluntary_yield, task, task->scheduler ? wait_event : NULL,
+                                        task->scheduler ? signal_event : NULL};
     cnor_x86_interrupt_enable();
     bool ok = task->entry(task->argument, &safe_control);
     cnor_x86_interrupt_disable();
@@ -68,6 +113,19 @@ cnor_x86_preempt_task_init(cnor_x86_preempt_task_t *task, cnor_x86_preempt_sessi
     task->entry = entry;
     task->argument = argument;
     task->preemptions = 0;
+    task->scheduler = NULL;
+    return true;
+}
+
+bool
+cnor_x86_preempt_bind_wait(cnor_x86_preempt_task_t *task, cnor_scheduler_t *scheduler)
+{
+    if (!task || !scheduler || task->scheduler || task->native.active ||
+        task->native.result != CNOR_TASK_YIELDED || task->native.host.stack)
+    {
+        return false;
+    }
+    task->scheduler = scheduler;
     return true;
 }
 

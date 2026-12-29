@@ -34,6 +34,18 @@ cnor_task_result_t
 cnor_x86_task_resume(void *context);
 
 /**
+ * @brief Suspend an executing task with an explicit resumable outcome.
+ * @param[in,out] task Current initialized native task.
+ * @param[in] result YIELDED or BLOCKED.
+ * @return true when later resumed, false for invalid state.
+ *
+ * Requires masked interrupts. A blocked task may only resume after its
+ * scheduler authorizes delivery.
+ */
+bool
+cnor_x86_task_suspend(cnor_x86_task_t *task, cnor_task_result_t result);
+
+/**
  * @brief Native trampoline target which invokes the portable task entry.
  * @param[in,out] task Initialized current task.
  *

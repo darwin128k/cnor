@@ -11,17 +11,21 @@
 enum cnor_scheduler_result
 {
     /**
-     * @brief No runnable task remains.
+     * @brief No runnable or waiting task remains.
      */
     CNOR_SCHEDULER_IDLE = 0,
     /**
-     * @brief One task yielded or completed.
+     * @brief One task yielded, blocked or completed.
      */
     CNOR_SCHEDULER_PROGRESS,
     /**
      * @brief Invalid state, nested execution or a task failure.
      */
-    CNOR_SCHEDULER_FAILURE
+    CNOR_SCHEDULER_FAILURE,
+    /**
+     * @brief No ready tasks, but at least one task awaits an event.
+     */
+    CNOR_SCHEDULER_WAITING
 };
 /**
  * @brief Alias for a scheduler step result.

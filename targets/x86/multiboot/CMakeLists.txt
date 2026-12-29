@@ -7,6 +7,7 @@ add_executable(cnor_x86_multiboot
     exception.c
     task.c
     preempt.c
+    wait.c
     stack.c
     "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/task/preempt/preempt.c"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/interrupt/mask.S"

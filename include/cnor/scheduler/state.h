@@ -33,6 +33,10 @@ struct cnor_scheduler
      * @brief Whether an execution callback is still on the control path.
      */
     bool busy;
+    /**
+     * @brief Slot currently executing, valid only while busy.
+     */
+    size_t current;
 };
 /**
  * @brief Alias for cooperative scheduler state.

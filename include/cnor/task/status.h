@@ -25,7 +25,11 @@ enum cnor_task_status
     /**
      * @brief Task ended in failure.
      */
-    CNOR_TASK_FAILED
+    CNOR_TASK_FAILED,
+    /**
+     * @brief Task cannot run until a notification is delivered.
+     */
+    CNOR_TASK_WAITING
 };
 /**
  * @brief Alias for scheduler-owned status.

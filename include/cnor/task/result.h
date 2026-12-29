@@ -21,7 +21,11 @@ enum cnor_task_result
     /**
      * @brief Task failed and must not run again.
      */
-    CNOR_TASK_ERROR
+    CNOR_TASK_ERROR,
+    /**
+     * @brief Task registered an event wait and suspended.
+     */
+    CNOR_TASK_BLOCKED
 };
 /**
  * @brief Alias for task execution outcome.

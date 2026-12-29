@@ -33,6 +33,15 @@ cnor_x86_preempt_task_init(cnor_x86_preempt_task_t *task, cnor_x86_preempt_sessi
                            void *stack, size_t size, cnor_task_entry_fn_t entry, void *argument);
 
 /**
+ * @brief Bind optional event controls before the task is first registered or resumed.
+ * @param[in,out] task Initialized inactive task.
+ * @param[in,out] scheduler Borrowed scheduler that will own this task's registration.
+ * @return true on successful binding, false for invalid or already bound state.
+ */
+bool
+cnor_x86_preempt_bind_wait(cnor_x86_preempt_task_t *task, cnor_scheduler_t *scheduler);
+
+/**
  * @brief Resume a preemptible task from the masked scheduler context.
  * @param[in,out] context Initialized native preemptible task.
  * @return Yielded (including timer preemption), finished, or error.

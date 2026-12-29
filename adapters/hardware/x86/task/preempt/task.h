@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include "adapters/hardware/x86/task/state.h"
 #include "adapters/hardware/x86/task/preempt/session.h"
+#include "cnor/scheduler/state.h"
 
 /**
  * @brief One preemptible task with a stable saved native context.
@@ -33,6 +34,10 @@ struct cnor_x86_preempt_task
      * @brief Number of IRQ-triggered suspensions, saturated at SIZE_MAX.
      */
     size_t preemptions;
+    /**
+     * @brief Optional borrowed scheduler enabling event wait/signal controls.
+     */
+    cnor_scheduler_t *scheduler;
 };
 /**
  * @brief Alias for the native preemptible task.

@@ -6,6 +6,7 @@
 #define CNOR_TASK_SLOT_H
 #include "cnor/task/resume.h"
 #include "cnor/task/status.h"
+#include "cnor/event/state.h"
 
 /**
  * @brief Registered task execution binding.
@@ -26,6 +27,10 @@ struct cnor_task_slot
      * @brief Current lifecycle status.
      */
     cnor_task_status_t status;
+    /**
+     * @brief Borrowed event while waiting, otherwise NULL.
+     */
+    cnor_event_t *event;
 };
 /**
  * @brief Alias for a registered task slot.

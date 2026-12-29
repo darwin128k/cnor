@@ -222,4 +222,11 @@
 #    define CNOR_QEMU_PREEMPT_MESSAGE "CNOR: preemption OK\n"
 #endif
 
+/**
+ * @brief Output emitted only after peer and IRQ-woken tasks complete.
+ */
+#ifndef CNOR_QEMU_WAIT_MESSAGE
+#    define CNOR_QEMU_WAIT_MESSAGE "CNOR: wait/wake OK\n"
+#endif
+
 #endif

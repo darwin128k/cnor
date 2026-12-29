@@ -1,0 +1,208 @@
+/**
+ * @file
+ * @brief Hosted event token and scheduler wait/wake transition tests.
+ */
+#include "cnor/event.h"
+#include "cnor/scheduler.h"
+#include <stdio.h>
+#include <string.h>
+
+/**
+ * @brief Fail the current test if a condition is false.
+ * @param[in] condition Assertion expression.
+ */
+#ifndef CHECK
+#    define CHECK(condition)                                                                       \
+        do                                                                                         \
+        {                                                                                          \
+            if (!(condition))                                                                      \
+            {                                                                                      \
+                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
+                return 1;                                                                          \
+            }                                                                                      \
+        } while (0)
+#endif
+
+/**
+ * @brief Mock task executing a single event wait.
+ */
+struct cnor_test_wait
+{
+    /**
+     * @brief Scheduler managing the mock task.
+     */
+    cnor_scheduler_t *scheduler;
+    /**
+     * @brief Event shared with other tasks.
+     */
+    cnor_event_t *event;
+    /**
+     * @brief Number of resume callbacks.
+     */
+    unsigned calls;
+    /**
+     * @brief Whether to signal after registering but before returning.
+     */
+    bool race;
+    /**
+     * @brief Whether to return a deliberately incorrect backend result.
+     */
+    bool mismatch;
+};
+/**
+ * @brief Alias for mock task state.
+ */
+typedef struct cnor_test_wait cnor_test_wait_t;
+
+/**
+ * @brief Model a wait in the first interval and completion on resumption.
+ * @param[in,out] context Mock task.
+ * @return Finished after a notification, blocked after registration, or error.
+ */
+static cnor_task_result_t
+resume(void *context)
+{
+    cnor_test_wait_t *task = context;
+    ++task->calls;
+    if (task->calls > 1u)
+    {
+        return CNOR_TASK_FINISHED;
+    }
+    cnor_scheduler_wait_result_t result = cnor_scheduler_wait(task->scheduler, task->event);
+    if (result == CNOR_WAIT_READY)
+    {
+        return CNOR_TASK_FINISHED;
+    }
+    if (result == CNOR_WAIT_BLOCKED)
+    {
+        if (task->race && !cnor_scheduler_signal(task->scheduler, task->event))
+        {
+            return CNOR_TASK_ERROR;
+        }
+        return task->mismatch ? CNOR_TASK_YIELDED : CNOR_TASK_BLOCKED;
+    }
+    return CNOR_TASK_ERROR;
+}
+
+/**
+ * @brief Signal a peer's event from another ready task.
+ * @param[in,out] context Mock task context.
+ * @return Finished when the signal was delivered, otherwise error.
+ */
+static cnor_task_result_t
+signal_peer(void *context)
+{
+    cnor_test_wait_t *task = context;
+    return cnor_scheduler_signal(task->scheduler, task->event) ? CNOR_TASK_FINISHED
+                                                               : CNOR_TASK_ERROR;
+}
+
+/**
+ * @brief Return blocked without registering an event.
+ * @param[in,out] context Unused mock context.
+ * @return Deliberately inconsistent BLOCKED result.
+ */
+static cnor_task_result_t
+invalid_block(void *context)
+{
+    (void)context;
+    return CNOR_TASK_BLOCKED;
+}
+
+/**
+ * @brief Execute the selected event wait test.
+ * @param[in] argc Argument count.
+ * @param[in] argv Name of the selected test.
+ * @return Zero for success, nonzero for failed or unknown case.
+ */
+int
+main(int argc, char **argv)
+{
+    cnor_event_t event;
+    cnor_scheduler_t scheduler;
+    cnor_task_slot_t slots[2];
+    cnor_test_wait_t first = {&scheduler, &event, 0, false, false};
+    cnor_test_wait_t second = {&scheduler, &event, 0, false, false};
+    CHECK(argc == 2);
+    CHECK(cnor_event_init(&event));
+    CHECK(cnor_scheduler_init(&scheduler, slots, 2));
+    if (!strcmp(argv[1], "token"))
+    {
+        CHECK(!cnor_event_take(&event));
+        CHECK(cnor_event_post(&event) && cnor_event_post(&event));
+        CHECK(cnor_event_take(&event) && !cnor_event_take(&event));
+        CHECK(!cnor_event_init(NULL) && !cnor_event_post(NULL) && !cnor_event_take(NULL));
+    }
+    else if (!strcmp(argv[1], "early"))
+    {
+        CHECK(cnor_scheduler_signal(&scheduler, &event));
+        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        CHECK(first.calls == 1 && slots[0].status == CNOR_TASK_COMPLETE && !event.pending);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
+    }
+    else if (!strcmp(argv[1], "blocked"))
+    {
+        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        CHECK(slots[0].status == CNOR_TASK_WAITING && slots[0].event == &event);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING && first.calls == 1);
+        CHECK(cnor_scheduler_signal(&scheduler, &event));
+        CHECK(slots[0].status == CNOR_TASK_READY && !slots[0].event && !event.pending);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && first.calls == 2);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
+    }
+    else if (!strcmp(argv[1], "peer"))
+    {
+        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_add(&scheduler, signal_peer, &second));
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        CHECK(slots[0].status == CNOR_TASK_READY && slots[1].status == CNOR_TASK_COMPLETE);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && first.calls == 2);
+    }
+    else if (!strcmp(argv[1], "multiple"))
+    {
+        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_add(&scheduler, resume, &second));
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING);
+        CHECK(cnor_scheduler_signal(&scheduler, &event));
+        CHECK(slots[0].status == CNOR_TASK_READY && slots[1].status == CNOR_TASK_WAITING);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING);
+        CHECK(cnor_scheduler_signal(&scheduler, &event));
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE && !event.pending);
+    }
+    else if (!strcmp(argv[1], "race"))
+    {
+        first.race = true;
+        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        CHECK(slots[0].status == CNOR_TASK_READY && !event.pending);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && first.calls == 2);
+    }
+    else if (!strcmp(argv[1], "invalid"))
+    {
+        CHECK(cnor_scheduler_wait(&scheduler, &event) == CNOR_WAIT_ERROR);
+        CHECK(!cnor_scheduler_signal(NULL, &event) && !cnor_scheduler_signal(&scheduler, NULL));
+        CHECK(cnor_scheduler_add(&scheduler, invalid_block, NULL));
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_FAILURE);
+        CHECK(slots[0].status == CNOR_TASK_FAILED);
+    }
+    else if (!strcmp(argv[1], "mismatch"))
+    {
+        first.mismatch = true;
+        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_FAILURE);
+        CHECK(slots[0].status == CNOR_TASK_FAILED && !slots[0].event);
+        CHECK(cnor_scheduler_signal(&scheduler, &event) && event.pending);
+    }
+    else
+    {
+        return 2;
+    }
+    return 0;
+}

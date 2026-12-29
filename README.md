@@ -81,3 +81,7 @@ The optional round-robin scheduler is independent of CPU context switching. The 
 ## Timer-driven preemption
 
 The independent quantum component accounts for delivered timer events. A post-acknowledgment native IRQ hook suspends a task's interrupt frame through the existing stack switch. Two tasks which never call yield complete peer-dependent work, with actual PIT interrupts on distinct task stacks, before reporting `CNOR: preemption OK`. See [Decision 0013](docs/decisions/0013-preemptive-tasks.md). This is an initial single-CPU supervisor-mode mechanism, not protected user processes.
+
+## Event wait and wake
+
+A sticky binary event remembers an early notification or wakes one registered task. The scheduler skips waiting tasks and distinguishes all-blocked from all-finished. QEMU verifies a peer wake and an actual timer IRQ waking an idle CPU from HLT before reporting `CNOR: wait/wake OK`. See [Decision 0014](docs/decisions/0014-event-wait.md). Timed waits and SMP synchronization remain separate future work.
