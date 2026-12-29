@@ -25,7 +25,15 @@ enum cnor_process_outcome
     /**
      * @brief Native protection or translation fault terminated the user session.
      */
-    CNOR_PROCESS_FAULTED
+    CNOR_PROCESS_FAULTED,
+    /**
+     * @brief Native continuation is saved and may be resumed.
+     */
+    CNOR_PROCESS_SUSPENDED,
+    /**
+     * @brief Continuation is saved after registering an event wait.
+     */
+    CNOR_PROCESS_BLOCKED
 };
 /**
  * @brief Alias for user execution outcome.

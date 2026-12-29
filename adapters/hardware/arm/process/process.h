@@ -5,16 +5,19 @@
 #ifndef CNOR_ARM_PROCESS_H
 #define CNOR_ARM_PROCESS_H
 #include "cnor/process.h"
+#include "adapters/hardware/arm/process/context.h"
 
 /**
  * @brief Enter one prepared user continuation with masked interrupts.
  * @param[in,out] session Running borrowed kernel session.
  * @param[in] entry User virtual entry.
  * @param[in] stack User virtual exclusive stack top.
+ * @param[in] resume Restore the saved continuation instead of starting a new one.
  * @return true on return from a native trap, false if entry was refused.
  */
 bool
-cnor_arm_process_enter(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack);
+cnor_arm_process_enter(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack,
+                       bool resume);
 
 /**
  * @brief Translate native user register arguments and set return registers.
@@ -35,11 +38,10 @@ cnor_arm_process_fault(uint32_t address, uint32_t status);
 
 /**
  * @brief Native entry into a prepared user continuation.
- * @param[in] entry User instruction address.
- * @param[in] stack User exclusive stack top.
+ * @param[in] frame Trusted native user register continuation.
  */
 void
-cnor_arm_process_enter_native(uintptr_t entry, uintptr_t stack);
+cnor_arm_process_enter_native(const uint32_t *frame);
 
 /**
  * @brief Native user-call gate, never invoked as an ordinary function.

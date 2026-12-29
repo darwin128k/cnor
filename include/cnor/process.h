@@ -16,16 +16,18 @@ bool
 cnor_process_init(cnor_process_session_t *session);
 
 /**
- * @brief Select the image, enter user mode and restore the prior address space.
- * @param[in,out] session Initialized inactive session.
+ * @brief Select the image, execute one user interval and restore the prior address space.
+ * @param[in,out] session Initialized inactive or suspended session.
  * @param[in,out] cpu Initialized serialized native address-space selector.
- * @param[in] image Borrowed prepared image, live until return.
- * @param[in,out] calls Borrowed initialized system call dispatcher.
+ * @param[in] image Borrowed immutable image and exclusive continuation, live across suspension.
+ * @param[in,out] calls Borrowed initialized system call dispatcher, live across suspension.
  * @param[in] enter Native entry operation.
- * @return true for explicitly exited or faulted user code with restored selection.
+ * @return true for suspended, exited or faulted user code with restored selection.
  *
- * Requires masked IRQs and one CPU. The initial mechanism runs one user
- * continuation at a time; it does not yet schedule them preemptively.
+ * Requires masked IRQs and one CPU. A suspended session must resume with the
+ * same image and dispatcher; do not modify mappings or continuation while suspended.
+ * Native storage belongs exclusively to this image. Interrupt-driven suspension
+ * is not yet supported.
  */
 bool
 cnor_process_run(cnor_process_session_t *session, cnor_space_t *cpu,

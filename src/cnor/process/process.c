@@ -27,6 +27,9 @@ cnor_process_run(cnor_process_session_t *session, cnor_space_t *cpu,
 {
     cnor_virtual_mapping_t entry, stack;
     if (!session || session->outcome == CNOR_PROCESS_RUNNING || !cpu || !image || !image->native ||
+        !image->continuation ||
+        ((session->outcome == CNOR_PROCESS_SUSPENDED || session->outcome == CNOR_PROCESS_BLOCKED) &&
+         (session->image != image || session->calls != calls)) ||
         !image->entry || !image->stack || !calls || !enter ||
         !cnor_virtual_lookup(image->space, image->entry, &entry) || !entry.user || entry.writable ||
         !cnor_virtual_lookup(image->space, image->stack - 1u, &stack) || !stack.user ||
@@ -39,20 +42,31 @@ cnor_process_run(cnor_process_session_t *session, cnor_space_t *cpu,
     {
         return false;
     }
-    (void)cnor_process_init(session);
+    bool resume =
+        session->outcome == CNOR_PROCESS_SUSPENDED || session->outcome == CNOR_PROCESS_BLOCKED;
+    if (!resume)
+    {
+        (void)cnor_process_init(session);
+    }
     session->image = image;
     session->calls = calls;
     session->outcome = CNOR_PROCESS_RUNNING;
-    bool entered = enter(session, image->entry, image->stack);
-    bool terminal =
-        session->outcome == CNOR_PROCESS_EXITED || session->outcome == CNOR_PROCESS_FAULTED;
-    session->image = NULL;
-    session->calls = NULL;
-    if (!terminal)
+    bool entered = enter(session, image->entry, image->stack, resume);
+    bool restored = cnor_space_select(cpu, previous);
+    bool valid =
+        entered && restored &&
+        (session->outcome == CNOR_PROCESS_EXITED || session->outcome == CNOR_PROCESS_FAULTED ||
+         session->outcome == CNOR_PROCESS_SUSPENDED || session->outcome == CNOR_PROCESS_BLOCKED);
+    if (!valid)
     {
         session->outcome = CNOR_PROCESS_IDLE;
     }
-    return cnor_space_select(cpu, previous) && entered && terminal;
+    if (session->outcome != CNOR_PROCESS_SUSPENDED && session->outcome != CNOR_PROCESS_BLOCKED)
+    {
+        session->image = NULL;
+        session->calls = NULL;
+    }
+    return valid;
 }
 
 bool
@@ -68,6 +82,12 @@ cnor_process_trap(cnor_process_session_t *session, const cnor_syscall_request_t 
     {
         session->outcome = CNOR_PROCESS_EXITED;
         session->exit_code = result->value;
+        return false;
+    }
+    if (result->action == CNOR_SYSCALL_YIELD || result->action == CNOR_SYSCALL_BLOCK)
+    {
+        session->outcome =
+            result->action == CNOR_SYSCALL_YIELD ? CNOR_PROCESS_SUSPENDED : CNOR_PROCESS_BLOCKED;
         return false;
     }
     return true;

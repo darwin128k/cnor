@@ -31,6 +31,10 @@ struct cnor_process_image
      * @brief Trusted caller state passed to system call handlers.
      */
     void *context;
+    /**
+     * @brief Exclusive caller-owned native register storage for this image.
+     */
+    void *continuation;
 };
 /**
  * @brief Alias for prepared user-mode image.

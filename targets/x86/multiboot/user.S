@@ -43,7 +43,22 @@ send_first:
     int $syscall_vector
     cmp $CNOR_QEMU_USER_OK, %eax
     jne fail
-    jmp success
+    /* Retain private stack, registers and condition flags across a blocking wait. */
+    pushl CNOR_QEMU_USER_PAYLOAD(%esi)
+    mov CNOR_QEMU_USER_PAYLOAD(%esi), %edi
+    mov $CNOR_QEMU_USER_WAIT, %eax
+    mov $CNOR_QEMU_USER_A, %ebx
+    cmp %edi, %edi
+    int $syscall_vector
+    jne fail
+    cmp $CNOR_QEMU_USER_OK, %eax
+    jne fail
+    pop %edx
+    cmp %edi, %edx
+    jne fail
+    cmp CNOR_QEMU_USER_PAYLOAD(%esi), %edi
+    jne fail
+    jmp receive_reply
 receive_first:
     mov $CNOR_QEMU_USER_RECEIVE, %eax
     mov $CNOR_QEMU_USER_B, %ebx
@@ -56,6 +71,19 @@ receive_first:
     mov CNOR_QEMU_USER_PAYLOAD(%esi), %ecx
     int $syscall_vector
     cmp $CNOR_QEMU_USER_OK, %eax
+    jne fail
+    pushl CNOR_QEMU_USER_PAYLOAD(%esi)
+    mov CNOR_QEMU_USER_PAYLOAD(%esi), %edi
+    mov $CNOR_QEMU_USER_YIELD, %eax
+    cmp %edi, %edi
+    int $syscall_vector
+    jne fail
+    cmp $CNOR_QEMU_USER_OK, %eax
+    jne fail
+    pop %edx
+    cmp %edi, %edx
+    jne fail
+    cmp CNOR_QEMU_USER_PAYLOAD(%esi), %edi
     jne fail
     jmp success
 receive_reply:

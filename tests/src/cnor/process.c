@@ -2,7 +2,7 @@
  * @file
  * @brief Hosted user-session validation and address-space restoration tests.
  */
-#include "cnor/process.h"
+#include "cnor/process/task.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -51,6 +51,10 @@ struct cnor_test_process
      * @brief Number of trusted exit handler calls.
      */
     unsigned calls;
+    /**
+     * @brief Disposition returned by the mock syscall handler.
+     */
+    cnor_syscall_action_t action;
 };
 /**
  * @brief Alias for fake kernel execution control.
@@ -150,7 +154,7 @@ exit_call(void *context, const cnor_syscall_request_t *request)
 {
     cnor_test_process_t *state = context;
     ++state->calls;
-    cnor_syscall_result_t result = {CNOR_SYSCALL_EXIT, CNOR_SYSCALL_OK, request->first};
+    cnor_syscall_result_t result = {state->action, CNOR_SYSCALL_OK, request->first};
     return result;
 }
 
@@ -159,12 +163,17 @@ exit_call(void *context, const cnor_syscall_request_t *request)
  * @param[in,out] session Running session.
  * @param[in] entry User virtual entry.
  * @param[in] stack User virtual exclusive stack top.
+ * @param[in] resume Whether the mock restores a suspended continuation.
  * @return true on simulated entry, false if refused.
  */
 static bool
-enter(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack)
+enter(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack, bool resume)
 {
     cnor_test_process_t *state = session->image->context;
+    if (resume != (state->calls != 0))
+    {
+        return false;
+    }
     if (active != session->image->native || entry != 0x1000 || stack != 0x3000 || state->refuse)
     {
         return false;
@@ -187,7 +196,7 @@ enter(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack)
 int
 main(int argc, char **argv)
 {
-    cnor_test_process_t state = {true, false, true, false, false, 0};
+    cnor_test_process_t state = {true, false, true, false, false, 0, CNOR_SYSCALL_EXIT};
     cnor_virtual_backend_t backend = {map, unmap, lookup, &state};
     cnor_virtual_t virtual_space;
     cnor_space_t cpu;
@@ -195,7 +204,7 @@ main(int argc, char **argv)
     cnor_process_session_t session;
     cnor_syscall_entry_t entries[] = {{1, exit_call}};
     int native, previous;
-    cnor_process_image_t image = {&virtual_space, &native, 0x1000, 0x3000, &state};
+    cnor_process_image_t image = {&virtual_space, &native, 0x1000, 0x3000, &state, &state};
     CHECK(argc == 2);
     CHECK(cnor_virtual_init(&virtual_space, 4096, &backend));
     CHECK(cnor_space_init(&cpu, select));
@@ -216,6 +225,37 @@ main(int argc, char **argv)
         CHECK(session.outcome == CNOR_PROCESS_FAULTED && session.fault_address == 0x4000 &&
               session.fault_reason == CNOR_EXCEPTION_PROTECTION && !state.calls);
         CHECK(active == &previous);
+    }
+    else if (!strcmp(argv[1], "yield") || !strcmp(argv[1], "block"))
+    {
+        bool blocking = !strcmp(argv[1], "block");
+        state.action = blocking ? CNOR_SYSCALL_BLOCK : CNOR_SYSCALL_YIELD;
+        CHECK(cnor_process_run(&session, &cpu, &image, &calls, enter));
+        CHECK(session.outcome == (blocking ? CNOR_PROCESS_BLOCKED : CNOR_PROCESS_SUSPENDED));
+        CHECK(session.image == &image && session.calls == &calls && active == &previous);
+        cnor_process_image_t other = image;
+        CHECK(!cnor_process_run(&session, &cpu, &other, &calls, enter));
+        CHECK(state.calls == 1 && active == &previous);
+        state.action = CNOR_SYSCALL_EXIT;
+        CHECK(cnor_process_run(&session, &cpu, &image, &calls, enter));
+        CHECK(session.outcome == CNOR_PROCESS_EXITED && state.calls == 2 &&
+              session.exit_code == 42 && !session.image && !session.calls && active == &previous);
+    }
+    else if (!strcmp(argv[1], "task"))
+    {
+        cnor_process_task_t task;
+        CHECK(!cnor_process_task_init(NULL, &cpu, &image, &calls, enter));
+        CHECK(cnor_process_task_init(&task, &cpu, &image, &calls, enter));
+        state.action = CNOR_SYSCALL_YIELD;
+        CHECK(cnor_process_task_resume(&task) == CNOR_TASK_YIELDED);
+        CHECK(task.session.outcome == CNOR_PROCESS_SUSPENDED && active == &previous);
+        state.action = CNOR_SYSCALL_BLOCK;
+        CHECK(cnor_process_task_resume(&task) == CNOR_TASK_BLOCKED);
+        CHECK(task.session.outcome == CNOR_PROCESS_BLOCKED && active == &previous);
+        state.action = CNOR_SYSCALL_EXIT;
+        CHECK(cnor_process_task_resume(&task) == CNOR_TASK_FINISHED);
+        CHECK(task.session.outcome == CNOR_PROCESS_EXITED && state.calls == 3);
+        CHECK(cnor_process_task_resume(&task) == CNOR_TASK_ERROR);
     }
     else if (!strcmp(argv[1], "invalid_mapping"))
     {

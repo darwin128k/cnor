@@ -42,7 +42,22 @@ send_first:
     swi 0
     cmp r0, #CNOR_QEMU_USER_OK
     bne fail
-    b success
+    ldr r6, [r4, #CNOR_QEMU_USER_PAYLOAD]
+    stmdb sp!, {r6}
+    mov r0, #CNOR_QEMU_USER_WAIT
+    mov r1, #CNOR_QEMU_USER_A
+    cmp r6, r6
+    swi 0
+    bne fail
+    cmp r0, #CNOR_QEMU_USER_OK
+    bne fail
+    ldmia sp!, {r7}
+    cmp r6, r7
+    bne fail
+    ldr r7, [r4, #CNOR_QEMU_USER_PAYLOAD]
+    cmp r6, r7
+    bne fail
+    b receive_reply
 receive_first:
     mov r0, #CNOR_QEMU_USER_RECEIVE
     mov r1, #CNOR_QEMU_USER_B
@@ -55,6 +70,20 @@ receive_first:
     ldr r2, [r4, #CNOR_QEMU_USER_PAYLOAD]
     swi 0
     cmp r0, #CNOR_QEMU_USER_OK
+    bne fail
+    ldr r6, [r4, #CNOR_QEMU_USER_PAYLOAD]
+    stmdb sp!, {r6}
+    mov r0, #CNOR_QEMU_USER_YIELD
+    cmp r6, r6
+    swi 0
+    bne fail
+    cmp r0, #CNOR_QEMU_USER_OK
+    bne fail
+    ldmia sp!, {r7}
+    cmp r6, r7
+    bne fail
+    ldr r7, [r4, #CNOR_QEMU_USER_PAYLOAD]
+    cmp r6, r7
     bne fail
     b success
 receive_reply:

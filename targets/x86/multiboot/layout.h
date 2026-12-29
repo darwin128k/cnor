@@ -165,6 +165,7 @@
  */
 #ifndef CNOR_X86_TARGET_SPACE_MESSAGE
 #    define CNOR_X86_TARGET_SPACE_MESSAGE                                                          \
-        "CNOR: independent spaces OK\nCNOR: user mode, syscalls and IPC OK\n"
+        "CNOR: independent spaces OK\nCNOR: user mode, syscalls and IPC OK\n"                      \
+        "CNOR: user continuation and blocking IPC OK\n"
 #endif
 #endif

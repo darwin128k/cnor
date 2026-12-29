@@ -18,7 +18,15 @@ enum cnor_syscall_action
     /**
      * @brief Terminate the current user execution with the returned value.
      */
-    CNOR_SYSCALL_EXIT
+    CNOR_SYSCALL_EXIT,
+    /**
+     * @brief Suspend after returning the scalar result; resume at the next instruction.
+     */
+    CNOR_SYSCALL_YIELD,
+    /**
+     * @brief Suspend after a scheduler wait has been registered.
+     */
+    CNOR_SYSCALL_BLOCK
 };
 /**
  * @brief Alias for system call disposition.

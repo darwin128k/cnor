@@ -199,6 +199,7 @@
  */
 #ifndef CNOR_ARM_TARGET_SPACE_MESSAGE
 #    define CNOR_ARM_TARGET_SPACE_MESSAGE                                                          \
-        "CNOR ARM: independent spaces OK\nCNOR ARM: user mode, syscalls and IPC OK\n"
+        "CNOR ARM: independent spaces OK\nCNOR ARM: user mode, syscalls and IPC OK\n"              \
+        "CNOR ARM: user continuation and blocking IPC OK\n"
 #endif
 #endif

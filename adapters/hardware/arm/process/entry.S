@@ -7,7 +7,11 @@
 .set cpsr_svc, 0x13
 .set cpsr_i, 0x80
 .set cpsr_f, 0x40
-.set trap_bytes, 56
+.set saved_flags, 56
+.set saved_sp, 60
+.set saved_lr, 64
+.set extra_bytes, 16
+.set frame_bytes, 72
 .section .bss,"aw",%nobits
 .balign 4
 supervisor_stack:
@@ -20,44 +24,40 @@ cnor_arm_process_enter_native:
     stmdb sp!, {r4-r12, lr}
     ldr r2, =supervisor_stack
     str sp, [r2]
+    /* r0 addresses the saved trusted frame in the shared kernel mapping. */
+    ldr r1, [r0, #saved_sp]
+    ldr r2, [r0, #saved_lr]
     mov r3, #(cpsr_system | cpsr_i | cpsr_f)
     msr cpsr_c, r3
     mov sp, r1
-    mov lr, #0
+    mov lr, r2
     mov r3, #(cpsr_svc | cpsr_i | cpsr_f)
     msr cpsr_c, r3
-    mov lr, r0
-    mov r3, #(cpsr_user | cpsr_i | cpsr_f)
-    msr spsr_cxsf, r3
-    mov r0, #0
-    mov r1, #0
-    mov r2, #0
-    mov r3, #0
-    mov r4, #0
-    mov r5, #0
-    mov r6, #0
-    mov r7, #0
-    mov r8, #0
-    mov r9, #0
-    mov r10, #0
-    mov r11, #0
-    mov r12, #0
-    movs pc, lr
+    ldr r1, [r0, #saved_flags]
+    msr spsr_cxsf, r1
+    ldmia r0, {r0-r12, pc}^
 .size cnor_arm_process_enter_native, .-cnor_arm_process_enter_native
 
 .global cnor_arm_process_trap_entry
 .type cnor_arm_process_trap_entry,%function
 cnor_arm_process_trap_entry:
+    sub sp, sp, #extra_bytes
     stmdb sp!, {r0-r12, lr}
     mrs r0, spsr
+    str r0, [sp, #saved_flags]
     and r0, r0, #cpsr_mode_mask
     cmp r0, #cpsr_user
     bne stop
+    add r0, sp, #saved_sp
+    stmia r0, {sp, lr}^
+    nop
     mov r0, sp
     bl cnor_arm_process_dispatch
     cmp r0, #0
     beq cnor_arm_process_return
-    ldmia sp!, {r0-r12, pc}^
+    mov lr, sp
+    add sp, sp, #frame_bytes
+    ldmia lr, {r0-r12, pc}^
 .size cnor_arm_process_trap_entry, .-cnor_arm_process_trap_entry
 
 .global cnor_arm_process_return

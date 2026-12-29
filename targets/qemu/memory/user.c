@@ -5,7 +5,8 @@
 #include "targets/qemu/memory/user.h"
 #include "targets/qemu/memory/userlayout.h"
 #include "targets/qemu/memory/layout.h"
-#include "cnor/ipc.h"
+#include "cnor/ipc/channel.h"
+#include "cnor/process/task.h"
 
 /**
  * @brief Number of allocated frames: one shared code page, two private data pages.
@@ -25,11 +26,11 @@ struct cnor_qemu_caller
     /**
      * @brief Mailbox of the first process.
      */
-    cnor_ipc_t *a;
+    cnor_ipc_channel_t *a;
     /**
      * @brief Mailbox of the second process.
      */
-    cnor_ipc_t *b;
+    cnor_ipc_channel_t *b;
 };
 /**
  * @brief Alias for one trusted caller binding.
@@ -56,7 +57,7 @@ exit_call(void *context, const cnor_syscall_request_t *request)
  * @param[in] id Requested receiver identifier.
  * @return Borrowed mailbox, or NULL for unknown receiver.
  */
-static cnor_ipc_t *
+static cnor_ipc_channel_t *
 mailbox(const cnor_qemu_caller_t *caller, uint32_t id)
 {
     return id == CNOR_QEMU_USER_A ? caller->a : id == CNOR_QEMU_USER_B ? caller->b : NULL;
@@ -72,11 +73,11 @@ static cnor_syscall_result_t
 send_call(void *context, const cnor_syscall_request_t *request)
 {
     cnor_qemu_caller_t *caller = context;
-    cnor_ipc_t *target = mailbox(caller, request->first);
+    cnor_ipc_channel_t *target = mailbox(caller, request->first);
     cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
     if (target)
     {
-        result.status = cnor_ipc_send(target, caller->id, request->second)
+        result.status = cnor_ipc_channel_send(target, caller->id, request->second)
                             ? CNOR_SYSCALL_OK
                             : CNOR_SYSCALL_UNAVAILABLE;
     }
@@ -97,7 +98,7 @@ receive_call(void *context, const cnor_syscall_request_t *request)
     if (request->first == caller->id)
     {
         cnor_ipc_message_t message;
-        if (cnor_ipc_receive(mailbox(caller, caller->id), caller->id, &message))
+        if (cnor_ipc_channel_receive(mailbox(caller, caller->id), caller->id, &message))
         {
             result.status = CNOR_SYSCALL_OK;
             result.value = message.value;
@@ -105,6 +106,45 @@ receive_call(void *context, const cnor_syscall_request_t *request)
         else
         {
             result.status = CNOR_SYSCALL_UNAVAILABLE;
+        }
+    }
+    return result;
+}
+
+/**
+ * @brief Suspend the user process without ending its lifetime.
+ * @param[in,out] context Trusted caller state.
+ * @param[in] request Scalar arguments, ignored.
+ * @return Successful yield disposition.
+ */
+static cnor_syscall_result_t
+yield_call(void *context, const cnor_syscall_request_t *request)
+{
+    (void)context;
+    (void)request;
+    cnor_syscall_result_t result = {CNOR_SYSCALL_YIELD, CNOR_SYSCALL_OK, 0};
+    return result;
+}
+
+/**
+ * @brief Wait for the caller's own mailbox to become readable.
+ * @param[in,out] context Trusted caller binding.
+ * @param[in] request Requested mailbox identifier.
+ * @return Success, a registered blocking disposition, or denial.
+ */
+static cnor_syscall_result_t
+wait_call(void *context, const cnor_syscall_request_t *request)
+{
+    cnor_qemu_caller_t *caller = context;
+    cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
+    if (request->first == caller->id)
+    {
+        cnor_scheduler_wait_result_t wait =
+            cnor_ipc_channel_wait(mailbox(caller, caller->id), caller->id);
+        if (wait != CNOR_WAIT_ERROR)
+        {
+            result.status = CNOR_SYSCALL_OK;
+            result.action = wait == CNOR_WAIT_BLOCKED ? CNOR_SYSCALL_BLOCK : CNOR_SYSCALL_RETURN;
         }
     }
     return result;
@@ -134,23 +174,6 @@ read_word(uint64_t frame, size_t offset)
 {
     volatile uint32_t *word = (volatile uint32_t *)(uintptr_t)(frame + offset);
     return *word;
-}
-
-/**
- * @brief Run a user role which must exit explicitly with success.
- * @param[in,out] image Prepared user image.
- * @param[in,out] cpu Initialized selector.
- * @param[in,out] calls Initialized dispatcher.
- * @param[in] enter Native user entry.
- * @return true if the explicit user success code reaches the kernel.
- */
-static bool
-run_exit(cnor_process_image_t *image, cnor_space_t *cpu, cnor_syscall_t *calls,
-         cnor_process_enter_fn_t enter)
-{
-    cnor_process_session_t session;
-    return cnor_process_init(&session) && cnor_process_run(&session, cpu, image, calls, enter) &&
-           session.outcome == CNOR_PROCESS_EXITED && session.exit_code == CNOR_QEMU_USER_SUCCESS;
 }
 
 /**
@@ -209,16 +232,22 @@ cnor_qemu_user_probe(cnor_physical_t *physical, cnor_process_image_t *first,
             }
         }
         cnor_space_t cpu = {0};
-        cnor_ipc_t a, b;
+        cnor_ipc_channel_t a, b;
         cnor_ipc_message_t slot_a, slot_b;
+        cnor_scheduler_t scheduler;
+        cnor_task_slot_t slots[2];
+        cnor_process_task_t task_a, task_b;
         cnor_qemu_caller_t caller_a = {CNOR_QEMU_USER_A, &a, &b};
         cnor_qemu_caller_t caller_b = {CNOR_QEMU_USER_B, &a, &b};
         const cnor_syscall_entry_t entries[] = {{CNOR_QEMU_USER_EXIT, exit_call},
                                                 {CNOR_QEMU_USER_SEND, send_call},
-                                                {CNOR_QEMU_USER_RECEIVE, receive_call}};
+                                                {CNOR_QEMU_USER_RECEIVE, receive_call},
+                                                {CNOR_QEMU_USER_YIELD, yield_call},
+                                                {CNOR_QEMU_USER_WAIT, wait_call}};
         cnor_syscall_t calls;
-        ok = cnor_space_init(&cpu, select) && cnor_ipc_init(&a, CNOR_QEMU_USER_A, &slot_a, 1) &&
-             cnor_ipc_init(&b, CNOR_QEMU_USER_B, &slot_b, 1) &&
+        ok = cnor_space_init(&cpu, select) && cnor_scheduler_init(&scheduler, slots, 2) &&
+             cnor_ipc_channel_init(&a, &scheduler, CNOR_QEMU_USER_A, &slot_a, 1) &&
+             cnor_ipc_channel_init(&b, &scheduler, CNOR_QEMU_USER_B, &slot_b, 1) &&
              cnor_syscall_init(&calls, entries, sizeof(entries) / sizeof(entries[0])) &&
              cnor_virtual_map_user(first->space, CNOR_QEMU_USER_CODE, frames[0], false) &&
              cnor_virtual_map_user(second->space, CNOR_QEMU_USER_CODE, frames[0], false) &&
@@ -232,17 +261,26 @@ cnor_qemu_user_probe(cnor_physical_t *physical, cnor_process_image_t *first,
         write_word(frames[2], CNOR_QEMU_USER_ROLE, CNOR_QEMU_USER_B);
         write_word(frames[1], CNOR_QEMU_USER_PAYLOAD, CNOR_QEMU_MEMORY_PATTERN_FIRST);
         write_word(frames[2], CNOR_QEMU_USER_PAYLOAD, CNOR_QEMU_MEMORY_PATTERN_SECOND);
-        ok = ok && run_exit(first, &cpu, &calls, enter) && run_exit(second, &cpu, &calls, enter) &&
+        ok = ok && cnor_process_task_init(&task_a, &cpu, first, &calls, enter) &&
+             cnor_process_task_init(&task_b, &cpu, second, &calls, enter) &&
+             cnor_scheduler_add(&scheduler, cnor_process_task_resume, &task_a) &&
+             cnor_scheduler_add(&scheduler, cnor_process_task_resume, &task_b) &&
+             cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS &&
+             slots[0].status == CNOR_TASK_WAITING && !cpu.active &&
+             task_a.session.outcome == CNOR_PROCESS_BLOCKED &&
+             cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS &&
+             slots[0].status == CNOR_TASK_READY && slots[1].status == CNOR_TASK_READY &&
+             task_b.session.outcome == CNOR_PROCESS_SUSPENDED && !cpu.active &&
+             cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS &&
+             task_a.session.outcome == CNOR_PROCESS_EXITED && !cpu.active &&
+             cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS &&
+             task_b.session.outcome == CNOR_PROCESS_EXITED && !cpu.active &&
+             cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE &&
+             task_a.session.exit_code == CNOR_QEMU_USER_SUCCESS &&
+             task_b.session.exit_code == CNOR_QEMU_USER_SUCCESS &&
              read_word(frames[2], CNOR_QEMU_USER_RECEIVED) == CNOR_QEMU_MEMORY_PATTERN_FIRST &&
-             read_word(frames[1], CNOR_QEMU_USER_RECEIVED) == 0;
-        if (cpu.active && !cnor_space_select(&cpu, NULL))
-        {
-            return false;
-        }
-        write_word(frames[1], CNOR_QEMU_USER_ROLE, CNOR_QEMU_USER_REPLY);
-        ok = ok && run_exit(first, &cpu, &calls, enter) &&
              read_word(frames[1], CNOR_QEMU_USER_RECEIVED) == CNOR_QEMU_MEMORY_PATTERN_SECOND &&
-             !a.count && !b.count &&
+             !a.mailbox.count && !b.mailbox.count &&
              run_fault(first, &cpu, &calls, enter, frames[1], CNOR_QEMU_USER_READ_FAULT,
                        kernel_address, CNOR_EXCEPTION_PROTECTION) &&
              run_fault(second, &cpu, &calls, enter, frames[2], CNOR_QEMU_USER_WRITE_FAULT,

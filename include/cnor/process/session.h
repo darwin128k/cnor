@@ -15,11 +15,11 @@
 struct cnor_process_session
 {
     /**
-     * @brief Current image while running; otherwise NULL.
+     * @brief Borrowed immutable image while running or suspended; otherwise NULL.
      */
     const cnor_process_image_t *image;
     /**
-     * @brief Borrowed dispatcher while running.
+     * @brief Borrowed dispatcher while running or suspended.
      */
     cnor_syscall_t *calls;
     /**

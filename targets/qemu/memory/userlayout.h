@@ -95,6 +95,18 @@
 #    define CNOR_QEMU_USER_RECEIVE 3
 #endif
 /**
+ * @brief Yield the current user continuation.
+ */
+#ifndef CNOR_QEMU_USER_YIELD
+#    define CNOR_QEMU_USER_YIELD 4
+#endif
+/**
+ * @brief Wait until a message is available in the caller's mailbox.
+ */
+#ifndef CNOR_QEMU_USER_WAIT
+#    define CNOR_QEMU_USER_WAIT 5
+#endif
+/**
  * @brief Unsupported operation used by the user probe.
  */
 #ifndef CNOR_QEMU_USER_UNKNOWN

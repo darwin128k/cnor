@@ -32,7 +32,7 @@ Firmware / bootloader
 
 ## Development history
 
-Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, complete interrupt/exception handling, protected user tasks and graphics are subsequent experiments; they are not implemented yet.
+Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, complete interrupt/exception handling and graphics remain subsequent experiments. The current protected user execution is described below.
 
 ## Current milestone
 
@@ -68,7 +68,7 @@ The independent map and optional bounded physical page allocator validate firmwa
 
 ## Virtual memory
 
-The optional virtual memory contract maps, unmaps and looks up pages independently of physical allocation. A legacy x86 paging backend enables hardware translation, writes through an alias, and rebinds it to a second frame while invalidating stale TLB entries. The QEMU target reports `CNOR: virtual memory OK`. See [Decision 0010](docs/decisions/0010-virtual-memory.md). General fault recovery, task address spaces and user isolation are not implemented yet.
+The optional virtual memory contract maps, unmaps and looks up pages independently of physical allocation. A legacy x86 paging backend enables hardware translation, writes through an alias, and rebinds it to a second frame while invalidating stale TLB entries. The QEMU target reports `CNOR: virtual memory OK`. See [Decision 0010](docs/decisions/0010-virtual-memory.md). The initial independent address spaces and user protection are described below; general fault recovery remains incomplete.
 
 ## Synchronous exceptions
 
@@ -112,7 +112,7 @@ Both QEMU targets now use the same task, preemption, wait/wake and timed sleep p
 
 ## Shared MMU and page-fault probes
 
-Both x86 and ARM926 now run the same virtual alias and missing-page/protected-write probes. ARM uses native coarse page tables, checks supervisor permissions and resumes the original instructions from a dedicated abort stack. Four real ARM data aborts and matching exception returns are verified, without guessing read/write direction where the hardware cannot report it. See [Decision 0021](docs/decisions/0021-arm-mmu-exceptions.md). This is an optional supervisor-mode MMU component, not yet per-task address spaces or user isolation.
+Both x86 and ARM926 now run the same virtual alias and missing-page/protected-write probes. ARM uses native coarse page tables, checks supervisor permissions and resumes the original instructions from a dedicated abort stack. Four real ARM data aborts and matching exception returns are verified, without guessing read/write direction where the hardware cannot report it. See [Decision 0021](docs/decisions/0021-arm-mmu-exceptions.md). This milestone introduced supervisor-mode recovery; later milestones add independent user spaces.
 
 ## Independent address spaces
 
@@ -120,4 +120,9 @@ The optional `cnor_memory_space` selector switches independent native page-table
 
 ## Protected user execution, system calls and IPC
 
-The optional `cnor_process`, `cnor_syscall` and `cnor_ipc` mechanisms now run protected user-mode images on both x86 and ARM926. Two private spaces exchange scalar messages through native system-call traps; attempts to read/execute the kernel, overwrite read-only code or read another process's unmapped private frame terminate only the offending session. See [Decision 0023](docs/decisions/0023-user-execution-ipc.md). This is an initial serialized run-to-exit/fault model and nonblocking mailbox, not yet preemptive scheduling of user processes or general untrusted binary execution.
+The optional `cnor_process`, `cnor_syscall` and `cnor_ipc` mechanisms now run protected user-mode images on both x86 and ARM926. Two private spaces exchange scalar messages through native system-call traps; attempts to read/execute the kernel, overwrite read-only code or read another process's unmapped private frame terminate only the offending session. See [Decision 0023](docs/decisions/0023-user-execution-ipc.md). This milestone introduced serialized user execution and nonblocking messages; subsequent cooperative scheduling and blocking availability are described below.
+
+
+## Scheduled user continuations and blocking IPC
+
+The optional `cnor_process_task` composition runs user intervals with the same round-robin scheduler as supervisor tasks. Native user register frames live in caller-owned storage, across address-space switches. The optional IPC channel composes a bounded mailbox with a scheduler event: a receiver waits without spinning, and a successful send wakes it. Both QEMU targets verify an actual blocking user syscall, a peer send, a voluntary yield and resumed private registers, flags and stack. See [Decision 0024](docs/decisions/0024-user-continuations.md). User-mode interrupts remain masked in this milestone; time slicing is a separate step.

@@ -71,8 +71,9 @@ cnor_versatile_space_test(cnor_physical_t *physical)
               cnor_qemu_map_image(&a, 0, (uintptr_t)cnor_arm_image_end) &&
               cnor_qemu_map_image(&b, 0, (uintptr_t)cnor_arm_image_end) &&
               cnor_qemu_space_probe(physical, &a, &b, &first, &second, cnor_arm_paging_select);
-    cnor_process_image_t image_a = {&a, &first, 0, 0, NULL};
-    cnor_process_image_t image_b = {&b, &second, 0, 0, NULL};
+    cnor_arm_process_context_t context_a, context_b;
+    cnor_process_image_t image_a = {&a, &first, 0, 0, NULL, &context_a};
+    cnor_process_image_t image_b = {&b, &second, 0, 0, NULL, &context_b};
     return ok &&
            cnor_qemu_user_probe(physical, &image_a, &image_b, cnor_arm_paging_select,
                                 cnor_arm_process_enter, cnor_qemu_user_code,

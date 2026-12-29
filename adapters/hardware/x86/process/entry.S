@@ -2,9 +2,9 @@
 .set user_code, 0x1b
 .set user_data, 0x23
 .set kernel_data, 0x10
-.set user_flags, 0x2
-.set arg_entry, 4
-.set arg_stack, 8
+.set arg_frame, 4
+.set frame_words, 13
+.set word_bytes, 4
 .set saved_cs, 36
 .set privilege_mask, 3
 .set stack_alignment, 16
@@ -17,30 +17,25 @@ supervisor_stack:
 .global cnor_x86_process_enter_native
 .type cnor_x86_process_enter_native,@function
 cnor_x86_process_enter_native:
-    mov arg_entry(%esp), %eax
-    mov arg_stack(%esp), %edx
+    mov arg_frame(%esp), %eax
     push %ebx
     push %esi
     push %edi
     push %ebp
     mov %esp, supervisor_stack
-    push $user_data
-    push %edx
-    push $user_flags
-    push $user_code
-    push %eax
+    /* Recreate the trusted saved interrupt frame on this supervisor stack. */
+    mov $frame_words, %ecx
+    lea (frame_words*word_bytes)(%eax), %edx
+1:
+    sub $word_bytes, %edx
+    pushl (%edx)
+    loop 1b
     mov $user_data, %ax
     mov %ax, %ds
     mov %ax, %es
     mov %ax, %fs
     mov %ax, %gs
-    xor %eax, %eax
-    xor %ebx, %ebx
-    xor %ecx, %ecx
-    xor %edx, %edx
-    xor %esi, %esi
-    xor %edi, %edi
-    xor %ebp, %ebp
+    popa
     iret
 .size cnor_x86_process_enter_native, .-cnor_x86_process_enter_native
 

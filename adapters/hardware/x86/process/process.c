@@ -14,15 +14,33 @@
 static cnor_process_session_t *current;
 
 bool
-cnor_x86_process_enter(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack)
+cnor_x86_process_enter(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack,
+                       bool resume)
 {
     if (!session || session->outcome != CNOR_PROCESS_RUNNING || current ||
         !cnor_x86_interrupt_user_gate(CNOR_X86_SYSCALL_VECTOR, cnor_x86_process_trap_entry))
     {
         return false;
     }
+    cnor_x86_process_context_t *context = session->image->continuation;
+    if (!context)
+    {
+        return false;
+    }
+    if (!resume)
+    {
+        for (size_t i = 0; i < CNOR_X86_PROCESS_WORDS; ++i)
+        {
+            context->words[i] = 0;
+        }
+        context->words[CNOR_X86_PROCESS_PC] = (uint32_t)entry;
+        context->words[CNOR_X86_PROCESS_SP] = (uint32_t)stack;
+        context->words[CNOR_X86_PROCESS_FLAGS] = CNOR_X86_PROCESS_USER_FLAGS;
+        context->words[CNOR_X86_PROCESS_CS] = CNOR_X86_PROCESS_USER_CS;
+        context->words[CNOR_X86_PROCESS_SS] = CNOR_X86_PROCESS_USER_SS;
+    }
     current = session;
-    cnor_x86_process_enter_native(entry, stack);
+    cnor_x86_process_enter_native(context->words);
     current = NULL;
     return session->outcome != CNOR_PROCESS_RUNNING;
 }
@@ -40,6 +58,14 @@ cnor_x86_process_dispatch(uint32_t *frame)
     bool resume = cnor_process_trap(current, &request, &result);
     frame[CNOR_X86_CALL_NUMBER] = result.status;
     frame[CNOR_X86_CALL_FIRST] = result.value;
+    if (current->outcome == CNOR_PROCESS_SUSPENDED || current->outcome == CNOR_PROCESS_BLOCKED)
+    {
+        cnor_x86_process_context_t *context = current->image->continuation;
+        for (size_t i = 0; i < CNOR_X86_PROCESS_WORDS; ++i)
+        {
+            context->words[i] = frame[i];
+        }
+    }
     return resume;
 }
 

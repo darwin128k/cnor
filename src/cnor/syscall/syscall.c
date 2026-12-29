@@ -47,7 +47,8 @@ cnor_syscall_dispatch(cnor_syscall_t *calls, void *context, const cnor_syscall_r
             calls->dispatching = true;
             cnor_syscall_result_t result = calls->entries[i].handler(context, request);
             calls->dispatching = false;
-            if ((result.action != CNOR_SYSCALL_RETURN && result.action != CNOR_SYSCALL_EXIT) ||
+            if ((result.action != CNOR_SYSCALL_RETURN && result.action != CNOR_SYSCALL_EXIT &&
+                 result.action != CNOR_SYSCALL_YIELD && result.action != CNOR_SYSCALL_BLOCK) ||
                 (unsigned)result.status > CNOR_SYSCALL_UNAVAILABLE)
             {
                 return denied;
