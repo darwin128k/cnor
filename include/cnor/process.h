@@ -27,7 +27,7 @@ cnor_process_init(cnor_process_session_t *session);
  * Requires masked IRQs and one CPU. A suspended session must resume with the
  * same image and dispatcher; do not modify mappings or continuation while suspended.
  * Native storage belongs exclusively to this image. Interrupt-driven suspension
- * is not yet supported.
+ * requires a prepared native IRQ boundary and an explicit interrupt policy.
  */
 bool
 cnor_process_run(cnor_process_session_t *session, cnor_space_t *cpu,
@@ -44,6 +44,16 @@ cnor_process_run(cnor_process_session_t *session, cnor_space_t *cpu,
 bool
 cnor_process_trap(cnor_process_session_t *session, const cnor_syscall_request_t *request,
                   cnor_syscall_result_t *result);
+
+/**
+ * @brief Apply the active user image's interrupt policy after timer acknowledgment.
+ * @param[in,out] session Running user session.
+ * @return true to save the native frame and return to the scheduler.
+ *
+ * Called only with IRQ delivery masked. No native register layouts are required.
+ */
+bool
+cnor_process_interrupt(cnor_process_session_t *session);
 
 /**
  * @brief Terminate a running user session after a valid access fault.

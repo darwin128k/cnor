@@ -60,6 +60,12 @@
 #    define CNOR_X86_PROCESS_USER_FLAGS 0x2u
 #endif
 /**
+ * @brief Initial user status with normal IRQ delivery enabled.
+ */
+#ifndef CNOR_X86_PROCESS_IRQ_FLAGS
+#    define CNOR_X86_PROCESS_IRQ_FLAGS 0x202u
+#endif
+/**
  * @brief Native register frame, owned exclusively by one prepared user image.
  */
 struct cnor_x86_process_context

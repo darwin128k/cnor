@@ -2,6 +2,7 @@
 .syntax unified
 .arm
 .set cpsr_mode_mask, 0x1f
+.set cpsr_user, 0x10
 .set cpsr_irq, 0x12
 .set cpsr_svc, 0x13
 .set cpsr_abort, 0x17
@@ -16,6 +17,10 @@
 .set task_irq_frame_bytes, 64
 .set task_irq_saved_lr, 60
 .set irq_frame_words, 15
+.set user_extra_bytes, 16
+.set user_frame_bytes, 72
+.set user_saved_flags, 56
+.set user_saved_sp, 60
 .set aapcs_align_mask, 7
 
 .section .text,"ax",%progbits
@@ -67,16 +72,19 @@ vectors_end:
 .type irq_entry,%function
 irq_entry:
     sub lr, lr, #irq_return_adjust
+    sub sp, sp, #user_extra_bytes
     stmdb sp!, {r0-r12, lr}
     mrs r0, spsr
     and r1, r0, #cpsr_mode_mask
+    cmp r1, #cpsr_user
+    beq user_irq
     cmp r1, #cpsr_svc
     bne stop
     stmdb sp!, {r0}
 
     /* Release the banked IRQ stack before any suspendable C call. */
     mov r0, sp
-    add sp, sp, #irq_scratch_bytes
+    add sp, sp, #(irq_scratch_bytes + user_extra_bytes)
     mrs r1, cpsr
     bic r1, r1, #cpsr_mode_mask
     orr r1, r1, #(cpsr_svc | cpsr_i | cpsr_f)
@@ -108,6 +116,29 @@ irq_entry:
     msr cpsr_c, r0
     msr spsr_cxsf, r2
     ldmia r1, {r0-r12, pc}^
+user_irq:
+    /* No supervisor stack switch: save the complete user frame on the IRQ stack. */
+    str r0, [sp, #user_saved_flags]
+    add r0, sp, #user_saved_sp
+    stmia r0, {sp, lr}^
+    nop
+    mov r4, sp
+    bl cnor_arm_irq_dispatch_user
+    cmp r0, #0
+    beq resume_user_irq
+    mov r0, r4
+    bl cnor_arm_process_interrupt
+    cmp r0, #0
+    bne suspend_user_irq
+resume_user_irq:
+    mov lr, r4
+    ldr r0, [lr, #user_saved_flags]
+    msr spsr_cxsf, r0
+    add sp, r4, #user_frame_bytes
+    ldmia lr, {r0-r12, pc}^
+suspend_user_irq:
+    add sp, r4, #user_frame_bytes
+    b cnor_arm_process_return
 .size irq_entry, .-irq_entry
 
 .global cnor_arm_irq_enable

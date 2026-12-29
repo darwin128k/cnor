@@ -17,6 +17,48 @@
 #    define CNOR_QEMU_USER_DATA 0x40001000
 #endif
 /**
+ * @brief Deliberate shared page for the non-yielding rendezvous fixture.
+ */
+#ifndef CNOR_QEMU_USER_SHARED
+#    define CNOR_QEMU_USER_SHARED 0x40002000
+#endif
+/**
+ * @brief First process's shared rendezvous word.
+ */
+#ifndef CNOR_QEMU_USER_FLAG_A
+#    define CNOR_QEMU_USER_FLAG_A 0
+#endif
+/**
+ * @brief Second process's shared rendezvous word.
+ */
+#ifndef CNOR_QEMU_USER_FLAG_B
+#    define CNOR_QEMU_USER_FLAG_B 4
+#endif
+/**
+ * @brief First rendezvous phase.
+ */
+#ifndef CNOR_QEMU_USER_PHASE_ONE
+#    define CNOR_QEMU_USER_PHASE_ONE 1
+#endif
+/**
+ * @brief Second rendezvous phase.
+ */
+#ifndef CNOR_QEMU_USER_PHASE_TWO
+#    define CNOR_QEMU_USER_PHASE_TWO 2
+#endif
+/**
+ * @brief First non-yielding preemption probe role.
+ */
+#ifndef CNOR_QEMU_USER_BUSY_A
+#    define CNOR_QEMU_USER_BUSY_A 7
+#endif
+/**
+ * @brief Second non-yielding preemption probe role.
+ */
+#ifndef CNOR_QEMU_USER_BUSY_B
+#    define CNOR_QEMU_USER_BUSY_B 8
+#endif
+/**
  * @brief Byte offset of role selector in the user data page.
  */
 #ifndef CNOR_QEMU_USER_ROLE

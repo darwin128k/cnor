@@ -94,6 +94,18 @@ cnor_process_trap(cnor_process_session_t *session, const cnor_syscall_request_t 
 }
 
 bool
+cnor_process_interrupt(cnor_process_session_t *session)
+{
+    if (!session || session->outcome != CNOR_PROCESS_RUNNING || !session->image ||
+        !session->image->interrupt || !session->image->interrupt(session->image->interrupt_context))
+    {
+        return false;
+    }
+    session->outcome = CNOR_PROCESS_SUSPENDED;
+    return true;
+}
+
+bool
 cnor_process_fault(cnor_process_session_t *session, uint64_t address,
                    cnor_exception_reason_t reason)
 {

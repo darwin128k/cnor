@@ -25,6 +25,10 @@ cnor_qemu_user_code:
     je receive_first
     cmp $CNOR_QEMU_USER_REPLY, %edi
     je receive_reply
+    cmp $CNOR_QEMU_USER_BUSY_A, %edi
+    je busy_a
+    cmp $CNOR_QEMU_USER_BUSY_B, %edi
+    je busy_b
     jmp fail
 send_first:
     mov $CNOR_QEMU_USER_UNKNOWN, %eax
@@ -93,6 +97,36 @@ receive_reply:
     cmp $CNOR_QEMU_USER_OK, %eax
     jne fail
     mov %ebx, CNOR_QEMU_USER_RECEIVED(%esi)
+    jmp success
+/* No syscalls in these rendezvous loops: only hardware IRQ can switch them. */
+busy_a:
+    mov $CNOR_QEMU_USER_SHARED, %edx
+    mov CNOR_QEMU_USER_PAYLOAD(%esi), %edi
+    push %edi
+    movl $CNOR_QEMU_USER_PHASE_ONE, CNOR_QEMU_USER_FLAG_A(%edx)
+2:
+    cmpl $CNOR_QEMU_USER_PHASE_ONE, CNOR_QEMU_USER_FLAG_B(%edx)
+    jb 2b
+    movl $CNOR_QEMU_USER_PHASE_TWO, CNOR_QEMU_USER_FLAG_A(%edx)
+3:
+    cmpl $CNOR_QEMU_USER_PHASE_TWO, CNOR_QEMU_USER_FLAG_B(%edx)
+    jne 3b
+    jmp busy_check
+busy_b:
+    mov $CNOR_QEMU_USER_SHARED, %edx
+    mov CNOR_QEMU_USER_PAYLOAD(%esi), %edi
+    push %edi
+    movl $CNOR_QEMU_USER_PHASE_ONE, CNOR_QEMU_USER_FLAG_B(%edx)
+4:
+    cmpl $CNOR_QEMU_USER_PHASE_TWO, CNOR_QEMU_USER_FLAG_A(%edx)
+    jne 4b
+    movl $CNOR_QEMU_USER_PHASE_TWO, CNOR_QEMU_USER_FLAG_B(%edx)
+busy_check:
+    pop %ebp
+    cmp %edi, %ebp
+    jne fail
+    cmp CNOR_QEMU_USER_PAYLOAD(%esi), %edi
+    jne fail
     jmp success
 read_fault:
     mov CNOR_QEMU_USER_FAULT_ADDRESS(%esi), %eax

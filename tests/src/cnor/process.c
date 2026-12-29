@@ -2,7 +2,7 @@
  * @file
  * @brief Hosted user-session validation and address-space restoration tests.
  */
-#include "cnor/process/task.h"
+#include "cnor/process/preempt.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -188,6 +188,31 @@ enter(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack, bool re
 }
 
 /**
+ * @brief Mock one time-sliced user interval followed by explicit exit.
+ * @param[in,out] session Running session.
+ * @param[in] entry User virtual entry.
+ * @param[in] stack User virtual exclusive stack top.
+ * @param[in] resume Restore previously suspended continuation.
+ * @return true if the expected timer policy or exit was observed.
+ */
+static bool
+enter_preempt(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack, bool resume)
+{
+    if (active != session->image->native || entry != 0x1000 || stack != 0x3000)
+    {
+        return false;
+    }
+    if (!resume)
+    {
+        return !cnor_process_interrupt(session) && cnor_process_interrupt(session) &&
+               session->outcome == CNOR_PROCESS_SUSPENDED;
+    }
+    cnor_syscall_request_t request = {1, 42, 0};
+    cnor_syscall_result_t result;
+    return !cnor_process_interrupt(session) && !cnor_process_trap(session, &request, &result);
+}
+
+/**
  * @brief Execute the selected process contract test.
  * @param[in] argc Argument count.
  * @param[in] argv Test selector.
@@ -204,7 +229,8 @@ main(int argc, char **argv)
     cnor_process_session_t session;
     cnor_syscall_entry_t entries[] = {{1, exit_call}};
     int native, previous;
-    cnor_process_image_t image = {&virtual_space, &native, 0x1000, 0x3000, &state, &state};
+    cnor_process_image_t image = {&virtual_space, &native, 0x1000, 0x3000,
+                                  &state,         &state,  NULL,   NULL};
     CHECK(argc == 2);
     CHECK(cnor_virtual_init(&virtual_space, 4096, &backend));
     CHECK(cnor_space_init(&cpu, select));
@@ -256,6 +282,21 @@ main(int argc, char **argv)
         CHECK(cnor_process_task_resume(&task) == CNOR_TASK_FINISHED);
         CHECK(task.session.outcome == CNOR_PROCESS_EXITED && state.calls == 3);
         CHECK(cnor_process_task_resume(&task) == CNOR_TASK_ERROR);
+    }
+    else if (!strcmp(argv[1], "preempt"))
+    {
+        cnor_process_preempt_t task;
+        CHECK(!cnor_process_interrupt(NULL));
+        CHECK(!cnor_process_interrupt(&session));
+        CHECK(!cnor_process_preempt_init(&task, &cpu, &image, &calls, enter_preempt, 0));
+        CHECK(cnor_process_preempt_init(&task, &cpu, &image, &calls, enter_preempt, 2));
+        CHECK(!image.interrupt && task.image.interrupt);
+        CHECK(cnor_process_preempt_resume(&task) == CNOR_TASK_YIELDED);
+        CHECK(task.preemptions == 1 && task.task.session.outcome == CNOR_PROCESS_SUSPENDED &&
+              active == &previous);
+        CHECK(!cnor_process_interrupt(&task.task.session));
+        CHECK(cnor_process_preempt_resume(&task) == CNOR_TASK_FINISHED);
+        CHECK(task.preemptions == 1 && task.task.session.exit_code == 42 && active == &previous);
     }
     else if (!strcmp(argv[1], "invalid_mapping"))
     {

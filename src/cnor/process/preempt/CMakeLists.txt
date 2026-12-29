@@ -1,0 +1,2 @@
+cnor_part(cnor_process_preempt preempt.c)
+target_link_libraries(cnor_process_preempt PUBLIC cnor_process_task cnor_quantum)

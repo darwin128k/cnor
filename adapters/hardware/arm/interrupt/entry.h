@@ -52,8 +52,16 @@ extern const cnor_irq_mask_backend_t cnor_arm_irq_mask_backend;
 
 /**
  * @brief Dispatch the active interrupt controller from the relocated native IRQ frame.
- * The continuation is on the interrupted supervisor stack; normal IRQ delivery is masked.
+ * The continuation is on a trusted stack; normal IRQ delivery is masked.
+ * @return true when a source was delivered and acknowledged.
  */
-void
+bool
 cnor_arm_irq_dispatch(void);
+
+/**
+ * @brief Deliver and acknowledge a user-origin IRQ without a supervisor switch hook.
+ * @return true when the source was delivered and acknowledged.
+ */
+bool
+cnor_arm_irq_dispatch_user(void);
 #endif

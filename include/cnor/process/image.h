@@ -5,6 +5,7 @@
 #ifndef CNOR_PROCESS_IMAGE_H
 #define CNOR_PROCESS_IMAGE_H
 #include "cnor/memory/virtual.h"
+#include "cnor/process/interrupt.h"
 
 /**
  * @brief One prepared user-mode image with a distinct native address space.
@@ -35,6 +36,14 @@ struct cnor_process_image
      * @brief Exclusive caller-owned native register storage for this image.
      */
     void *continuation;
+    /**
+     * @brief Optional timer interrupt policy; NULL keeps user IRQs masked.
+     */
+    cnor_process_interrupt_fn_t interrupt;
+    /**
+     * @brief Trusted borrowed interrupt policy state.
+     */
+    void *interrupt_context;
 };
 /**
  * @brief Alias for prepared user-mode image.

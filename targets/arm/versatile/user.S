@@ -25,6 +25,10 @@ cnor_qemu_user_code:
     beq receive_first
     cmp r5, #CNOR_QEMU_USER_REPLY
     beq receive_reply
+    cmp r5, #CNOR_QEMU_USER_BUSY_A
+    beq busy_a
+    cmp r5, #CNOR_QEMU_USER_BUSY_B
+    beq busy_b
     b fail
 send_first:
     mov r0, #CNOR_QEMU_USER_UNKNOWN
@@ -93,6 +97,44 @@ receive_reply:
     cmp r0, #CNOR_QEMU_USER_OK
     bne fail
     str r1, [r4, #CNOR_QEMU_USER_RECEIVED]
+    b success
+/* No syscalls in these rendezvous loops: only hardware IRQ can switch them. */
+busy_a:
+    ldr r6, =CNOR_QEMU_USER_SHARED
+    ldr r7, [r4, #CNOR_QEMU_USER_PAYLOAD]
+    stmdb sp!, {r7}
+    mov r8, #CNOR_QEMU_USER_PHASE_ONE
+    str r8, [r6, #CNOR_QEMU_USER_FLAG_A]
+2:
+    ldr r8, [r6, #CNOR_QEMU_USER_FLAG_B]
+    cmp r8, #CNOR_QEMU_USER_PHASE_ONE
+    blo 2b
+    mov r8, #CNOR_QEMU_USER_PHASE_TWO
+    str r8, [r6, #CNOR_QEMU_USER_FLAG_A]
+3:
+    ldr r8, [r6, #CNOR_QEMU_USER_FLAG_B]
+    cmp r8, #CNOR_QEMU_USER_PHASE_TWO
+    bne 3b
+    b busy_check
+busy_b:
+    ldr r6, =CNOR_QEMU_USER_SHARED
+    ldr r7, [r4, #CNOR_QEMU_USER_PAYLOAD]
+    stmdb sp!, {r7}
+    mov r8, #CNOR_QEMU_USER_PHASE_ONE
+    str r8, [r6, #CNOR_QEMU_USER_FLAG_B]
+4:
+    ldr r8, [r6, #CNOR_QEMU_USER_FLAG_A]
+    cmp r8, #CNOR_QEMU_USER_PHASE_TWO
+    bne 4b
+    mov r8, #CNOR_QEMU_USER_PHASE_TWO
+    str r8, [r6, #CNOR_QEMU_USER_FLAG_B]
+busy_check:
+    ldmia sp!, {r9}
+    cmp r7, r9
+    bne fail
+    ldr r9, [r4, #CNOR_QEMU_USER_PAYLOAD]
+    cmp r7, r9
+    bne fail
     b success
 read_fault:
     ldr r0, [r4, #CNOR_QEMU_USER_FAULT_ADDRESS]

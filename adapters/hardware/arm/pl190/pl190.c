@@ -82,15 +82,24 @@ cnor_pl190_post_detach(void)
     post_context = NULL;
 }
 
-void
+bool
+cnor_arm_irq_dispatch_user(void)
+{
+    if (!cnor_pl190_pending(current))
+    {
+        return false;
+    }
+    (void)cnor_mmio_read32(current->base + CNOR_PL190_VECTOR);
+    return cnor_irq_dispatch(current->dispatcher, current->source);
+}
+
+bool
 cnor_arm_irq_dispatch(void)
 {
-    if (cnor_pl190_pending(current))
+    bool delivered = cnor_arm_irq_dispatch_user();
+    if (delivered && post_hook)
     {
-        (void)cnor_mmio_read32(current->base + CNOR_PL190_VECTOR);
-        if (cnor_irq_dispatch(current->dispatcher, current->source) && post_hook)
-        {
-            post_hook(post_context);
-        }
+        post_hook(post_context);
     }
+    return delivered;
 }

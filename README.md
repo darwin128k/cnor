@@ -48,7 +48,14 @@ These hosted tests exercise the portable core and the external memory-map parser
 
 Contributor conventions: [AGENTS.md](AGENTS.md) and [Decision 0002](docs/decisions/0002-project-layout.md).
 
-API documentation is optional and not built by default. To generate it explicitly:\n\n```sh\ncmake -S . -B build-docs -DCNOR_BUILD_DOCS=ON -DBUILD_TESTING=OFF\ncmake --build build-docs --target cnor_docs\n```\n\nSee [Decision 0008](docs/decisions/0008-optional-documentation.md) for the documentation component.
+API documentation is optional and not built by default. To generate it explicitly:
+
+```sh
+cmake -S . -B build-docs -DCNOR_BUILD_DOCS=ON -DBUILD_TESTING=OFF
+cmake --build build-docs --target cnor_docs
+```
+
+See [Decision 0008](docs/decisions/0008-optional-documentation.md) for the documentation component.
 
 Portability baseline: [Decision 0004](docs/decisions/0004-c99.md).
 
@@ -125,4 +132,9 @@ The optional `cnor_process`, `cnor_syscall` and `cnor_ipc` mechanisms now run pr
 
 ## Scheduled user continuations and blocking IPC
 
-The optional `cnor_process_task` composition runs user intervals with the same round-robin scheduler as supervisor tasks. Native user register frames live in caller-owned storage, across address-space switches. The optional IPC channel composes a bounded mailbox with a scheduler event: a receiver waits without spinning, and a successful send wakes it. Both QEMU targets verify an actual blocking user syscall, a peer send, a voluntary yield and resumed private registers, flags and stack. See [Decision 0024](docs/decisions/0024-user-continuations.md). User-mode interrupts remain masked in this milestone; time slicing is a separate step.
+The optional `cnor_process_task` composition runs user intervals with the same round-robin scheduler as supervisor tasks. Native user register frames live in caller-owned storage, across address-space switches. The optional IPC channel composes a bounded mailbox with a scheduler event: a receiver waits without spinning, and a successful send wakes it. Both QEMU targets verify an actual blocking user syscall, a peer send, a voluntary yield and resumed private registers, flags and stack. See [Decision 0024](docs/decisions/0024-user-continuations.md). This milestone introduced cooperative user scheduling; hardware preemption is described below.
+
+
+## Timer-driven user preemption
+
+The optional `cnor_process_preempt` composition reuses the same round-robin policy and logical quantum as supervisor tasks. Native user IRQ paths acknowledge the timer, preserve the complete integer continuation on trusted storage, and return to the scheduler without suspending a shared interrupt stack. Both x86 and ARM926 run two non-yielding user processes in private address spaces. The only intentional shared mapping is a rendezvous page; neither process can finish without hardware timer switches. See [Decision 0025](docs/decisions/0025-user-preemption.md). Single CPU and controlled integer fixtures only; this is not yet a full general-purpose process loader or security boundary.

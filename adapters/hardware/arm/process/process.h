@@ -28,6 +28,14 @@ bool
 cnor_arm_process_dispatch(uint32_t *frame);
 
 /**
+ * @brief Apply timer policy and save the complete interrupted user frame.
+ * @param[in] frame Trusted native interrupt frame.
+ * @return true to return to the suspended supervisor continuation.
+ */
+bool
+cnor_arm_process_interrupt(uint32_t *frame);
+
+/**
  * @brief Record a user-mode hardware memory fault.
  * @param[in] address Faulting virtual address.
  * @param[in] status Native fault status.

@@ -7,12 +7,25 @@
 #include "targets/qemu/memory/layout.h"
 #include "cnor/ipc/channel.h"
 #include "cnor/process/task.h"
+#include "cnor/process/preempt.h"
 
 /**
- * @brief Number of allocated frames: one shared code page, two private data pages.
+ * @brief One shared code page, two private data pages and one rendezvous page.
  */
 #ifndef CNOR_QEMU_USER_FRAMES
-#    define CNOR_QEMU_USER_FRAMES 3u
+#    define CNOR_QEMU_USER_FRAMES 4u
+#endif
+/**
+ * @brief Timer notifications per preemptible user interval.
+ */
+#ifndef CNOR_QEMU_USER_QUANTUM
+#    define CNOR_QEMU_USER_QUANTUM 2u
+#endif
+/**
+ * @brief Maximum scheduler intervals for the non-yielding rendezvous.
+ */
+#ifndef CNOR_QEMU_USER_INTERVAL_LIMIT
+#    define CNOR_QEMU_USER_INTERVAL_LIMIT 64u
 #endif
 /**
  * @brief One kernel-owned address and mailbox binding for the running process.
@@ -201,6 +214,61 @@ run_fault(cnor_process_image_t *image, cnor_space_t *cpu, cnor_syscall_t *calls,
            session.fault_reason == reason;
 }
 
+/**
+ * @brief Run two non-yielding user continuations through real timer preemption.
+ * @param[in,out] first Prepared first image.
+ * @param[in,out] second Prepared second image.
+ * @param[in,out] cpu Initialized selector.
+ * @param[in,out] calls Initialized dispatcher.
+ * @param[in] enter Native user entry.
+ * @param[in] frame_a First private data page.
+ * @param[in] frame_b Second private data page.
+ * @param[in] shared Explicitly shared, zeroed rendezvous page.
+ * @return true when each process is interrupted and both exit after the rendezvous.
+ */
+static bool
+preempt_probe(cnor_process_image_t *first, cnor_process_image_t *second, cnor_space_t *cpu,
+              cnor_syscall_t *calls, cnor_process_enter_fn_t enter, uint64_t frame_a,
+              uint64_t frame_b, uint64_t shared)
+{
+    if (!cnor_virtual_map_user(first->space, CNOR_QEMU_USER_SHARED, shared, true))
+    {
+        return false;
+    }
+    if (!cnor_virtual_map_user(second->space, CNOR_QEMU_USER_SHARED, shared, true))
+    {
+        (void)cnor_virtual_unmap(first->space, CNOR_QEMU_USER_SHARED);
+        return false;
+    }
+    write_word(frame_a, CNOR_QEMU_USER_ROLE, CNOR_QEMU_USER_BUSY_A);
+    write_word(frame_b, CNOR_QEMU_USER_ROLE, CNOR_QEMU_USER_BUSY_B);
+    cnor_scheduler_t scheduler;
+    cnor_task_slot_t slots[2];
+    cnor_process_preempt_t a, b;
+    bool ok = cnor_scheduler_init(&scheduler, slots, 2) &&
+              cnor_process_preempt_init(&a, cpu, first, calls, enter, CNOR_QEMU_USER_QUANTUM) &&
+              cnor_process_preempt_init(&b, cpu, second, calls, enter, CNOR_QEMU_USER_QUANTUM) &&
+              cnor_scheduler_add(&scheduler, cnor_process_preempt_resume, &a) &&
+              cnor_scheduler_add(&scheduler, cnor_process_preempt_resume, &b);
+    cnor_scheduler_result_t result = CNOR_SCHEDULER_PROGRESS;
+    for (size_t i = 0; ok && i < CNOR_QEMU_USER_INTERVAL_LIMIT && result == CNOR_SCHEDULER_PROGRESS;
+         ++i)
+    {
+        result = cnor_scheduler_step(&scheduler);
+        ok = !cpu->active;
+    }
+    ok = ok && result == CNOR_SCHEDULER_IDLE && a.preemptions && b.preemptions &&
+         a.task.session.outcome == CNOR_PROCESS_EXITED &&
+         b.task.session.outcome == CNOR_PROCESS_EXITED &&
+         a.task.session.exit_code == CNOR_QEMU_USER_SUCCESS &&
+         b.task.session.exit_code == CNOR_QEMU_USER_SUCCESS &&
+         read_word(shared, CNOR_QEMU_USER_FLAG_A) == CNOR_QEMU_USER_PHASE_TWO &&
+         read_word(shared, CNOR_QEMU_USER_FLAG_B) == CNOR_QEMU_USER_PHASE_TWO;
+    bool ua = cnor_virtual_unmap(first->space, CNOR_QEMU_USER_SHARED);
+    bool ub = cnor_virtual_unmap(second->space, CNOR_QEMU_USER_SHARED);
+    return ok && ua && ub;
+}
+
 bool
 cnor_qemu_user_probe(cnor_physical_t *physical, cnor_process_image_t *first,
                      cnor_process_image_t *second, cnor_space_select_fn_t select,
@@ -288,7 +356,8 @@ cnor_qemu_user_probe(cnor_physical_t *physical, cnor_process_image_t *first,
              run_fault(second, &cpu, &calls, enter, frames[2], CNOR_QEMU_USER_EXEC_FAULT,
                        kernel_address, CNOR_EXCEPTION_PROTECTION) &&
              run_fault(first, &cpu, &calls, enter, frames[1], CNOR_QEMU_USER_READ_FAULT,
-                       (uintptr_t)frames[2], CNOR_EXCEPTION_NOT_PRESENT);
+                       (uintptr_t)frames[2], CNOR_EXCEPTION_NOT_PRESENT) &&
+             preempt_probe(first, second, &cpu, &calls, enter, frames[1], frames[2], frames[3]);
         if (cpu.active && !cnor_space_select(&cpu, NULL))
         {
             return false;

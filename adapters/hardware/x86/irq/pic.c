@@ -84,11 +84,19 @@ cnor_x86_pic_post_detach(void)
     post_context = NULL;
 }
 
-void
+bool
+cnor_x86_irq0_dispatch_user(void)
+{
+    return current_dispatcher && cnor_irq_dispatch(current_dispatcher, CNOR_X86_PIT_IRQ);
+}
+
+bool
 cnor_x86_irq0_dispatch(void)
 {
-    if (current_dispatcher && cnor_irq_dispatch(current_dispatcher, CNOR_X86_PIT_IRQ) && post_hook)
+    bool delivered = cnor_x86_irq0_dispatch_user();
+    if (delivered && post_hook)
     {
         post_hook(post_context);
     }
+    return delivered;
 }

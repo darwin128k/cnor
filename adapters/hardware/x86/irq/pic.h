@@ -62,7 +62,15 @@ cnor_x86_pic_post_detach(void);
 
 /**
  * @brief Bridge the actual IRQ0 assembly entry to the portable dispatcher.
+ * @return true when the source was delivered and acknowledged.
  */
-void
+bool
 cnor_x86_irq0_dispatch(void);
+
+/**
+ * @brief Deliver and acknowledge a user-origin IRQ without a supervisor switch hook.
+ * @return true when the source was delivered and acknowledged.
+ */
+bool
+cnor_x86_irq0_dispatch_user(void);
 #endif

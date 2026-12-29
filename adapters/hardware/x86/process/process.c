@@ -35,7 +35,8 @@ cnor_x86_process_enter(cnor_process_session_t *session, uintptr_t entry, uintptr
         }
         context->words[CNOR_X86_PROCESS_PC] = (uint32_t)entry;
         context->words[CNOR_X86_PROCESS_SP] = (uint32_t)stack;
-        context->words[CNOR_X86_PROCESS_FLAGS] = CNOR_X86_PROCESS_USER_FLAGS;
+        context->words[CNOR_X86_PROCESS_FLAGS] =
+            session->image->interrupt ? CNOR_X86_PROCESS_IRQ_FLAGS : CNOR_X86_PROCESS_USER_FLAGS;
         context->words[CNOR_X86_PROCESS_CS] = CNOR_X86_PROCESS_USER_CS;
         context->words[CNOR_X86_PROCESS_SS] = CNOR_X86_PROCESS_USER_SS;
     }
@@ -43,6 +44,31 @@ cnor_x86_process_enter(cnor_process_session_t *session, uintptr_t entry, uintptr
     cnor_x86_process_enter_native(context->words);
     current = NULL;
     return session->outcome != CNOR_PROCESS_RUNNING;
+}
+
+/**
+ * @brief Retain the native register image before freeing the trusted trap stack.
+ * @param[in] frame Current native saved register frame.
+ */
+static void
+save_frame(const uint32_t *frame)
+{
+    cnor_x86_process_context_t *context = current->image->continuation;
+    for (size_t i = 0; i < CNOR_X86_PROCESS_WORDS; ++i)
+    {
+        context->words[i] = frame[i];
+    }
+}
+
+bool
+cnor_x86_process_interrupt(uint32_t *frame)
+{
+    if (!frame || !cnor_process_interrupt(current))
+    {
+        return false;
+    }
+    save_frame(frame);
+    return true;
 }
 
 bool
@@ -60,11 +86,7 @@ cnor_x86_process_dispatch(uint32_t *frame)
     frame[CNOR_X86_CALL_FIRST] = result.value;
     if (current->outcome == CNOR_PROCESS_SUSPENDED || current->outcome == CNOR_PROCESS_BLOCKED)
     {
-        cnor_x86_process_context_t *context = current->image->continuation;
-        for (size_t i = 0; i < CNOR_X86_PROCESS_WORDS; ++i)
-        {
-            context->words[i] = frame[i];
-        }
+        save_frame(frame);
     }
     return resume;
 }
