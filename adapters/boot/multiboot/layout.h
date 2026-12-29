@@ -1,0 +1,94 @@
+/**
+ * @file
+ * @brief Multiboot v1 wire layout constants.
+ *
+ * The external adapter interprets these offsets; the kernel never sees them.
+ */
+#ifndef CNOR_MULTIBOOT_LAYOUT_H
+#define CNOR_MULTIBOOT_LAYOUT_H
+
+/**
+ * @brief Magic supplied in EAX by the loader.
+ */
+#ifndef CNOR_MULTIBOOT_LOADER_MAGIC
+#    define CNOR_MULTIBOOT_LOADER_MAGIC 0x2BADB002u
+#endif
+
+/**
+ * @brief Bit indicating that a memory map is present.
+ */
+#ifndef CNOR_MULTIBOOT_MAP_FLAG
+#    define CNOR_MULTIBOOT_MAP_FLAG (1u << 6)
+#endif
+
+/**
+ * @brief Byte offset of flags in the information record.
+ */
+#ifndef CNOR_MULTIBOOT_FLAGS_OFFSET
+#    define CNOR_MULTIBOOT_FLAGS_OFFSET 0u
+#endif
+
+/**
+ * @brief Byte offset of the memory map size in the information record.
+ */
+#ifndef CNOR_MULTIBOOT_MAP_LENGTH_OFFSET
+#    define CNOR_MULTIBOOT_MAP_LENGTH_OFFSET 44u
+#endif
+
+/**
+ * @brief Byte offset of the memory map address in the information record.
+ */
+#ifndef CNOR_MULTIBOOT_MAP_ADDRESS_OFFSET
+#    define CNOR_MULTIBOOT_MAP_ADDRESS_OFFSET 48u
+#endif
+
+/**
+ * @brief Size field preceding each memory map record, in bytes.
+ */
+#ifndef CNOR_MULTIBOOT_ENTRY_PREFIX
+#    define CNOR_MULTIBOOT_ENTRY_PREFIX 4u
+#endif
+
+/**
+ * @brief Minimum payload size of a memory map record, in bytes.
+ */
+#ifndef CNOR_MULTIBOOT_ENTRY_PAYLOAD_MIN
+#    define CNOR_MULTIBOOT_ENTRY_PAYLOAD_MIN 20u
+#endif
+
+/**
+ * @brief Byte offset of the physical base within the full record.
+ */
+#ifndef CNOR_MULTIBOOT_ENTRY_BASE_OFFSET
+#    define CNOR_MULTIBOOT_ENTRY_BASE_OFFSET 4u
+#endif
+
+/**
+ * @brief Byte offset of the physical length within the full record.
+ */
+#ifndef CNOR_MULTIBOOT_ENTRY_LENGTH_OFFSET
+#    define CNOR_MULTIBOOT_ENTRY_LENGTH_OFFSET 12u
+#endif
+
+/**
+ * @brief Byte offset of the region classification within the full record.
+ */
+#ifndef CNOR_MULTIBOOT_ENTRY_TYPE_OFFSET
+#    define CNOR_MULTIBOOT_ENTRY_TYPE_OFFSET 20u
+#endif
+
+/**
+ * @brief Multiboot memory classification indicating available RAM.
+ */
+#ifndef CNOR_MULTIBOOT_MEMORY_AVAILABLE
+#    define CNOR_MULTIBOOT_MEMORY_AVAILABLE 1u
+#endif
+
+/**
+ * @brief Width of a protocol octet in bits.
+ */
+#ifndef CNOR_MULTIBOOT_OCTET_BITS
+#    define CNOR_MULTIBOOT_OCTET_BITS 8u
+#endif
+
+#endif

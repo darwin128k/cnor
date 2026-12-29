@@ -32,7 +32,7 @@ Firmware / bootloader
 
 ## Development history
 
-Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first step is the boot and module contracts. Hardware boot, dynamic loading and graphics are subsequent experiments; they are not implemented yet.
+Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, interrupt dispatch, memory allocation and graphics are subsequent experiments; they are not implemented yet.
 
 ## Current milestone
 
@@ -44,7 +44,7 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-This tests the portable core, not a bootable operating system.
+These hosted tests exercise the portable core and the external memory-map parser. They do not prove hardware boot.
 
 Contributor conventions: [AGENTS.md](AGENTS.md) and [Decision 0002](docs/0002-project-layout.md).
 
@@ -53,3 +53,7 @@ API documentation: run `doxygen Doxyfile`. See [Decision 0003](docs/0003-documen
 Portability baseline: [Decision 0004](docs/0004-c99.md).
 
 Formatting: [Decision 0005](docs/0005-formatting.md), clang-format 19.1.7.
+
+## First bare-metal target
+
+The optional i386 QEMU Multiboot target executes the portable kernel entry, starts a diagnostic module and emits `CNOR: kernel entry OK` through the UART adapter. See [Decision 0006](docs/0006-multiboot.md) for reproduction and limits. It uses no hosted operating system inside the guest.

@@ -23,4 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python -m pip install clang-format==19.1.7
-      - run: find include src tests -type f \( -name '*.c' -o -name '*.h' \) -print0 | xargs -0 clang-format --dry-run --Werror
+      - run: find include src tests adapters targets -type f \( -name '*.c' -o -name '*.h' \) -print0 | xargs -0 clang-format --dry-run --Werror
+  multiboot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 gcc-multilib
+      - run: cmake -S . -B build-x86 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build-x86
+      - run: python3 tools/check-multiboot.py build-x86/targets/x86/multiboot/cnor_x86_multiboot.elf
