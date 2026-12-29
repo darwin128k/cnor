@@ -1,12 +1,16 @@
 enable_language(ASM)
 add_executable(cnor_x86_multiboot
     start.c
+    clock.c
+    "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/irq/entry.S"
+    "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/irq/pic.c"
+    "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/pit/pit.c"
     "${PROJECT_SOURCE_DIR}/adapters/boot/multiboot/entry.S"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/port.S"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/uart/uart.c"
 )
 target_include_directories(cnor_x86_multiboot PRIVATE "${PROJECT_SOURCE_DIR}")
-target_link_libraries(cnor_x86_multiboot PRIVATE cnor_core cnor_multiboot)
+target_link_libraries(cnor_x86_multiboot PRIVATE cnor_core cnor_multiboot cnor_irq cnor_timer)
 target_compile_options(cnor_x86_multiboot PRIVATE ${CNOR_X86_C_FLAGS})
 set_target_properties(cnor_x86_multiboot PROPERTIES LINK_FLAGS
     "-m32 -nostdlib -no-pie -Wl,-T,${CMAKE_CURRENT_SOURCE_DIR}/link.ld -Wl,--build-id=none -Wl,--no-undefined")

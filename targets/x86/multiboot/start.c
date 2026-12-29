@@ -6,6 +6,7 @@
  */
 #include "targets/x86/multiboot/start.h"
 #include "targets/x86/multiboot/layout.h"
+#include "targets/x86/multiboot/clock.h"
 #include "adapters/boot/multiboot/handoff.h"
 #include "adapters/hardware/x86/port.h"
 #include "adapters/hardware/x86/uart.h"
@@ -45,11 +46,23 @@ cnor_qemu_entry(uint32_t magic, uint32_t information)
     }
     cnor_module_t module = {
         CNOR_MODULE_VERSION, CNOR_QEMU_REPORT_MODULE, NULL, 0, report_start, NULL, &writer};
-    const cnor_module_t *modules[] = {&module};
+    cnor_qemu_clock_t clock;
+    cnor_module_t timer_module = {CNOR_MODULE_VERSION,   CNOR_QEMU_CLOCK_MODULE, NULL,  0,
+                                  cnor_qemu_clock_start, cnor_qemu_clock_stop,   &clock};
+    const cnor_module_t *modules[] = {&module, &timer_module};
     const cnor_module_t *started[sizeof(modules) / sizeof(modules[0])];
     cnor_module_session_t session = {started, sizeof(started) / sizeof(started[0]), 0};
     cnor_status_t status =
         cnor_kernel_enter(&boot, &session, modules, sizeof(modules) / sizeof(modules[0]));
+    if (status == CNOR_OK)
+    {
+        cnor_qemu_clock_wait(&clock, CNOR_QEMU_CLOCK_TICKS);
+        if (!writer.write(writer.context, CNOR_QEMU_CLOCK_MESSAGE,
+                          sizeof(CNOR_QEMU_CLOCK_MESSAGE) - 1))
+        {
+            status = CNOR_START_FAILED;
+        }
+    }
     cnor_modules_stop(&session);
     cnor_x86_port_write32(CNOR_QEMU_EXIT_PORT,
                           status == CNOR_OK ? CNOR_QEMU_EXIT_SUCCESS : CNOR_QEMU_EXIT_FAILURE);

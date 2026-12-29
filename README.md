@@ -32,7 +32,7 @@ Firmware / bootloader
 
 ## Development history
 
-Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, interrupt dispatch, memory allocation and graphics are subsequent experiments; they are not implemented yet.
+Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, memory allocation, complete interrupt/exception handling and graphics are subsequent experiments; they are not implemented yet.
 
 ## Current milestone
 
@@ -57,3 +57,7 @@ Formatting: [Decision 0005](docs/0005-formatting.md), clang-format 19.1.7.
 ## First bare-metal target
 
 The optional i386 QEMU Multiboot target executes the portable kernel entry, starts a diagnostic module and emits `CNOR: kernel entry OK` through the UART adapter. See [Decision 0006](docs/0006-multiboot.md) for reproduction and limits. It uses no hosted operating system inside the guest.
+
+## First periodic interrupt
+
+Independent IRQ and timer contracts are tested by a minimal i386 PIC/PIT adapter. The QEMU smoke test waits for three actual IRQ0 events before reporting `CNOR: timer IRQ OK` and exiting. See [Decision 0007](docs/0007-irq-timer.md). Neither part is required by the base kernel.

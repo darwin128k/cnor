@@ -32,6 +32,8 @@ except subprocess.TimeoutExpired as exc:
     print(exc.stdout)
     sys.exit("CNOR did not reach the smoke-test exit device")
 print(result.stdout, end="")
-if result.returncode != 33 or "CNOR: kernel entry OK" not in result.stdout:
+if result.returncode != 33 or any(marker not in result.stdout for marker in (
+    "CNOR: kernel entry OK", "CNOR: timer IRQ OK"
+)):
     sys.exit(f"Multiboot smoke test failed: QEMU exit {result.returncode}")
 print("CNOR Multiboot smoke test passed")

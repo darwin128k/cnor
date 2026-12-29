@@ -53,4 +53,32 @@
 #    define CNOR_QEMU_ENTRY_MESSAGE "CNOR: kernel entry OK\n"
 #endif
 
+/**
+ * @brief Module identifier for the optional timer experiment.
+ */
+#ifndef CNOR_QEMU_CLOCK_MODULE
+#    define CNOR_QEMU_CLOCK_MODULE 2u
+#endif
+
+/**
+ * @brief Requested demonstration timer frequency in hertz.
+ */
+#ifndef CNOR_QEMU_CLOCK_HZ
+#    define CNOR_QEMU_CLOCK_HZ 100u
+#endif
+
+/**
+ * @brief Number of real delivered notifications required for success.
+ */
+#ifndef CNOR_QEMU_CLOCK_TICKS
+#    define CNOR_QEMU_CLOCK_TICKS 3u
+#endif
+
+/**
+ * @brief Output emitted only after the hardware timer experiment succeeds.
+ */
+#ifndef CNOR_QEMU_CLOCK_MESSAGE
+#    define CNOR_QEMU_CLOCK_MESSAGE "CNOR: timer IRQ OK\n"
+#endif
+
 #endif
