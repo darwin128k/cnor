@@ -4,7 +4,7 @@ Read before changing the project. These are design constraints, not just style.
 
 ## Architecture
 
-- CNOR is a modular C11 kernel, not a monolithic bundle of services.
+- CNOR is a modular C99 kernel, not a monolithic bundle of services.
 - Each folder is an isolation boundary and a namespace. A part can be selected
   and built separately with only its declared dependencies.
 - The root build file composes independent parts. Place each part's build
@@ -14,7 +14,7 @@ Read before changing the project. These are design constraints, not just style.
   board, bootloader or operating system.
 - There is no mandatory FS, UI, network or graphics subsystem. Modules must
   remain replaceable; an absent optional module is a normal situation.
-- Keep platform calls out of portable mechanisms. Use C11; architecture-specific
+- Keep platform calls out of portable mechanisms. Use C99; architecture-specific
   assembly belongs at a hardware boundary. No hosted libc requirement in the
   portable core.
 
@@ -69,3 +69,32 @@ Read before changing the project. These are design constraints, not just style.
 - Do not use blanket boilerplate to silence warnings. Run Doxygen with
   missing documentation and parameter warnings enabled and warnings as
   errors. A new public contract is not done until its docs and tests pass.
+
+
+## C99 and named constants
+
+- The portable core uses strict ISO C99. No GNU-only extensions, compiler
+  pragmas, or `#pragma once`. Standard freestanding C99 headers are allowed.
+  Platform-specific extensions belong exclusively in an adapter.
+- Use traditional `#ifndef` / `#define` / `#endif` header guards.
+- No unexplained numeric literals. Scalar domain constants are named
+  preprocessor macros, not `const` objects. Every constant macro is
+  individually protected with `#ifndef NAME` before its definition.
+  Enumerations declare named alternatives; their values are not opaque magic
+  numbers at use sites. Structural zero, boolean true/false, and explicit test
+  fixture values are not unexplained domain constants.
+- The const qualifier for read-only access to data through a pointer is
+  distinct from defining a numeric constant. Preserve it where it is part
+  of a read-only contract; never use const objects as compile-time constants.
+- Document the meaning and units of every defined constant using Doxygen.
+
+## Configuration and fallbacks
+
+- `include/cnor/config.h` contains only truly shared compile-time settings,
+  their named defaults and compatibility checks. It is not a broad include.
+- Defaults are guarded with `#ifndef`; explicit build settings take precedence.
+  Validate incompatible values where the full configuration is visible. A
+  fallback must specify what it guarantees; unknown is not supported.
+- A subsystem's constants, contract versions and optional slots stay with
+  that subsystem. A build option selects a component, not a second portable
+  implementation. Avoid adding settings without a concrete use.

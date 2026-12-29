@@ -14,7 +14,9 @@
  * @brief Return a failing test result when an assertion is false.
  * @param[in] x Expression to check.
  */
+#ifndef CHECK
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); return 1; } } while (0)
+#endif
 
 /**
  * @brief Recorded activation and shutdown event sequence.

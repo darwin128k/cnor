@@ -14,7 +14,16 @@
 /**
  * @brief Version accepted by the module contract.
  */
+#ifndef CNOR_MODULE_VERSION
 #define CNOR_MODULE_VERSION 1u
+#endif
+
+/**
+ * @brief Reserved module identifier; never identifies a module.
+ */
+#ifndef CNOR_MODULE_ID_INVALID
+#define CNOR_MODULE_ID_INVALID 0u
+#endif
 
 /**
  * @brief Descriptor of one independently registered module.

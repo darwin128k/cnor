@@ -12,31 +12,31 @@
  * @brief Determine if a module identifier has been activated.
  * @param[in] session Valid session.
  * @param[in] id Identifier to find.
- * @return 1 if active, otherwise 0.
+ * @return true if active, otherwise false.
  */
-static int module_started(const cnor_module_session_t *session, uint32_t id)
+static bool module_started(const cnor_module_session_t *session, uint32_t id)
 {
     size_t i;
     for (i = 0; i < session->count; ++i)
         if (session->started[i]->id == id)
-            return 1;
-    return 0;
+            return true;
+    return false;
 }
 
 /**
  * @brief Determine if all required modules have started.
  * @param[in] session Valid session.
  * @param[in] module Valid descriptor.
- * @return 1 if all requirements are active, otherwise 0.
+ * @return true if all requirements are active, otherwise false.
  */
-static int dependencies_ready(const cnor_module_session_t *session,
+static bool dependencies_ready(const cnor_module_session_t *session,
                               const cnor_module_t *module)
 {
     size_t i;
     for (i = 0; i < module->requires_count; ++i)
         if (!module_started(session, module->requires[i]))
-            return 0;
-    return 1;
+            return false;
+    return true;
 }
 
 void cnor_modules_stop(cnor_module_session_t *session)
@@ -65,7 +65,7 @@ cnor_status_t cnor_modules_start(cnor_module_session_t *session,
     /* Validate identities and required dependencies before starting anything. */
     for (i = 0; i < count; ++i) {
         const cnor_module_t *m = modules[i];
-        if (!m || m->version != CNOR_MODULE_VERSION || !m->id ||
+        if (!m || m->version != CNOR_MODULE_VERSION || m->id == CNOR_MODULE_ID_INVALID ||
             !m->start || (m->requires_count && !m->requires))
             return CNOR_INVALID;
         for (j = 0; j < i; ++j)
