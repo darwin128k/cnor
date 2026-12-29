@@ -5,6 +5,7 @@
 #ifndef CNOR_PROCESS_INSTANCE_CONFIG_H
 #define CNOR_PROCESS_INSTANCE_CONFIG_H
 #include "cnor/process/instance/reclaim.h"
+#include "cnor/process/instance/detach.h"
 #include "cnor/process.h"
 
 /**
@@ -36,6 +37,10 @@ struct cnor_process_instance_config
      * @brief Borrowed reclamation state.
      */
     void *context;
+    /**
+     * @brief Optional terminal notification and external-reference detach operation.
+     */
+    cnor_process_detach_fn_t detach;
 };
 /**
  * @brief Alias for trusted instance configuration.

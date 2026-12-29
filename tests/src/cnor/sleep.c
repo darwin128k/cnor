@@ -95,6 +95,38 @@ main(int argc, char **argv)
         CHECK(cnor_sleep_arm(&sleep, 2) && sleep.started == 1);
         CHECK(cnor_deadline_advance(&queue, 2) && sleep.fired == 3);
     }
+    else if (!strcmp(argv[1], "cancel_waiting"))
+    {
+        CHECK(cnor_sleep_arm(&sleep, 3));
+        CHECK(cnor_scheduler_add(&scheduler, resume, &sleep));
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        CHECK(!cnor_sleep_cancel(&sleep) && sleep.armed);
+        CHECK(cnor_scheduler_cancel(&scheduler, resume, &sleep));
+        CHECK(cnor_scheduler_remove(&scheduler, resume, &sleep));
+        CHECK(cnor_sleep_cancel(&sleep) && !deadline_slots[0].handler);
+        CHECK(cnor_deadline_advance(&queue, 3) && !sleep.event.pending && !sleep.delivered);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
+        CHECK(cnor_sleep_arm(&sleep, 1));
+        CHECK(cnor_sleep_cancel(&sleep) && cnor_sleep_cancel(&sleep));
+    }
+    else if (!strcmp(argv[1], "cancel_early"))
+    {
+        CHECK(cnor_sleep_arm(&sleep, 1));
+        CHECK(cnor_deadline_advance(&queue, 1) && sleep.event.pending);
+        CHECK(cnor_sleep_cancel(&sleep) && !sleep.event.pending && !sleep.outstanding);
+        CHECK(cnor_sleep_arm(&sleep, 2));
+        CHECK(cnor_deadline_advance(&queue, 1) && !sleep.event.pending);
+        CHECK(cnor_deadline_advance(&queue, 1) && sleep.event.pending);
+    }
+    else if (!strcmp(argv[1], "cancel_retry"))
+    {
+        CHECK(cnor_sleep_arm(&sleep, 2));
+        queue.dispatching = true;
+        CHECK(!cnor_sleep_cancel(&sleep) && sleep.armed && deadline_slots[0].handler);
+        queue.dispatching = false;
+        CHECK(cnor_sleep_cancel(&sleep) && !deadline_slots[0].handler);
+        CHECK(cnor_deadline_advance(&queue, 2) && !sleep.event.pending);
+    }
     else if (!strcmp(argv[1], "invalid"))
     {
         CHECK(!cnor_sleep_init(NULL, &queue, &scheduler));

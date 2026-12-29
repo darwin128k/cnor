@@ -29,7 +29,11 @@ enum cnor_task_status
     /**
      * @brief Task cannot run until a notification is delivered.
      */
-    CNOR_TASK_WAITING
+    CNOR_TASK_WAITING,
+    /**
+     * @brief A suspended or ready task was explicitly cancelled.
+     */
+    CNOR_TASK_CANCELLED
 };
 /**
  * @brief Alias for scheduler-owned status.

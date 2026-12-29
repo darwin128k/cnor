@@ -168,6 +168,7 @@
         "CNOR: independent spaces OK\nCNOR: user mode, syscalls and IPC OK\n"                      \
         "CNOR: user continuation and blocking IPC OK\n"                                            \
         "CNOR: user preemption OK\n"                                                               \
-        "CNOR: ELF32 process lifecycle OK\n"
+        "CNOR: ELF32 process lifecycle OK\n"                                                       \
+        "CNOR: process cancellation OK\n"
 #endif
 #endif

@@ -18,7 +18,7 @@ endif()
 set(markers "kernel entry OK" "physical memory OK" "timer IRQ OK"
     "virtual memory and exceptions OK" "independent spaces OK"
     "user mode, syscalls and IPC OK" "user continuation and blocking IPC OK" "user preemption OK"
-    "ELF32 process lifecycle OK"
+    "ELF32 process lifecycle OK" "process cancellation OK"
     "tasks OK" "preemption OK"
     "wait/wake OK" "timed sleep OK" "smoke OK")
 set(output "${serial}\n${diagnostic}")

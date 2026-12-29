@@ -129,4 +129,52 @@
 #ifndef CNOR_QEMU_PROGRAM_BSS_WORDS
 #    define CNOR_QEMU_PROGRAM_BSS_WORDS 1025
 #endif
+/**
+ * @brief Number of simultaneously loaded test processes.
+ */
+#ifndef CNOR_QEMU_PROGRAM_INSTANCES
+#    define CNOR_QEMU_PROGRAM_INSTANCES 2u
+#endif
+/**
+ * @brief Block on a private notification in the cancellation fixture.
+ */
+#ifndef CNOR_QEMU_PROGRAM_WAIT
+#    define CNOR_QEMU_PROGRAM_WAIT 5
+#endif
+/**
+ * @brief Role waiting on an empty mailbox.
+ */
+#ifndef CNOR_QEMU_PROGRAM_WAIT_IPC
+#    define CNOR_QEMU_PROGRAM_WAIT_IPC 3
+#endif
+/**
+ * @brief Role waiting on an armed logical deadline.
+ */
+#ifndef CNOR_QEMU_PROGRAM_WAIT_SLEEP
+#    define CNOR_QEMU_PROGRAM_WAIT_SLEEP 4
+#endif
+/**
+ * @brief Replacement process role that exits after checking its private image.
+ */
+#ifndef CNOR_QEMU_PROGRAM_EXIT_ONLY
+#    define CNOR_QEMU_PROGRAM_EXIT_ONLY 5
+#endif
+/**
+ * @brief Logical deadline delay used by the cancellation fixture.
+ */
+#ifndef CNOR_QEMU_PROGRAM_CANCEL_TICKS
+#    define CNOR_QEMU_PROGRAM_CANCEL_TICKS 5u
+#endif
+/**
+ * @brief Voluntarily suspend in the cancellation fixture.
+ */
+#ifndef CNOR_QEMU_PROGRAM_YIELD
+#    define CNOR_QEMU_PROGRAM_YIELD 6
+#endif
+/**
+ * @brief Role that must be cancelled after a voluntary yield.
+ */
+#ifndef CNOR_QEMU_PROGRAM_SUSPEND
+#    define CNOR_QEMU_PROGRAM_SUSPEND 6
+#endif
 #endif

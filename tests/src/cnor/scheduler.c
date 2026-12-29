@@ -66,7 +66,9 @@ resume(void *context)
     if (task->scheduler)
     {
         task->nested_rejected = cnor_scheduler_step(task->scheduler) == CNOR_SCHEDULER_FAILURE &&
-                                !cnor_scheduler_add(task->scheduler, resume, NULL);
+                                !cnor_scheduler_add(task->scheduler, resume, NULL) &&
+                                !cnor_scheduler_cancel(task->scheduler, resume, task) &&
+                                !cnor_scheduler_remove(task->scheduler, resume, task);
     }
     if (task->fail || !task->remaining)
     {
@@ -143,6 +145,40 @@ main(int argc, char **argv)
         CHECK(cnor_scheduler_add(&scheduler, resume, &first));
         CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
         CHECK(first.nested_rejected && scheduler.count == 1 && !scheduler.busy);
+    }
+    else if (!strcmp(argv[1], "cancel_ready"))
+    {
+        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_add(&scheduler, resume, &second));
+        CHECK(!cnor_scheduler_remove(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_cancel(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_cancel(&scheduler, resume, &first));
+        CHECK(slots[0].status == CNOR_TASK_CANCELLED && !slots[0].event);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && !first.calls &&
+              second.calls == 1);
+        CHECK(cnor_scheduler_remove(&scheduler, resume, &first));
+        CHECK(scheduler.count == 1 && !slots[1].resume && !slots[1].context);
+        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && second.calls == 2);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && first.calls == 1);
+    }
+    else if (!strcmp(argv[1], "remove_order"))
+    {
+        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_add(&scheduler, resume, &second));
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && first.calls == 1);
+        CHECK(cnor_scheduler_cancel(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_remove(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && second.calls == 1 &&
+              first.calls == 1);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && second.calls == 2);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && second.calls == 3);
+        CHECK(!cnor_scheduler_cancel(&scheduler, resume, &second));
+        CHECK(cnor_scheduler_remove(&scheduler, resume, &second) && !scheduler.count);
+        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && first.calls == 2);
+        CHECK(cnor_scheduler_remove(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
     }
     else if (!strcmp(argv[1], "single"))
     {

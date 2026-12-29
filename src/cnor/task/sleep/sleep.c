@@ -64,3 +64,24 @@ cnor_sleep_finish(cnor_sleep_t *sleep)
     sleep->outstanding = false;
     return true;
 }
+
+bool
+cnor_sleep_cancel(cnor_sleep_t *sleep)
+{
+    if (!sleep || !sleep->queue || !sleep->scheduler || sleep->queue->dispatching ||
+        cnor_scheduler_has_waiter(sleep->scheduler, &sleep->event))
+    {
+        return false;
+    }
+    if (sleep->armed && !cnor_deadline_cancel(sleep->queue, expired, sleep))
+    {
+        return false;
+    }
+    (void)cnor_event_take(&sleep->event);
+    sleep->armed = false;
+    sleep->outstanding = false;
+    sleep->delivered = false;
+    sleep->started = 0;
+    sleep->fired = 0;
+    return true;
+}

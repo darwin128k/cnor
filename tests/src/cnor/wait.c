@@ -176,6 +176,25 @@ main(int argc, char **argv)
         CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
         CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE && !event.pending);
     }
+    else if (!strcmp(argv[1], "cancel_waiter"))
+    {
+        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_add(&scheduler, resume, &second));
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        CHECK(cnor_scheduler_has_waiter(&scheduler, &event));
+        CHECK(!cnor_scheduler_remove(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_cancel(&scheduler, resume, &first));
+        CHECK(!slots[0].event && slots[0].status == CNOR_TASK_CANCELLED);
+        CHECK(cnor_scheduler_remove(&scheduler, resume, &first));
+        CHECK(cnor_scheduler_has_waiter(&scheduler, &event));
+        CHECK(cnor_scheduler_signal(&scheduler, &event) && !event.pending);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        CHECK(first.calls == 1 && second.calls == 2 &&
+              !cnor_scheduler_has_waiter(&scheduler, &event));
+        CHECK(cnor_scheduler_signal(&scheduler, &event) && event.pending);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE && first.calls == 1);
+    }
     else if (!strcmp(argv[1], "race"))
     {
         first.race = true;

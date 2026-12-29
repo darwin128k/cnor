@@ -20,6 +20,6 @@ function(cnor_user_program kernel arch)
         COMMAND "${CMAKE_COMMAND}" "-DCNOR_ELF=$<TARGET_FILE:${program}>"
             "-DCNOR_ASSEMBLY=${embedded}" -P "${PROJECT_SOURCE_DIR}/tools/embed-elf.cmake"
         DEPENDS ${program} "${PROJECT_SOURCE_DIR}/tools/embed-elf.cmake" VERBATIM)
-    target_sources(${kernel} PRIVATE "${embedded}" "${root}/probe.c")
+    target_sources(${kernel} PRIVATE "${embedded}" "${root}/probe.c" "${root}/image.c" "${root}/cancel.c")
     target_link_libraries(${kernel} PRIVATE cnor_process_load cnor_process_instance)
 endfunction()

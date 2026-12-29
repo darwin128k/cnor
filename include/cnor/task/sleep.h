@@ -38,4 +38,16 @@ cnor_sleep_arm(cnor_sleep_t *sleep, uint64_t delay);
  */
 bool
 cnor_sleep_finish(cnor_sleep_t *sleep);
+
+/**
+ * @brief Cancel or discard a private notification after its owner is detached.
+ * @param[in,out] sleep Initialized sleep descriptor, serialized by caller.
+ * @return true after alarm removal and pending-event disposal, including idle state.
+ *
+ * The owning continuation must not resume; reject if any task still waits
+ * on the event. Remove the deadline before releasing its borrowed context.
+ * No callback is delivered, and a failed cancellation may be retried.
+ */
+bool
+cnor_sleep_cancel(cnor_sleep_t *sleep);
 #endif

@@ -26,10 +26,46 @@ cnor_scheduler_init(cnor_scheduler_t *scheduler, cnor_task_slot_t *slots, size_t
  * @return true if added, false for duplicate binding, busy state or exhausted storage.
  *
  * A binding is identified by its callback and context. Slots remain registered
- * after completion or failure until the scheduler is discarded.
+ * after completion, cancellation or failure until explicitly removed.
  */
 bool
 cnor_scheduler_add(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume, void *context);
+
+/**
+ * @brief Cancel a ready or waiting registration between scheduler intervals.
+ * @param[in,out] scheduler Initialized scheduler, serialized by caller.
+ * @param[in] resume Matching registered callback.
+ * @param[in,out] context Matching borrowed callback state.
+ * @return true on cancellation or already-cancelled registration.
+ *
+ * Rejects mutation during a running callback. Cancellation detaches a waiter
+ * without consuming or changing its event; other waiters remain untouched.
+ * The registration is terminal and must be removed before its storage is freed.
+ */
+bool
+cnor_scheduler_cancel(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume, void *context);
+
+/**
+ * @brief Remove one terminal registration and make its bounded slot reusable.
+ * @param[in,out] scheduler Initialized scheduler between intervals.
+ * @param[in] resume Matching registered callback.
+ * @param[in,out] context Matching borrowed callback state.
+ * @return true if a completed, failed or cancelled registration was removed.
+ *
+ * Ready, running and waiting registrations cannot be removed directly.
+ * Remaining tasks retain round-robin order. No callback is invoked.
+ */
+bool
+cnor_scheduler_remove(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume, void *context);
+
+/**
+ * @brief Determine whether any live task is waiting on the supplied event.
+ * @param[in] scheduler Initialized serialized scheduler.
+ * @param[in] event Borrowed event.
+ * @return true if a waiting task still holds this event.
+ */
+bool
+cnor_scheduler_has_waiter(const cnor_scheduler_t *scheduler, const cnor_event_t *event);
 
 /**
  * @brief Select and run exactly one ready task in round-robin order.

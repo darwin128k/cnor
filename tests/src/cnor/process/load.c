@@ -4,6 +4,8 @@
  */
 #include "cnor/process/load.h"
 #include "cnor/process/instance.h"
+#include "cnor/scheduler.h"
+#include "cnor/event.h"
 #include "../elf32/fixture.h"
 #include <stdio.h>
 #include <string.h>
@@ -129,6 +131,30 @@ struct cnor_test_memory
      * @brief Native fixture should terminate with fault.
      */
     bool fault;
+    /**
+     * @brief Mock scheduler used by a blocking syscall.
+     */
+    cnor_scheduler_t *scheduler;
+    /**
+     * @brief Private wait notification.
+     */
+    cnor_event_t event;
+    /**
+     * @brief Whether the mock syscall blocks.
+     */
+    bool block;
+    /**
+     * @brief Whether the mock syscall yields voluntarily.
+     */
+    bool suspend;
+    /**
+     * @brief Inject terminal notification-detach failure.
+     */
+    bool fail_detach;
+    /**
+     * @brief Number of detach invocations.
+     */
+    size_t detaches;
 };
 /**
  * @brief Alias for mock memory.
@@ -282,8 +308,19 @@ select_root(void *previous, void *next)
 static cnor_syscall_result_t
 exit_call(void *context, const cnor_syscall_request_t *request)
 {
-    (void)context;
+    cnor_test_memory_t *memory = context;
     cnor_syscall_result_t result = {CNOR_SYSCALL_EXIT, CNOR_SYSCALL_OK, request->first};
+    if (memory->suspend)
+    {
+        result.action = CNOR_SYSCALL_YIELD;
+    }
+    else if (memory->block)
+    {
+        if (cnor_scheduler_wait(memory->scheduler, &memory->event) == CNOR_WAIT_BLOCKED)
+        {
+            result.action = CNOR_SYSCALL_BLOCK;
+        }
+    }
     return result;
 }
 
@@ -328,6 +365,27 @@ reclaim(void *context, const cnor_process_image_t *image)
     ++memory->reclaims;
     return !memory->fail_reclaim && active != image->native &&
            !cnor_virtual_lookup(image->space, image->entry, &mapping);
+}
+
+/**
+ * @brief Detach the private event before frame reclamation.
+ * @param[in,out] context Mock notification owner.
+ * @param[in] image Inactive prepared image.
+ * @return true when detached, false to simulate a retry.
+ */
+static bool
+detach(void *context, const cnor_process_image_t *image)
+{
+    cnor_test_memory_t *memory = context;
+    ++memory->detaches;
+    cnor_virtual_mapping_t mapping;
+    if (memory->fail_detach || cnor_scheduler_has_waiter(memory->scheduler, &memory->event) ||
+        !cnor_virtual_lookup(image->space, image->entry, &mapping))
+    {
+        return false;
+    }
+    (void)cnor_event_take(&memory->event);
+    return true;
 }
 
 /**
@@ -433,6 +491,53 @@ main(int argc, char **argv)
         CHECK(cnor_process_pages_release(&pages) && !pages.count);
         return 0;
     }
+    else if (!strcmp(argv[1], "cancel_ready") || !strcmp(argv[1], "cancel_waiting") ||
+             !strcmp(argv[1], "cancel_detach_retry") || !strcmp(argv[1], "cancel_suspended"))
+    {
+        CHECK(cnor_process_load_elf32(&pages, bytes, sizeof(bytes), &config, &image));
+        cnor_space_t cpu;
+        cnor_syscall_t calls;
+        cnor_syscall_entry_t entry = {1, exit_call};
+        cnor_scheduler_t scheduler;
+        cnor_task_slot_t slot;
+        cnor_process_instance_t instance;
+        cnor_process_instance_config_t run = {&cpu, &calls, enter, 0, reclaim, &memory, detach};
+        CHECK(cnor_space_init(&cpu, select_root) && cnor_syscall_init(&calls, &entry, 1));
+        CHECK(cnor_scheduler_init(&scheduler, &slot, 1) && cnor_event_init(&memory.event));
+        memory.scheduler = &scheduler;
+        memory.suspend = !strcmp(argv[1], "cancel_suspended");
+        memory.block = !memory.suspend && strcmp(argv[1], "cancel_ready") != 0;
+        CHECK(cnor_process_instance_init(&instance, &pages, &image, &run));
+        CHECK(cnor_process_instance_register(&instance, &scheduler));
+        CHECK(!cnor_process_instance_register(&instance, &scheduler));
+        if (memory.block || memory.suspend)
+        {
+            CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+            CHECK(slot.status == (memory.block ? CNOR_TASK_WAITING : CNOR_TASK_READY) &&
+                  memory.intervals == 1);
+            CHECK(cnor_process_instance_session(&instance)->outcome ==
+                  (memory.block ? CNOR_PROCESS_BLOCKED : CNOR_PROCESS_SUSPENDED));
+        }
+        memory.fail_detach = !strcmp(argv[1], "cancel_detach_retry");
+        CHECK(cnor_process_instance_cancel(&instance) == !memory.fail_detach);
+        CHECK(!scheduler.count && !slot.resume && !slot.context && !slot.event);
+        CHECK(cnor_process_instance_session(&instance)->outcome == CNOR_PROCESS_CANCELLED &&
+              !active && memory.detaches == 1);
+        CHECK(cnor_scheduler_signal(&scheduler, &memory.event) && memory.event.pending);
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
+        CHECK(cnor_process_instance_resume(&instance) == CNOR_TASK_ERROR);
+        if (memory.fail_detach)
+        {
+            CHECK(pages.count == 4 && !memory.reclaims && !instance.reaped);
+            memory.fail_detach = false;
+            CHECK(cnor_process_instance_reap(&instance) && memory.detaches == 2);
+        }
+        CHECK(instance.reaped && !pages.count && memory.reclaims == 1 &&
+              cnor_process_instance_cancel(&instance));
+        CHECK(memory.reclaims == 1 &&
+              memory.intervals == (memory.block || memory.suspend ? 1u : 0u));
+        return 0;
+    }
     else if (!strcmp(argv[1], "success") || !strcmp(argv[1], "exit") || !strcmp(argv[1], "fault") ||
              !strcmp(argv[1], "reclaim_retry"))
     {
@@ -464,7 +569,7 @@ main(int argc, char **argv)
             cnor_syscall_t calls;
             cnor_syscall_entry_t entry = {1, exit_call};
             cnor_process_instance_t instance;
-            cnor_process_instance_config_t run = {&cpu, &calls, enter, 0, reclaim, &memory};
+            cnor_process_instance_config_t run = {&cpu, &calls, enter, 0, reclaim, &memory, NULL};
             CHECK(cnor_space_init(&cpu, select_root) && cnor_syscall_init(&calls, &entry, 1));
             CHECK(cnor_process_instance_init(&instance, &pages, &image, &run));
             CHECK(!cnor_process_instance_reap(&instance));
@@ -483,6 +588,7 @@ main(int argc, char **argv)
             size_t reclaims = memory.reclaims;
             CHECK(cnor_process_instance_reap(&instance) && memory.reclaims == reclaims);
             CHECK(cnor_process_instance_resume(&instance) == CNOR_TASK_ERROR);
+            CHECK(!cnor_process_instance_cancel(&instance));
         }
         CHECK(!pages.count);
         for (size_t i = 0; i < 4; ++i)

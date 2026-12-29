@@ -28,7 +28,7 @@ bool
 cnor_ipc_channel_receive(cnor_ipc_channel_t *channel, uint32_t receiver,
                          cnor_ipc_message_t *message)
 {
-    return channel && cnor_ipc_receive(&channel->mailbox, receiver, message);
+    return channel && channel->scheduler && cnor_ipc_receive(&channel->mailbox, receiver, message);
 }
 
 cnor_scheduler_wait_result_t
@@ -49,4 +49,26 @@ cnor_ipc_channel_wait(cnor_ipc_channel_t *channel, uint32_t receiver)
         result = cnor_scheduler_wait(channel->scheduler, &channel->event);
     }
     return result;
+}
+
+bool
+cnor_ipc_channel_close(cnor_ipc_channel_t *channel, uint32_t receiver)
+{
+    if (!channel || !receiver || receiver != channel->mailbox.receiver)
+    {
+        return false;
+    }
+    if (!channel->scheduler)
+    {
+        return true;
+    }
+    if (cnor_scheduler_has_waiter(channel->scheduler, &channel->event))
+    {
+        return false;
+    }
+    (void)cnor_event_take(&channel->event);
+    channel->mailbox.count = 0;
+    channel->mailbox.head = 0;
+    channel->scheduler = NULL;
+    return true;
 }

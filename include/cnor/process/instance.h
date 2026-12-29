@@ -14,13 +14,47 @@
  * @param[in] config Borrowed execution/reclamation bindings, copied on success.
  * @return true on valid setup; false leaves reclamation with the caller.
  *
- * Only register the initialized instance once. Do not modify its descriptor,
+ * Register using cnor_process_instance_register, not a raw scheduler binding. Do not modify its descriptor,
  * borrowed native storage or page set while it is live.
  */
 bool
 cnor_process_instance_init(cnor_process_instance_t *instance, cnor_process_pages_t *pages,
                            const cnor_process_image_t *image,
                            const cnor_process_instance_config_t *config);
+
+/**
+ * @brief Register the managed instance with exactly one scheduler.
+ * @param[in,out] instance Initialized unstarted instance.
+ * @param[in,out] scheduler Initialized borrowed scheduler.
+ * @return true on successful registration.
+ *
+ * The registration is removed by cancellation or explicit unregister after
+ * terminal execution. Do not free instance storage before removal and reap.
+ */
+bool
+cnor_process_instance_register(cnor_process_instance_t *instance, cnor_scheduler_t *scheduler);
+
+/**
+ * @brief Cancel a non-running instance and safely reclaim its private resources.
+ * @param[in,out] instance Initialized instance, between scheduler intervals.
+ * @return true after terminal cancellation and full resource reclamation.
+ *
+ * Remove the ready/waiting registration before detaching external producers.
+ * A failed cleanup leaves a terminal cancelled instance; retry reap. A process
+ * already exited or faulted is not converted into a cancellation.
+ */
+bool
+cnor_process_instance_cancel(cnor_process_instance_t *instance);
+
+/**
+ * @brief Remove a terminal instance's remaining scheduler registration.
+ * @param[in,out] instance Finished instance between scheduler intervals.
+ * @return true on removal or if already unregistered.
+ *
+ * Storage may be reused only after both reap and unregister succeed.
+ */
+bool
+cnor_process_instance_unregister(cnor_process_instance_t *instance);
 
 /**
  * @brief Execute one interval and reclaim after exit, fault or backend failure.

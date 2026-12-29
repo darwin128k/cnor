@@ -4,17 +4,12 @@
  */
 #include "targets/qemu/program/probe.h"
 #include "targets/qemu/program/layout.h"
+#include "targets/qemu/program/image.h"
 #include "cnor/process/load.h"
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
 #include "cnor/elf32/layout.h"
 
-/**
- * @brief Maximum private frames per test process.
- */
-#ifndef CNOR_QEMU_PROGRAM_PAGES
-#    define CNOR_QEMU_PROGRAM_PAGES 8u
-#endif
 /**
  * @brief Maximum scheduler intervals for the rendezvous.
  */
@@ -27,15 +22,6 @@
 #ifndef CNOR_QEMU_PROGRAM_QUANTUM
 #    define CNOR_QEMU_PROGRAM_QUANTUM 2u
 #endif
-/**
- * @brief Complete independently linked ELF byte range.
- */
-extern uint8_t cnor_qemu_program_elf[];
-/**
- * @brief Exclusive end of ELF file bytes.
- */
-extern uint8_t cnor_qemu_program_elf_end[];
-
 /**
  * @brief Two trusted rendezvous words, not mapped into either user space.
  */
@@ -81,38 +67,6 @@ struct cnor_qemu_program_caller
  * @brief Alias for trusted process binding.
  */
 typedef struct cnor_qemu_program_caller cnor_qemu_program_caller_t;
-
-/**
- * @brief Initialize all bytes of an owned physical frame while addressing is flat.
- * @param[in,out] context Unused flat board context.
- * @param[in] physical Owned frame base.
- * @param[in] page_bytes Frame length in bytes.
- * @param[in] offset Initialized byte offset.
- * @param[in] source Borrowed file bytes, NULL when count is zero.
- * @param[in] count Number of bytes to copy.
- * @return true after all bytes were initialized.
- */
-static bool
-fill(void *context, uint64_t physical, size_t page_bytes, size_t offset, const uint8_t *source,
-     size_t count)
-{
-    (void)context;
-    if (physical > UINTPTR_MAX || page_bytes - 1u > UINTPTR_MAX - physical || offset > page_bytes ||
-        count > page_bytes - offset || (count && !source))
-    {
-        return false;
-    }
-    volatile uint8_t *frame = (volatile uint8_t *)(uintptr_t)physical;
-    for (size_t i = 0; i < page_bytes; ++i)
-    {
-        frame[i] = 0;
-    }
-    for (size_t i = 0; i < count; ++i)
-    {
-        frame[offset + i] = source[i];
-    }
-    return true;
-}
 
 /**
  * @brief Handle trusted program identity, rendezvous and termination operations.
@@ -180,60 +134,6 @@ reclaim(void *context, const cnor_process_image_t *image)
     return true;
 }
 
-/**
- * @brief Load a separately compiled ELF into one board-owned root.
- * @param[in,out] pages Empty initialized ownership set.
- * @param[in] native Board-prepared native storage.
- * @param[in] machine Target ELF machine.
- * @param[in] alignment Entry alignment in bytes.
- * @param[in,out] caller Trusted syscall and reclamation state.
- * @param[out] image Output loaded process descriptor.
- * @return true on successful load.
- */
-static bool
-load(cnor_process_pages_t *pages, const cnor_process_image_t *native, uint16_t machine,
-     uint32_t alignment, cnor_qemu_program_caller_t *caller, cnor_process_image_t *image)
-{
-    cnor_process_load_config_t config = {machine,
-                                         alignment,
-                                         CNOR_QEMU_PROGRAM_CODE,
-                                         CNOR_QEMU_PROGRAM_USER_END,
-                                         CNOR_QEMU_PROGRAM_STACK,
-                                         CNOR_QEMU_PROGRAM_PAGE,
-                                         native->native,
-                                         native->continuation,
-                                         caller};
-    return cnor_process_load_elf32(
-        pages, cnor_qemu_program_elf,
-        (uintptr_t)cnor_qemu_program_elf_end - (uintptr_t)cnor_qemu_program_elf, &config, image);
-}
-
-/**
- * @brief Verify each saved private frame is available again in allocation order.
- * @param[in,out] physical Initialized allocator.
- * @param[in] expected Previously owned physical pages in allocation order.
- * @param[in] count Number of expected records.
- * @return true when each frame can be reacquired and released.
- */
-static bool
-reuse(cnor_physical_t *physical, const uint64_t *expected, size_t count)
-{
-    uint64_t frames[CNOR_QEMU_PROGRAM_PAGES * CNOR_QEMU_PROGRAM_PHASE_TWO];
-    size_t allocated = 0;
-    bool ok = true;
-    while (allocated < count && cnor_physical_allocate(physical, &frames[allocated]))
-    {
-        ok = frames[allocated] == expected[allocated] && ok;
-        ++allocated;
-    }
-    ok = allocated == count && ok;
-    while (allocated)
-    {
-        ok = cnor_physical_release(physical, frames[--allocated]) && ok;
-    }
-    return ok;
-}
-
 bool
 cnor_qemu_program_probe(cnor_physical_t *physical, const cnor_process_image_t *first,
                         const cnor_process_image_t *second, cnor_space_select_fn_t select,
@@ -253,22 +153,22 @@ cnor_qemu_program_probe(cnor_physical_t *physical, const cnor_process_image_t *f
                                             {CNOR_QEMU_PROGRAM_EXIT, call}};
     if (!first || !second || first->native == second->native ||
         !cnor_process_pages_init(&a, physical, first->space, storage_a, CNOR_QEMU_PROGRAM_PAGES,
-                                 fill, NULL) ||
+                                 cnor_qemu_program_fill, NULL) ||
         !cnor_process_pages_init(&b, physical, second->space, storage_b, CNOR_QEMU_PROGRAM_PAGES,
-                                 fill, NULL) ||
+                                 cnor_qemu_program_fill, NULL) ||
         !cnor_space_init(&cpu, select) ||
         !cnor_syscall_init(&calls, entries, sizeof(entries) / sizeof(entries[0])))
     {
         return false;
     }
-    if (!load(&a, first, machine, alignment, &caller_a, &image_a) ||
-        !load(&b, second, machine, alignment, &caller_b, &image_b))
+    if (!cnor_qemu_program_load(&a, first, machine, alignment, &caller_a, &image_a) ||
+        !cnor_qemu_program_load(&b, second, machine, alignment, &caller_b, &image_b))
     {
         (void)cnor_process_pages_release(&a);
         (void)cnor_process_pages_release(&b);
         return false;
     }
-    uint64_t expected[CNOR_QEMU_PROGRAM_PAGES * CNOR_QEMU_PROGRAM_PHASE_TWO];
+    uint64_t expected[CNOR_QEMU_PROGRAM_PAGES * CNOR_QEMU_PROGRAM_INSTANCES];
     size_t count = 0;
     for (size_t i = 0; i < a.count; ++i)
     {
@@ -280,17 +180,17 @@ cnor_qemu_program_probe(cnor_physical_t *physical, const cnor_process_image_t *f
     }
 
     cnor_process_instance_t process_a, process_b;
-    cnor_process_instance_config_t config_a = {&cpu,    &calls,   enter, CNOR_QEMU_PROGRAM_QUANTUM,
-                                               reclaim, &caller_a};
-    cnor_process_instance_config_t config_b = {&cpu,    &calls,   enter, CNOR_QEMU_PROGRAM_QUANTUM,
-                                               reclaim, &caller_b};
+    cnor_process_instance_config_t config_a = {&cpu,    &calls,    enter, CNOR_QEMU_PROGRAM_QUANTUM,
+                                               reclaim, &caller_a, NULL};
+    cnor_process_instance_config_t config_b = {&cpu,    &calls,    enter, CNOR_QEMU_PROGRAM_QUANTUM,
+                                               reclaim, &caller_b, NULL};
     cnor_scheduler_t scheduler;
-    cnor_task_slot_t slots[CNOR_QEMU_PROGRAM_PHASE_TWO];
+    cnor_task_slot_t slots[CNOR_QEMU_PROGRAM_INSTANCES];
     if (!cnor_process_instance_init(&process_a, &a, &image_a, &config_a) ||
         !cnor_process_instance_init(&process_b, &b, &image_b, &config_b) ||
-        !cnor_scheduler_init(&scheduler, slots, CNOR_QEMU_PROGRAM_PHASE_TWO) ||
-        !cnor_scheduler_add(&scheduler, cnor_process_instance_resume, &process_a) ||
-        !cnor_scheduler_add(&scheduler, cnor_process_instance_resume, &process_b))
+        !cnor_scheduler_init(&scheduler, slots, CNOR_QEMU_PROGRAM_INSTANCES) ||
+        !cnor_process_instance_register(&process_a, &scheduler) ||
+        !cnor_process_instance_register(&process_b, &scheduler))
     {
         (void)cnor_process_pages_release(&a);
         (void)cnor_process_pages_release(&b);
@@ -311,5 +211,7 @@ cnor_qemu_program_probe(cnor_physical_t *physical, const cnor_process_image_t *f
            session_b->outcome == CNOR_PROCESS_FAULTED &&
            session_b->fault_reason == CNOR_EXCEPTION_PROTECTION &&
            session_b->fault_address == CNOR_QEMU_PROGRAM_CODE && !a.count && !b.count &&
-           reuse(physical, expected, count);
+           cnor_process_instance_unregister(&process_a) &&
+           cnor_process_instance_unregister(&process_b) &&
+           cnor_qemu_program_reuse(physical, expected, count);
 }

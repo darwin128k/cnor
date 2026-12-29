@@ -178,4 +178,20 @@ executable, load two private instances, preempt them through the timer,
 observe a normal exit and a genuine user protection fault, then reacquire
 every released frame. See [Decision 0028](docs/decisions/0028-elf32-process-lifetime.md).
 The supported ELF subset is static ELF32 little-endian ET_EXEC; arbitrary
-untrusted binaries, dynamic linking and process cancellation remain future work.
+untrusted binaries, dynamic linking and asynchronous termination of a running process remain future work.
+
+## Cancellable processes and notification teardown
+
+The scheduler can cancel a ready or waiting registration between intervals,
+remove terminal slots and preserve round-robin order. Managed process
+cancellation first detaches the scheduler's continuation, then closes owned
+IPC channels and cancels outstanding private deadlines through an explicit
+retryable notification cleanup contract. Private mappings and native
+resources are returned only after that succeeds. Late notifications cannot
+restore the cancelled registration.
+
+The shared native ELF probe cancels a real mailbox waiter, a sleeping process
+and a voluntarily suspended process, reuses their scheduler slots and
+physical pages, and runs an unrelated replacement executable. All three
+board targets require the `process cancellation OK` marker. See
+[Decision 0029](docs/decisions/0029-process-cancellation.md).

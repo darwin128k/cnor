@@ -33,7 +33,11 @@ enum cnor_process_outcome
     /**
      * @brief Continuation is saved after registering an event wait.
      */
-    CNOR_PROCESS_BLOCKED
+    CNOR_PROCESS_BLOCKED,
+    /**
+     * @brief Inactive continuation was explicitly cancelled and cannot resume.
+     */
+    CNOR_PROCESS_CANCELLED
 };
 /**
  * @brief Alias for user execution outcome.

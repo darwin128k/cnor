@@ -82,6 +82,27 @@ main(int argc, char **argv)
         CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
         CHECK(slot.status == CNOR_TASK_COMPLETE);
     }
+    else if (!strcmp(argv[1], "close_waiting"))
+    {
+        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        CHECK(!cnor_ipc_channel_close(&channel, 1));
+        CHECK(cnor_scheduler_cancel(&scheduler, receive, &channel));
+        CHECK(cnor_scheduler_remove(&scheduler, receive, &channel));
+        CHECK(cnor_ipc_channel_close(&channel, 1) && cnor_ipc_channel_close(&channel, 1));
+        CHECK(!cnor_ipc_channel_send(&channel, 2, 42));
+        CHECK(!cnor_ipc_channel_receive(&channel, 1, &message));
+        CHECK(cnor_ipc_channel_wait(&channel, 1) == CNOR_WAIT_ERROR);
+    }
+    else if (!strcmp(argv[1], "close_queued"))
+    {
+        CHECK(cnor_ipc_channel_send(&channel, 2, 42));
+        CHECK(!cnor_ipc_channel_close(&channel, 2));
+        CHECK(cnor_scheduler_cancel(&scheduler, receive, &channel));
+        CHECK(cnor_scheduler_remove(&scheduler, receive, &channel));
+        CHECK(cnor_ipc_channel_close(&channel, 1));
+        CHECK(!channel.mailbox.count && !channel.event.pending);
+        CHECK(!cnor_ipc_channel_send(&channel, 2, 42));
+    }
     else if (!strcmp(argv[1], "denied"))
     {
         CHECK(cnor_ipc_channel_wait(&channel, 2) == CNOR_WAIT_ERROR);

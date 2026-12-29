@@ -7,6 +7,7 @@
 #include "cnor/process/instance/config.h"
 #include "cnor/process/instance/execution.h"
 #include "cnor/process/pages.h"
+#include "cnor/scheduler/state.h"
 
 /**
  * @brief One loaded process, its execution binding and reclamation status.
@@ -33,6 +34,14 @@ struct cnor_process_instance
      * @brief No further execution intervals are permitted.
      */
     bool finished;
+    /**
+     * @brief Borrowed scheduler registration, NULL when not registered.
+     */
+    cnor_scheduler_t *scheduler;
+    /**
+     * @brief External notification references have been detached.
+     */
+    bool detached;
     /**
      * @brief All private resources have been returned.
      */

@@ -26,7 +26,8 @@ cnor_process_run(cnor_process_session_t *session, cnor_space_t *cpu,
                  cnor_process_enter_fn_t enter)
 {
     cnor_virtual_mapping_t entry, stack;
-    if (!session || session->outcome == CNOR_PROCESS_RUNNING || !cpu || !image || !image->native ||
+    if (!session || session->outcome == CNOR_PROCESS_RUNNING ||
+        session->outcome == CNOR_PROCESS_CANCELLED || !cpu || !image || !image->native ||
         !image->continuation ||
         ((session->outcome == CNOR_PROCESS_SUSPENDED || session->outcome == CNOR_PROCESS_BLOCKED) &&
          (session->image != image || session->calls != calls)) ||

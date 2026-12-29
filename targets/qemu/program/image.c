@@ -1,0 +1,80 @@
+/**
+ * @file
+ * @brief Shared flat frame initialization, ELF loading and frame-reuse proof.
+ */
+#include "targets/qemu/program/image.h"
+#include "targets/qemu/program/layout.h"
+#include "cnor/process/load.h"
+
+/**
+ * @brief Complete independently linked ELF byte range.
+ */
+extern uint8_t cnor_qemu_program_elf[];
+/**
+ * @brief Exclusive end of ELF file bytes.
+ */
+extern uint8_t cnor_qemu_program_elf_end[];
+
+bool
+cnor_qemu_program_fill(void *context, uint64_t physical, size_t page_bytes, size_t offset,
+                       const uint8_t *source, size_t count)
+{
+    (void)context;
+    if (!page_bytes || physical > UINTPTR_MAX || page_bytes - 1u > UINTPTR_MAX - physical ||
+        offset > page_bytes || count > page_bytes - offset || (count && !source))
+    {
+        return false;
+    }
+    volatile uint8_t *frame = (volatile uint8_t *)(uintptr_t)physical;
+    for (size_t i = 0; i < page_bytes; ++i)
+    {
+        frame[i] = 0;
+    }
+    for (size_t i = 0; i < count; ++i)
+    {
+        frame[offset + i] = source[i];
+    }
+    return true;
+}
+
+bool
+cnor_qemu_program_load(cnor_process_pages_t *pages, const cnor_process_image_t *native,
+                       uint16_t machine, uint32_t alignment, void *context,
+                       cnor_process_image_t *image)
+{
+    cnor_process_load_config_t config = {machine,
+                                         alignment,
+                                         CNOR_QEMU_PROGRAM_CODE,
+                                         CNOR_QEMU_PROGRAM_USER_END,
+                                         CNOR_QEMU_PROGRAM_STACK,
+                                         CNOR_QEMU_PROGRAM_PAGE,
+                                         native->native,
+                                         native->continuation,
+                                         context};
+    return cnor_process_load_elf32(
+        pages, cnor_qemu_program_elf,
+        (uintptr_t)cnor_qemu_program_elf_end - (uintptr_t)cnor_qemu_program_elf, &config, image);
+}
+
+bool
+cnor_qemu_program_reuse(cnor_physical_t *physical, const uint64_t *expected, size_t count)
+{
+    uint64_t frames[CNOR_QEMU_PROGRAM_PAGES * CNOR_QEMU_PROGRAM_INSTANCES];
+    if (!expected || count > sizeof(frames) / sizeof(frames[0]))
+    {
+        return false;
+    }
+    size_t allocated = 0;
+    bool ok = true;
+    while (allocated < count && cnor_physical_allocate(physical, &frames[allocated]))
+    {
+        ok = frames[allocated] == expected[allocated] && ok;
+        ++allocated;
+    }
+    ok = allocated == count && ok;
+    while (allocated)
+    {
+        ok = cnor_physical_release(physical, frames[--allocated]) && ok;
+    }
+    return ok;
+}

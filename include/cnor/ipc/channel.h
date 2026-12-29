@@ -55,4 +55,17 @@ cnor_ipc_channel_receive(cnor_ipc_channel_t *channel, uint32_t receiver,
  */
 cnor_scheduler_wait_result_t
 cnor_ipc_channel_wait(cnor_ipc_channel_t *channel, uint32_t receiver);
+
+/**
+ * @brief Close an inactive receiver's channel and discard its queued messages.
+ * @param[in,out] channel Initialized private mailbox channel.
+ * @param[in] receiver Trusted owner identifier.
+ * @return true on close or already closed owner; false for denial or live waiters.
+ *
+ * First detach the owning continuation. Late sends, receives and waits are
+ * denied. The channel must remain live until external routing references
+ * have been removed; closing does not reclaim the caller's slot storage.
+ */
+bool
+cnor_ipc_channel_close(cnor_ipc_channel_t *channel, uint32_t receiver);
 #endif
