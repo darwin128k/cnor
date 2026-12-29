@@ -7,13 +7,13 @@
 #include "cnor/process/load.h"
 
 /**
- * @brief Write the separate ELF fixture through a RAM-disk filesystem and load it via VFS.
+ * @brief Load the separately linked ELF through the selected optional filesystem.
  * @param[in,out] pages Empty target process page set.
  * @param[in] bytes Independently linked ELF fixture bytes.
  * @param[in] size File length.
  * @param[in] config Trusted loader configuration.
  * @param[out] image Output prepared process image.
- * @return true on successful file creation within its pre-provisioned extent and loading.
+ * @return true after successful file loading and teardown.
  */
 bool
 cnor_qemu_program_storage_load(cnor_process_pages_t *pages, const uint8_t *bytes, size_t size,

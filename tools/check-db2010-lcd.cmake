@@ -5,8 +5,14 @@ if(NOT CNOR_DB2010_QEMU OR NOT EXISTS "${CNOR_DB2010_QEMU}" OR
 endif()
 # Do not accept a pre-existing capture as evidence of this run.
 file(REMOVE "${CNOR_LCD_CAPTURE}")
+if(CNOR_DB2010_MSTICK)
+    if(NOT EXISTS "${CNOR_CARD}")
+        message(FATAL_ERROR "Missing prepared Memory Stick image")
+    endif()
+    file(SHA256 "${CNOR_CARD}" card_before)
+endif()
 execute_process(
-    COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_KEYPAD=${CNOR_DB2010_KEYPAD}"
+    COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_MSTICK=${CNOR_DB2010_MSTICK}" "-DCNOR_DB2010_KEYPAD=${CNOR_DB2010_KEYPAD}"
         "-DCNOR_DB2010_USER_SERVICES=${CNOR_DB2010_USER_SERVICES}" -DCNOR_LCD_OBSERVE=ON
         -P "${CMAKE_CURRENT_LIST_DIR}/db2010-qmp.cmake"
     COMMAND "${CMAKE_COMMAND}" -E env QEMU_AUDIO_DRV=none
@@ -17,6 +23,12 @@ execute_process(
 message("${diagnostic}")
 if(NOT result STREQUAL "0" OR observer MATCHES "\"error\"[ \t]*:")
     message(FATAL_ERROR "DB2010 LCD QEMU result ${result}")
+endif()
+if(CNOR_DB2010_MSTICK)
+    if(NOT diagnostic MATCHES "CNOR DB2010: Memory Stick FAT32 LFN ELF file load OK")
+        message(FATAL_ERROR "Missing native Memory Stick ELF proof")
+    endif()
+    include("${CMAKE_CURRENT_LIST_DIR}/check-db2010-mstick-observation.cmake")
 endif()
 if(CNOR_SMOKE_FAT32 AND NOT diagnostic MATCHES "CNOR DB2010: FAT32 LFN ELF file load OK")
     message(FATAL_ERROR "DB2010 did not load the ELF through the FAT32 long filename")

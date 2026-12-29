@@ -9,7 +9,7 @@
     "profile": "qemu-virtual-v1",
     "icount_shift": 3
   },
-  "record_diagnostics": true,
+  "record_diagnostics": @CNOR_DB2010_RECORD_DIAGNOSTICS@,
   "regions": [
     {
       "name": "external_ram",
@@ -35,8 +35,8 @@
     "frequency_hz": 32768,
     "max_irqs": 200000
   },
-@CNOR_DB2010_LCD_PROFILE@@CNOR_DB2010_KEYPAD_PROFILE@  "device_registers": [
-@CNOR_DB2010_KEYPAD_IRQ_REGISTERS@    {
+@CNOR_DB2010_LCD_PROFILE@@CNOR_DB2010_KEYPAD_PROFILE@@CNOR_DB2010_MSTICK_PROFILE@  "device_registers": [
+@CNOR_DB2010_MSTICK_REGISTERS@@CNOR_DB2010_KEYPAD_IRQ_REGISTERS@    {
       "address": 4211212548,
       "width": 4,
       "initial_value": null,

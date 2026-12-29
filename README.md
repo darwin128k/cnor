@@ -340,3 +340,28 @@ provider. The FAT32 smoke deliberately opens a long directory and
 filename. Only these opt-in test compositions require `mkfs.fat`, `mmd`
 and `mcopy` on the build host; the kernel and default hosted builds do
 not require them. See [Decision 0042](docs/decisions/0042-fat32.md).
+
+## Optional Memory Stick PRO and MBR discovery
+
+`cnor_mstick_pro` implements read-only Memory Stick PRO storage over a
+replaceable synchronous TPC transport. Its native block geometry comes
+from the card's system information attribute, not a configured filesystem.
+`cnor_mbr` independently validates primary partitions on a logical block
+provider. The W810 DB2010 adapter binds the modeled host FIFO and GPIO
+resources, detects and powers the card, and exposes `cnor.block` without
+any knowledge of FAT or VFS.
+
+Use `-DCNOR_QEMU_USE_VFS=ON -DCNOR_DB2010_USE_MSTICK=ON` with the native
+DB2010 build to exercise a separate 65 MiB partitioned card image.
+It is produced by independent host tools (mkfs.fat, mtools, sfdisk,
+truncate, dd), not embedded in the guest RAM. The image contains the ELF
+under a long FAT32 path. With no display/keypad options, run
+`cnor_db2010_mstick_smoke`; the existing combined LCD/keypad/user-service
+target also works. `cnor_db2010_mstick_negative` checks empty-slot and
+damaged-MBR rejection. The model's stopped snapshot and image checksum
+verify genuine read activity, zero writes and released card power.
+
+No new filesystem dependency enters the core; the transport is polling
+and read-only. Physical phone operation, DMA, card hotplug, USB Mass
+Storage, and raw NAND/NOR flash drivers are not verified here.
+See [Decision 0043](docs/decisions/0043-mstick.md).

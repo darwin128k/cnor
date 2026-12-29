@@ -72,6 +72,37 @@ if(CNOR_DB2010_USE_USER_SERVICES)
         cnor_user_device_display cnor_user_device_input_wait)
     target_compile_definitions(cnor_arm_db2010 PRIVATE CNOR_DB2010_USE_USER_SERVICES=1)
 endif()
+option(CNOR_DB2010_USE_MSTICK "Load native user ELF from a partitioned Memory Stick PRO card" OFF)
+set(CNOR_DB2010_MSTICK_PROFILE "")
+set(CNOR_DB2010_MSTICK_REGISTERS "")
+set(CNOR_DB2010_CARD_IMAGE "")
+set(CNOR_DB2010_RECORD_DIAGNOSTICS true)
+if(CNOR_DB2010_USE_MSTICK)
+    # Keep counters and the panel image; omit the large per-packet display diagnostic log.
+    set(CNOR_DB2010_RECORD_DIAGNOSTICS false)
+    if(NOT CNOR_QEMU_USE_VFS OR CNOR_QEMU_USE_FAT16 OR CNOR_QEMU_USE_FAT32)
+        message(FATAL_ERROR "Memory Stick smoke requires VFS without an embedded FAT image")
+    endif()
+    find_program(CNOR_MKFS_FAT NAMES mkfs.fat)
+    find_program(CNOR_MMD NAMES mmd)
+    find_program(CNOR_MCOPY NAMES mcopy)
+    find_program(CNOR_SFDISK NAMES sfdisk)
+    find_program(CNOR_TRUNCATE NAMES truncate)
+    find_program(CNOR_DD NAMES dd)
+    if(NOT CNOR_MKFS_FAT OR NOT CNOR_MMD OR NOT CNOR_MCOPY OR NOT CNOR_SFDISK OR NOT CNOR_TRUNCATE OR NOT CNOR_DD)
+        message(FATAL_ERROR "Memory Stick smoke requires mkfs.fat, mmd, mcopy, sfdisk, truncate and dd on the host")
+    endif()
+    set(CNOR_DB2010_CARD_IMAGE "${CMAKE_CURRENT_BINARY_DIR}/card.img")
+    set(CNOR_DB2010_MSTICK_PROFILE "  \"memorystick_slot\": {\"profile\": \"pro-card\", \"image\": \"${CNOR_DB2010_CARD_IMAGE}\", \"size_mb\": 65},\n")
+    math(EXPR card_power "0xf900001e")
+    math(EXPR card_detect "0xf9000028")
+    math(EXPR card_direction "0xf900002a")
+    set(CNOR_DB2010_MSTICK_REGISTERS
+        "    {\"address\": ${card_power}, \"width\": 2, \"initial_value\": 0, \"read_or_mask\": 0, \"name\": \"card-power\"},\n    {\"address\": ${card_detect}, \"width\": 2, \"initial_value\": 0, \"read_or_mask\": 0, \"name\": \"card-detect\"},\n    {\"address\": ${card_direction}, \"width\": 2, \"initial_value\": 0, \"read_or_mask\": 0, \"name\": \"card-detect-direction\"},\n")
+    target_link_libraries(cnor_arm_db2010 PRIVATE cnor_db2010_mstick cnor_device_binding cnor_service
+        cnor_mbr cnor_fat32)
+    target_compile_definitions(cnor_arm_db2010 PRIVATE CNOR_DB2010_USE_MSTICK=1)
+endif()
 configure_file(state.json.in state.json @ONLY)
 add_custom_command(OUTPUT "${CNOR_DB2010_IMAGE}"
     COMMAND "${CMAKE_OBJCOPY}" -O binary "$<TARGET_FILE:cnor_arm_db2010>" "${CNOR_DB2010_IMAGE}"
@@ -84,6 +115,8 @@ if(CNOR_DB2010_USE_USER_SERVICES)
             "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
             "-DCNOR_SMOKE_FAT16=${CNOR_QEMU_USE_FAT16}"
             "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
+            "-DCNOR_DB2010_MSTICK=${CNOR_DB2010_USE_MSTICK}"
+            "-DCNOR_CARD=${CNOR_DB2010_CARD_IMAGE}"
             -DCNOR_DB2010_KEYPAD=ON -DCNOR_DB2010_USER_SERVICES=ON
             "-DCNOR_LCD_CAPTURE=${CMAKE_CURRENT_BINARY_DIR}/panel.hex"
             -P "${PROJECT_SOURCE_DIR}/tools/check-db2010-lcd.cmake"
@@ -95,6 +128,8 @@ elseif(CNOR_DB2010_USE_LCD)
             "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
             "-DCNOR_SMOKE_FAT16=${CNOR_QEMU_USE_FAT16}"
             "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
+            "-DCNOR_DB2010_MSTICK=${CNOR_DB2010_USE_MSTICK}"
+            "-DCNOR_CARD=${CNOR_DB2010_CARD_IMAGE}"
             "-DCNOR_DB2010_KEYPAD=${CNOR_DB2010_USE_KEYPAD}"
             "-DCNOR_LCD_CAPTURE=${CMAKE_CURRENT_BINARY_DIR}/panel.hex"
             -P "${PROJECT_SOURCE_DIR}/tools/check-db2010-lcd.cmake"
@@ -106,7 +141,16 @@ elseif(CNOR_DB2010_USE_KEYPAD)
             "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
             "-DCNOR_SMOKE_FAT16=${CNOR_QEMU_USE_FAT16}"
             "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
+            "-DCNOR_DB2010_MSTICK=${CNOR_DB2010_USE_MSTICK}"
+            "-DCNOR_CARD=${CNOR_DB2010_CARD_IMAGE}"
             -P "${PROJECT_SOURCE_DIR}/tools/check-db2010-keypad.cmake"
+        DEPENDS cnor_db2010_image VERBATIM)
+elseif(CNOR_DB2010_USE_MSTICK)
+    add_custom_target(cnor_db2010_mstick_smoke
+        COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_QEMU=${CNOR_DB2010_QEMU_EXECUTABLE}"
+            "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
+            "-DCNOR_CARD=${CNOR_DB2010_CARD_IMAGE}"
+            -DCNOR_DB2010_MSTICK=ON -P "${PROJECT_SOURCE_DIR}/tools/check-db2010-mstick.cmake"
         DEPENDS cnor_db2010_image VERBATIM)
 else()
     add_custom_target(cnor_db2010_smoke
@@ -115,9 +159,29 @@ else()
             "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
             "-DCNOR_SMOKE_FAT16=${CNOR_QEMU_USE_FAT16}"
             "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
+            "-DCNOR_DB2010_MSTICK=${CNOR_DB2010_USE_MSTICK}"
+            "-DCNOR_CARD=${CNOR_DB2010_CARD_IMAGE}"
             -P "${PROJECT_SOURCE_DIR}/tools/check-db2010.cmake"
         DEPENDS cnor_db2010_image VERBATIM)
 endif()
 
 include("${PROJECT_SOURCE_DIR}/targets/qemu/program/build.cmake")
 cnor_user_program(cnor_arm_db2010 arm)
+
+if(CNOR_DB2010_USE_MSTICK)
+    add_custom_command(OUTPUT "${CNOR_DB2010_CARD_IMAGE}"
+        COMMAND "${CMAKE_COMMAND}" "-DCNOR_ELF=$<TARGET_FILE:cnor_arm_db2010_user_elf>"
+            "-DCNOR_CARD=${CNOR_DB2010_CARD_IMAGE}" "-DCNOR_MKFS_FAT=${CNOR_MKFS_FAT}"
+            "-DCNOR_MMD=${CNOR_MMD}" "-DCNOR_MCOPY=${CNOR_MCOPY}"
+            "-DCNOR_SFDISK=${CNOR_SFDISK}" "-DCNOR_TRUNCATE=${CNOR_TRUNCATE}" "-DCNOR_DD=${CNOR_DD}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/storage/card.cmake"
+        DEPENDS cnor_arm_db2010_user_elf "${CMAKE_CURRENT_SOURCE_DIR}/storage/card.cmake" VERBATIM)
+    add_custom_target(cnor_db2010_card_image DEPENDS "${CNOR_DB2010_CARD_IMAGE}")
+    add_dependencies(cnor_db2010_image cnor_db2010_card_image)
+    add_custom_target(cnor_db2010_mstick_negative
+        COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_QEMU=${CNOR_DB2010_QEMU_EXECUTABLE}"
+            "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
+            "-DCNOR_CARD=${CNOR_DB2010_CARD_IMAGE}" "-DCNOR_DD=${CNOR_DD}"
+            -P "${PROJECT_SOURCE_DIR}/tools/check-db2010-mstick-negative.cmake"
+        DEPENDS cnor_db2010_image VERBATIM)
+endif()

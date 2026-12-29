@@ -1,0 +1,295 @@
+/**
+ * @file
+ * @brief Independent Memory Stick PRO packet peer and capacity/transfer regressions.
+ */
+#include "adapters/storage/mstick/pro.h"
+#include "adapters/storage/mstick/attributes.h"
+#include <stdio.h>
+#include <string.h>
+
+/**
+ * @brief Return test failure at the assertion site.
+ * @param[in] condition Test assertion.
+ */
+#ifndef CHECK
+#    define CHECK(condition)                                                                       \
+        do                                                                                         \
+        {                                                                                          \
+            if (!(condition))                                                                      \
+            {                                                                                      \
+                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
+                return 1;                                                                          \
+            }                                                                                      \
+        } while (0)
+#endif
+/**
+ * @brief Independent scripted peer with a two-sector attribute directory.
+ */
+struct peer
+{
+    /** 
+     * @brief Synthetic attribute space, with system information crossing a sector.
+     */
+    uint8_t attributes[1024];
+    /**
+     * @brief Last command interrupt flags.
+     */
+    uint8_t flags;
+    /**
+     * @brief Current command, either attribute or user read.
+     */
+    uint8_t command;
+    /**
+     * @brief Current logical unit.
+     */
+    uint32_t lba;
+    /**
+     * @brief Units remaining in the active command.
+     */
+    uint32_t remaining;
+    /**
+     * @brief Number of user read commands observed.
+     */
+    unsigned read_commands;
+    /**
+     * @brief Number of user units delivered.
+     */
+    unsigned reads;
+    /**
+     * @brief True after correct identity register window selection.
+     */
+    bool window;
+    /**
+     * @brief Return an invalid card type.
+     */
+    bool wrong_type;
+    /**
+     * @brief Fail user data packet delivery.
+     */
+    bool fail_read;
+    /**
+     * @brief Return card error response to a user read command.
+     */
+    bool reject;
+};
+/**
+ * @brief Alias for one scripted protocol peer.
+ */
+typedef struct peer peer_t;
+
+/**
+ * @brief Write big-endian fixture bytes.
+ * @param[out] data Two destination bytes.
+ * @param[in] value Test value.
+ */
+static void
+put16(uint8_t *data, uint16_t value)
+{
+    data[0] = (uint8_t)(value >> 8u);
+    data[1] = (uint8_t)value;
+}
+
+/**
+ * @brief Write a big-endian fixture double word.
+ * @param[out] data Four destination bytes.
+ * @param[in] value Test value.
+ */
+static void
+put32(uint8_t *data, uint32_t value)
+{
+    put16(data, (uint16_t)(value >> 16u));
+    put16(data + 2, (uint16_t)value);
+}
+
+/**
+ * @brief Initialize independently encoded attributes and ready state.
+ * @param[out] peer Fresh scripted card.
+ */
+static void
+fixture(peer_t *peer)
+{
+    memset(peer, 0, sizeof(*peer));
+    peer->flags = 0x80;
+    put16(peer->attributes, 0xa5c3);
+    peer->attributes[4] = 1;
+    put32(peer->attributes + 16, 500);
+    put32(peer->attributes + 20, 96);
+    peer->attributes[24] = 0x10;
+    put16(peer->attributes + 502, 32);
+    put16(peer->attributes + 504, 4096);
+    put16(peer->attributes + 506, 4096);
+    put16(peer->attributes + 544, 512);
+}
+
+/**
+ * @brief Respond to valid TPC packets using independent command framing checks.
+ * @param[in,out] context Scripted peer.
+ * @param[in] tpc Transport command.
+ * @param[in] tx Write payload or null.
+ * @param[out] rx Read payload or null.
+ * @param[in] bytes Packet length.
+ * @return true for valid complete scripted transfer.
+ */
+static bool
+exchange(void *context, uint8_t tpc, const uint8_t *tx, uint8_t *rx, size_t bytes)
+{
+    peer_t *peer = context;
+    switch (tpc)
+    {
+    case 0x7:
+        if (!rx || tx || bytes != 1)
+        {
+            return false;
+        }
+        rx[0] = peer->flags;
+        return true;
+    case 0x8:
+        if (!tx || rx || bytes != 4 || tx[0] != 4 || tx[1] != 4 || tx[2] || tx[3])
+        {
+            return false;
+        }
+        peer->window = true;
+        return true;
+    case 0x4:
+        if (!peer->window || !rx || tx || bytes != 4)
+        {
+            return false;
+        }
+        memset(rx, 0, bytes);
+        rx[0] = peer->wrong_type ? 0 : 1;
+        return true;
+    case 0x9:
+        if (!tx || rx || bytes != 7 || peer->remaining)
+        {
+            return false;
+        }
+        peer->command = tx[0];
+        peer->remaining = ((uint32_t)tx[1] << 8u) | tx[2];
+        peer->lba =
+            ((uint32_t)tx[3] << 24u) | ((uint32_t)tx[4] << 16u) | ((uint32_t)tx[5] << 8u) | tx[6];
+        if (!peer->remaining || (peer->command != 0x20 && peer->command != 0x24))
+        {
+            return false;
+        }
+        if (peer->command == 0x20)
+        {
+            ++peer->read_commands;
+            if (peer->reject)
+            {
+                peer->flags = 0xc0;
+                peer->remaining = 0;
+                return true;
+            }
+        }
+        peer->flags = 0x20;
+        return true;
+    case 0x2:
+        if (!rx || tx || bytes != 512 || !peer->remaining)
+        {
+            return false;
+        }
+        if (peer->command == 0x24)
+        {
+            if (peer->lba >= 2)
+            {
+                return false;
+            }
+            memcpy(rx, peer->attributes + peer->lba * 512u, bytes);
+        }
+        else
+        {
+            if (peer->fail_read)
+            {
+                return false;
+            }
+            ++peer->reads;
+            memset(rx, (uint8_t)peer->lba, bytes);
+        }
+        ++peer->lba;
+        --peer->remaining;
+        peer->flags = peer->remaining ? 0x20 : 0x80;
+        return true;
+    default:
+        return false;
+    }
+}
+
+/**
+ * @brief Run the selected card protocol regression.
+ * @param[in] argc Argument count.
+ * @param[in] argv Test selector.
+ * @return Zero for a successful check.
+ */
+int
+main(int argc, char **argv)
+{
+    CHECK(argc == 2);
+    peer_t peer;
+    fixture(&peer);
+    cnor_mstick_transport_t transport = {exchange, &peer};
+    cnor_mstick_pro_t card;
+    if (!strcmp(argv[1], "signature"))
+    {
+        peer.attributes[0] = 0;
+    }
+    else if (!strcmp(argv[1], "duplicate"))
+    {
+        peer.attributes[4] = 2;
+        memcpy(peer.attributes + 28, peer.attributes + 16, 12);
+    }
+    else if (!strcmp(argv[1], "attribute_bounds"))
+    {
+        put32(peer.attributes + 16, UINT32_MAX);
+    }
+    else if (!strcmp(argv[1], "geometry"))
+    {
+        put16(peer.attributes + 544, 1024);
+    }
+    else if (!strcmp(argv[1], "identity"))
+    {
+        peer.wrong_type = true;
+    }
+    else if (!strcmp(argv[1], "ready_timeout"))
+    {
+        peer.flags = 0;
+    }
+    else
+    {
+        CHECK(cnor_mstick_pro_init(&card, &transport));
+        CHECK(card.block.geometry.bytes == 512 && card.block.geometry.count == 131072 &&
+              !card.block.write);
+        uint8_t data[1536];
+        if (!strcmp(argv[1], "read"))
+        {
+            CHECK(cnor_block_read(&card.block, 1000, 3, data, sizeof(data)));
+            CHECK(peer.read_commands == 1 && peer.reads == 3);
+            for (size_t i = 0; i < sizeof(data); ++i)
+            {
+                CHECK(data[i] == (uint8_t)(1000 + i / 512));
+            }
+            CHECK(!cnor_block_read(&card.block, 131071, 2, data, sizeof(data)));
+            CHECK(!cnor_block_write(&card.block, 0, 1, data, sizeof(data)));
+            CHECK(peer.read_commands == 1);
+            return 0;
+        }
+        if (!strcmp(argv[1], "transfer_failure"))
+        {
+            peer.fail_read = true;
+        }
+        else if (!strcmp(argv[1], "reject"))
+        {
+            peer.reject = true;
+        }
+        else
+        {
+            return 2;
+        }
+        CHECK(!cnor_block_read(&card.block, 1, 1, data, sizeof(data)) && !card.ready);
+        peer.fail_read = false;
+        peer.reject = false;
+        CHECK(!cnor_block_read(&card.block, 1, 1, data, sizeof(data)) && peer.read_commands == 1);
+        return 0;
+    }
+    CHECK(!cnor_mstick_pro_init(&card, &transport));
+    return 0;
+}

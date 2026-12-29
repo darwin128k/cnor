@@ -112,7 +112,9 @@ cnor_db2010_entry(void)
                      "CNOR DB2010: user preemption OK\n"
                      "CNOR DB2010: ELF32 process lifecycle OK\n"
                      "CNOR DB2010: process cancellation OK\n"
-#if defined(CNOR_QEMU_USE_FAT32)
+#if defined(CNOR_DB2010_USE_MSTICK)
+                     "CNOR DB2010: Memory Stick FAT32 LFN ELF file load OK\n"
+#elif defined(CNOR_QEMU_USE_FAT32)
                      "CNOR DB2010: FAT32 LFN ELF file load OK\n"
 #elif defined(CNOR_QEMU_USE_FAT16)
                      "CNOR DB2010: FAT16 ELF file load OK\n"
@@ -152,7 +154,8 @@ cnor_db2010_entry(void)
     if (ok)
     {
         cnor_arm_semihost_write("CNOR DB2010: smoke OK\n");
-#if defined(CNOR_DB2010_USE_LCD) || defined(CNOR_DB2010_USE_KEYPAD)
+#if defined(CNOR_DB2010_USE_LCD) || defined(CNOR_DB2010_USE_KEYPAD) ||                             \
+    defined(CNOR_DB2010_USE_MSTICK)
         /* Retain device state for the independent host observer. */
         for (;;)
         {
