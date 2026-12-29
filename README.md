@@ -36,7 +36,7 @@ Each step should have a small reviewable commit, tests where possible, and a dec
 
 ## Current milestone
 
-The initial contract implementation and its hosted tests are documented in [Decision 0001](docs/0001-entry-and-modules.md).
+The initial contract implementation and its hosted tests are documented in [Decision 0001](docs/decisions/0001-entry-and-modules.md).
 
 ```sh
 cmake -S . -B build
@@ -46,18 +46,18 @@ ctest --test-dir build -C Release --output-on-failure
 
 These hosted tests exercise the portable core and the external memory-map parser. They do not prove hardware boot.
 
-Contributor conventions: [AGENTS.md](AGENTS.md) and [Decision 0002](docs/0002-project-layout.md).
+Contributor conventions: [AGENTS.md](AGENTS.md) and [Decision 0002](docs/decisions/0002-project-layout.md).
 
-API documentation is optional and not built by default. To generate it explicitly:\n\n```sh\ncmake -S . -B build-docs -DCNOR_BUILD_DOCS=ON -DBUILD_TESTING=OFF\ncmake --build build-docs --target cnor_docs\n```\n\nSee [Decision 0008](docs/0008-optional-documentation.md) for the documentation component.
+API documentation is optional and not built by default. To generate it explicitly:\n\n```sh\ncmake -S . -B build-docs -DCNOR_BUILD_DOCS=ON -DBUILD_TESTING=OFF\ncmake --build build-docs --target cnor_docs\n```\n\nSee [Decision 0008](docs/decisions/0008-optional-documentation.md) for the documentation component.
 
-Portability baseline: [Decision 0004](docs/0004-c99.md).
+Portability baseline: [Decision 0004](docs/decisions/0004-c99.md).
 
-Formatting: [Decision 0005](docs/0005-formatting.md), clang-format 19.1.7.
+Formatting: [Decision 0005](docs/decisions/0005-formatting.md), clang-format 19.1.7.
 
 ## First bare-metal target
 
-The optional i386 QEMU Multiboot target executes the portable kernel entry, starts a diagnostic module and emits `CNOR: kernel entry OK` through the UART adapter. See [Decision 0006](docs/0006-multiboot.md) for reproduction and limits. It uses no hosted operating system inside the guest.
+The optional i386 QEMU Multiboot target executes the portable kernel entry, starts a diagnostic module and emits `CNOR: kernel entry OK` through the UART adapter. See [Decision 0006](docs/decisions/0006-multiboot.md) for reproduction and limits. It uses no hosted operating system inside the guest.
 
 ## First periodic interrupt
 
-Independent IRQ and timer contracts are tested by a minimal i386 PIC/PIT adapter. The QEMU smoke test waits for three actual IRQ0 events before reporting `CNOR: timer IRQ OK` and exiting. See [Decision 0007](docs/0007-irq-timer.md). Neither part is required by the base kernel.
+Independent IRQ and timer contracts are tested by a minimal i386 PIC/PIT adapter. The QEMU smoke test waits for three actual IRQ0 events before reporting `CNOR: timer IRQ OK` and exiting. See [Decision 0007](docs/decisions/0007-irq-timer.md). Neither part is required by the base kernel.

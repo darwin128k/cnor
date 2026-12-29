@@ -43,7 +43,7 @@ Read before changing the project. These are design constraints, not just style.
 
 ## History and verification
 
-- Preserve decisions in numbered Markdown documents under `docs/`. Explain
+- Preserve decisions in numbered Markdown documents under `docs/decisions/`. Explain
   what changed, why, boundaries, and measured or tested results.
 - Every independent mechanism should have focused tests. Test build and
   compositions too; do not describe host tests as hardware boot tests.
