@@ -44,6 +44,10 @@ keypad_irq(void *context, uint32_t source)
             CNOR_DB2010_KEYPAD_IRQ_ACK;
         scan(keypad);
         ++keypad->deliveries;
+        if (keypad->notify && cnor_input_ready(&keypad->queue))
+        {
+            keypad->notify(keypad->subscriber);
+        }
     }
 }
 
@@ -69,6 +73,59 @@ poll(void *context, cnor_input_event_t *event)
         cnor_arm_irq_enable();
     }
     return result;
+}
+
+/**
+ * @brief Query queued input without consuming it or scanning hardware.
+ * @param[in,out] context Active keypad driver with CPU IRQs masked.
+ * @return true if an event or loss indication is available.
+ */
+static bool
+ready(void *context)
+{
+    cnor_db2010_keypad_t *keypad = context;
+    return keypad && keypad->active && !cnor_arm_irq_enabled() && cnor_input_ready(&keypad->queue);
+}
+
+/**
+ * @brief Install a single readiness notification subscriber.
+ * @param[in,out] context Active keypad driver with CPU IRQs masked.
+ * @param[in] notify Required subscriber callback.
+ * @param[in,out] subscriber Borrowed subscriber state.
+ * @return true if attached, false if already subscribed or invalid.
+ */
+static bool
+attach(void *context, cnor_input_notify_fn_t notify, void *subscriber)
+{
+    cnor_db2010_keypad_t *keypad = context;
+    if (!keypad || !keypad->active || cnor_arm_irq_enabled() || !notify || keypad->notify)
+    {
+        return false;
+    }
+    keypad->notify = notify;
+    keypad->subscriber = subscriber;
+    return true;
+}
+
+/**
+ * @brief Unsubscribe exactly the installed binding before freeing its storage.
+ * @param[in,out] context Active keypad driver with CPU IRQs masked.
+ * @param[in] notify Matching callback.
+ * @param[in,out] subscriber Matching subscriber state.
+ * @return true if detached, false for a foreign binding.
+ */
+static bool
+detach(void *context, cnor_input_notify_fn_t notify, void *subscriber)
+{
+    cnor_db2010_keypad_t *keypad = context;
+    if (!keypad || !keypad->active || cnor_arm_irq_enabled() || !notify ||
+        keypad->notify != notify || keypad->subscriber != subscriber)
+    {
+        return false;
+    }
+    keypad->notify = NULL;
+    keypad->subscriber = NULL;
+    return true;
 }
 
 /**
@@ -100,6 +157,10 @@ probe(void *context, const cnor_device_t *device)
     *(volatile uint16_t *)(keypad->base + CNOR_DB2010_KEYPAD_CONTROL) = CNOR_DB2010_KEYPAD_ENABLE;
     *(volatile uint16_t *)(keypad->base + CNOR_DB2010_KEYPAD_MATRIX) = CNOR_DB2010_KEYPAD_ALL_ROWS;
     keypad->source = (cnor_input_source_t){poll, keypad};
+    keypad->notification =
+        (cnor_input_notification_t){&keypad->source, ready, attach, detach, keypad};
+    keypad->notify = NULL;
+    keypad->subscriber = NULL;
     keypad->deliveries = 0;
     if (!cnor_irq_bind(keypad->dispatcher, CNOR_DB2010_IRQ_KEYPAD, keypad_irq, keypad))
     {
@@ -130,7 +191,7 @@ static bool
 remove_keypad(void *context)
 {
     cnor_db2010_keypad_t *keypad = context;
-    if (!keypad || !keypad->active || cnor_arm_irq_enabled() ||
+    if (!keypad || !keypad->active || keypad->notify || cnor_arm_irq_enabled() ||
         !cnor_db2010_irq_keypad_route(keypad->dispatcher, false))
     {
         return false;

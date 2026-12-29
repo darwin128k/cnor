@@ -39,4 +39,11 @@ cnor_input_push(cnor_input_t *input, const cnor_input_event_t *event);
  */
 cnor_input_status_t
 cnor_input_poll(cnor_input_t *input, cnor_input_event_t *event);
+/**
+ * @brief Test whether an event or loss indication is available without consuming it.
+ * @param[in] input Initialized serialized queue.
+ * @return true when readable, false for empty or invalid input.
+ */
+bool
+cnor_input_ready(const cnor_input_t *input);
 #endif

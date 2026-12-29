@@ -22,8 +22,14 @@
 #ifndef CNOR_USER_SERVICE_CLOSE
 #    define CNOR_USER_SERVICE_CLOSE 0x102u
 #endif
+/**
+ * @brief Wait for readiness through a grant's optional wait operation.
+ */
+#ifndef CNOR_USER_SERVICE_WAIT
+#    define CNOR_USER_SERVICE_WAIT 0x103u
+#endif
 #if CNOR_USER_SERVICE_OPEN != 0x100u || CNOR_USER_SERVICE_INVOKE != 0x101u ||                      \
-    CNOR_USER_SERVICE_CLOSE != 0x102u
+    CNOR_USER_SERVICE_CLOSE != 0x102u || CNOR_USER_SERVICE_WAIT != 0x103u
 #    error "Incompatible version-one user service ABI"
 #endif
 #endif

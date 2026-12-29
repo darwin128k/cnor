@@ -71,3 +71,9 @@ cnor_input_poll(cnor_input_t *input, cnor_input_event_t *event)
     --input->count;
     return CNOR_INPUT_EVENT;
 }
+
+bool
+cnor_input_ready(const cnor_input_t *input)
+{
+    return input && input->slots && input->capacity && (input->count || input->lost);
+}

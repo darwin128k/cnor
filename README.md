@@ -278,3 +278,14 @@ QMP causes the process to change the LCD rectangle to magenta. With
 `CNOR_DB2010_USE_USER_SERVICES=ON`, run
 `cnor_db2010_user_service_smoke`. See
 [Decision 0037](docs/decisions/0037-user-service-api.md).
+
+## Optional input readiness and blocking user wait
+
+The nonblocking input source remains version one. Providers can additionally
+publish `cnor.input.notification` with a nonconsuming readiness query and an
+exclusive notification subscription. The optional scheduler binding turns
+this into a sticky event. The user API adds `WAIT` on a handle only when
+the trusted grant explicitly authorizes waiting. The native ELF fixture now
+blocks until key IRQs instead of yielding in an input polling loop; it also
+cancels a first blocked instance before starting the replacement.
+See [Decision 0038](docs/decisions/0038-user-input-wait.md).

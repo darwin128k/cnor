@@ -8,9 +8,10 @@
 #include "cnor/device/driver.h"
 #include "cnor/irq.h"
 #include "cnor/input/source.h"
+#include "cnor/input/notification.h"
 
 /**
- * @brief Caller-owned keypad driver state; consumers borrow only its source.
+ * @brief Caller-owned keypad driver state; consumers borrow only its interfaces.
  */
 struct cnor_db2010_keypad
 {
@@ -42,6 +43,18 @@ struct cnor_db2010_keypad
      * @brief Provider interface exposed through the service tree.
      */
     cnor_input_source_t source;
+    /**
+     * @brief Optional readiness provider, independent of the scheduler.
+     */
+    cnor_input_notification_t notification;
+    /**
+     * @brief Exclusive subscriber callback; null when detached.
+     */
+    cnor_input_notify_fn_t notify;
+    /**
+     * @brief Borrowed subscriber state.
+     */
+    void *subscriber;
     /**
      * @brief True only while bound to the hardware.
      */

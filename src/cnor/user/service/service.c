@@ -161,7 +161,8 @@ cnor_user_service_call(void *context, const cnor_syscall_request_t *request)
     {
         return request->second ? result : open_grant(table, request->first);
     }
-    if (request->number != CNOR_USER_SERVICE_CLOSE && request->number != CNOR_USER_SERVICE_INVOKE)
+    if (request->number != CNOR_USER_SERVICE_CLOSE && request->number != CNOR_USER_SERVICE_INVOKE &&
+        request->number != CNOR_USER_SERVICE_WAIT)
     {
         result.status = CNOR_SYSCALL_UNSUPPORTED;
         return result;
@@ -180,6 +181,19 @@ cnor_user_service_call(void *context, const cnor_syscall_request_t *request)
         return result;
     }
     const void *provider = cnor_service_interface(&slot->lease);
+    if (provider && request->number == CNOR_USER_SERVICE_WAIT)
+    {
+        if (!request->second && slot->grant->wait)
+        {
+            cnor_syscall_result_t waited = slot->grant->wait(slot->grant->context, provider);
+            if (waited.action == CNOR_SYSCALL_RETURN ||
+                (waited.action == CNOR_SYSCALL_BLOCK && waited.status == CNOR_SYSCALL_OK))
+            {
+                return waited;
+            }
+        }
+        return result;
+    }
     if (provider)
     {
         cnor_syscall_result_t invoked =

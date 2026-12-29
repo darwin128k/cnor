@@ -69,7 +69,7 @@ if(CNOR_DB2010_USE_USER_SERVICES)
     endif()
     target_sources(cnor_arm_db2010 PRIVATE user/probe.c)
     target_link_libraries(cnor_arm_db2010 PRIVATE cnor_user_service cnor_user_device_input
-        cnor_user_device_display)
+        cnor_user_device_display cnor_user_device_input_wait)
     target_compile_definitions(cnor_arm_db2010 PRIVATE CNOR_DB2010_USE_USER_SERVICES=1)
 endif()
 configure_file(state.json.in state.json @ONLY)

@@ -22,6 +22,8 @@
 #include "cnor/user/service.h"
 #include "cnor/user/service/abi.h"
 #include "cnor/user/device/input.h"
+#include "cnor/user/device/input/wait.h"
+#include "cnor/input/wait.h"
 #include "cnor/user/device/display.h"
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
@@ -61,6 +63,10 @@ struct cnor_db2010_user_caller
      * @brief Process-local granted service namespace.
      */
     cnor_user_service_t handles;
+    /**
+     * @brief Exclusive input subscription detached before handle reclamation.
+     */
+    cnor_input_wait_t input_wait;
     /**
      * @brief Current CPU address-space selector.
      */
@@ -122,8 +128,6 @@ call(void *context, const cnor_syscall_request_t *request)
                                        CNOR_QEMU_PROGRAM_SERVICES};
     case CNOR_QEMU_PROGRAM_EXIT:
         return (cnor_syscall_result_t){CNOR_SYSCALL_EXIT, CNOR_SYSCALL_OK, request->first};
-    case CNOR_QEMU_PROGRAM_YIELD:
-        return (cnor_syscall_result_t){CNOR_SYSCALL_YIELD, CNOR_SYSCALL_OK, 0};
     default:
         return cnor_user_service_call(&caller->handles, request);
     }
@@ -139,7 +143,8 @@ static bool
 detach(void *context, const cnor_process_image_t *image)
 {
     cnor_db2010_user_caller_t *caller = context;
-    return caller->cpu->active != image->native && cnor_user_service_close_all(&caller->handles);
+    return caller->cpu->active != image->native && cnor_input_wait_close(&caller->input_wait) &&
+           cnor_user_service_close_all(&caller->handles);
 }
 
 /**
@@ -170,11 +175,14 @@ map_root(cnor_arm_paging_t *root, cnor_virtual_backend_t *backend, cnor_virtual_
  * @param[in,out] physical Initialized physical allocator.
  * @param[in] layout Board-native memory binding.
  * @param[in,out] registry Live service registry.
- * @return true when the application exits normally and is fully reaped.
+ * @param[in] notification Live keypad readiness capability.
+ * @param[in] cancel True to cancel the first blocked continuation instead of delivering input.
+ * @return true on verified terminal cleanup.
  */
 static bool
 run_app(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout,
-        cnor_service_registry_t *registry)
+        cnor_service_registry_t *registry, const cnor_input_notification_t *notification,
+        bool cancel)
 {
     cnor_arm_paging_t root;
     cnor_virtual_backend_t backend;
@@ -194,13 +202,14 @@ run_app(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout,
     cnor_user_device_display_t display = {&pages, read_user, &caller, scratch, sizeof(scratch)};
     const cnor_user_service_grant_t grants[] = {
         {CNOR_QEMU_SERVICE_INPUT, CNOR_DB2010_USER_INPUT_ID, CNOR_INPUT_SOURCE_CONTRACT,
-         CNOR_INPUT_SOURCE_VERSION, cnor_user_device_input, NULL},
+         CNOR_INPUT_SOURCE_VERSION, cnor_user_device_input, &caller.input_wait,
+         cnor_user_device_input_wait},
         {CNOR_QEMU_SERVICE_DISPLAY, CNOR_DB2010_USER_DISPLAY_ID, CNOR_DISPLAY_CONTRACT,
-         CNOR_DISPLAY_VERSION, cnor_user_device_fill, &display}};
+         CNOR_DISPLAY_VERSION, cnor_user_device_fill, &display, NULL}};
     cnor_user_service_slot_t handles[CNOR_DB2010_USER_GRANTS];
     cnor_syscall_t calls;
     static const cnor_syscall_entry_t entries[] = {
-        {CNOR_QEMU_PROGRAM_ROLE, call},   {CNOR_QEMU_PROGRAM_YIELD, call},
+        {CNOR_QEMU_PROGRAM_ROLE, call},   {CNOR_USER_SERVICE_WAIT, call},
         {CNOR_QEMU_PROGRAM_EXIT, call},   {CNOR_USER_SERVICE_OPEN, call},
         {CNOR_USER_SERVICE_INVOKE, call}, {CNOR_USER_SERVICE_CLOSE, call}};
     if (!cnor_space_init(&cpu, cnor_arm_paging_select) ||
@@ -225,29 +234,68 @@ run_app(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout,
     cnor_task_slot_t slot;
     if (!cnor_process_instance_init(&process, &pages, &image, &config) ||
         !cnor_scheduler_init(&scheduler, &slot, 1) ||
-        !cnor_process_instance_register(&process, &scheduler))
+        !cnor_input_wait_init(&caller.input_wait, notification, &scheduler))
     {
         (void)cnor_process_pages_release(&pages);
         return false;
     }
-    cnor_arm_semihost_write("CNOR DB2010: user device ready\n");
+    if (!cnor_process_instance_register(&process, &scheduler))
+    {
+        (void)cnor_input_wait_close(&caller.input_wait);
+        (void)cnor_process_pages_release(&pages);
+        return false;
+    }
+    if (!cancel)
+    {
+        cnor_arm_semihost_write("CNOR DB2010: user device ready\n");
+    }
     cnor_scheduler_result_t result;
+    uint32_t blocked = 0;
+    bool waiting = false;
     do
     {
         result = cnor_scheduler_step(&scheduler);
-        if (result == CNOR_SCHEDULER_PROGRESS)
+        if (result == CNOR_SCHEDULER_WAITING)
         {
+            if (cancel)
+            {
+                bool removed = cnor_process_instance_cancel(&process);
+                const cnor_process_session_t *session = cnor_process_instance_session(&process);
+                bool clean = removed && !cpu.active && process.reaped && !pages.count &&
+                             session->outcome == CNOR_PROCESS_CANCELLED && caller.handles.sealed &&
+                             !registry->leases;
+                if (clean)
+                {
+                    cnor_arm_semihost_write("CNOR DB2010: cancelled input waiter OK\n");
+                }
+                return clean;
+            }
+            if (!waiting)
+            {
+                ++blocked;
+                cnor_arm_semihost_write("CNOR DB2010: user input blocked\n");
+            }
+            waiting = true;
             cnor_arm_irq_wait();
         }
-    } while (result == CNOR_SCHEDULER_PROGRESS);
+        else
+        {
+            waiting = false;
+        }
+    } while (result == CNOR_SCHEDULER_PROGRESS || result == CNOR_SCHEDULER_WAITING);
     const cnor_process_session_t *session = cnor_process_instance_session(&process);
-    bool ok = result == CNOR_SCHEDULER_IDLE && !cpu.active && process.reaped && !pages.count &&
+    bool ok = !cancel && result == CNOR_SCHEDULER_IDLE && blocked == CNOR_DB2010_USER_KEY_IRQS &&
+              !cpu.active && process.reaped && !pages.count &&
               session->outcome == CNOR_PROCESS_EXITED &&
               session->exit_code == CNOR_QEMU_PROGRAM_SUCCESS && caller.handles.sealed &&
               !registry->leases && cnor_process_instance_unregister(&process);
     if (!ok && !process.finished)
     {
         (void)cnor_process_instance_cancel(&process);
+    }
+    if (ok)
+    {
+        cnor_arm_semihost_write("CNOR DB2010: user input wait/wake OK\n");
     }
     return ok;
 }
@@ -290,16 +338,21 @@ cnor_db2010_user_service_probe(cnor_physical_t *physical, const cnor_qemu_arm_me
     {
         cnor_service_registry_t registry;
         const cnor_service_t *slots[CNOR_DB2010_USER_GRANTS];
-        cnor_service_capability_t input = {CNOR_INPUT_SOURCE_CONTRACT, CNOR_INPUT_SOURCE_VERSION,
-                                           &keypad.source};
+        cnor_service_capability_t input[] = {
+            {CNOR_INPUT_SOURCE_CONTRACT, CNOR_INPUT_SOURCE_VERSION, &keypad.source},
+            {CNOR_INPUT_NOTIFICATION_CONTRACT, CNOR_INPUT_NOTIFICATION_VERSION,
+             &keypad.notification}};
         cnor_service_capability_t screen = {CNOR_DISPLAY_CONTRACT, CNOR_DISPLAY_VERSION,
                                             &lcd.display};
-        cnor_service_t key_service = {CNOR_DB2010_USER_INPUT_ID, 0, NULL, 0, &input, 1};
+        cnor_service_t key_service = {CNOR_DB2010_USER_INPUT_ID,       0, NULL, 0, input,
+                                      sizeof(input) / sizeof(input[0])};
         cnor_service_t lcd_service = {CNOR_DB2010_USER_DISPLAY_ID, 0, NULL, 0, &screen, 1};
         ok = cnor_service_init(&registry, slots, CNOR_DB2010_USER_GRANTS) &&
              cnor_service_publish(&registry, &key_service) == CNOR_SERVICE_OK &&
              cnor_service_publish(&registry, &lcd_service) == CNOR_SERVICE_OK &&
-             run_app(physical, layout, &registry) && keypad.deliveries == CNOR_DB2010_USER_KEY_IRQS;
+             run_app(physical, layout, &registry, &keypad.notification, true) &&
+             run_app(physical, layout, &registry, &keypad.notification, false) &&
+             keypad.deliveries == CNOR_DB2010_USER_KEY_IRQS;
         ok = cnor_service_withdraw(&registry, lcd_service.id) == CNOR_SERVICE_OK && ok;
         ok = cnor_service_withdraw(&registry, key_service.id) == CNOR_SERVICE_OK && ok;
     }

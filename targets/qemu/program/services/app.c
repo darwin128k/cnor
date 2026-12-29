@@ -24,12 +24,11 @@ wait_event(uint32_t handle, cnor_input_action_t action)
     uint32_t status;
     do
     {
-        status = cnor_qemu_program_call(CNOR_USER_SERVICE_INVOKE, handle, 0, &value);
-        if (status == CNOR_SYSCALL_UNAVAILABLE &&
-            cnor_qemu_program_call(CNOR_QEMU_PROGRAM_YIELD, 0, 0, &value) != CNOR_SYSCALL_OK)
+        if (cnor_qemu_program_call(CNOR_USER_SERVICE_WAIT, handle, 0, &value) != CNOR_SYSCALL_OK)
         {
             return false;
         }
+        status = cnor_qemu_program_call(CNOR_USER_SERVICE_INVOKE, handle, 0, &value);
     } while (status == CNOR_SYSCALL_UNAVAILABLE);
     return status == CNOR_SYSCALL_OK &&
            value == (((uint32_t)action << CNOR_USER_INPUT_ACTION_SHIFT) | CNOR_KEY_UP);
@@ -49,8 +48,12 @@ cnor_qemu_program_services(void)
         input == stale ||
         cnor_qemu_program_call(CNOR_USER_SERVICE_INVOKE, stale, 0, &ignored) !=
             CNOR_SYSCALL_DENIED ||
+        cnor_qemu_program_call(CNOR_USER_SERVICE_WAIT, stale, 0, &ignored) != CNOR_SYSCALL_DENIED ||
         cnor_qemu_program_call(CNOR_USER_SERVICE_OPEN, CNOR_QEMU_SERVICE_DISPLAY, 0, &display) !=
             CNOR_SYSCALL_OK ||
+        cnor_qemu_program_call(CNOR_USER_SERVICE_WAIT, display, 0, &ignored) !=
+            CNOR_SYSCALL_DENIED ||
+        cnor_qemu_program_call(CNOR_USER_SERVICE_WAIT, input, 1, &ignored) != CNOR_SYSCALL_DENIED ||
         cnor_qemu_program_call(CNOR_USER_SERVICE_INVOKE, input, 1, &ignored) !=
             CNOR_SYSCALL_DENIED ||
         cnor_qemu_program_call(CNOR_USER_SERVICE_INVOKE, display, UINT32_MAX, &ignored) !=

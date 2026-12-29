@@ -5,6 +5,7 @@
 #ifndef CNOR_USER_SERVICE_GRANT_H
 #define CNOR_USER_SERVICE_GRANT_H
 #include "cnor/user/service/invoke.h"
+#include "cnor/user/service/wait.h"
 
 /**
  * @brief One allowed operation on one versioned native service.
@@ -36,6 +37,10 @@ struct cnor_user_service_grant
      * @brief Borrowed trusted operation context.
      */
     void *context;
+    /**
+     * @brief Optional explicitly authorized readiness wait operation.
+     */
+    cnor_user_service_wait_fn_t wait;
 };
 /**
  * @brief Alias for one grant policy.

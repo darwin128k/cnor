@@ -24,11 +24,12 @@ cnor_user_service_init(cnor_user_service_t *table, cnor_service_registry_t *regi
                        cnor_user_service_slot_t *slots, size_t capacity);
 
 /**
- * @brief Process one user open, invoke or close syscall in its trusted namespace.
+ * @brief Process one user open, invoke, wait or close syscall in its trusted namespace.
  * No native interface pointer or lease address is returned to the user.
  * @param[in,out] context Trusted caller service table.
  * @param[in] request Untrusted register arguments.
- * @return Scalar status and token or operation result.
+ * @return Scalar status and token or operation result; the authorized wait
+ * may return a blocking disposition after registering the running task.
  */
 cnor_syscall_result_t
 cnor_user_service_call(void *context, const cnor_syscall_request_t *request);

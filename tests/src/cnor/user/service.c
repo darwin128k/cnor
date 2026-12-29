@@ -41,6 +41,21 @@ invoke(void *context, const void *provider, uint32_t argument)
 }
 
 /**
+ * @brief A trusted test wait callback reporting an already registered wait.
+ * @param[in,out] context Invocation count.
+ * @param[in] provider Leased test value.
+ * @return Blocking disposition.
+ */
+static cnor_syscall_result_t
+wait(void *context, const void *provider)
+{
+    (void)provider;
+    uint32_t *calls = context;
+    ++*calls;
+    return (cnor_syscall_result_t){CNOR_SYSCALL_BLOCK, CNOR_SYSCALL_OK, 0};
+}
+
+/**
  * @brief Invoke the register-only ABI with a trusted table.
  * @param[in,out] table Initialized descriptor namespace.
  * @param[in] number Operation.
@@ -70,13 +85,15 @@ main(int argc, char **argv)
     uint32_t value = 42, calls = 0;
     cnor_service_capability_t capability = {"test", 1, &value};
     cnor_service_t service = {1, 0, NULL, 0, &capability, 1};
-    cnor_user_service_grant_t grants[] = {{7, 1, "test", 1, invoke, &calls},
-                                          {8, 1, "test", 2, invoke, &calls}};
+    const cnor_user_service_grant_t grants[] = {{7, 1, "test", 1, invoke, &calls, NULL},
+                                                {8, 1, "test", 2, invoke, &calls, NULL},
+                                                {9, 1, "test", 1, invoke, &calls, wait}};
     cnor_user_service_t first, second;
     cnor_user_service_slot_t slots[1], other[1];
     CHECK(cnor_service_init(&registry, services, 1));
     CHECK(cnor_service_publish(&registry, &service) == CNOR_SERVICE_OK);
-    CHECK(cnor_user_service_init(&first, &registry, grants, 2, slots, 1));
+    CHECK(cnor_user_service_init(&first, &registry, grants, sizeof(grants) / sizeof(grants[0]),
+                                 slots, 1));
     CHECK(cnor_user_service_init(&second, &registry, NULL, 0, other, 1));
     if (!strcmp(argv[1], "grant"))
     {
@@ -125,11 +142,27 @@ main(int argc, char **argv)
     }
     else if (!strcmp(argv[1], "invalid"))
     {
-        grants[1].id = grants[0].id;
-        CHECK(!cnor_user_service_init(&first, &registry, grants, 2, slots, 1));
+        cnor_user_service_grant_t invalid[] = {grants[0], grants[0]};
+        CHECK(!cnor_user_service_init(&first, &registry, invalid, 2, slots, 1));
         CHECK(call(&first, CNOR_USER_SERVICE_INVOKE, 0, 0).status == CNOR_SYSCALL_DENIED);
         CHECK(call(&first, 0, 0, 0).status == CNOR_SYSCALL_UNSUPPORTED);
         CHECK(!calls && !registry.leases);
+    }
+    else if (!strcmp(argv[1], "wait"))
+    {
+        uint32_t token = call(&first, CNOR_USER_SERVICE_OPEN, 7, 0).value;
+        CHECK(token);
+        CHECK(call(&first, CNOR_USER_SERVICE_WAIT, token, 0).status == CNOR_SYSCALL_DENIED);
+        CHECK(call(&second, CNOR_USER_SERVICE_WAIT, token, 0).status == CNOR_SYSCALL_DENIED);
+        CHECK(!calls);
+        CHECK(call(&first, CNOR_USER_SERVICE_CLOSE, token, 0).status == CNOR_SYSCALL_OK);
+        uint32_t fresh = call(&first, CNOR_USER_SERVICE_OPEN, 9, 0).value;
+        CHECK(fresh && fresh != token);
+        CHECK(call(&first, CNOR_USER_SERVICE_WAIT, token, 0).status == CNOR_SYSCALL_DENIED);
+        CHECK(call(&first, CNOR_USER_SERVICE_WAIT, fresh, 1).status == CNOR_SYSCALL_DENIED);
+        cnor_syscall_result_t result = call(&first, CNOR_USER_SERVICE_WAIT, fresh, 0);
+        CHECK(result.action == CNOR_SYSCALL_BLOCK && result.status == CNOR_SYSCALL_OK &&
+              calls == 1);
     }
     else if (!strcmp(argv[1], "exhaustion"))
     {
