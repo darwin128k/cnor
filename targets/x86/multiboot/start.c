@@ -12,6 +12,7 @@
 #include "targets/x86/multiboot/task.h"
 #include "targets/x86/multiboot/preempt.h"
 #include "targets/x86/multiboot/wait.h"
+#include "targets/x86/multiboot/sleep.h"
 #include "adapters/boot/multiboot/handoff.h"
 #include "adapters/hardware/x86/port.h"
 #include "adapters/hardware/x86/interrupt/table.h"
@@ -102,6 +103,12 @@ cnor_qemu_entry(uint32_t magic, uint32_t information)
     if (status == CNOR_OK &&
         (!cnor_qemu_wait_test(&physical) ||
          !writer.write(writer.context, CNOR_QEMU_WAIT_MESSAGE, sizeof(CNOR_QEMU_WAIT_MESSAGE) - 1)))
+    {
+        status = CNOR_START_FAILED;
+    }
+    if (status == CNOR_OK &&
+        (!cnor_qemu_sleep_test(&physical) || !writer.write(writer.context, CNOR_QEMU_SLEEP_MESSAGE,
+                                                           sizeof(CNOR_QEMU_SLEEP_MESSAGE) - 1)))
     {
         status = CNOR_START_FAILED;
     }

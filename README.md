@@ -84,4 +84,8 @@ The independent quantum component accounts for delivered timer events. A post-ac
 
 ## Event wait and wake
 
-A sticky binary event remembers an early notification or wakes one registered task. The scheduler skips waiting tasks and distinguishes all-blocked from all-finished. QEMU verifies a peer wake and an actual timer IRQ waking an idle CPU from HLT before reporting `CNOR: wait/wake OK`. See [Decision 0014](docs/decisions/0014-event-wait.md). Timed waits and SMP synchronization remain separate future work.
+A sticky binary event remembers an early notification or wakes one registered task. The scheduler skips waiting tasks and distinguishes all-blocked from all-finished. QEMU verifies a peer wake and an actual timer IRQ waking an idle CPU from HLT before reporting `CNOR: wait/wake OK`. See [Decision 0014](docs/decisions/0014-event-wait.md). Cancellation and SMP synchronization remain separate future work.
+
+## Logical deadlines and timed sleep
+
+The optional deadline queue orders one-shot logical tick notifications, and the independent sleep composition turns expiration into a task-specific sticky event. The QEMU target sleeps two tasks for distinct numbers of actual PIT ticks, verifies their expiration, and reports `CNOR: timed sleep OK`. See [Decision 0015](docs/decisions/0015-timed-sleep.md). No wall-clock guarantee or SMP synchronization is implied.

@@ -1,0 +1,41 @@
+/**
+ * @file
+ * @brief Composition of independent deadlines and task event waits.
+ */
+#ifndef CNOR_TASK_SLEEP_H
+#define CNOR_TASK_SLEEP_H
+#include "cnor/task/sleep/state.h"
+
+/**
+ * @brief Initialize one idle sleep descriptor.
+ * @param[out] sleep Writable sleep state, stable until its alarm is consumed.
+ * @param[in,out] queue Borrowed initialized deadline queue.
+ * @param[in,out] scheduler Borrowed initialized scheduler.
+ * @return true on valid input, false otherwise.
+ */
+bool
+cnor_sleep_init(cnor_sleep_t *sleep, cnor_deadline_queue_t *queue, cnor_scheduler_t *scheduler);
+
+/**
+ * @brief Arm a one-shot timed notification.
+ * @param[in,out] sleep Initialized idle sleep descriptor.
+ * @param[in] delay Nonzero delay in logical ticks.
+ * @return true when scheduled, false for invalid, outstanding or full state.
+ *
+ * Serialize against deadline advancement. Then wait on sleep->event using
+ * the scheduler's task wait control. Early expiration remains pending.
+ * No external producer may signal this private event.
+ */
+bool
+cnor_sleep_arm(cnor_sleep_t *sleep, uint64_t delay);
+
+/**
+ * @brief Complete a sleep after its private event has been consumed.
+ * @param[in,out] sleep Outstanding descriptor, serialized by caller.
+ * @return true after verified delivery and consumption, false otherwise.
+ *
+ * The same descriptor can be armed again only after successful completion.
+ */
+bool
+cnor_sleep_finish(cnor_sleep_t *sleep);
+#endif
