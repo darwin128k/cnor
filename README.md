@@ -195,3 +195,12 @@ and a voluntarily suspended process, reuses their scheduler slots and
 physical pages, and runs an unrelated replacement executable. All three
 board targets require the `process cancellation OK` marker. See
 [Decision 0029](docs/decisions/0029-process-cancellation.md).
+
+## Optional display and key input
+
+`cnor_display` validates synchronous rectangular pixel transfers independently
+of any graphics engine or native display transport. `cnor_input` queues normalized
+key transitions with explicit overflow recovery. Both remain optional, with
+no dependency on device discovery or Device Tree. A future board adapter
+can bind the same contracts from static data, DTB or other discovery.
+See [Decision 0030](docs/decisions/0030-device-contracts.md).
