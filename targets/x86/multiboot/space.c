@@ -4,6 +4,8 @@
  */
 #include "targets/x86/multiboot/space.h"
 #include "targets/qemu/memory/space.h"
+#include "targets/qemu/memory/user.h"
+#include "adapters/hardware/x86/process/process.h"
 #include "targets/qemu/memory/virtual.h"
 #include "adapters/hardware/x86/paging/paging.h"
 #include "adapters/hardware/x86/paging/layout.h"
@@ -41,6 +43,15 @@ extern uint32_t cnor_qemu_process_tables[];
  */
 extern uint32_t cnor_qemu_process_tables_end[];
 
+/**
+ * @brief Beginning of the native position-independent user fixture.
+ */
+extern uint8_t cnor_qemu_user_code[];
+/**
+ * @brief Exclusive end of the user fixture.
+ */
+extern uint8_t cnor_qemu_user_code_end[];
+
 bool
 cnor_qemu_space_test(cnor_physical_t *physical)
 {
@@ -52,13 +63,20 @@ cnor_qemu_space_test(cnor_physical_t *physical)
     size_t count_b =
         ((uintptr_t)cnor_qemu_process_tables_end - (uintptr_t)cnor_qemu_process_tables) /
         CNOR_X86_PAGE_SIZE;
-    return cnor_x86_paging_init(&first, &backend_a, cnor_qemu_page_directory, cnor_qemu_page_tables,
-                                count_a) &&
-           cnor_x86_paging_init(&second, &backend_b, cnor_qemu_process_directory,
-                                cnor_qemu_process_tables, count_b) &&
-           cnor_virtual_init(&a, CNOR_X86_PAGE_SIZE, &backend_a) &&
-           cnor_virtual_init(&b, CNOR_X86_PAGE_SIZE, &backend_b) &&
-           cnor_qemu_map_image(&a, (uintptr_t)cnor_image_start, (uintptr_t)cnor_image_end) &&
-           cnor_qemu_map_image(&b, (uintptr_t)cnor_image_start, (uintptr_t)cnor_image_end) &&
-           cnor_qemu_space_probe(physical, &a, &b, &first, &second, cnor_x86_paging_select);
+    bool ok = cnor_x86_paging_init(&first, &backend_a, cnor_qemu_page_directory,
+                                   cnor_qemu_page_tables, count_a) &&
+              cnor_x86_paging_init(&second, &backend_b, cnor_qemu_process_directory,
+                                   cnor_qemu_process_tables, count_b) &&
+              cnor_virtual_init(&a, CNOR_X86_PAGE_SIZE, &backend_a) &&
+              cnor_virtual_init(&b, CNOR_X86_PAGE_SIZE, &backend_b) &&
+              cnor_qemu_map_image(&a, (uintptr_t)cnor_image_start, (uintptr_t)cnor_image_end) &&
+              cnor_qemu_map_image(&b, (uintptr_t)cnor_image_start, (uintptr_t)cnor_image_end) &&
+              cnor_qemu_space_probe(physical, &a, &b, &first, &second, cnor_x86_paging_select);
+    cnor_process_image_t image_a = {&a, &first, 0, 0, NULL};
+    cnor_process_image_t image_b = {&b, &second, 0, 0, NULL};
+    return ok &&
+           cnor_qemu_user_probe(physical, &image_a, &image_b, cnor_x86_paging_select,
+                                cnor_x86_process_enter, cnor_qemu_user_code,
+                                (uintptr_t)cnor_qemu_user_code_end - (uintptr_t)cnor_qemu_user_code,
+                                (uintptr_t)cnor_image_start);
 }

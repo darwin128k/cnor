@@ -40,4 +40,9 @@ cnor_arm_data_abort_dispatch(uint32_t address, uint32_t instruction, uint32_t st
  */
 void
 cnor_arm_data_abort_entry(void);
+/**
+ * @brief Native prefetch-abort entry; terminates a faulting user continuation.
+ */
+void
+cnor_arm_prefetch_abort_entry(void);
 #endif

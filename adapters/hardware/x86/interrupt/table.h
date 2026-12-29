@@ -25,4 +25,14 @@ cnor_x86_interrupt_prepare(void);
  */
 bool
 cnor_x86_interrupt_gate(uint32_t vector, void (*entry)(void));
+/**
+ * @brief Install a user-callable interrupt gate in the native IDT.
+ * @param[in] vector Native vector number in the range from zero to 255.
+ * @param[in] entry Non-null native user-call assembly entry.
+ * @return true on success, false for invalid input.
+ *
+ * The caller masks deliveries while changing the table.
+ */
+bool
+cnor_x86_interrupt_user_gate(uint32_t vector, void (*entry)(void));
 #endif

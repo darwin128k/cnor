@@ -195,9 +195,10 @@
 #    define CNOR_VERSATILE_VIRTUAL_MESSAGE "CNOR ARM: virtual memory and exceptions OK\n"
 #endif
 /**
- * @brief Successful independent address-space hardware probe.
+ * @brief Successful independent address-space, user-mode and IPC hardware probes.
  */
 #ifndef CNOR_ARM_TARGET_SPACE_MESSAGE
-#    define CNOR_ARM_TARGET_SPACE_MESSAGE "CNOR ARM: independent spaces OK\n"
+#    define CNOR_ARM_TARGET_SPACE_MESSAGE                                                          \
+        "CNOR ARM: independent spaces OK\nCNOR ARM: user mode, syscalls and IPC OK\n"
 #endif
 #endif

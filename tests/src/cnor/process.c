@@ -1,0 +1,244 @@
+/**
+ * @file
+ * @brief Hosted user-session validation and address-space restoration tests.
+ */
+#include "cnor/process.h"
+#include <stdio.h>
+#include <string.h>
+
+/**
+ * @brief Fail the current test if a condition is false.
+ * @param[in] condition Assertion expression.
+ */
+#ifndef CHECK
+#    define CHECK(condition)                                                                       \
+        do                                                                                         \
+        {                                                                                          \
+            if (!(condition))                                                                      \
+            {                                                                                      \
+                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
+                return 1;                                                                          \
+            }                                                                                      \
+        } while (0)
+#endif
+
+/**
+ * @brief Fake kernel-owned execution control.
+ */
+struct cnor_test_process
+{
+    /**
+     * @brief Whether the entry mapping is user readable.
+     */
+    bool entry_user;
+    /**
+     * @brief Whether the entry mapping permits user writes.
+     */
+    bool entry_write;
+    /**
+     * @brief Whether stack mapping permits user writes.
+     */
+    bool stack_write;
+    /**
+     * @brief Whether the native entry reports refusal.
+     */
+    bool refuse;
+    /**
+     * @brief Whether native entry reports a memory fault instead of exiting.
+     */
+    bool fault;
+    /**
+     * @brief Number of trusted exit handler calls.
+     */
+    unsigned calls;
+};
+/**
+ * @brief Alias for fake kernel execution control.
+ */
+typedef struct cnor_test_process cnor_test_process_t;
+/**
+ * @brief Currently selected fake native address space.
+ */
+static void *active;
+
+/**
+ * @brief Unused fake page map operation.
+ * @param[in,out] context Fake user mapping state.
+ * @param[in] virtual_base Requested virtual base.
+ * @param[in] physical_base Requested physical base.
+ * @param[in] writable Requested write permission.
+ * @param[in] user Requested user visibility.
+ * @return false, because this fixture has fixed mappings.
+ */
+static bool
+map(void *context, uint64_t virtual_base, uint64_t physical_base, bool writable, bool user)
+{
+    (void)context;
+    (void)virtual_base;
+    (void)physical_base;
+    (void)writable;
+    (void)user;
+    return false;
+}
+
+/**
+ * @brief Unused fake unmap operation.
+ * @param[in,out] context Fake mapping state.
+ * @param[in] base Requested page base.
+ * @return false because this fixture has fixed mappings.
+ */
+static bool
+unmap(void *context, uint64_t base)
+{
+    (void)context;
+    (void)base;
+    return false;
+}
+
+/**
+ * @brief Report the test's code and stack permissions.
+ * @param[in] context Fake user mapping state.
+ * @param[in] base Requested virtual page.
+ * @param[out] mapping Writable decoded entry.
+ * @return true for the code or stack page.
+ */
+static bool
+lookup(void *context, uint64_t base, cnor_virtual_mapping_t *mapping)
+{
+    cnor_test_process_t *state = context;
+    mapping->physical = base;
+    if (base == 0x1000)
+    {
+        mapping->user = state->entry_user;
+        mapping->writable = state->entry_write;
+        return true;
+    }
+    if (base == 0x2000)
+    {
+        mapping->user = true;
+        mapping->writable = state->stack_write;
+        return true;
+    }
+    return false;
+}
+
+/**
+ * @brief Mock native space selection.
+ * @param[in,out] previous Active native context.
+ * @param[in,out] next Requested native context.
+ * @return true if current selection agrees with the caller.
+ */
+static bool
+select(void *previous, void *next)
+{
+    if (previous != active)
+    {
+        return false;
+    }
+    active = next;
+    return true;
+}
+
+/**
+ * @brief Trusted exit handler.
+ * @param[in,out] context Trusted process state.
+ * @param[in] request User exit code.
+ * @return Terminal result.
+ */
+static cnor_syscall_result_t
+exit_call(void *context, const cnor_syscall_request_t *request)
+{
+    cnor_test_process_t *state = context;
+    ++state->calls;
+    cnor_syscall_result_t result = {CNOR_SYSCALL_EXIT, CNOR_SYSCALL_OK, request->first};
+    return result;
+}
+
+/**
+ * @brief Mock native user-mode session, forwarding a terminal event.
+ * @param[in,out] session Running session.
+ * @param[in] entry User virtual entry.
+ * @param[in] stack User virtual exclusive stack top.
+ * @return true on simulated entry, false if refused.
+ */
+static bool
+enter(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack)
+{
+    cnor_test_process_t *state = session->image->context;
+    if (active != session->image->native || entry != 0x1000 || stack != 0x3000 || state->refuse)
+    {
+        return false;
+    }
+    if (state->fault)
+    {
+        return cnor_process_fault(session, 0x4000, CNOR_EXCEPTION_PROTECTION);
+    }
+    cnor_syscall_request_t request = {1, 42, 0};
+    cnor_syscall_result_t result;
+    return !cnor_process_trap(session, &request, &result) && result.status == CNOR_SYSCALL_OK;
+}
+
+/**
+ * @brief Execute the selected process contract test.
+ * @param[in] argc Argument count.
+ * @param[in] argv Test selector.
+ * @return Zero for success, one for assertion failure, two for unknown case.
+ */
+int
+main(int argc, char **argv)
+{
+    cnor_test_process_t state = {true, false, true, false, false, 0};
+    cnor_virtual_backend_t backend = {map, unmap, lookup, &state};
+    cnor_virtual_t virtual_space;
+    cnor_space_t cpu;
+    cnor_syscall_t calls;
+    cnor_process_session_t session;
+    cnor_syscall_entry_t entries[] = {{1, exit_call}};
+    int native, previous;
+    cnor_process_image_t image = {&virtual_space, &native, 0x1000, 0x3000, &state};
+    CHECK(argc == 2);
+    CHECK(cnor_virtual_init(&virtual_space, 4096, &backend));
+    CHECK(cnor_space_init(&cpu, select));
+    CHECK(cnor_syscall_init(&calls, entries, 1));
+    CHECK(cnor_process_init(&session));
+    CHECK(cnor_space_select(&cpu, &previous));
+    if (!strcmp(argv[1], "exit"))
+    {
+        CHECK(cnor_process_run(&session, &cpu, &image, &calls, enter));
+        CHECK(session.outcome == CNOR_PROCESS_EXITED && session.exit_code == 42 &&
+              state.calls == 1);
+        CHECK(active == &previous && cpu.active == &previous && !session.image && !session.calls);
+    }
+    else if (!strcmp(argv[1], "fault"))
+    {
+        state.fault = true;
+        CHECK(cnor_process_run(&session, &cpu, &image, &calls, enter));
+        CHECK(session.outcome == CNOR_PROCESS_FAULTED && session.fault_address == 0x4000 &&
+              session.fault_reason == CNOR_EXCEPTION_PROTECTION && !state.calls);
+        CHECK(active == &previous);
+    }
+    else if (!strcmp(argv[1], "invalid_mapping"))
+    {
+        state.entry_user = false;
+        CHECK(!cnor_process_run(&session, &cpu, &image, &calls, enter));
+        state.entry_user = true;
+        state.entry_write = true;
+        CHECK(!cnor_process_run(&session, &cpu, &image, &calls, enter));
+        state.entry_write = false;
+        state.stack_write = false;
+        CHECK(!cnor_process_run(&session, &cpu, &image, &calls, enter));
+        CHECK(active == &previous && !state.calls);
+    }
+    else if (!strcmp(argv[1], "entry_failure"))
+    {
+        state.refuse = true;
+        CHECK(!cnor_process_run(&session, &cpu, &image, &calls, enter));
+        CHECK(active == &previous && session.outcome == CNOR_PROCESS_IDLE && !session.image);
+    }
+    else
+    {
+        return 2;
+    }
+    CHECK(cnor_space_select(&cpu, NULL));
+    return 0;
+}

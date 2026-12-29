@@ -7,9 +7,9 @@
 #include "cnor/memory/physical.h"
 
 /**
- * @brief Test independent native page-table roots and private mappings.
+ * @brief Test independent page-table roots, user execution and scalar IPC.
  * @param[in,out] physical Initialized physical allocator.
- * @return true after both spaces preserve their own physical data.
+ * @return true after private mappings, protected user execution and message transfer pass.
  */
 bool
 cnor_versatile_space_test(cnor_physical_t *physical);

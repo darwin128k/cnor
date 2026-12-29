@@ -117,3 +117,7 @@ Both x86 and ARM926 now run the same virtual alias and missing-page/protected-wr
 ## Independent address spaces
 
 The optional `cnor_memory_space` selector switches independent native page-table roots without disabling translation between them. The same virtual address in two spaces retains different physical data on ARM926 and x86. User-readable mappings are explicit; shared kernel mappings remain supervisor-only. See [Decision 0022](docs/decisions/0022-address-spaces.md). This is the foundation for isolated processes.
+
+## Protected user execution, system calls and IPC
+
+The optional `cnor_process`, `cnor_syscall` and `cnor_ipc` mechanisms now run protected user-mode images on both x86 and ARM926. Two private spaces exchange scalar messages through native system-call traps; attempts to read/execute the kernel, overwrite read-only code or read another process's unmapped private frame terminate only the offending session. See [Decision 0023](docs/decisions/0023-user-execution-ipc.md). This is an initial serialized run-to-exit/fault model and nonblocking mailbox, not yet preemptive scheduling of user processes or general untrusted binary execution.

@@ -161,9 +161,10 @@
 #endif
 
 /**
- * @brief Successful independent address-space hardware probe.
+ * @brief Successful independent address-space, user-mode and IPC hardware probes.
  */
 #ifndef CNOR_X86_TARGET_SPACE_MESSAGE
-#    define CNOR_X86_TARGET_SPACE_MESSAGE "CNOR: independent spaces OK\n"
+#    define CNOR_X86_TARGET_SPACE_MESSAGE                                                          \
+        "CNOR: independent spaces OK\nCNOR: user mode, syscalls and IPC OK\n"
 #endif
 #endif

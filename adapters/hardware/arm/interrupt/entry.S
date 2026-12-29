@@ -61,7 +61,7 @@ vectors:
     ldr pc, [pc, #vector_literal_offset]
     ldr pc, [pc, #vector_literal_offset]
     ldr pc, [pc, #vector_literal_offset]
-    .word stop, stop, stop, stop, cnor_arm_data_abort_entry, stop, irq_entry, stop
+    .word stop, stop, cnor_arm_process_trap_entry, cnor_arm_prefetch_abort_entry, cnor_arm_data_abort_entry, stop, irq_entry, stop
 vectors_end:
 
 .type irq_entry,%function

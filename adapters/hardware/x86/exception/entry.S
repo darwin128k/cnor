@@ -3,6 +3,9 @@
 .set error_bytes, 4
 .set fault_error, pusha_bytes
 .set fault_eip, pusha_bytes + error_bytes
+.set fault_cs, fault_eip + 4
+.set privilege_mask, 3
+.set kernel_data, 0x10
 .set trap_eip, pusha_bytes
 .set trap_cs, pusha_bytes + 4
 .set stack_alignment, 16
@@ -15,6 +18,8 @@
 cnor_x86_page_fault_entry:
     pusha
     cld
+    testl $privilege_mask, fault_cs(%esp)
+    jnz user_fault
     mov %cr2, %eax
     mov %esp, %ebx
     and $-stack_alignment, %esp
@@ -29,6 +34,22 @@ cnor_x86_page_fault_entry:
     popa
     add $error_bytes, %esp
     iret
+user_fault:
+    mov $kernel_data, %ax
+    mov %ax, %ds
+    mov %ax, %es
+    mov %ax, %fs
+    mov %ax, %gs
+    mov %cr2, %eax
+    mov %esp, %ebx
+    and $-stack_alignment, %esp
+    sub $trap_call_padding, %esp
+    push fault_error(%ebx)
+    push %eax
+    call cnor_x86_process_fault
+    test %al, %al
+    jz stop_exception
+    jmp cnor_x86_process_return
 .size cnor_x86_page_fault_entry, .-cnor_x86_page_fault_entry
 
 .global cnor_x86_breakpoint_entry
