@@ -24,11 +24,13 @@ if(service LESS 0 OR finished LESS service)
 endif()
 
 if(CNOR_DB2010_KEYPAD)
+    string(FIND "${diagnostic}" "CNOR DB2010: keypad IRQ and timer coexist OK" irq)
     string(FIND "${diagnostic}" "CNOR DB2010: keypad service OK" keypad)
-    if(keypad LESS service OR finished LESS keypad OR observer MATCHES "\"error\"[ \t]*:")
+    if(irq LESS service OR keypad LESS irq OR finished LESS keypad OR observer MATCHES "\"error\"[ \t]*:")
         message(FATAL_ERROR "Combined LCD and keypad verification failed")
     endif()
-    message(STATUS "CNOR DB2010 keypad: 10/10 ordered physical contact transitions")
+    include("${CMAKE_CURRENT_LIST_DIR}/check-db2010-keypad-observation.cmake")
+    message(STATUS "CNOR DB2010 keypad: 8/8 hardware IRQs, 10/10 ordered physical contact transitions")
 endif()
 
 # Independent expected GRAM picture, in model big-endian RGB565 pixel order.

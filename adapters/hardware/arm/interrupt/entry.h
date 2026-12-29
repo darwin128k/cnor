@@ -60,7 +60,8 @@ cnor_arm_irq_dispatch(void);
 
 /**
  * @brief Deliver and acknowledge a user-origin IRQ without a supervisor switch hook.
- * @return true when the source was delivered and acknowledged.
+ * @return true for a delivered scheduling-timer IRQ; other sources are acknowledged
+ * without consuming a scheduling quantum.
  */
 bool
 cnor_arm_irq_dispatch_user(void);

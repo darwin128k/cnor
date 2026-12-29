@@ -119,6 +119,20 @@ main(int argc, char **argv)
         CHECK(cnor_irq_dispatch(&dispatcher, 1));
         CHECK(state.handled == 1 && state.completed == 1);
     }
+    else if (!strcmp(argv[1], "independent"))
+    {
+        cnor_test_irq_state_t timer = {0, 0, 0, 0}, device = {0, 0, 0, 0};
+        CHECK(cnor_irq_bind(&dispatcher, 0, handler, &timer));
+        CHECK(cnor_irq_bind(&dispatcher, 2, handler, &device));
+        CHECK(cnor_irq_dispatch(&dispatcher, 0));
+        CHECK(cnor_irq_dispatch(&dispatcher, 2));
+        CHECK(timer.handled == 1 && timer.source == 0);
+        CHECK(device.handled == 1 && device.source == 2 && state.completed == 2);
+        CHECK(cnor_irq_unbind(&dispatcher, 2));
+        CHECK(!cnor_irq_dispatch(&dispatcher, 2));
+        CHECK(cnor_irq_dispatch(&dispatcher, 0));
+        CHECK(timer.handled == 2 && device.handled == 1 && state.completed == 4);
+    }
     else if (!strcmp(argv[1], "unbind"))
     {
         CHECK(cnor_irq_bind(&dispatcher, 1, handler, &state));

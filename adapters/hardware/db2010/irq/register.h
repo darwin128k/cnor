@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief DB2010 cascaded timer interrupt controller registers.
+ * @brief DB2010 primary and cascaded interrupt controller registers.
  */
 #ifndef CNOR_DB2010_IRQ_REGISTER_H
 #define CNOR_DB2010_IRQ_REGISTER_H
@@ -65,5 +65,47 @@
  */
 #ifndef CNOR_DB2010_IRQ_ACK
 #    define CNOR_DB2010_IRQ_ACK 1u
+#endif
+
+/**
+ * @brief Tertiary interrupt mask, one masks a source.
+ */
+#ifndef CNOR_DB2010_IRQ_TERTIARY_MASK
+#    define CNOR_DB2010_IRQ_TERTIARY_MASK 0xfb020304u
+#endif
+
+/**
+ * @brief Selected tertiary controller line.
+ */
+#ifndef CNOR_DB2010_IRQ_TERTIARY_SELECT
+#    define CNOR_DB2010_IRQ_TERTIARY_SELECT 0xfb020310u
+#endif
+
+/**
+ * @brief Tertiary controller acknowledgment register.
+ */
+#ifndef CNOR_DB2010_IRQ_TERTIARY_ACK
+#    define CNOR_DB2010_IRQ_TERTIARY_ACK 0xfb020318u
+#endif
+
+/**
+ * @brief Primary line for the tertiary controller.
+ */
+#ifndef CNOR_DB2010_IRQ_TERTIARY_CASCADE
+#    define CNOR_DB2010_IRQ_TERTIARY_CASCADE 30u
+#endif
+
+/**
+ * @brief Tertiary keypad line.
+ */
+#ifndef CNOR_DB2010_IRQ_KEYPAD_LINE
+#    define CNOR_DB2010_IRQ_KEYPAD_LINE 0u
+#endif
+
+/**
+ * @brief Board-assigned tertiary interrupt resource domain.
+ */
+#ifndef CNOR_DB2010_IRQ_TERTIARY_DOMAIN
+#    define CNOR_DB2010_IRQ_TERTIARY_DOMAIN 3u
 #endif
 #endif

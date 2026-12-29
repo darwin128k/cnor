@@ -52,8 +52,11 @@ if(CNOR_DB2010_USE_LCD)
 endif()
 option(CNOR_DB2010_USE_KEYPAD "Enable the optional W810i keypad input service probe" OFF)
 set(CNOR_DB2010_KEYPAD_PROFILE "")
+set(CNOR_DB2010_KEYPAD_IRQ_REGISTERS "")
 if(CNOR_DB2010_USE_KEYPAD)
     set(CNOR_DB2010_KEYPAD_PROFILE "  \"keypad\": {\"profile\": \"w810-control-ideal-contacts\"},\n")
+    set(CNOR_DB2010_KEYPAD_IRQ_REGISTERS
+        "    {\"address\": 4211213060, \"width\": 4, \"initial_value\": null, \"read_or_mask\": 0, \"name\": \"tertiary-mask\"},\n    {\"address\": 4211213080, \"width\": 4, \"initial_value\": null, \"read_or_mask\": 0, \"name\": \"tertiary-ack\"},\n")
     target_sources(cnor_arm_db2010 PRIVATE keypad/probe.c
         "${PROJECT_SOURCE_DIR}/adapters/hardware/db2010/keypad/keypad.c")
     target_link_libraries(cnor_arm_db2010 PRIVATE cnor_db2010_keypad_matrix cnor_device_binding cnor_service)

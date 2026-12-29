@@ -249,10 +249,14 @@ the default. Build the matching W810i CNOR model as described in
 ## Optional W810i keypad input service
 
 The W810 keypad adapter reads its existing modeled 16-bit contact matrix
-and normalizes supported navigation, numeric and soft keys. Consumers
+on hardware interrupts and normalizes supported navigation, numeric and soft keys. Consumers
 acquire the board-independent `cnor.input.source` interface and poll
 normalized events without knowing register addresses, scan codes or queue
 internals. The keypad needs no LCD, UI, filesystem or firmware. Enable
 `CNOR_DB2010_USE_KEYPAD=ON` and run `cnor_db2010_keypad_smoke` with the
 matching DB2010 model; if LCD is enabled as well, the LCD smoke target
-verifies both. See [Decision 0035](docs/decisions/0035-db2010-keypad.md).
+verifies both. TIMER1 and the keypad use independent controller routes;
+consumers wait for IRQs and drain the queue, not continuously scan the matrix.
+See [Decision 0035](docs/decisions/0035-db2010-keypad.md) for the initial
+provider and [Decision 0036](docs/decisions/0036-db2010-keypad-irq.md)
+for interrupt-driven input.

@@ -1,11 +1,12 @@
 /**
  * @file
- * @brief Native W810 keypad provider using only its MMIO resource.
+ * @brief Native W810 keypad provider using explicit MMIO and IRQ resources.
  */
 #ifndef CNOR_DB2010_KEYPAD_H
 #define CNOR_DB2010_KEYPAD_H
 #include "adapters/hardware/db2010/keypad/matrix.h"
 #include "cnor/device/driver.h"
+#include "cnor/irq.h"
 #include "cnor/input/source.h"
 
 /**
@@ -17,6 +18,14 @@ struct cnor_db2010_keypad
      * @brief Mapped keypad register bank.
      */
     uintptr_t base;
+    /**
+     * @brief Borrowed attached dispatcher, initialized by the board before binding.
+     */
+    cnor_irq_dispatcher_t *dispatcher;
+    /**
+     * @brief Number of actual device IRQ handler deliveries, for diagnostics.
+     */
+    volatile uint32_t deliveries;
     /**
      * @brief Most recent active-low row samples.
      */

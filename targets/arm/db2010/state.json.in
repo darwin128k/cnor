@@ -36,7 +36,7 @@
     "max_irqs": 200000
   },
 @CNOR_DB2010_LCD_PROFILE@@CNOR_DB2010_KEYPAD_PROFILE@  "device_registers": [
-    {
+@CNOR_DB2010_KEYPAD_IRQ_REGISTERS@    {
       "address": 4211212548,
       "width": 4,
       "initial_value": null,

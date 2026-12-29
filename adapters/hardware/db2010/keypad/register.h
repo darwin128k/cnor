@@ -41,6 +41,13 @@
 #endif
 
 /**
+ * @brief Scanner and IRQ enabled; writing acknowledges the pending contact.
+ */
+#ifndef CNOR_DB2010_KEYPAD_IRQ_ACK
+#    define CNOR_DB2010_KEYPAD_IRQ_ACK 0x3a4u
+#endif
+
+/**
  * @brief W810 scanner and IRQ disabled, pending acknowledged.
  */
 #ifndef CNOR_DB2010_KEYPAD_DISABLE

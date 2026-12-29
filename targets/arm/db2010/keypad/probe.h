@@ -7,6 +7,13 @@
 #include <stdbool.h>
 
 /**
+ * @brief Eight distinct host contact changes produce ten normalized events.
+ */
+#ifndef CNOR_DB2010_KEYPAD_PROBE_IRQS
+#    define CNOR_DB2010_KEYPAD_PROBE_IRQS 8u
+#endif
+
+/**
  * @brief Bind and consume a sequence of model-injected physical key transitions.
  * The external QMP test bounds the execution time.
  * @return true for the exact sequence and successful service teardown.

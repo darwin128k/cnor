@@ -17,7 +17,7 @@ struct cnor_db2010_clock
      */
     cnor_irq_dispatcher_t dispatcher;
     /**
-     * @brief One supported timer source.
+     * @brief Supported timer and optional keypad source slots.
      */
     cnor_irq_slot_t slots[CNOR_DB2010_IRQ_SOURCES];
     /**
