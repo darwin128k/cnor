@@ -17,6 +17,9 @@
 #include "targets/qemu/wait.h"
 #include "targets/qemu/sleep.h"
 #include "cnor/kernel.h"
+#if defined(CNOR_DB2010_USE_LCD)
+#    include "targets/arm/db2010/lcd/probe.h"
+#endif
 
 /**
  * @brief End of the linked external RAM image.
@@ -113,9 +116,22 @@ cnor_db2010_entry(void)
         cnor_db2010_clock_stop(&clock);
     }
     cnor_modules_stop(&session);
+#if defined(CNOR_DB2010_USE_LCD)
+    if (ok)
+    {
+        ok = checked(cnor_db2010_lcd_probe(), "CNOR DB2010: LCD service OK\n");
+    }
+#endif
     if (ok)
     {
         cnor_arm_semihost_write("CNOR DB2010: smoke OK\n");
+#if defined(CNOR_DB2010_USE_LCD)
+        /* Retain panel state for the independent host observer. */
+        for (;;)
+        {
+            cnor_arm_irq_wait();
+        }
+#endif
     }
     cnor_arm_semihost_exit(ok ? 0u : 1u);
 }

@@ -39,16 +39,36 @@ set_target_properties(cnor_arm_db2010 PROPERTIES SUFFIX ".elf"
     LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/link.ld")
 set(CNOR_DB2010_QEMU_EXECUTABLE "" CACHE FILEPATH "Patched W810i DB2010 QEMU executable")
 set(CNOR_DB2010_IMAGE "${CMAKE_CURRENT_BINARY_DIR}/cnor_arm_db2010.bin")
+option(CNOR_DB2010_USE_LCD "Enable the optional firmware-free W810i PIO LCD display probe" OFF)
+set(CNOR_DB2010_LCD_PROFILE "")
+if(CNOR_DB2010_USE_LCD)
+    set(CNOR_DB2010_LCD_PROFILE "  \"pdi\": {\"profile\": \"w810-r61500-native-pio\"},\n")
+    target_sources(cnor_arm_db2010 PRIVATE lcd/probe.c
+        "${PROJECT_SOURCE_DIR}/adapters/hardware/db2010/pdi/pdi.c"
+        "${PROJECT_SOURCE_DIR}/adapters/hardware/db2010/lcd/lcd.c")
+    target_link_libraries(cnor_arm_db2010 PRIVATE cnor_db2010_pdi_packet cnor_device_binding
+        cnor_service cnor_display)
+    target_compile_definitions(cnor_arm_db2010 PRIVATE CNOR_DB2010_USE_LCD=1)
+endif()
 configure_file(state.json.in state.json @ONLY)
 add_custom_command(OUTPUT "${CNOR_DB2010_IMAGE}"
     COMMAND "${CMAKE_OBJCOPY}" -O binary "$<TARGET_FILE:cnor_arm_db2010>" "${CNOR_DB2010_IMAGE}"
     DEPENDS cnor_arm_db2010 VERBATIM)
 add_custom_target(cnor_db2010_image DEPENDS "${CNOR_DB2010_IMAGE}")
-add_custom_target(cnor_db2010_smoke
-    COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_QEMU=${CNOR_DB2010_QEMU_EXECUTABLE}"
-        "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
-        -P "${PROJECT_SOURCE_DIR}/tools/check-db2010.cmake"
-    DEPENDS cnor_db2010_image VERBATIM)
+if(CNOR_DB2010_USE_LCD)
+    add_custom_target(cnor_db2010_lcd_smoke
+        COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_QEMU=${CNOR_DB2010_QEMU_EXECUTABLE}"
+            "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
+            "-DCNOR_LCD_CAPTURE=${CMAKE_CURRENT_BINARY_DIR}/panel.hex"
+            -P "${PROJECT_SOURCE_DIR}/tools/check-db2010-lcd.cmake"
+        DEPENDS cnor_db2010_image VERBATIM)
+else()
+    add_custom_target(cnor_db2010_smoke
+        COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_QEMU=${CNOR_DB2010_QEMU_EXECUTABLE}"
+            "-DCNOR_DB2010_STATE=${CMAKE_CURRENT_BINARY_DIR}/state.json"
+            -P "${PROJECT_SOURCE_DIR}/tools/check-db2010.cmake"
+        DEPENDS cnor_db2010_image VERBATIM)
+endif()
 
 include("${PROJECT_SOURCE_DIR}/targets/qemu/program/build.cmake")
 cnor_user_program(cnor_arm_db2010 arm)

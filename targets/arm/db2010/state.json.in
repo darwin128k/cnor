@@ -35,7 +35,7 @@
     "frequency_hz": 32768,
     "max_irqs": 200000
   },
-  "device_registers": [
+@CNOR_DB2010_LCD_PROFILE@  "device_registers": [
     {
       "address": 4211212548,
       "width": 4,

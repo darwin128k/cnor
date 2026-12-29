@@ -234,3 +234,13 @@ DTB and normalizes its timer resources to the existing device contract.
 The identical SP804 driver and native time service run with either source.
 Default builds require no dtc and the kernel does not require Device Tree.
 See [Decision 0033](docs/decisions/0033-device-tree.md).
+
+## Optional W810i LCD service
+
+The firmware-free DB2010 target can bind a native W810i PIO LCD provider
+through the existing resource, driver, service and display contracts.
+With `CNOR_DB2010_USE_LCD=ON`, the separate `cnor_db2010_lcd_smoke` target
+verifies every pixel of the retained 176x220 panel via QMP. The native
+driver remains independent from UI and DMA. The headless image is still
+the default. Build the matching W810i CNOR model as described in
+[Decision 0034](docs/decisions/0034-db2010-lcd.md).
