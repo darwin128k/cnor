@@ -86,6 +86,15 @@ bool
 cnor_vfs_seek(cnor_vfs_file_t *file, uint64_t offset);
 
 /**
+ * @brief Query the current cursor of a tracked open file.
+ * @param[in] file Live tracked file.
+ * @param[out] offset Writable byte cursor, unchanged on failure.
+ * @return true on success.
+ */
+bool
+cnor_vfs_tell(const cnor_vfs_file_t *file, uint64_t *offset);
+
+/**
  * @brief Query current file size through the mounted provider.
  * @param[in] file Live tracked file.
  * @param[out] bytes Writable size in bytes, unchanged on failure.

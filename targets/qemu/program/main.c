@@ -5,6 +5,9 @@
 #include "targets/qemu/program/layout.h"
 #include "targets/qemu/program/call.h"
 #include "targets/qemu/program/services/app.h"
+#if defined(CNOR_QEMU_USE_VFS)
+#    include "targets/qemu/program/file/app.h"
+#endif
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -60,7 +63,7 @@ cnor_qemu_program_main(void)
 {
     uint32_t role;
     if (cnor_qemu_program_call(CNOR_QEMU_PROGRAM_ROLE, 0, 0, &role) != CNOR_QEMU_PROGRAM_OK ||
-        (role < CNOR_QEMU_PROGRAM_PRIMARY || role > CNOR_QEMU_PROGRAM_SERVICES) ||
+        (role < CNOR_QEMU_PROGRAM_PRIMARY || role > CNOR_QEMU_PROGRAM_LAST_ROLE) ||
         initial != CNOR_QEMU_PROGRAM_INITIAL)
     {
         finish(CNOR_QEMU_PROGRAM_FAILURE);
@@ -72,6 +75,13 @@ cnor_qemu_program_main(void)
             finish(CNOR_QEMU_PROGRAM_FAILURE);
         }
     }
+#if defined(CNOR_QEMU_USE_VFS)
+    if (role == CNOR_QEMU_PROGRAM_FILE)
+    {
+        finish(cnor_qemu_program_file_app() ? CNOR_QEMU_PROGRAM_SUCCESS
+                                            : CNOR_QEMU_PROGRAM_FAILURE);
+    }
+#endif
     if (role == CNOR_QEMU_PROGRAM_SERVICES)
     {
         finish(cnor_qemu_program_services() ? CNOR_QEMU_PROGRAM_SUCCESS

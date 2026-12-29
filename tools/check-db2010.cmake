@@ -23,7 +23,7 @@ set(markers "kernel entry OK" "physical memory OK" "timer IRQ OK"
     "wait/wake OK" "timed sleep OK" "smoke OK")
 if(CNOR_SMOKE_VFS)
     list(FIND markers "tasks OK" index)
-    list(INSERT markers ${index} "VFS ELF file load OK")
+    list(INSERT markers ${index} "VFS ELF file load OK" "VFS user file ABI OK")
 endif()
 set(output "${serial}\n${diagnostic}")
 set(previous -1)

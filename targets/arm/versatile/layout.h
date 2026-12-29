@@ -220,7 +220,8 @@
  */
 #ifndef CNOR_ARM_VFS_MESSAGE
 #    if defined(CNOR_QEMU_USE_VFS)
-#        define CNOR_ARM_VFS_MESSAGE "CNOR ARM: VFS ELF file load OK\n"
+#        define CNOR_ARM_VFS_MESSAGE                                                               \
+            "CNOR ARM: VFS ELF file load OK\nCNOR ARM: VFS user file ABI OK\n"
 #    else
 #        define CNOR_ARM_VFS_MESSAGE ""
 #    endif

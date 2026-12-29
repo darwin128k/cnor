@@ -114,6 +114,7 @@ cnor_db2010_entry(void)
                      "CNOR DB2010: process cancellation OK\n"
 #if defined(CNOR_QEMU_USE_VFS)
                      "CNOR DB2010: VFS ELF file load OK\n"
+                     "CNOR DB2010: VFS user file ABI OK\n"
 #endif
                      ) &&
              checked(cnor_qemu_task_probe(&physical, runtime.stack, runtime.tasks, runtime.hosts),

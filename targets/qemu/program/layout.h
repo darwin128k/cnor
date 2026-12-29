@@ -183,4 +183,20 @@
 #ifndef CNOR_QEMU_PROGRAM_SERVICES
 #    define CNOR_QEMU_PROGRAM_SERVICES 7u
 #endif
+/**
+ * @brief Role exercising the optional user file syscall namespace.
+ */
+#ifndef CNOR_QEMU_PROGRAM_FILE
+#    define CNOR_QEMU_PROGRAM_FILE 8u
+#endif
+/**
+ * @brief Last enabled test role in the selected fixture composition.
+ */
+#ifndef CNOR_QEMU_PROGRAM_LAST_ROLE
+#    if defined(CNOR_QEMU_USE_VFS)
+#        define CNOR_QEMU_PROGRAM_LAST_ROLE CNOR_QEMU_PROGRAM_FILE
+#    else
+#        define CNOR_QEMU_PROGRAM_LAST_ROLE CNOR_QEMU_PROGRAM_SERVICES
+#    endif
+#endif
 #endif

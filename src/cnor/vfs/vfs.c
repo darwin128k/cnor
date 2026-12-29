@@ -233,6 +233,17 @@ cnor_vfs_seek(cnor_vfs_file_t *file, uint64_t offset)
 }
 
 bool
+cnor_vfs_tell(const cnor_vfs_file_t *file, uint64_t *offset)
+{
+    if (!tracked(file) || !offset)
+    {
+        return false;
+    }
+    *offset = file->position;
+    return true;
+}
+
+bool
 cnor_vfs_size(const cnor_vfs_file_t *file, uint64_t *bytes)
 {
     if (!tracked(file) || !bytes)

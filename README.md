@@ -304,3 +304,15 @@ The optional `CNOR_QEMU_USE_VFS=ON` smoke path writes the separately
 linked ELF to `/ram/bin/probe.elf` and loads it through VFS on x86 or ARM,
 using the existing ELF loader. Normal core-only builds still omit storage
 and VFS. See [Decision 0039](docs/decisions/0039-block-vfs.md).
+
+## Optional user file descriptors
+
+A process can open files only by its explicit canonical-path access grants.
+The separate user file namespace exposes `open/read/write/seek/size/close`
+as scalar system calls. Every transfer uses bounded kernel scratch and
+preflighted private user mappings; copy-to-user additionally requires
+user write permission. Native VFS handles and kernel pointers remain in
+the kernel, and terminal detach seals the namespace and closes live
+files. The native `CNOR_QEMU_USE_VFS=ON` fixture executes the same
+unprivileged file round trip on x86 and ARM. See
+[Decision 0040](docs/decisions/0040-user-file-api.md).

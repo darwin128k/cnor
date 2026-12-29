@@ -165,7 +165,7 @@
  */
 #ifndef CNOR_X86_VFS_MESSAGE
 #    if defined(CNOR_QEMU_USE_VFS)
-#        define CNOR_X86_VFS_MESSAGE "CNOR: VFS ELF file load OK\n"
+#        define CNOR_X86_VFS_MESSAGE "CNOR: VFS ELF file load OK\nCNOR: VFS user file ABI OK\n"
 #    else
 #        define CNOR_X86_VFS_MESSAGE ""
 #    endif
