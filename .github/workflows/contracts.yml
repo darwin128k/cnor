@@ -17,7 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y doxygen
-      - run: doxygen Doxyfile
+      - run: cmake -S . -B build-docs -DCNOR_BUILD_DOCS=ON -DBUILD_TESTING=OFF
+      - run: cmake --build build-docs --target cnor_docs
   formatting:
     runs-on: ubuntu-latest
     steps:

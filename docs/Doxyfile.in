@@ -1,6 +1,8 @@
 PROJECT_NAME           = CNOR
-OUTPUT_DIRECTORY       = build-docs
-INPUT                  = include src tests adapters targets
+OUTPUT_DIRECTORY       = "@CMAKE_CURRENT_BINARY_DIR@"
+INPUT                  = "@PROJECT_SOURCE_DIR@/include" "@PROJECT_SOURCE_DIR@/src" \
+                         "@PROJECT_SOURCE_DIR@/tests" "@PROJECT_SOURCE_DIR@/adapters" \
+                         "@PROJECT_SOURCE_DIR@/targets"
 RECURSIVE              = YES
 FILE_PATTERNS          = *.h *.c
 OPTIMIZE_OUTPUT_FOR_C  = YES

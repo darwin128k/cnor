@@ -53,8 +53,12 @@ Read before changing the project. These are design constraints, not just style.
   or a requirement to inherit all of its present contracts. The kernel is
   intended to become the source of truth for a reproducible portable slice.
 
-## Doxygen is mandatory
+## API documentation
 
+- Documenting source contracts is mandatory; generating API documentation is
+  optional. Keep Doxygen configuration and its independent build target under
+  `docs/`. Default builds must not discover or require Doxygen. Enable
+  `CNOR_BUILD_DOCS` explicitly and invoke `cnor_docs` to validate documentation.
 - Every C header and implementation begins with a multiline Doxygen
   block containing `@file`, `@brief` and meaningful details when needed.
 - Use only multiline `/** ... */` documentation blocks; no mixed one-line

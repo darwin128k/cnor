@@ -36,7 +36,7 @@ Each step should have a small reviewable commit, tests where possible, and a dec
 
 ## Current milestone
 
-The first C11 contract implementation and its hosted tests are documented in [Decision 0001](docs/0001-entry-and-modules.md).
+The initial contract implementation and its hosted tests are documented in [Decision 0001](docs/0001-entry-and-modules.md).
 
 ```sh
 cmake -S . -B build
@@ -48,7 +48,7 @@ These hosted tests exercise the portable core and the external memory-map parser
 
 Contributor conventions: [AGENTS.md](AGENTS.md) and [Decision 0002](docs/0002-project-layout.md).
 
-API documentation: run `doxygen Doxyfile`. See [Decision 0003](docs/0003-documentation.md).
+API documentation is optional and not built by default. To generate it explicitly:\n\n```sh\ncmake -S . -B build-docs -DCNOR_BUILD_DOCS=ON -DBUILD_TESTING=OFF\ncmake --build build-docs --target cnor_docs\n```\n\nSee [Decision 0008](docs/0008-optional-documentation.md) for the documentation component.
 
 Portability baseline: [Decision 0004](docs/0004-c99.md).
 

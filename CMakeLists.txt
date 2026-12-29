@@ -4,6 +4,11 @@ set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
+option(CNOR_BUILD_DOCS "Enable the optional API documentation target" OFF)
+if(CNOR_BUILD_DOCS)
+    add_subdirectory(docs EXCLUDE_FROM_ALL)
+endif()
+
 option(CNOR_BUILD_X86_MULTIBOOT "Build the freestanding x86 Multiboot smoke target" OFF)
 if(CNOR_BUILD_X86_MULTIBOOT)
     if(NOT CMAKE_C_COMPILER_ID STREQUAL "GNU" OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
