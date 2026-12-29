@@ -40,7 +40,8 @@ cnor_input_push(cnor_input_t *input, const cnor_input_event_t *event)
     }
     size_t remaining = input->capacity - input->head;
     size_t tail = input->count < remaining ? input->head + input->count : input->count - remaining;
-    input->slots[tail] = *event;
+    input->slots[tail].key = event->key;
+    input->slots[tail].action = event->action;
     ++input->count;
     return true;
 }
@@ -61,7 +62,8 @@ cnor_input_poll(cnor_input_t *input, cnor_input_event_t *event)
     {
         return CNOR_INPUT_EMPTY;
     }
-    *event = input->slots[input->head];
+    event->key = input->slots[input->head].key;
+    event->action = input->slots[input->head].action;
     if (++input->head == input->capacity)
     {
         input->head = 0;

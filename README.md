@@ -160,7 +160,7 @@ for the current emulator build and verification steps. The original model's
 firmware section-table restrictions remain intact.
 
 This is a proof on the emulated board, **not** a firmware ready to flash onto a
-physical phone. LCD and keypad support on DB2010 are separate future work.
+physical phone. LCD and keypad are independently selectable DB2010 services.
 
 ## Static ELF32 loading and managed process lifetime
 
@@ -244,3 +244,15 @@ verifies every pixel of the retained 176x220 panel via QMP. The native
 driver remains independent from UI and DMA. The headless image is still
 the default. Build the matching W810i CNOR model as described in
 [Decision 0034](docs/decisions/0034-db2010-lcd.md).
+
+
+## Optional W810i keypad input service
+
+The W810 keypad adapter reads its existing modeled 16-bit contact matrix
+and normalizes supported navigation, numeric and soft keys. Consumers
+acquire the board-independent `cnor.input.source` interface and poll
+normalized events without knowing register addresses, scan codes or queue
+internals. The keypad needs no LCD, UI, filesystem or firmware. Enable
+`CNOR_DB2010_USE_KEYPAD=ON` and run `cnor_db2010_keypad_smoke` with the
+matching DB2010 model; if LCD is enabled as well, the LCD smoke target
+verifies both. See [Decision 0035](docs/decisions/0035-db2010-keypad.md).

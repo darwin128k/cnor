@@ -1,0 +1,15 @@
+# The board must be running before including this physical contact sequence.
+function(cnor_keypad_contacts contacts)
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E echo
+        "{\"execute\":\"qom-set\",\"arguments\":{\"path\":\"/machine/keypad\",\"property\":\"pressed\",\"value\":\"${contacts}\"}}")
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 1)
+endfunction()
+execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 4)
+cnor_keypad_contacts("[\\\"up\\\"]")
+cnor_keypad_contacts("[\\\"up\\\",\\\"soft-right\\\"]")
+cnor_keypad_contacts("[\\\"soft-right\\\"]")
+cnor_keypad_contacts("[]")
+cnor_keypad_contacts("[\\\"5\\\"]")
+cnor_keypad_contacts("[]")
+cnor_keypad_contacts("[\\\"select\\\",\\\"right\\\"]")
+cnor_keypad_contacts("[]")

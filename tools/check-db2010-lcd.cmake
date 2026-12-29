@@ -6,20 +6,29 @@ endif()
 # Do not accept a pre-existing capture as evidence of this run.
 file(REMOVE "${CNOR_LCD_CAPTURE}")
 execute_process(
-    COMMAND "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_LIST_DIR}/db2010-lcd-qmp.cmake"
+    COMMAND "${CMAKE_COMMAND}" "-DCNOR_DB2010_KEYPAD=${CNOR_DB2010_KEYPAD}" -DCNOR_LCD_OBSERVE=ON
+        -P "${CMAKE_CURRENT_LIST_DIR}/db2010-qmp.cmake"
     COMMAND "${CMAKE_COMMAND}" -E env QEMU_AUDIO_DRV=none
         "${CNOR_DB2010_QEMU}" -machine "db2010,state=${CNOR_DB2010_STATE},research-guards=off"
         -display none -serial none -monitor none -net none -icount shift=3,align=off,sleep=off
         -semihosting-config enable=on,target=native -S -qmp stdio
     RESULT_VARIABLE result OUTPUT_VARIABLE observer ERROR_VARIABLE diagnostic TIMEOUT 40)
 message("${diagnostic}")
-if(NOT result STREQUAL "0")
+if(NOT result STREQUAL "0" OR observer MATCHES "\"error\"[ \t]*:")
     message(FATAL_ERROR "DB2010 LCD QEMU result ${result}")
 endif()
 string(FIND "${diagnostic}" "CNOR DB2010: LCD service OK" service)
 string(FIND "${diagnostic}" "CNOR DB2010: smoke OK" finished)
 if(service LESS 0 OR finished LESS service)
     message(FATAL_ERROR "The guest did not report completed LCD service and smoke markers")
+endif()
+
+if(CNOR_DB2010_KEYPAD)
+    string(FIND "${diagnostic}" "CNOR DB2010: keypad service OK" keypad)
+    if(keypad LESS service OR finished LESS keypad OR observer MATCHES "\"error\"[ \t]*:")
+        message(FATAL_ERROR "Combined LCD and keypad verification failed")
+    endif()
+    message(STATUS "CNOR DB2010 keypad: 10/10 ordered physical contact transitions")
 endif()
 
 # Independent expected GRAM picture, in model big-endian RGB565 pixel order.

@@ -17,6 +17,9 @@
 #include "targets/qemu/wait.h"
 #include "targets/qemu/sleep.h"
 #include "cnor/kernel.h"
+#if defined(CNOR_DB2010_USE_KEYPAD)
+#    include "targets/arm/db2010/keypad/probe.h"
+#endif
 #if defined(CNOR_DB2010_USE_LCD)
 #    include "targets/arm/db2010/lcd/probe.h"
 #endif
@@ -122,11 +125,17 @@ cnor_db2010_entry(void)
         ok = checked(cnor_db2010_lcd_probe(), "CNOR DB2010: LCD service OK\n");
     }
 #endif
+#if defined(CNOR_DB2010_USE_KEYPAD)
+    if (ok)
+    {
+        ok = checked(cnor_db2010_keypad_probe(), "CNOR DB2010: keypad service OK\n");
+    }
+#endif
     if (ok)
     {
         cnor_arm_semihost_write("CNOR DB2010: smoke OK\n");
-#if defined(CNOR_DB2010_USE_LCD)
-        /* Retain panel state for the independent host observer. */
+#if defined(CNOR_DB2010_USE_LCD) || defined(CNOR_DB2010_USE_KEYPAD)
+        /* Retain device state for the independent host observer. */
         for (;;)
         {
             cnor_arm_irq_wait();

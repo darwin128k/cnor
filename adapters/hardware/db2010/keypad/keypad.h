@@ -1,0 +1,50 @@
+/**
+ * @file
+ * @brief Native W810 keypad provider using only its MMIO resource.
+ */
+#ifndef CNOR_DB2010_KEYPAD_H
+#define CNOR_DB2010_KEYPAD_H
+#include "adapters/hardware/db2010/keypad/matrix.h"
+#include "cnor/device/driver.h"
+#include "cnor/input/source.h"
+
+/**
+ * @brief Caller-owned keypad driver state; consumers borrow only its source.
+ */
+struct cnor_db2010_keypad
+{
+    /**
+     * @brief Mapped keypad register bank.
+     */
+    uintptr_t base;
+    /**
+     * @brief Most recent active-low row samples.
+     */
+    uint8_t previous[CNOR_DB2010_KEYPAD_ROW_COUNT];
+    /**
+     * @brief Serialized transition storage.
+     */
+    cnor_input_event_t slots[CNOR_DB2010_KEYPAD_EVENT_CAPACITY];
+    /**
+     * @brief Normalized transition FIFO.
+     */
+    cnor_input_t queue;
+    /**
+     * @brief Provider interface exposed through the service tree.
+     */
+    cnor_input_source_t source;
+    /**
+     * @brief True only while bound to the hardware.
+     */
+    bool active;
+};
+/**
+ * @brief Alias for the keypad driver instance.
+ */
+typedef struct cnor_db2010_keypad cnor_db2010_keypad_t;
+
+/**
+ * @brief Driver descriptor for the W810 modeled matrix.
+ */
+extern const cnor_driver_t cnor_db2010_keypad_driver;
+#endif
