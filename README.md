@@ -47,3 +47,5 @@ ctest --test-dir build -C Release --output-on-failure
 This tests the portable core, not a bootable operating system.
 
 Contributor conventions: [AGENTS.md](AGENTS.md) and [Decision 0002](docs/0002-project-layout.md).
+
+API documentation: run `doxygen Doxyfile`. See [Decision 0003](docs/0003-documentation.md).

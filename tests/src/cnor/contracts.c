@@ -1,13 +1,48 @@
+/**
+ * @file
+ * @brief Hosted contract verification.
+ *
+ * Exercises the portable C mechanisms, not a hardware boot.
+ */
+
 #include "cnor/kernel.h"
 #include "cnor/boot.h"
 #include <stdio.h>
 #include <string.h>
 
+/**
+ * @brief Return a failing test result when an assertion is false.
+ * @param[in] x Expression to check.
+ */
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); return 1; } } while (0)
 
+/**
+ * @brief Recorded activation and shutdown event sequence.
+ */
 static unsigned events[16];
+/**
+ * @brief Number of recorded events.
+ */
 static size_t event_count;
-struct state { unsigned id; int fail; };
+/**
+ * @brief Independent test callback state.
+ */
+struct state {
+    /**
+     * @brief Test module identifier.
+     */
+    unsigned id;
+    /**
+     * @brief Whether activation should fail.
+     */
+    int fail;
+};
+/**
+ * @brief Record a successful test start.
+ * @param[in,out] ctx Test module state.
+ * @param[in] boot Boot handoff.
+ * @return CNOR_OK or CNOR_START_FAILED for the injected failure.
+ */
 static cnor_status_t start(void *ctx, const cnor_boot_info_t *boot)
 {
     struct state *state = ctx;
@@ -16,11 +51,21 @@ static cnor_status_t start(void *ctx, const cnor_boot_info_t *boot)
     events[event_count++] = state->id;
     return CNOR_OK;
 }
+/**
+ * @brief Record a test shutdown.
+ * @param[in,out] ctx Test module state.
+ */
 static void stop(void *ctx)
 {
     struct state *state = ctx;
     events[event_count++] = 100u + state->id;
 }
+/**
+ * @brief Dispatch a named hosted contract test.
+ * @param[in] argc Argument count.
+ * @param[in] argv Argument array containing a test name.
+ * @return Zero on success, nonzero on unknown or failed test.
+ */
 int main(int argc, char **argv)
 {
     cnor_memory_range_t memory = {4096, 65536, CNOR_MEMORY_AVAILABLE};

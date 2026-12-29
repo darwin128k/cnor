@@ -52,3 +52,20 @@ Read before changing the project. These are design constraints, not just style.
 - The existing LH project is a comparison point, not CNOR's implementation
   or a requirement to inherit all of its present contracts. The kernel is
   intended to become the source of truth for a reproducible portable slice.
+
+## Doxygen is mandatory
+
+- Every C header and implementation begins with a multiline Doxygen
+  block containing `@file`, `@brief` and meaningful details when needed.
+- Use only multiline `/** ... */` documentation blocks; no mixed one-line
+  documentation, implicit briefs or undocumented public entities.
+- Every function and callback has an explicit `@brief`, each actual
+  parameter has `@param[in]`, `@param[out]` or `@param[in,out]`, and
+  each non-void result has `@return` or explicit `@retval`.
+- Describe ownership, lifetime, nullability, preconditions, units and
+  failure cases where applicable. A field, enum value, constant or
+  typedef also receives an explicit brief; declarations and definitions
+  share one authoritative API description in the declaration header.
+- Do not use blanket boilerplate to silence warnings. Run Doxygen with
+  missing documentation and parameter warnings enabled and warnings as
+  errors. A new public contract is not done until its docs and tests pass.

@@ -1,3 +1,10 @@
+/**
+ * @file
+ * @brief Implementation of the portable kernel entry.
+ *
+ * Delegates activation to the independent lifecycle mechanism.
+ */
+
 #include "cnor/kernel.h"
 
 cnor_status_t cnor_kernel_enter(const cnor_boot_info_t *boot,

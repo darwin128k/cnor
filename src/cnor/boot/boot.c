@@ -1,3 +1,10 @@
+/**
+ * @file
+ * @brief Implementation of handoff validation.
+ *
+ * No platform APIs or allocation are required.
+ */
+
 #include "cnor/boot.h"
 
 int cnor_boot_validate(const cnor_boot_info_t *info)

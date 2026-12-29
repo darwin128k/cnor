@@ -1,6 +1,19 @@
+/**
+ * @file
+ * @brief Implementation of dependency-ordered activation.
+ *
+ * Activation order is tracked in caller-provided storage.
+ */
+
 #include "cnor/module.h"
 #include "cnor/boot.h"
 
+/**
+ * @brief Determine if a module identifier has been activated.
+ * @param[in] session Valid session.
+ * @param[in] id Identifier to find.
+ * @return 1 if active, otherwise 0.
+ */
 static int module_started(const cnor_module_session_t *session, uint32_t id)
 {
     size_t i;
@@ -10,6 +23,12 @@ static int module_started(const cnor_module_session_t *session, uint32_t id)
     return 0;
 }
 
+/**
+ * @brief Determine if all required modules have started.
+ * @param[in] session Valid session.
+ * @param[in] module Valid descriptor.
+ * @return 1 if all requirements are active, otherwise 0.
+ */
 static int dependencies_ready(const cnor_module_session_t *session,
                               const cnor_module_t *module)
 {
