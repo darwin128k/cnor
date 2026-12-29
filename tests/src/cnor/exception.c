@@ -103,6 +103,15 @@ main(int argc, char **argv)
         CHECK(state.calls == 1 && state.seen.address == 0x4000 && state.seen.instruction == 0x1000);
         CHECK(!dispatcher.dispatching);
     }
+    else if (!strcmp(argv[1], "unknown_access"))
+    {
+        event.access = CNOR_EXCEPTION_ACCESS_UNKNOWN;
+        CHECK(cnor_exception_dispatch(&dispatcher, &event) == CNOR_EXCEPTION_RESUME);
+        CHECK(state.calls == 1 && state.seen.access == CNOR_EXCEPTION_ACCESS_UNKNOWN);
+        event.access = (cnor_exception_access_t)99;
+        CHECK(cnor_exception_dispatch(&dispatcher, &event) == CNOR_EXCEPTION_STOP);
+        CHECK(state.calls == 1);
+    }
     else if (!strcmp(argv[1], "stop"))
     {
         state.action = CNOR_EXCEPTION_STOP;

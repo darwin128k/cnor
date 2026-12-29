@@ -17,6 +17,12 @@ SECTIONS
     {
         cnor_arm_bss_start = .;
         *(.bss*) *(COMMON)
+        . = ALIGN(16K);
+        cnor_arm_page_directory = .;
+        . += 16K;
+        cnor_arm_page_tables = .;
+        . += 8K;
+        cnor_arm_page_tables_end = .;
         . = ALIGN(8);
         cnor_arm_bss_end = .;
     } :data

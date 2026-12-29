@@ -92,7 +92,7 @@ The optional deadline queue orders one-shot logical tick notifications, and the 
 
 ## Second architecture: ARM926
 
-The Versatile/PB direct ELF target reuses the unchanged portable kernel, boot map, lifecycle, physical allocator, IRQ, timer and deadline components with ARMv5TEJ startup and PL011/SP804/PL190 adapters. It writes and reads guest RAM and receives three actual IRQs before reporting `CNOR ARM: smoke OK`. See [Decision 0016](docs/decisions/0016-arm-versatile.md). The remaining portable targets cross-compile; ARM native MMU and wider exception coverage are subsequent work. This board is a staging target, not a W810i emulator.
+The Versatile/PB direct ELF target reuses the unchanged portable kernel, boot map, lifecycle, physical allocator, IRQ, timer and deadline components with ARMv5TEJ startup and PL011/SP804/PL190 adapters. It writes and reads guest RAM and receives three actual IRQs before reporting `CNOR ARM: smoke OK`. See [Decision 0016](docs/decisions/0016-arm-versatile.md). ARM virtual memory and data-abort recovery now use the same portable contracts (see below). This board is a staging target, not a W810i emulator.
 
 ## Optional smoke and formatting targets
 
@@ -109,3 +109,7 @@ Both ARM926 and x86 run the same non-yielding rendezvous probe through `cnor_pre
 ## Shared idle, event waits and timed sleep
 
 Both QEMU targets now use the same task, preemption, wait/wake and timed sleep probes, with a board-specific runtime binding. The native idle contract preserves IRQ masking; x86 uses STI/HLT/CLI and ARM926 uses CP15 WFI before pending IRQ delivery. A deliberate already-pending ARM IRQ and the common idle/wake and two-deadline tests pass. See [Decision 0020](docs/decisions/0020-shared-idle-wait.md). No portable kernel code changed.
+
+## Shared MMU and page-fault probes
+
+Both x86 and ARM926 now run the same virtual alias and missing-page/protected-write probes. ARM uses native coarse page tables, checks supervisor permissions and resumes the original instructions from a dedicated abort stack. Four real ARM data aborts and matching exception returns are verified, without guessing read/write direction where the hardware cannot report it. See [Decision 0021](docs/decisions/0021-arm-mmu-exceptions.md). This is an optional supervisor-mode MMU component, not yet per-task address spaces or user isolation.

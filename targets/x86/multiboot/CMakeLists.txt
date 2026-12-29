@@ -7,6 +7,8 @@ add_executable(cnor_x86_multiboot
     "${PROJECT_SOURCE_DIR}/targets/qemu/sleep.c"
     memory.c
     virtual.c
+    "${PROJECT_SOURCE_DIR}/targets/qemu/memory/virtual.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/memory/fault.c"
     exception.c
     "${PROJECT_SOURCE_DIR}/targets/qemu/stack.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/task.c"

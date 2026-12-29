@@ -25,7 +25,11 @@ enum cnor_exception_access
     /**
      * @brief An instruction fetch where the hardware reports it.
      */
-    CNOR_EXCEPTION_ACCESS_EXECUTE
+    CNOR_EXCEPTION_ACCESS_EXECUTE,
+    /**
+     * @brief A faulting data access whose read/write direction is not reported.
+     */
+    CNOR_EXCEPTION_ACCESS_UNKNOWN
 };
 /**
  * @brief Alias for normalized exception access.

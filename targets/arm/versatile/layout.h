@@ -188,4 +188,10 @@
 #    define CNOR_VERSATILE_PENDING_IDLE_LIMIT 32u
 #endif
 
+/**
+ * @brief Successful ARM hardware virtual-memory and fault retry probe.
+ */
+#ifndef CNOR_VERSATILE_VIRTUAL_MESSAGE
+#    define CNOR_VERSATILE_VIRTUAL_MESSAGE "CNOR ARM: virtual memory and exceptions OK\n"
+#endif
 #endif

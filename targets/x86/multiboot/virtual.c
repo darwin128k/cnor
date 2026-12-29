@@ -3,6 +3,7 @@
  * @brief Compose the portable virtual contract with actual legacy x86 paging.
  */
 #include "targets/x86/multiboot/virtual.h"
+#include "targets/qemu/memory/virtual.h"
 #include "targets/x86/multiboot/exception.h"
 #include "targets/x86/multiboot/layout.h"
 #include "cnor/memory/virtual.h"
@@ -59,52 +60,6 @@ map_image(cnor_virtual_t *space)
     return true;
 }
 
-/**
- * @brief Verify translations and hardware alias reads and writes while paging is active.
- * @param[in,out] space Active address space.
- * @param[in] first Identity-mapped first frame.
- * @param[in] second Identity-mapped second frame.
- * @return true after alias, unmap, read-only rebind and writable rebind checks.
- */
-static bool
-probe(cnor_virtual_t *space, uint64_t first, uint64_t second)
-{
-    uint64_t alias = CNOR_QEMU_VIRTUAL_ALIAS;
-    uint64_t offset = CNOR_QEMU_VIRTUAL_OFFSET;
-    volatile uint32_t *first_word = (volatile uint32_t *)(uintptr_t)(first + offset);
-    volatile uint32_t *second_word = (volatile uint32_t *)(uintptr_t)(second + offset);
-    volatile uint32_t *alias_word = (volatile uint32_t *)(uintptr_t)(alias + offset);
-    cnor_virtual_mapping_t translation;
-    *first_word = CNOR_QEMU_MEMORY_PATTERN_FIRST;
-    *second_word = CNOR_QEMU_MEMORY_PATTERN_SECOND;
-    if (!cnor_virtual_lookup(space, alias + offset, &translation) ||
-        translation.physical != first + offset || !translation.writable ||
-        *alias_word != CNOR_QEMU_MEMORY_PATTERN_FIRST ||
-        cnor_virtual_map(space, alias, second, true))
-    {
-        return false;
-    }
-    *alias_word = CNOR_QEMU_MEMORY_PATTERN_SECOND;
-    if (*first_word != CNOR_QEMU_MEMORY_PATTERN_SECOND || !cnor_virtual_unmap(space, alias) ||
-        cnor_virtual_lookup(space, alias, &translation) ||
-        !cnor_virtual_map(space, alias, second, false))
-    {
-        return false;
-    }
-    *first_word = CNOR_QEMU_MEMORY_PATTERN_FIRST;
-    if (!cnor_virtual_lookup(space, alias + offset, &translation) ||
-        translation.physical != second + offset || translation.writable ||
-        *alias_word != CNOR_QEMU_MEMORY_PATTERN_SECOND || !cnor_virtual_unmap(space, alias) ||
-        !cnor_virtual_map(space, alias, second, true))
-    {
-        return false;
-    }
-    *alias_word = CNOR_QEMU_MEMORY_PATTERN_FIRST;
-    return *second_word == CNOR_QEMU_MEMORY_PATTERN_FIRST &&
-           *first_word == CNOR_QEMU_MEMORY_PATTERN_FIRST && cnor_virtual_unmap(space, alias) &&
-           !cnor_virtual_lookup(space, alias, &translation);
-}
-
 bool
 cnor_qemu_virtual_test(cnor_physical_t *physical)
 {
@@ -134,7 +89,8 @@ cnor_qemu_virtual_test(cnor_physical_t *physical)
               cnor_x86_paging_activate(&native);
     if (ok)
     {
-        ok = probe(&space, first, second) && cnor_qemu_exception_test(&space, first);
+        ok = cnor_qemu_virtual_probe(&space, first, second) &&
+             cnor_qemu_exception_test(&space, first);
         cnor_x86_paging_deactivate(&native);
         (void)cnor_virtual_unmap(&space, CNOR_QEMU_VIRTUAL_ALIAS);
         ok = cnor_virtual_unmap(&space, first) && cnor_virtual_unmap(&space, second) && ok;

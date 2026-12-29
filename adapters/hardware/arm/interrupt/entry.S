@@ -4,6 +4,7 @@
 .set cpsr_mode_mask, 0x1f
 .set cpsr_irq, 0x12
 .set cpsr_svc, 0x13
+.set cpsr_abort, 0x17
 .set cpsr_i, 0x80
 .set cpsr_f, 0x40
 .set sctlr_high_vectors, 0x2000
@@ -22,10 +23,15 @@
 .type cnor_arm_vectors_install,%function
 cnor_arm_vectors_install:
     mrs r3, cpsr
+    mov r2, r1
     bic r1, r3, #cpsr_mode_mask
     orr r1, r1, #(cpsr_irq | cpsr_i | cpsr_f)
     msr cpsr_c, r1
     mov sp, r0
+    bic r1, r3, #cpsr_mode_mask
+    orr r1, r1, #(cpsr_abort | cpsr_i | cpsr_f)
+    msr cpsr_c, r1
+    mov sp, r2
     msr cpsr_c, r3
 
     ldr r0, =vectors
@@ -55,7 +61,7 @@ vectors:
     ldr pc, [pc, #vector_literal_offset]
     ldr pc, [pc, #vector_literal_offset]
     ldr pc, [pc, #vector_literal_offset]
-    .word stop, stop, stop, stop, stop, stop, irq_entry, stop
+    .word stop, stop, stop, stop, cnor_arm_data_abort_entry, stop, irq_entry, stop
 vectors_end:
 
 .type irq_entry,%function

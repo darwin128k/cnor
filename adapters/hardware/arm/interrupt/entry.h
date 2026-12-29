@@ -8,12 +8,13 @@
 #include "cnor/irq/mask/backend.h"
 
 /**
- * @brief Install low vectors and the supplied IRQ mode stack.
+ * @brief Install low vectors and the supplied IRQ and abort mode stacks.
  * @param[in] irq_stack_top Aligned exclusive end of the IRQ stack.
+ * @param[in] abort_stack_top Aligned exclusive end of the data-abort stack.
  * Requires supervisor mode, MMU disabled and IRQ/FIQ masked.
  */
 void
-cnor_arm_vectors_install(uintptr_t irq_stack_top);
+cnor_arm_vectors_install(uintptr_t irq_stack_top, uintptr_t abort_stack_top);
 
 /**
  * @brief Enable normal IRQ delivery while leaving FIQ masked.

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_LAYOUT_H
 #define CNOR_QEMU_LAYOUT_H
+#include "targets/qemu/memory/layout.h"
 
 /**
  * @brief PC COM1 I/O address.
@@ -111,38 +112,10 @@
 #endif
 
 /**
- * @brief First RAM probe pattern.
- */
-#ifndef CNOR_QEMU_MEMORY_PATTERN_FIRST
-#    define CNOR_QEMU_MEMORY_PATTERN_FIRST 0xC0DEC0DEu
-#endif
-
-/**
- * @brief Second distinct RAM probe pattern.
- */
-#ifndef CNOR_QEMU_MEMORY_PATTERN_SECOND
-#    define CNOR_QEMU_MEMORY_PATTERN_SECOND 0x53A9F18Bu
-#endif
-
-/**
  * @brief Message emitted only after the physical RAM probe succeeds.
  */
 #ifndef CNOR_QEMU_MEMORY_MESSAGE
 #    define CNOR_QEMU_MEMORY_MESSAGE "CNOR: physical memory OK\n"
-#endif
-
-/**
- * @brief Distinct virtual address for the paging demonstration.
- */
-#ifndef CNOR_QEMU_VIRTUAL_ALIAS
-#    define CNOR_QEMU_VIRTUAL_ALIAS 0x40000000u
-#endif
-
-/**
- * @brief Byte offset used to verify translation within an aliased page.
- */
-#ifndef CNOR_QEMU_VIRTUAL_OFFSET
-#    define CNOR_QEMU_VIRTUAL_OFFSET 64u
 #endif
 
 /**

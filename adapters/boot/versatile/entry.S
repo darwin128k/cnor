@@ -7,6 +7,7 @@
 .set cpsr_f, 0x40
 .set svc_stack_bytes, 8192
 .set irq_stack_bytes, 4096
+.set abort_stack_bytes, 4096
 .set word_bytes, 4
 
 .section .bss,"aw",%nobits
@@ -14,6 +15,10 @@
 irq_stack_bottom:
 .space irq_stack_bytes
 irq_stack_top:
+.balign 8
+abort_stack_bottom:
+.space abort_stack_bytes
+abort_stack_top:
 .balign 8
 svc_stack_bottom:
 .space svc_stack_bytes
@@ -36,6 +41,7 @@ cnor_arm_start:
     strlo r2, [r0], #word_bytes
     blo 1b
     ldr r0, =irq_stack_top
+    ldr r1, =abort_stack_top
     bl cnor_arm_vectors_install
     bl cnor_arm_versatile_entry
 2:

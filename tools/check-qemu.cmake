@@ -33,6 +33,7 @@ elseif(CNOR_SMOKE_TARGET STREQUAL "arm")
     set(markers
         "CNOR ARM: kernel entry OK"
         "CNOR ARM: physical memory OK"
+        "CNOR ARM: virtual memory and exceptions OK"
         "CNOR ARM: timer IRQ and deadline OK"
         "CNOR ARM: tasks OK"
         "CNOR ARM: preemption OK"

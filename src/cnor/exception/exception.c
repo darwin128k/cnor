@@ -23,7 +23,7 @@ valid_event(const cnor_exception_event_t *event)
         return event->reason >= CNOR_EXCEPTION_NOT_PRESENT &&
                event->reason <= CNOR_EXCEPTION_TRANSLATION_INVALID &&
                event->access >= CNOR_EXCEPTION_ACCESS_READ &&
-               event->access <= CNOR_EXCEPTION_ACCESS_EXECUTE;
+               event->access <= CNOR_EXCEPTION_ACCESS_UNKNOWN;
     case CNOR_EXCEPTION_BREAKPOINT:
         return event->reason == CNOR_EXCEPTION_REASON_NONE &&
                event->access == CNOR_EXCEPTION_ACCESS_NONE && !event->address;
