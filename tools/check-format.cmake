@@ -16,10 +16,12 @@ endif()
 
 get_filename_component(root "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(sources)
-foreach(part include src tests adapters targets)
-    file(GLOB_RECURSE part_sources LIST_DIRECTORIES false
-        "${root}/${part}/*.c" "${root}/${part}/*.h")
-    list(APPEND sources ${part_sources})
+foreach(part foundation core fs device runtime system platform)
+    foreach(dir include src tests adapters targets)
+        file(GLOB_RECURSE part_sources LIST_DIRECTORIES false
+            "${root}/subprojects/${part}/${dir}/*.c" "${root}/subprojects/${part}/${dir}/*.h")
+        list(APPEND sources ${part_sources})
+    endforeach()
 endforeach()
 execute_process(COMMAND "${CNOR_CLANG_FORMAT}" --dry-run --Werror ${sources}
     RESULT_VARIABLE result)

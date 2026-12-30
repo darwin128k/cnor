@@ -1,2 +1,0 @@
-cnor_part(cnor_process_instance instance.c)
-target_link_libraries(cnor_process_instance PUBLIC cnor_process_preempt cnor_process_pages cnor_scheduler)

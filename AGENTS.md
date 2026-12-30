@@ -5,12 +5,22 @@ Read before changing the project. These are design constraints, not just style.
 ## Architecture
 
 - CNOR is a modular C99 kernel, not a monolithic bundle of services.
-- Each folder is an isolation boundary and a namespace. A part can be selected
-  and built separately with only its declared dependencies.
+- First isolate complete CMake projects under `subprojects/`. Each project owns
+  its CMake entry point, public headers, implementation and focused tests.
+  It can be configured directly and may import only declared sibling projects.
+- Within each project, a folder is an isolation boundary and a namespace.
+  Preserve small independently selectable library targets.
 - Keep build and test orchestration in CMake. Do not introduce Python scripts
   or a Python runtime requirement. Smoke tests are explicit optional targets.
-- The root build file composes independent parts. Place each part's build
-  definition next to its implementation. Do not silently include all parts.
+- The root build file composes selected projects with `CNOR_PROJECTS`; it
+  does not own individual source files or test cases. Keep each part's build
+  definition next to its implementation. Do not add blanket include paths
+  from other projects or link unrelated libraries to obtain headers.
+- Dependency direction: foundation knows no other project; core and fs use
+  foundation independently. Device may use core, runtime may use device and
+  core. System owns optional bridges between fs and the kernel or runtime.
+  Platform is the external hardware and boot composition, not a dependency
+  of any portable project. Keep the public `cnor/...` include names stable.
 - Keep external boot adapters separate from internal hardware adapters.
   Contracts are owned by the independent mechanisms, not by an architecture,
   board, bootloader or operating system.
@@ -37,7 +47,7 @@ Read before changing the project. These are design constraints, not just style.
   Include exactly the headers needed; no global types umbrella or all-in-one
   include.
 - Keep implementation paths aligned with their public headers under
-  `src/cnor/` and `include/cnor/`. A root API header may compose only the
+  each project's `src/cnor/` and `include/cnor/`. A root API header may compose only the
   entities required by its own contract.
 - Reuse small mechanisms rather than duplicating their implementation.
   Do not introduce needless wrappers, macros that generate functions, or
@@ -98,7 +108,7 @@ Read before changing the project. These are design constraints, not just style.
 
 ## Configuration and fallbacks
 
-- `include/cnor/config.h` contains only truly shared compile-time settings,
+- `subprojects/foundation/include/cnor/config.h` contains only truly shared compile-time settings,
   their named defaults and compatibility checks. It is not a broad include.
 - Defaults are guarded with `#ifndef`; explicit build settings take precedence.
   Validate incompatible values where the full configuration is visible. A

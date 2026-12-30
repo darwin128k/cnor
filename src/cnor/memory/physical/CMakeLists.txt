@@ -1,2 +1,0 @@
-cnor_part(cnor_memory_physical physical.c)
-target_link_libraries(cnor_memory_physical PUBLIC cnor_memory_map)

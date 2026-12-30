@@ -1,5 +1,15 @@
 find_package(Doxygen REQUIRED)
 
+set(CNOR_DOXYGEN_INPUT "")
+foreach(part foundation core fs device runtime system platform)
+    foreach(dir include src tests adapters targets)
+        set(path "${PROJECT_SOURCE_DIR}/subprojects/${part}/${dir}")
+        if(IS_DIRECTORY "${path}")
+            string(APPEND CNOR_DOXYGEN_INPUT " \"${path}\"")
+        endif()
+    endforeach()
+endforeach()
+
 configure_file(Doxyfile.in Doxyfile @ONLY)
 add_custom_target(cnor_docs
     COMMAND "${DOXYGEN_EXECUTABLE}" "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile"

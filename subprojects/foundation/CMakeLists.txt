@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.10)
+project(cnor_foundation LANGUAGES C)
+include("../../cmake/parts.cmake")
+cnor_project_tests()
+add_library(cnor_foundation INTERFACE)
+target_include_directories(cnor_foundation INTERFACE "${PROJECT_SOURCE_DIR}/include")
+
+add_subdirectory(src/cnor/text ${CNOR_PART_EXCLUDE})
+add_subdirectory(src/cnor/pixel ${CNOR_PART_EXCLUDE})
+add_subdirectory(src/cnor/elf32 ${CNOR_PART_EXCLUDE})
+
+if(CNOR_PROJECT_TESTS)
+    add_executable(cnor_elf32_tests tests/src/cnor/elf32/test.c tests/src/cnor/elf32/fixture.c)
+    target_link_libraries(cnor_elf32_tests PRIVATE cnor_elf32)
+    foreach(case valid truncated machine magic encoding class table count sizes overflow writable_exec alignment congruence entry overlap unsupported)
+        add_test(NAME elf32.${case} COMMAND cnor_elf32_tests ${case})
+    endforeach()
+endif()

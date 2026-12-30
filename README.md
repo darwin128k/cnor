@@ -30,6 +30,51 @@ Firmware / bootloader
 - Filesystems, graphics, networking and other optional services may be absent.
 - The initial target is a small, testable kernel, not a feature-complete OS.
 
+## Independent CMake projects
+
+The repository is a composition of independently configurable projects, not a
+single global include/source tree:
+
+```text
+subprojects/
+  foundation/   C99 helpers, pixel formats, ELF32 parsing
+  core/         boot, lifecycle, memory, execution, IPC, time
+  fs/           block, filesystem, VFS and portable storage providers
+  device/       resources, driver binding, display, input
+  runtime/      native modules, signatures, dependencies and driver catalog
+  system/       optional file-backed bridges between these projects
+  platform/     boot/hardware adapters and real board test compositions
+```
+
+Every portable project owns its own `include/cnor/`, `src/cnor/`, CMake entry
+and focused tests. Public include names and library target names remain
+unchanged. Dependency edges are declared by CMake targets; filesystem and
+core have no dependency on each other. The file-backed system project
+integrates them only when requested. Native adapters remain at the platform
+boundary. All seven projects can be configured directly; standalone tests
+only register the selected project's own cases.
+
+```sh
+cmake -S subprojects/core -B build-core
+cmake --build build-core
+ctest --test-dir build-core --output-on-failure
+
+cmake -S subprojects/fs -B build-fs
+cmake --build build-fs
+ctest --test-dir build-fs --output-on-failure
+
+cmake -S . -B build-foundation-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=foundation
+cmake --build build-foundation-only
+```
+
+The root `CNOR_PROJECTS` cache list selects projects in dependency order.
+The default list preserves the complete test suite and existing bare-metal
+targets. An explicitly narrowed selection builds just the selected projects
+and their required dependencies; the classic root build with
+`BUILD_TESTING=OFF` and no native target retains its minimal core default.
+The source layout also leaves room for a future independent Meson build.
+See [Decision 0050](docs/decisions/0050-subprojects.md).
+
 ## Development history
 
 Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, complete interrupt/exception handling and graphics remain subsequent experiments. The current protected user execution is described below.

@@ -13,6 +13,19 @@ jobs:
       - run: cmake --build build --config Release
       - run: ctest --test-dir build -C Release --output-on-failure
       - if: runner.os == 'Linux'
+        run: |
+          for part in foundation core fs device runtime system platform; do
+            cmake -S "subprojects/$part" -B "build-$part-standalone" -DCMAKE_BUILD_TYPE=Release
+            cmake --build "build-$part-standalone" --config Release
+            ctest --test-dir "build-$part-standalone" -C Release --output-on-failure
+          done
+          cmake -S . -B build-foundation-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=foundation
+          cmake --build build-foundation-only
+          cmake -S . -B build-fs-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=fs
+          cmake --build build-fs-only
+          cmake -S . -B build-core-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=core
+          cmake --build build-core-only
+      - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends dosfstools mtools
       - if: runner.os == 'Linux'
         run: cmake -S . -B build -DCNOR_TEST_FAT16_IMAGE=ON -DCNOR_TEST_FAT32_IMAGE=ON
