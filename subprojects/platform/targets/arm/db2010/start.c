@@ -11,7 +11,8 @@
 #        define CNOR_SIGNED_MODULE_MESSAGE                                                         \
             "CNOR DB2010: signed module authentication OK\n"                                       \
             "CNOR DB2010: signed driver catalog binding OK\n"                                      \
-            "CNOR DB2010: runtime dependency resolution OK\n"
+            "CNOR DB2010: runtime dependency resolution OK\n"                                      \
+            "CNOR DB2010: simultaneous signed modules OK\n"
 #    endif
 #else
 /**

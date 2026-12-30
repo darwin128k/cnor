@@ -9,13 +9,13 @@ SECTIONS
         LONG(2)          /* bound container format */
         LONG(1)          /* module ABI */
         LONG(@CNOR_QEMU_MODULE_MACHINE@) /* native ELF machine */
-        LONG(2)          /* module ID */
+        LONG(@CNOR_QEMU_MODULE_ID@) /* module ID */
         LONG(0)          /* no plain module-ID dependency */
         LONG(payload_end - payload_begin)
         LONG(cnor_native_module_start - payload_begin)
         LONG(cnor_native_module_stop - payload_begin)
-        LONG(1)          /* import count */
-        LONG(2)          /* export count */
+        LONG(@CNOR_QEMU_MODULE_IMPORTS@) /* import count */
+        LONG(@CNOR_QEMU_MODULE_EXPORTS@) /* export count */
         KEEP(*(.cnor.contracts))
         payload_begin = .;
         *(.text*) *(.rodata*)

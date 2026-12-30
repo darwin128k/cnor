@@ -113,7 +113,7 @@ if(CNOR_DB2010_USE_DYNAMIC_MODULE)
     include("${PROJECT_SOURCE_DIR}/targets/qemu/module/build.cmake")
     cnor_qemu_module_build(cnor_arm_db2010 arm OFF)
     set(CNOR_DB2010_MODULE_IMAGE "${CNOR_QEMU_MODULE_IMAGE}")
-    set(CNOR_DB2010_MODULE_DEPENDS "${CNOR_DB2010_MODULE_IMAGE}")
+    set(CNOR_DB2010_MODULE_DEPENDS "${CNOR_DB2010_MODULE_IMAGE}" ${CNOR_QEMU_PROVIDER_IMAGE})
     target_sources(cnor_arm_db2010 PRIVATE module/probe.c)
     set(CNOR_DB2010_CARD_IMAGE "${CMAKE_CURRENT_BINARY_DIR}/card-module.img")
     target_compile_definitions(cnor_arm_db2010 PRIVATE CNOR_DB2010_USE_DYNAMIC_MODULE=1)
@@ -201,6 +201,7 @@ if(CNOR_DB2010_USE_MSTICK)
         COMMAND "${CMAKE_COMMAND}" "-DCNOR_ELF=$<TARGET_FILE:cnor_arm_db2010_user_elf>"
             "-DCNOR_CARD=${CNOR_DB2010_CARD_IMAGE}" "-DCNOR_MKFS_FAT=${CNOR_MKFS_FAT}"
             "-DCNOR_MODULE_IMAGE=${CNOR_DB2010_MODULE_IMAGE}"
+            "-DCNOR_PROVIDER_IMAGE=${CNOR_QEMU_PROVIDER_IMAGE}"
             "-DCNOR_MMD=${CNOR_MMD}" "-DCNOR_MCOPY=${CNOR_MCOPY}"
             "-DCNOR_SFDISK=${CNOR_SFDISK}" "-DCNOR_TRUNCATE=${CNOR_TRUNCATE}" "-DCNOR_DD=${CNOR_DD}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/storage/card.cmake"

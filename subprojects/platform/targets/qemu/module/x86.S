@@ -1,9 +1,10 @@
+#include "targets/qemu/module/pages.h"
 .section .bss,"aw",@nobits
-.balign 4096
+.balign CNOR_QEMU_MODULE_PAGE_BYTES
 .global cnor_qemu_module_arena
 .global cnor_qemu_module_arena_end
 cnor_qemu_module_arena:
-.space 4096
+.space CNOR_QEMU_MODULE_PAGE_BYTES * CNOR_QEMU_MODULE_PAGE_COUNT
 cnor_qemu_module_arena_end:
 
 .section .text,"ax",@progbits

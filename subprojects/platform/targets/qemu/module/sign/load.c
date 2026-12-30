@@ -41,7 +41,9 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
                              cnor_vfs_t *vfs, const char *path, uint8_t *scratch, size_t capacity,
                              const cnor_module_image_backend_t *backend,
                              cnor_qemu_module_fixture_t *context,
-                             const cnor_module_bindings_t *bindings, const cnor_module_t *base,
+                             const cnor_module_bindings_t *bindings, const char *provider_path,
+                             const cnor_module_image_backend_t *provider_backend,
+                             cnor_qemu_module_provider_t *provider,
                              const cnor_module_bindings_t *base_bindings)
 {
     cnor_ed25519_key_t key = {CNOR_QEMU_SIGNED_KEY_ID, CNOR_QEMU_SIGNED_PUBLIC_BYTES};
@@ -68,6 +70,15 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
                          bindings, &verifier) ||
         !reject_mutation(image, runtime, scratch, size, size - 1u, backend, context, bindings,
                          &verifier))
+    {
+        return false;
+    }
+    /* Independently authenticate the service provider before using the dependency graph. */
+    if (!cnor_device_catalog_file_read(&source, provider_path, scratch, capacity, &size) ||
+        size <= CNOR_MODULE_SIGNED_HEADER_BYTES + CNOR_MODULE_ED25519_SIGNATURE_BYTES ||
+        !reject_mutation(image, runtime, scratch, size, size - 1u, provider_backend, provider,
+                         base_bindings, &verifier) ||
+        provider->starts)
     {
         return false;
     }
@@ -101,12 +112,13 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
     --entry.module_id;
     static cnor_module_resolver_t resolver;
     static cnor_module_resolver_slot_t graph_slots[2];
-    cnor_module_resolver_spec_t specs[] = {
-        {base->id, NULL, 0, base_bindings, base, NULL, 0, 0, NULL, NULL},
-        {entry.module_id, NULL, 0, bindings, NULL, path, entry.algorithm, entry.key, backend,
-         context}};
+    cnor_module_resolver_spec_t specs[] = {{CNOR_QEMU_MODULE_BASE_ID, NULL, 0, base_bindings, NULL,
+                                            provider_path, entry.algorithm, entry.key,
+                                            provider_backend, provider},
+                                           {entry.module_id, NULL, 0, bindings, NULL, path,
+                                            entry.algorithm, entry.key, backend, context}};
     /* An authenticated root cannot add a plain dependency absent from its trusted image. */
-    uint32_t unexpected = base->id;
+    uint32_t unexpected = CNOR_QEMU_MODULE_BASE_ID;
     specs[1].
         requires
     = &unexpected;
@@ -115,7 +127,8 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
             catalog, runtime, &device, &entry, 1, &resolver, graph_slots,
             sizeof(graph_slots) / sizeof(graph_slots[0]), specs, sizeof(specs) / sizeof(specs[0]),
             &reader, scratch, capacity, &verifier, context) != CNOR_CATALOG_AUTH_FAILED ||
-        runtime->registry.count || runtime->registry.leases || resolver.self || context->starts)
+        runtime->registry.count || runtime->registry.leases || resolver.self || context->starts ||
+        provider->active || provider->input.read || provider->starts != 1u || provider->stops != 1u)
     {
         return false;
     }

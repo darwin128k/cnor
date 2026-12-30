@@ -22,6 +22,9 @@ function(cnor_qemu_module_build kernel arch embed)
         message(FATAL_ERROR "Unsupported native module smoke architecture")
     endif()
     set(link "${CMAKE_CURRENT_BINARY_DIR}/module-link.ld")
+    set(CNOR_QEMU_MODULE_ID 2)
+    set(CNOR_QEMU_MODULE_IMPORTS 1)
+    set(CNOR_QEMU_MODULE_EXPORTS 2)
     configure_file("${root}/link.ld.in" "${link}" @ONLY)
     add_executable(${program} "${root}/payload.c" "${root}/manifest.S" "${root}/callback/${arch}.S")
     target_include_directories(${program} PRIVATE "${PROJECT_SOURCE_DIR}")
@@ -53,15 +56,36 @@ function(cnor_qemu_module_build kernel arch embed)
                 "${root}/sign/envelope.c" -o "${tool}"
             DEPENDS "${root}/sign/envelope.c" "${root}/sign/fixture.h"
                 "${CNOR_SUBPROJECTS}/runtime/include/cnor/module/image/signed/format.h" VERBATIM)
+        # A distinct native executable exports the service imported by the driver.
+        set(provider "${kernel}_native_provider")
+        set(provider_link "${CMAKE_CURRENT_BINARY_DIR}/provider-link.ld")
+        set(CNOR_QEMU_MODULE_ID 1)
+        set(CNOR_QEMU_MODULE_IMPORTS 0)
+        set(CNOR_QEMU_MODULE_EXPORTS 1)
+        configure_file("${root}/link.ld.in" "${provider_link}" @ONLY)
+        add_executable(${provider} "${root}/provider/payload.c"
+            "${root}/provider/manifest.S" "${root}/provider/${arch}.S")
+        target_include_directories(${provider} PRIVATE "${PROJECT_SOURCE_DIR}")
+        target_link_libraries(${provider} PRIVATE cnor_core_headers)
+        target_compile_options(${provider} PRIVATE ${flags} -fPIC ${debug_option} -Wall -Wextra -Wpedantic -Werror)
+        set_target_properties(${provider} PROPERTIES SUFFIX ".elf"
+            LINK_FLAGS "${link_flags} -nostdlib -Wl,-T,${provider_link} -Wl,--build-id=none -Wl,--no-undefined"
+            LINK_DEPENDS "${provider_link}")
+        set(provider_image "${CMAKE_CURRENT_BINARY_DIR}/provider.cnm")
+        add_custom_command(OUTPUT "${provider_image}"
+            COMMAND "${CMAKE_OBJCOPY}" -O binary -j .cnor "$<TARGET_FILE:${provider}>" "${provider_image}"
+            DEPENDS ${provider} VERBATIM)
+        set(provider_signed "${CMAKE_CURRENT_BINARY_DIR}/provider-signed.cnm")
         set(signed "${CMAKE_CURRENT_BINARY_DIR}/runtime-signed.cnm")
         set(public "${CMAKE_CURRENT_BINARY_DIR}/module-public.h")
-        add_custom_command(OUTPUT "${signed}" "${public}"
+        add_custom_command(OUTPUT "${signed}" "${provider_signed}" "${public}"
             COMMAND "${CMAKE_COMMAND}" "-DCNOR_ENVELOPE_TOOL=${tool}"
                 "-DCNOR_OPENSSL=${CNOR_MODULE_OPENSSL}" "-DCNOR_UNSIGNED=${image}"
                 "-DCNOR_SIGNED=${signed}" "-DCNOR_PUBLIC_HEADER=${public}"
+                "-DCNOR_PROVIDER_UNSIGNED=${provider_image}" "-DCNOR_PROVIDER_SIGNED=${provider_signed}"
                 -P "${root}/sign/sign.cmake"
-            DEPENDS "${image}" "${tool}" "${root}/sign/sign.cmake" VERBATIM)
-        add_custom_target(${kernel}_signed_image DEPENDS "${signed}" "${public}")
+            DEPENDS "${image}" "${provider_image}" "${tool}" "${root}/sign/sign.cmake" VERBATIM)
+        add_custom_target(${kernel}_signed_image DEPENDS "${signed}" "${provider_signed}" "${public}")
         add_dependencies(${kernel} ${kernel}_signed_image)
         set(CNOR_QEMU_MODULE_TARGET "${kernel}_signed_image" PARENT_SCOPE)
         set(image "${signed}")
@@ -73,9 +97,10 @@ function(cnor_qemu_module_build kernel arch embed)
         set_property(TARGET ${kernel} APPEND_STRING PROPERTY LINK_FLAGS " -Wl,--gc-sections")
     endif()
     set(CNOR_QEMU_MODULE_IMAGE "${image}" PARENT_SCOPE)
+    set(CNOR_QEMU_PROVIDER_IMAGE "${provider_signed}" PARENT_SCOPE)
     target_sources(${kernel} PRIVATE "${root}/probe.c" "${root}/native.c" "${root}/${arch}.S")
     # Both signed and unsigned probes share the fixture's driver descriptor.
-    target_link_libraries(${kernel} PRIVATE cnor_module_image_file cnor_module_arena
+    target_link_libraries(${kernel} PRIVATE cnor_module_image_file cnor_module_arena_pool
         cnor_device_headers)
     if(embed)
         if(arch STREQUAL "x86")
@@ -85,9 +110,9 @@ function(cnor_qemu_module_build kernel arch embed)
         endif()
         set(assembly "${CMAKE_CURRENT_BINARY_DIR}/module-image.S")
         add_custom_command(OUTPUT "${assembly}"
-            COMMAND "${CMAKE_COMMAND}" "-DCNOR_MODULE_IMAGE=${image}" "-DCNOR_ASSEMBLY=${assembly}"
+            COMMAND "${CMAKE_COMMAND}" "-DCNOR_MODULE_IMAGE=${image}" "-DCNOR_PROVIDER_IMAGE=${provider_signed}" "-DCNOR_ASSEMBLY=${assembly}"
                 -P "${root}/embed.cmake"
-            DEPENDS "${image}" "${root}/embed.cmake" VERBATIM)
+            DEPENDS "${image}" ${provider_signed} "${root}/embed.cmake" VERBATIM)
         set_source_files_properties("${assembly}" PROPERTIES OBJECT_DEPENDS "${image}")
         target_sources(${kernel} PRIVATE "${assembly}" "${root}/ram.c")
         target_link_libraries(${kernel} PRIVATE cnor_ramdisk cnor_extent)

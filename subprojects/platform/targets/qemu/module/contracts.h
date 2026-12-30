@@ -5,7 +5,7 @@
 #ifndef CNOR_QEMU_MODULE_CONTRACTS_H
 #define CNOR_QEMU_MODULE_CONTRACTS_H
 /**
- * @brief Identity of the built-in provider.
+ * @brief Identity of the provider, built-in or separately loaded.
  */
 #ifndef CNOR_QEMU_MODULE_BASE_ID
 #    define CNOR_QEMU_MODULE_BASE_ID 1
@@ -17,7 +17,7 @@
 #    define CNOR_QEMU_MODULE_DYNAMIC_ID 2
 #endif
 /**
- * @brief Exact identity of the static provider contract.
+ * @brief Exact identity of the provider input contract.
  */
 #ifndef CNOR_QEMU_MODULE_INPUT
 #    define CNOR_QEMU_MODULE_INPUT "cnor.test.input"
@@ -51,5 +51,11 @@
  */
 #ifndef CNOR_QEMU_MODULE_COMPATIBLE
 #    define CNOR_QEMU_MODULE_COMPATIBLE "cnor,test-device"
+#endif
+/**
+ * @brief Expected sentinel before the module executes.
+ */
+#ifndef CNOR_QEMU_MODULE_COOKIE
+#    define CNOR_QEMU_MODULE_COOKIE 0x13572468u
 #endif
 #endif

@@ -1,66 +1,127 @@
 /**
  * @file
- * @brief Native module arena backend with explicit flat or MMU read-only policy.
+ * @brief Independent native pages composed with the portable arena pool.
  */
 #ifndef CNOR_QEMU_MODULE_NATIVE_H
 #define CNOR_QEMU_MODULE_NATIVE_H
 #include "cnor/module/image/backend.h"
-#include "cnor/module/arena.h"
+#include "cnor/module/arena/pool.h"
 #include "cnor/memory/virtual.h"
+#include "targets/qemu/module/pages.h"
 
 /**
- * @brief Caller-owned state for the exclusive native smoke code arena.
+ * @brief Native protection context for one exclusive mapped page.
+ */
+struct cnor_qemu_module_page
+{
+    /**
+     * @brief Optional active exclusive identity space.
+     */
+    cnor_virtual_t *space;
+    /**
+     * @brief Exact identity address of this page.
+     */
+    uintptr_t base;
+};
+/**
+ * @brief Alias for one native page.
+ */
+typedef struct cnor_qemu_module_page cnor_qemu_module_page_t;
+
+/**
+ * @brief Stable test-only composition of independent code pages.
+ */
+struct cnor_qemu_module_pool
+{
+    /**
+     * @brief Portable exclusive reservation registry.
+     */
+    cnor_module_arena_pool_t pool;
+    /**
+     * @brief Configured independent pool slots.
+     */
+    cnor_module_arena_pool_slot_t slots[CNOR_QEMU_MODULE_PAGE_COUNT];
+    /**
+     * @brief Native permission backends.
+     */
+    cnor_module_arena_backend_t memory[CNOR_QEMU_MODULE_PAGE_COUNT];
+    /**
+     * @brief Per-page native protection state.
+     */
+    cnor_qemu_module_page_t pages[CNOR_QEMU_MODULE_PAGE_COUNT];
+    /**
+     * @brief Optional active space retained until release.
+     */
+    cnor_virtual_t *space;
+};
+/**
+ * @brief Alias for the native page pool.
+ */
+typedef struct cnor_qemu_module_pool cnor_qemu_module_pool_t;
+
+/**
+ * @brief Caller-owned image backend; independent reservation taken on stage.
  */
 struct cnor_qemu_module_native
 {
     /**
-     * @brief Optional active exclusive identity space; null for flat mode.
+     * @brief Stable shared pool composition.
      */
-    cnor_virtual_t *space;
+    cnor_qemu_module_pool_t *pool;
     /**
-     * @brief Native permission backend retained by the shared arena.
+     * @brief Required protection guarantee.
      */
-    cnor_module_arena_backend_t memory;
+    cnor_module_code_policy_t minimum;
     /**
-     * @brief Portable reserved-code lifecycle.
+     * @brief Exact reservation while an image is prepared.
      */
-    cnor_module_arena_t arena;
+    cnor_module_arena_pool_lease_t lease;
     /**
-     * @brief True after a real rejected supervisor write was observed.
+     * @brief True after a real rejected supervisor store.
      */
     volatile bool fault_seen;
 };
 /**
- * @brief Alias for the native smoke backend state.
+ * @brief Alias for an individual native image backend.
  */
 typedef struct cnor_qemu_module_native cnor_qemu_module_native_t;
 
 /**
- * @brief Initialize the trusted native image backend with explicit minimum protection.
- * ARM also requires caches disabled; legacy native profiles do not support NX.
- * @param[out] backend Caller-owned image descriptor.
- * @param[out] native Fresh state with arena.sealed initialized to false.
- * @param[in,out] space Active exclusive identity space, null for flat addressing.
- * @param[in] minimum Required protection policy; WX is rejected on legacy MMUs.
+ * @brief Bind two reserved independent pages to the portable pool.
+ * @param[out] pool Fresh zero-initialized stable storage.
+ * @param[in,out] space Active exclusive identity space, null for flat mode.
+ * @return true for a supported native profile.
+ */
+bool
+cnor_qemu_module_pool_init(cnor_qemu_module_pool_t *pool, cnor_virtual_t *space);
+
+/**
+ * @brief Initialize one image backend with explicit minimum protection.
+ * @param[out] backend Caller-owned image backend descriptor.
+ * @param[out] native Fresh zero-initialized image backend state.
+ * @param[in,out] pool Live shared native pool.
+ * @param[in] minimum Required policy; WX is rejected on legacy MMUs.
  * @return true when the native execution profile satisfies the minimum.
  */
 bool
 cnor_qemu_module_backend(cnor_module_image_backend_t *backend, cnor_qemu_module_native_t *native,
-                         cnor_virtual_t *space, cnor_module_code_policy_t minimum);
+                         cnor_qemu_module_pool_t *pool, cnor_module_code_policy_t minimum);
 
 /**
- * @brief Check the entire native code arena is cleared after release.
- * @return true if no staged executable byte remains.
+ * @brief Check that a callback resides inside this image's currently sealed page.
+ * @param[in] native Initialized image backend with live lease.
+ * @param[in] address Native callback address.
+ * @return true if within that independent protected page.
  */
 bool
-cnor_qemu_module_cleared(void);
+cnor_qemu_module_contains(const cnor_qemu_module_native_t *native, uintptr_t address);
+
 /**
- * @brief Verify release before the caller can deactivate the protection space.
- * A sealed arena at the end of this smoke proof is a fatal invariant violation;
- * the test stops instead of exposing live code through a flat mapping.
- * @param[in] native Initialized native arena state.
- * @return true for a drained arena with the required native proof.
+ * @brief Verify all reservations are released before deactivating the native space.
+ * Live code is fatal; the smoke stops instead of exposing it through a flat mapping.
+ * @param[in] pool Initialized native pool.
+ * @return true when all reserved bytes are cleared.
  */
 bool
-cnor_qemu_module_finish(const cnor_qemu_module_native_t *native);
+cnor_qemu_module_finish(const cnor_qemu_module_pool_t *pool);
 #endif

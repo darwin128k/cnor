@@ -10,7 +10,8 @@
 #        define CNOR_SIGNED_MODULE_MESSAGE                                                         \
             "CNOR ARM: signed module authentication OK\n"                                          \
             "CNOR ARM: signed driver catalog binding OK\n"                                         \
-            "CNOR ARM: runtime dependency resolution OK\n"
+            "CNOR ARM: runtime dependency resolution OK\n"                                         \
+            "CNOR ARM: simultaneous signed modules OK\n"
 #    endif
 #else
 /**
