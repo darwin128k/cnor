@@ -125,3 +125,5 @@ jobs:
       - run: cmake --build build-arm-fat32 --target cnor_arm_smoke
       - run: cmake -S . -B build-arm-signed -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON -DCNOR_QEMU_USE_SIGNED_MODULE=ON -DCNOR_MONOCYPHER_SOURCE_DIR=${{ github.workspace }}/external/monocypher
       - run: cmake --build build-arm-signed --target cnor_arm_smoke
+      - run: cmake -S . -B build-arm-xip -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE_XIP=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS="-mcpu=arm926ej-s -marm -mfloat-abi=soft -nostdinc"
+      - run: cmake --build build-arm-xip --target cnor_arm_versatile_xip_smoke

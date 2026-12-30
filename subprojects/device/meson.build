@@ -178,3 +178,46 @@ test('input.empty', cnor_input_tests_exe, args: ['empty'])
 test('input.fifo', cnor_input_tests_exe, args: ['fifo'])
 test('input.loss', cnor_input_tests_exe, args: ['loss'])
 test('input.independent', cnor_input_tests_exe, args: ['independent'])
+
+cnor_flash_nor_lib = static_library('cnor_flash_nor',
+    'src/cnor/flash/nor/nor.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [cnor_types_dep],
+)
+cnor_flash_nor_dep = declare_dependency(
+    link_with: cnor_flash_nor_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [cnor_types_dep],
+)
+
+cnor_xip_lib = static_library('cnor_xip',
+    'src/cnor/xip/xip.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [cnor_types_dep],
+)
+cnor_xip_dep = declare_dependency(
+    link_with: cnor_xip_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [cnor_types_dep],
+)
+
+cnor_flash_nor_tests_exe = executable('cnor_flash_nor_tests',
+    'tests/src/cnor/flash/nor.c',
+    dependencies: [cnor_flash_nor_dep],
+)
+test('flash_nor.read', cnor_flash_nor_tests_exe, args: ['read'])
+test('flash_nor.bounds', cnor_flash_nor_tests_exe, args: ['bounds'])
+test('flash_nor.invalid', cnor_flash_nor_tests_exe, args: ['invalid'])
+test('flash_nor.failure', cnor_flash_nor_tests_exe, args: ['failure'])
+
+cnor_xip_tests_exe = executable('cnor_xip_tests',
+    'tests/src/cnor/xip.c',
+    dependencies: [cnor_xip_dep],
+)
+test('xip.valid', cnor_xip_tests_exe, args: ['valid'])
+test('xip.bounds', cnor_xip_tests_exe, args: ['bounds'])
+test('xip.alignment', cnor_xip_tests_exe, args: ['alignment'])
+test('xip.overflow', cnor_xip_tests_exe, args: ['overflow'])
+test('xip.invalid', cnor_xip_tests_exe, args: ['invalid'])

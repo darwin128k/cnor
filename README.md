@@ -551,3 +551,21 @@ images must match the selected graph declarations before staging. The
 resolved device catalog uses the same ordinary runtime and driver lifecycle;
 failure unwinds newly activated modules in reverse order. See
 [Decision 0049](docs/decisions/0049-runtime-dependencies.md).
+
+### Optional NOR and XIP proof
+
+The `cnor_flash_nor` and `cnor_xip` device targets are independent: read-only
+NOR access is not equivalent to permission to execute mapped bytes.
+The `cnor_flash_nor_mapped` platform adapter reads an already mapped array
+without any program or erase operations. The independent ARM926 Versatile/PB
+XIP composition boots the existing minimal kernel entry from a synthetic,
+read-only QEMU pflash image, with mutable data and stack in RAM.
+
+```sh
+cmake -S . -B build-arm-xip -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake \
+    -DCNOR_BUILD_ARM_VERSATILE_XIP=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build-arm-xip --target cnor_arm_versatile_xip_smoke
+```
+
+See [decision 0071](docs/decisions/0071-nor-xip.md) for proof boundaries and
+negative-control details. This does not claim XIP support on physical W810i hardware.
