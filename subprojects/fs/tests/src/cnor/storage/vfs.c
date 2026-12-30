@@ -199,6 +199,82 @@ main(int argc, char **argv)
         CHECK(!cnor_vfs_readdir(&vfs, "/ram/bin", 1, &entry));
         CHECK(!cnor_vfs_readdir(&vfs, "/ram/readme", 0, &entry));
     }
+    else if (!strcmp(argv[1], "arguments"))
+    {
+        cnor_vfs_t other;
+        cnor_vfs_mount_t *other_slots[1];
+        cnor_fs_metadata_t metadata;
+        cnor_fs_entry_t entry;
+        CHECK(!cnor_vfs_init(NULL, other_slots, 1));
+        CHECK(!cnor_vfs_init(&other, NULL, 1));
+        CHECK(!cnor_vfs_init(&other, other_slots, 0));
+        CHECK(!cnor_vfs_init(&other, other_slots, SIZE_MAX / sizeof(*other_slots) + 1u));
+        CHECK(!cnor_vfs_mount(NULL, &b, "other", &other_volume.fs));
+        CHECK(!cnor_vfs_mount(&vfs, NULL, "other", &other_volume.fs));
+        CHECK(!cnor_vfs_mount(&vfs, &b, NULL, &other_volume.fs));
+        CHECK(!cnor_vfs_mount(&vfs, &b, "other", NULL));
+        cnor_fs_t incomplete = volume.fs;
+        incomplete.open = NULL;
+        CHECK(!cnor_vfs_mount(&vfs, &b, "incomplete", &incomplete));
+        incomplete = volume.fs;
+        incomplete.read = NULL;
+        CHECK(!cnor_vfs_mount(&vfs, &b, "incomplete", &incomplete));
+        incomplete = volume.fs;
+        incomplete.size = NULL;
+        CHECK(!cnor_vfs_mount(&vfs, &b, "incomplete", &incomplete));
+        incomplete = volume.fs;
+        incomplete.close = NULL;
+        CHECK(!cnor_vfs_mount(&vfs, &b, "incomplete", &incomplete));
+        CHECK(!cnor_vfs_mount(&vfs, &a, "ram", &volume.fs));
+        CHECK(!cnor_vfs_unmount(NULL));
+        CHECK(!cnor_vfs_open(NULL, "/ram/bin/test", CNOR_FS_READ, &file));
+        CHECK(!cnor_vfs_open(&vfs, NULL, CNOR_FS_READ, &file));
+        CHECK(!cnor_vfs_open(&vfs, "/ram/bin/test", CNOR_FS_READ, NULL));
+        CHECK(!cnor_vfs_open(&vfs, "/ram/bin/test", (cnor_fs_mode_t)0, &file));
+        CHECK(!cnor_vfs_open(&vfs, "/ram/bin/test", (cnor_fs_mode_t)4, &file));
+        CHECK(!cnor_vfs_read(NULL, data, 1, &actual) && actual == 99);
+        CHECK(!cnor_vfs_write(NULL, text, 1, &actual) && actual == 99);
+        CHECK(!cnor_vfs_seek(NULL, 0));
+        CHECK(!cnor_vfs_tell(NULL, &size));
+        CHECK(!cnor_vfs_size(NULL, &size));
+        CHECK(!cnor_vfs_stat(NULL, "/ram", &metadata));
+        CHECK(!cnor_vfs_stat(&vfs, NULL, &metadata));
+        CHECK(!cnor_vfs_stat(&vfs, "/ram", NULL));
+        CHECK(!cnor_vfs_readdir(NULL, "/ram", 0, &entry));
+        CHECK(!cnor_vfs_readdir(&vfs, NULL, 0, &entry));
+        CHECK(!cnor_vfs_readdir(&vfs, "/ram", 0, NULL));
+        CHECK(!cnor_vfs_readdir(&vfs, "/ram", SIZE_MAX, &entry));
+        CHECK(!cnor_vfs_close(NULL));
+        CHECK(cnor_vfs_open(&vfs, "/ram/bin/test", CNOR_FS_READ_WRITE, &file));
+        CHECK(!cnor_vfs_read(&file, NULL, 1, &actual) && actual == 99);
+        CHECK(!cnor_vfs_read(&file, data, 1, NULL));
+        CHECK(!cnor_vfs_write(&file, NULL, 1, &actual) && actual == 99);
+        CHECK(!cnor_vfs_write(&file, text, 1, NULL));
+        CHECK(!cnor_vfs_tell(&file, NULL));
+        CHECK(!cnor_vfs_size(&file, NULL));
+        CHECK(cnor_vfs_read(&file, NULL, 0, &actual) && !actual);
+        CHECK(cnor_vfs_close(&file));
+    }
+    else if (!strcmp(argv[1], "release"))
+    {
+        cnor_fs_metadata_t metadata;
+        uint64_t offset = 0;
+        CHECK(cnor_vfs_open(&vfs, "/ram/bin/test", CNOR_FS_READ, &file));
+        CHECK(cnor_vfs_close(&file));
+        CHECK(!cnor_vfs_close(&file));
+        CHECK(!cnor_vfs_read(&file, data, 1, &actual) && actual == 99);
+        CHECK(!cnor_vfs_write(&file, text, 1, &actual) && actual == 99);
+        CHECK(!cnor_vfs_seek(&file, 0));
+        CHECK(!cnor_vfs_tell(&file, &offset));
+        CHECK(!cnor_vfs_size(&file, &size));
+        CHECK(cnor_vfs_unmount(&a));
+        CHECK(!cnor_vfs_unmount(&a));
+        CHECK(!cnor_vfs_open(&vfs, "/ram/bin/test", CNOR_FS_READ, &file));
+        CHECK(!cnor_vfs_stat(&vfs, "/ram/bin/test", &metadata));
+        CHECK(cnor_vfs_mount(&vfs, &a, "ram", &volume.fs));
+        CHECK(cnor_vfs_open(&vfs, "/ram/bin/test", CNOR_FS_READ, &file));
+        CHECK(cnor_vfs_close(&file));
+    }
     else
     {
         return 2;

@@ -66,7 +66,7 @@ cnor_ext2_super_parse(const cnor_uint8_t *data, cnor_ext2_super_t *super)
     }
     cnor_uint32_t data_blocks = blocks_count - first_data_block;
     cnor_uint32_t groups = (data_blocks + blocks_per_group - 1u) / blocks_per_group;
-    if (!groups)
+    if (!groups || (cnor_uint64_t)inodes_count > (cnor_uint64_t)groups * inodes_per_group)
     {
         return CNOR_FALSE;
     }

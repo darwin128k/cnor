@@ -159,10 +159,12 @@ read_file(void *context, cnor_uint32_t file, cnor_uint64_t offset, cnor_uint8_t 
     while (done < take)
     {
         cnor_uint64_t position = offset + done;
-        cnor_uint32_t logical = (cnor_uint32_t)(position / volume->super.block_bytes);
+        cnor_uint64_t logical = position / volume->super.block_bytes;
         cnor_uint32_t within = (cnor_uint32_t)(position % volume->super.block_bytes);
         cnor_uint32_t physical;
-        if (!cnor_ext2_inode_map(&volume->reader, &volume->super, &inode, logical, &physical))
+        if (logical > CNOR_UINT32_MAX ||
+            !cnor_ext2_inode_map(&volume->reader, &volume->super, &inode, (cnor_uint32_t)logical,
+                                 &physical))
         {
             return CNOR_FALSE;
         }

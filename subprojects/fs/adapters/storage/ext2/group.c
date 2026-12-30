@@ -17,11 +17,14 @@ cnor_ext2_group_read(const cnor_ext2_reader_t *reader, const cnor_ext2_super_t *
     {
         return CNOR_FALSE;
     }
-    cnor_uint32_t table = super->first_data_block + 1u;
-    cnor_uint32_t offset = group * CNOR_EXT2_GROUP_BYTES;
-    cnor_uint64_t address = ((cnor_uint64_t)(table + offset / super->block_bytes) *
-                                 super->block_bytes) +
-                             (offset % super->block_bytes);
+    cnor_uint64_t table = (cnor_uint64_t)super->first_data_block + 1u;
+    cnor_uint64_t offset = (cnor_uint64_t)group * CNOR_EXT2_GROUP_BYTES;
+    cnor_uint64_t block = table + offset / super->block_bytes;
+    if (block >= super->blocks_count)
+    {
+        return CNOR_FALSE;
+    }
+    cnor_uint64_t address = block * super->block_bytes + offset % super->block_bytes;
     cnor_uint8_t bytes[CNOR_EXT2_GROUP_BYTES];
     if (!cnor_ext2_read(reader, address, bytes, sizeof(bytes)))
     {
@@ -30,8 +33,8 @@ cnor_ext2_group_read(const cnor_ext2_reader_t *reader, const cnor_ext2_super_t *
     cnor_uint32_t block_bitmap = cnor_binary_read_le32(bytes);
     cnor_uint32_t inode_bitmap = cnor_binary_read_le32(bytes + 4);
     cnor_uint32_t inode_table = cnor_binary_read_le32(bytes + 8);
-    cnor_uint32_t table_blocks =
-        (super->inodes_per_group * super->inode_bytes + super->block_bytes - 1u) /
+    cnor_uint64_t table_blocks =
+        ((cnor_uint64_t)super->inodes_per_group * super->inode_bytes + super->block_bytes - 1u) /
         super->block_bytes;
     if (block_bitmap >= super->blocks_count || inode_bitmap >= super->blocks_count ||
         inode_table >= super->blocks_count || table_blocks > super->blocks_count - inode_table)

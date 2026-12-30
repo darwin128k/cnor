@@ -26,10 +26,13 @@ cnor_ext2_inode_read(const cnor_ext2_reader_t *reader, const cnor_ext2_super_t *
     {
         return CNOR_FALSE;
     }
-    cnor_uint32_t offset = position * super->inode_bytes;
-    cnor_uint64_t address = ((cnor_uint64_t)(descriptor.inode_table + offset / super->block_bytes) *
-                                 super->block_bytes) +
-                             (offset % super->block_bytes);
+    cnor_uint64_t offset = (cnor_uint64_t)position * super->inode_bytes;
+    cnor_uint64_t block = (cnor_uint64_t)descriptor.inode_table + offset / super->block_bytes;
+    if (block >= super->blocks_count)
+    {
+        return CNOR_FALSE;
+    }
+    cnor_uint64_t address = block * super->block_bytes + offset % super->block_bytes;
     cnor_uint8_t bytes[CNOR_EXT2_INODE_MAX];
     if (!cnor_ext2_read(reader, address, bytes, super->inode_bytes))
     {
