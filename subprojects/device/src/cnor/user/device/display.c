@@ -5,20 +5,9 @@
 #include "cnor/user/device/display.h"
 #include "cnor/user/device/abi.h"
 #include "cnor/display.h"
+#include "cnor/binary.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
-
-/**
- * @brief Decode one little-endian 32-bit wire word.
- * @param[in] bytes Four checked copied bytes.
- * @return Decoded unsigned value.
- */
-static cnor_uint32_t
-word(const cnor_uint8_t *bytes)
-{
-    return (cnor_uint32_t)bytes[0] | ((cnor_uint32_t)bytes[1] << 8u) |
-           ((cnor_uint32_t)bytes[2] << 16u) | ((cnor_uint32_t)bytes[3] << 24u);
-}
 
 cnor_syscall_result_t
 cnor_user_device_fill(void *context, const void *provider, cnor_uint32_t argument)
@@ -33,10 +22,11 @@ cnor_user_device_fill(void *context, const void *provider, cnor_uint32_t argumen
     {
         return result;
     }
-    cnor_display_region_t region = {word(wire), word(wire + CNOR_USER_FILL_WORD_BYTES),
-                                    word(wire + 2u * CNOR_USER_FILL_WORD_BYTES),
-                                    word(wire + 3u * CNOR_USER_FILL_WORD_BYTES)};
-    cnor_uint32_t color = word(wire + 4u * CNOR_USER_FILL_WORD_BYTES);
+    cnor_display_region_t region = {cnor_binary_read_le32(wire),
+                                    cnor_binary_read_le32(wire + CNOR_USER_FILL_WORD_BYTES),
+                                    cnor_binary_read_le32(wire + 2u * CNOR_USER_FILL_WORD_BYTES),
+                                    cnor_binary_read_le32(wire + 3u * CNOR_USER_FILL_WORD_BYTES)};
+    cnor_uint32_t color = cnor_binary_read_le32(wire + 4u * CNOR_USER_FILL_WORD_BYTES);
     if (!region.width || !region.height || region.x >= display->mode.width ||
         region.y >= display->mode.height || region.width > display->mode.width - region.x ||
         region.height > display->mode.height - region.y || color > CNOR_USER_FILL_COLOR_MAX ||

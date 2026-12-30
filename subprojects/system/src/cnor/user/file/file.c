@@ -5,6 +5,7 @@
 #include "cnor/user/file.h"
 #include "cnor/user/file/abi.h"
 #include "cnor/fs/path.h"
+#include "cnor/binary.h"
 #include "cnor/text.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -177,18 +178,6 @@ open_file(cnor_user_file_t *table, cnor_uint32_t address, cnor_uint32_t mode)
 }
 
 /**
- * @brief Decode a little-endian 32-bit word from a checked wire buffer.
- * @param[in] bytes Four readable copied bytes.
- * @return Scalar word.
- */
-static cnor_uint32_t
-word(const cnor_uint8_t *bytes)
-{
-    return (cnor_uint32_t)bytes[0] | ((cnor_uint32_t)bytes[1] << 8u) |
-           ((cnor_uint32_t)bytes[2] << 16u) | ((cnor_uint32_t)bytes[3] << 24u);
-}
-
-/**
  * @brief Perform a bounded file transfer without supplying a user pointer to the VFS.
  * @param[in] access Trusted copy binding.
  * @param[in,out] file Live VFS file.
@@ -207,8 +196,8 @@ transfer(const cnor_user_file_access_t *access, cnor_vfs_file_t *file, cnor_uint
     {
         return result;
     }
-    cnor_uint32_t address = word(wire);
-    cnor_uint32_t size = word(wire + CNOR_USER_FILE_IO_BYTES / 2u);
+    cnor_uint32_t address = cnor_binary_read_le32(wire);
+    cnor_uint32_t size = cnor_binary_read_le32(wire + CNOR_USER_FILE_IO_BYTES / 2u);
     if (size > access->capacity ||
         (size && !cnor_user_memory_validate(access->pages, address, size, !writing)))
     {

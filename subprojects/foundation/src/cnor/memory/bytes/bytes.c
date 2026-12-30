@@ -42,3 +42,26 @@ cnor_memory_bytes_is_zero(const void *data, cnor_size_t size)
     }
     return CNOR_TRUE;
 }
+
+cnor_bool_t
+cnor_memory_bytes_equal(const void *left, const void *right, cnor_size_t size)
+{
+    const unsigned char *first = left;
+    const unsigned char *second = right;
+    if (!size)
+    {
+        return CNOR_TRUE;
+    }
+    if (!first || !second)
+    {
+        return CNOR_FALSE;
+    }
+    for (cnor_size_t i = 0; i < size; ++i)
+    {
+        if (first[i] != second[i])
+        {
+            return CNOR_FALSE;
+        }
+    }
+    return CNOR_TRUE;
+}

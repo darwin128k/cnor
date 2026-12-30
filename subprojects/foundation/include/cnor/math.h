@@ -50,6 +50,29 @@ cnor_bool_t
 cnor_math_multiply_size(cnor_size_t left, cnor_size_t right, cnor_size_t *result);
 
 /**
+ * @brief Multiply two unsigned 64-bit values without overflow.
+ * @param[in] left First operand.
+ * @param[in] right Second operand.
+ * @param[out] result Writable product, unchanged on failure.
+ * @return true only when the product is representable and result is not null.
+ *
+ * A native size may be narrower than 64 bits, so byte offsets beyond the
+ * native size range need this explicit 64-bit product.
+ */
+cnor_bool_t
+cnor_math_multiply_u64(cnor_uint64_t left, cnor_uint64_t right, cnor_uint64_t *result);
+
+/**
+ * @brief Round a 64-bit size upward to a power-of-two boundary.
+ * @param[in] value Original size.
+ * @param[in] alignment Nonzero power of two.
+ * @param[out] result Writable aligned size, unchanged on failure.
+ * @return true when the aligned result is representable.
+ */
+cnor_bool_t
+cnor_math_align_up_u64(cnor_uint64_t value, cnor_uint64_t alignment, cnor_uint64_t *result);
+
+/**
  * @brief Round a size upward to a power-of-two boundary.
  * @param[in] value Original size.
  * @param[in] alignment Nonzero power of two.

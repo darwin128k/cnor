@@ -41,4 +41,17 @@ cnor_memory_bytes_fill(void *data, cnor_uint8_t value, cnor_size_t size);
  */
 cnor_bool_t
 cnor_memory_bytes_is_zero(const void *data, cnor_size_t size);
+
+/**
+ * @brief Compare two ordinary byte ranges for exact equality.
+ * @param[in] left Readable storage of at least size bytes, or null.
+ * @param[in] right Readable storage of at least size bytes, or null.
+ * @param[in] size Byte count to compare.
+ * @return true when both ranges hold identical bytes.
+ *
+ * Two empty ranges are equal. A nonempty range with a null pointer is never
+ * equal to any range. This is not a constant-time cryptographic comparison.
+ */
+cnor_bool_t
+cnor_memory_bytes_equal(const void *left, const void *right, cnor_size_t size);
 #endif

@@ -72,6 +72,36 @@ main(int argc, char **argv)
         CHECK(!cnor_math_multiply_size(SIZE_MAX / 3 + 1, 3, &out));
         CHECK(!cnor_math_multiply_size(0, 0, NULL));
     }
+    else if (!strcmp(argv[1], "multiply_u64"))
+    {
+        uint64_t out = 42;
+        CHECK(cnor_math_multiply_u64(0, UINT64_MAX, &out) && out == 0);
+        CHECK(cnor_math_multiply_u64(UINT64_MAX, 0, &out) && out == 0);
+        CHECK(cnor_math_multiply_u64(7, 9, &out) && out == 63);
+        CHECK(cnor_math_multiply_u64(UINT64_MAX, 1, &out) && out == UINT64_MAX);
+        CHECK(cnor_math_multiply_u64(1, UINT64_MAX, &out) && out == UINT64_MAX);
+        CHECK(!cnor_math_multiply_u64(UINT64_MAX, 2, &out) && out == UINT64_MAX);
+        CHECK(!cnor_math_multiply_u64(2, UINT64_MAX, &out) && out == UINT64_MAX);
+        CHECK(cnor_math_multiply_u64(UINT64_MAX / 3, 3, &out) && out == (UINT64_MAX / 3) * 3);
+        CHECK(!cnor_math_multiply_u64(UINT64_MAX / 3 + 1, 3, &out));
+        CHECK(!cnor_math_multiply_u64(0, 0, NULL));
+        CHECK(cnor_math_multiply_u64(0, 0, &out) && out == 0);
+    }
+    else if (!strcmp(argv[1], "align_u64"))
+    {
+        uint64_t out = 0;
+        CHECK(cnor_math_align_up_u64(5, 4, &out) && out == 8);
+        CHECK(cnor_math_align_up_u64(8, 4, &out) && out == 8);
+        CHECK(cnor_math_align_up_u64(0, 4, &out) && out == 0);
+        CHECK(cnor_math_align_up_u64(UINT64_MAX, 1, &out) && out == UINT64_MAX);
+        CHECK(cnor_math_align_up_u64(UINT64_MAX - 1, 2, &out) && out == UINT64_MAX - 1);
+        /* An odd maximum cannot reach the next even boundary without overflow. */
+        CHECK(!cnor_math_align_up_u64(UINT64_MAX, 2, &out) && out == UINT64_MAX - 1);
+        CHECK(!cnor_math_align_up_u64(UINT64_MAX, 4, &out) && out == UINT64_MAX - 1);
+        CHECK(!cnor_math_align_up_u64(5, 0, &out) && out == UINT64_MAX - 1);
+        CHECK(!cnor_math_align_up_u64(5, 3, &out) && out == UINT64_MAX - 1);
+        CHECK(!cnor_math_align_up_u64(0, 1, NULL));
+    }
     else if (!strcmp(argv[1], "align"))
     {
         size_t out = 0;

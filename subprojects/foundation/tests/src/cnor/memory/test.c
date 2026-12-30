@@ -59,6 +59,27 @@ main(int argc, char **argv)
         CHECK(!cnor_memory_bytes_is_zero(dest + 1, sizeof(source)));
         CHECK(!cnor_memory_bytes_is_zero(NULL, 1));
     }
+    else if (!strcmp(argv[1], "equal"))
+    {
+        uint8_t other[] = {0x11, 0x00, 0x80, 0xff};
+        CHECK(cnor_memory_bytes_equal(source, source, sizeof(source)));
+        CHECK(cnor_memory_bytes_equal(source, other, sizeof(source)));
+        CHECK(!cnor_memory_bytes_equal(source, other + 1, sizeof(source)));
+        other[3] ^= 0x01u;
+        CHECK(!cnor_memory_bytes_equal(source, other, sizeof(source)));
+        CHECK(cnor_memory_bytes_equal(source, other, 3));
+    }
+    else if (!strcmp(argv[1], "equal_edges"))
+    {
+        uint8_t other[] = {0x11, 0x00, 0x80, 0xff};
+        CHECK(cnor_memory_bytes_equal(NULL, NULL, 0));
+        CHECK(cnor_memory_bytes_equal(source, NULL, 0));
+        CHECK(cnor_memory_bytes_equal(NULL, other, 0));
+        CHECK(!cnor_memory_bytes_equal(NULL, other, 1));
+        CHECK(!cnor_memory_bytes_equal(source, NULL, 1));
+        CHECK(!cnor_memory_bytes_equal(NULL, NULL, 1));
+        CHECK(cnor_memory_bytes_equal(source, other, 0));
+    }
     else if (!strcmp(argv[1], "empty"))
     {
         cnor_memory_bytes_copy(NULL, NULL, 0);
