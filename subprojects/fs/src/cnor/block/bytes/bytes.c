@@ -3,6 +3,8 @@
  * @brief Bounded arbitrary byte ranges over exact logical block operations.
  */
 #include "cnor/block/bytes.h"
+#include "cnor/math.h"
+#include "cnor/memory/bytes.h"
 
 /**
  * @brief Validate the entire byte request and sector scratch.
@@ -19,8 +21,7 @@ valid(const cnor_block_t *block, uint64_t offset, const void *data, size_t size,
       const uint8_t *scratch, size_t scratch_size)
 {
     uint64_t capacity;
-    return cnor_block_capacity(block, &capacity) && offset <= capacity &&
-           size <= capacity - offset &&
+    return cnor_block_capacity(block, &capacity) && cnor_math_range_u64(capacity, offset, size) &&
            (!size || (data && scratch && scratch_size >= block->geometry.bytes));
 }
 
@@ -60,10 +61,7 @@ cnor_block_bytes_read(const cnor_block_t *block, uint64_t offset, uint8_t *data,
             {
                 return false;
             }
-            for (size_t i = 0; i < take; ++i)
-            {
-                data[i] = scratch[inside + i];
-            }
+            cnor_memory_bytes_copy(data, scratch + inside, take);
         }
         offset += take;
         data += take;
@@ -108,10 +106,7 @@ cnor_block_bytes_write(const cnor_block_t *block, uint64_t offset, const uint8_t
             {
                 return false;
             }
-            for (size_t i = 0; i < take; ++i)
-            {
-                scratch[inside + i] = data[i];
-            }
+            cnor_memory_bytes_copy(scratch + inside, data, take);
             if (!cnor_block_write(block, first, 1, scratch, scratch_size))
             {
                 return false;

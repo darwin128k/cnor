@@ -4,22 +4,7 @@
  */
 #include "cnor/module/image/signed.h"
 #include "cnor/module/image/signed/format.h"
-
-/**
- * @brief Decode an unaligned little-endian envelope word.
- * @param[in] bytes Four readable bytes.
- * @return Decoded unsigned word.
- */
-static uint32_t
-word(const uint8_t *bytes)
-{
-    uint32_t value = 0;
-    for (unsigned i = 0; i < sizeof(value); ++i)
-    {
-        value |= (uint32_t)bytes[i] << (i * CNOR_MODULE_SIGNED_BYTE_SHIFT);
-    }
-    return value;
-}
+#include "cnor/binary.h"
 
 cnor_status_t
 cnor_module_image_authenticate(const uint8_t *bytes, size_t size,
@@ -31,15 +16,16 @@ cnor_module_image_authenticate(const uint8_t *bytes, size_t size,
         return CNOR_INVALID;
     }
     if (!bytes || size < CNOR_MODULE_SIGNED_HEADER_BYTES ||
-        word(bytes) != CNOR_MODULE_SIGNED_MAGIC ||
-        word(bytes + CNOR_MODULE_SIGNED_VERSION_OFFSET) != CNOR_MODULE_SIGNED_VERSION)
+        cnor_binary_read_le32(bytes) != CNOR_MODULE_SIGNED_MAGIC ||
+        cnor_binary_read_le32(bytes + CNOR_MODULE_SIGNED_VERSION_OFFSET) !=
+            CNOR_MODULE_SIGNED_VERSION)
     {
         return CNOR_AUTH_FAILED;
     }
-    uint32_t algorithm = word(bytes + CNOR_MODULE_SIGNED_ALGORITHM_OFFSET);
-    uint32_t key = word(bytes + CNOR_MODULE_SIGNED_KEY_OFFSET);
-    uint32_t length = word(bytes + CNOR_MODULE_SIGNED_IMAGE_OFFSET);
-    uint32_t signature_size = word(bytes + CNOR_MODULE_SIGNED_SIGNATURE_OFFSET);
+    uint32_t algorithm = cnor_binary_read_le32(bytes + CNOR_MODULE_SIGNED_ALGORITHM_OFFSET);
+    uint32_t key = cnor_binary_read_le32(bytes + CNOR_MODULE_SIGNED_KEY_OFFSET);
+    uint32_t length = cnor_binary_read_le32(bytes + CNOR_MODULE_SIGNED_IMAGE_OFFSET);
+    uint32_t signature_size = cnor_binary_read_le32(bytes + CNOR_MODULE_SIGNED_SIGNATURE_OFFSET);
     size_t available = size - CNOR_MODULE_SIGNED_HEADER_BYTES;
     if (!algorithm || !key || !length || !signature_size ||
         signature_size > CNOR_MODULE_SIGNED_MAX_SIGNATURE || length > available ||

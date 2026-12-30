@@ -77,6 +77,20 @@ See [Decision 0050](docs/decisions/0050-subprojects.md). Both native-module smok
 header-only device contract explicitly; see
 [Decision 0051](docs/decisions/0051-native-fixture-headers.md).
 
+## Portable foundation helpers
+
+The independently buildable foundation now provides explicit endian integer
+encoding (`cnor_binary`), disjoint byte copy/fill and zero checks
+(`cnor_memory_bytes`), checked unsigned ranges, addition and alignment
+(`cnor_math`), and bounded string termination (`cnor_text`). Existing ELF,
+FAT, MBR, Memory Stick, Multiboot, DTB, native-module, allocator and deadline
+mechanisms reuse these targets instead of local implementations.
+
+The byte-access routines intentionally require validated buffer extents;
+they are not MMIO or secure-erasure operations. Build the foundation
+directly without core, as described above.
+See [Decision 0052](docs/decisions/0052-foundation-helpers.md).
+
 ## Development history
 
 Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, complete interrupt/exception handling and graphics remain subsequent experiments. The current protected user execution is described below.

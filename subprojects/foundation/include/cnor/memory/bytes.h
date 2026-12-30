@@ -1,0 +1,44 @@
+/**
+ * @file
+ * @brief Freestanding operations on caller-owned ordinary memory.
+ */
+#ifndef CNOR_MEMORY_BYTES_H
+#define CNOR_MEMORY_BYTES_H
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+/**
+ * @brief Copy bytes between disjoint ordinary memory ranges.
+ * @param[out] destination Writable storage of at least size bytes.
+ * @param[in] source Readable storage of at least size bytes.
+ * @param[in] size Byte count; both pointers may be null only for zero.
+ *
+ * The caller validates both ranges and guarantees no overlap.
+ * Not a volatile device-access operation.
+ */
+void
+cnor_memory_bytes_copy(void *destination, const void *source, size_t size);
+
+/**
+ * @brief Fill ordinary memory with one byte value.
+ * @param[out] data Writable storage of at least size bytes.
+ * @param[in] value Repeated byte value.
+ * @param[in] size Byte count; data may be null only for zero.
+ *
+ * This is not a secure erasure or volatile device-access operation.
+ */
+void
+cnor_memory_bytes_fill(void *data, uint8_t value, size_t size);
+
+/**
+ * @brief Check whether an ordinary byte range contains only zero.
+ * @param[in] data Readable storage of at least size bytes, or null.
+ * @param[in] size Byte count.
+ * @return true for an empty or all-zero range, false for a nonempty null range.
+ *
+ * This is not a constant-time cryptographic comparison.
+ */
+bool
+cnor_memory_bytes_is_zero(const void *data, size_t size);
+#endif

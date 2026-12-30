@@ -3,6 +3,7 @@
  * @brief Bounded copy/seal/release state machine with explicit protection strength.
  */
 #include "cnor/module/arena.h"
+#include "cnor/memory/bytes.h"
 
 /**
  * @brief Clear the complete writable region and synchronize the native backend.
@@ -50,14 +51,8 @@ cnor_module_arena_stage(cnor_module_arena_t *arena, const uint8_t *bytes, size_t
     {
         return false;
     }
-    for (size_t i = 0; i < size; ++i)
-    {
-        arena->bytes[i] = bytes[i];
-    }
-    for (size_t i = size; i < arena->capacity; ++i)
-    {
-        arena->bytes[i] = 0;
-    }
+    cnor_memory_bytes_copy(arena->bytes, bytes, size);
+    cnor_memory_bytes_fill(arena->bytes + size, 0, arena->capacity - size);
     arena->backend->sync(arena->backend->context);
     if (!arena->backend->protect(arena->backend->context, true))
     {

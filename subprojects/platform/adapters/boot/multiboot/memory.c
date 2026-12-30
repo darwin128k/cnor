@@ -5,32 +5,12 @@
 #include "adapters/boot/multiboot/memory.h"
 #include "adapters/boot/multiboot/layout.h"
 #include "cnor/boot.h"
+#include "cnor/binary.h"
 
 uint32_t
 cnor_multiboot_read_u32(const uint8_t *data)
 {
-    uint32_t value = 0;
-    for (size_t i = 0; i < sizeof(value); ++i)
-    {
-        value |= (uint32_t)data[i] << (i * CNOR_MULTIBOOT_OCTET_BITS);
-    }
-    return value;
-}
-
-/**
- * @brief Read an unaligned 64-bit little-endian value.
- * @param[in] data Eight readable bytes.
- * @return Decoded unsigned value.
- */
-static uint64_t
-read_u64(const uint8_t *data)
-{
-    uint64_t value = 0;
-    for (size_t i = 0; i < sizeof(value); ++i)
-    {
-        value |= (uint64_t)data[i] << (i * CNOR_MULTIBOOT_OCTET_BITS);
-    }
-    return value;
+    return cnor_binary_read_le32(data);
 }
 
 bool
@@ -63,8 +43,8 @@ cnor_multiboot_memory_decode(const uint8_t *data, size_t length, cnor_memory_ran
         }
 
         cnor_memory_range_t range;
-        range.base = read_u64(record + CNOR_MULTIBOOT_ENTRY_BASE_OFFSET);
-        range.size = read_u64(record + CNOR_MULTIBOOT_ENTRY_LENGTH_OFFSET);
+        range.base = cnor_binary_read_le64(record + CNOR_MULTIBOOT_ENTRY_BASE_OFFSET);
+        range.size = cnor_binary_read_le64(record + CNOR_MULTIBOOT_ENTRY_LENGTH_OFFSET);
         range.kind = cnor_multiboot_read_u32(record + CNOR_MULTIBOOT_ENTRY_TYPE_OFFSET) ==
                              CNOR_MULTIBOOT_MEMORY_AVAILABLE
                          ? CNOR_MEMORY_AVAILABLE

@@ -5,6 +5,9 @@
 #include "adapters/description/fdt/fdt.h"
 #include "adapters/description/fdt/format.h"
 #include "cnor/text.h"
+#include "cnor/binary.h"
+#include "cnor/math.h"
+#include "cnor/memory/bytes.h"
 
 /**
  * @brief Decoded structure token with bounded borrowed data.
@@ -34,36 +37,6 @@ struct token
 typedef struct token token_t;
 
 /**
- * @brief Decode four bytes without alignment assumptions.
- * @param[in] p Readable four-byte big-endian cell.
- * @return Native integer value.
- */
-static uint32_t
-be32(const uint8_t *p)
-{
-    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
-}
-
-/**
- * @brief Find the terminating NUL inside a bounded string.
- * @param[in] p Readable bytes.
- * @param[in] size Accessible extent.
- * @return Byte length including NUL, or zero when absent.
- */
-static size_t
-terminated(const uint8_t *p, size_t size)
-{
-    for (size_t i = 0; i < size; ++i)
-    {
-        if (!p[i])
-        {
-            return i + 1u;
-        }
-    }
-    return 0;
-}
-
-/**
  * @brief Advance over a payload and its zero alignment padding.
  * @param[in] view Valid block bounds.
  * @param[in,out] pos Current structure offset, advanced on success.
@@ -73,24 +46,14 @@ terminated(const uint8_t *p, size_t size)
 static bool
 advance(const cnor_fdt_t *view, size_t *pos, size_t length)
 {
-    if (*pos > view->structure_size || length > view->structure_size - *pos)
+    size_t aligned;
+    if (!cnor_math_align_up_size(length, CNOR_FDT_CELL_BYTES, &aligned) ||
+        !cnor_math_range_size(view->structure_size, *pos, aligned) ||
+        !cnor_memory_bytes_is_zero(view->structure + *pos + length, aligned - length))
     {
         return false;
     }
-    size_t end = *pos + length;
-    size_t pad = (CNOR_FDT_CELL_BYTES - length % CNOR_FDT_CELL_BYTES) % CNOR_FDT_CELL_BYTES;
-    if (pad > view->structure_size - end)
-    {
-        return false;
-    }
-    for (size_t i = 0; i < pad; ++i)
-    {
-        if (view->structure[end + i])
-        {
-            return false;
-        }
-    }
-    *pos = end + pad;
+    *pos += aligned;
     return true;
 }
 
@@ -104,12 +67,12 @@ advance(const cnor_fdt_t *view, size_t *pos, size_t length)
 static bool
 decode(const cnor_fdt_t *view, size_t pos, token_t *token)
 {
-    if (!view || !view->structure || pos % CNOR_FDT_CELL_BYTES || pos > view->structure_size ||
-        view->structure_size - pos < CNOR_FDT_CELL_BYTES)
+    if (!view || !view->structure || pos % CNOR_FDT_CELL_BYTES ||
+        !cnor_math_range_size(view->structure_size, pos, CNOR_FDT_CELL_BYTES))
     {
         return false;
     }
-    token->kind = be32(view->structure + pos);
+    token->kind = cnor_binary_read_be32(view->structure + pos);
     pos += CNOR_FDT_CELL_BYTES;
     token->name = NULL;
     token->property.bytes = NULL;
@@ -118,7 +81,7 @@ decode(const cnor_fdt_t *view, size_t pos, token_t *token)
     {
     case CNOR_FDT_BEGIN_NODE:
     {
-        size_t length = terminated(view->structure + pos, view->structure_size - pos);
+        size_t length = cnor_text_terminated(view->structure + pos, view->structure_size - pos);
         token->name = (const char *)(view->structure + pos);
         if (!length || !advance(view, &pos, length))
         {
@@ -132,11 +95,11 @@ decode(const cnor_fdt_t *view, size_t pos, token_t *token)
         {
             return false;
         }
-        uint32_t length = be32(view->structure + pos);
-        uint32_t name = be32(view->structure + pos + CNOR_FDT_CELL_BYTES);
+        uint32_t length = cnor_binary_read_be32(view->structure + pos);
+        uint32_t name = cnor_binary_read_be32(view->structure + pos + CNOR_FDT_CELL_BYTES);
         pos += 2u * CNOR_FDT_CELL_BYTES;
         if (name >= view->strings_size || !view->strings[name] ||
-            !terminated(view->strings + name, view->strings_size - name) ||
+            !cnor_text_terminated(view->strings + name, view->strings_size - name) ||
             length > view->structure_size - pos)
         {
             return false;
@@ -165,18 +128,18 @@ bool
 cnor_fdt_open(cnor_fdt_t *view, const void *bytes, size_t size)
 {
     const uint8_t *p = bytes;
-    if (!view || !p || size < CNOR_FDT_HEADER_SIZE || be32(p) != CNOR_FDT_MAGIC ||
-        be32(p + CNOR_FDT_VERSION_OFFSET) != CNOR_FDT_VERSION ||
-        be32(p + CNOR_FDT_COMPAT_OFFSET) != CNOR_FDT_COMPAT_VERSION)
+    if (!view || !p || size < CNOR_FDT_HEADER_SIZE || cnor_binary_read_be32(p) != CNOR_FDT_MAGIC ||
+        cnor_binary_read_be32(p + CNOR_FDT_VERSION_OFFSET) != CNOR_FDT_VERSION ||
+        cnor_binary_read_be32(p + CNOR_FDT_COMPAT_OFFSET) != CNOR_FDT_COMPAT_VERSION)
     {
         return false;
     }
-    uint32_t total = be32(p + CNOR_FDT_TOTAL_OFFSET);
-    uint32_t structure = be32(p + CNOR_FDT_STRUCT_OFFSET);
-    uint32_t strings = be32(p + CNOR_FDT_STRINGS_OFFSET);
-    uint32_t reserve = be32(p + CNOR_FDT_RESERVE_OFFSET);
-    uint32_t structure_size = be32(p + CNOR_FDT_STRUCT_SIZE_OFFSET);
-    uint32_t strings_size = be32(p + CNOR_FDT_STRINGS_SIZE_OFFSET);
+    uint32_t total = cnor_binary_read_be32(p + CNOR_FDT_TOTAL_OFFSET);
+    uint32_t structure = cnor_binary_read_be32(p + CNOR_FDT_STRUCT_OFFSET);
+    uint32_t strings = cnor_binary_read_be32(p + CNOR_FDT_STRINGS_OFFSET);
+    uint32_t reserve = cnor_binary_read_be32(p + CNOR_FDT_RESERVE_OFFSET);
+    uint32_t structure_size = cnor_binary_read_be32(p + CNOR_FDT_STRUCT_SIZE_OFFSET);
+    uint32_t strings_size = cnor_binary_read_be32(p + CNOR_FDT_STRINGS_SIZE_OFFSET);
     if (total > size || total < CNOR_FDT_HEADER_SIZE || reserve < CNOR_FDT_HEADER_SIZE ||
         reserve % CNOR_FDT_RESERVE_ALIGNMENT || reserve > structure ||
         structure % CNOR_FDT_CELL_BYTES || structure > strings || strings > total ||
@@ -189,7 +152,8 @@ cnor_fdt_open(cnor_fdt_t *view, const void *bytes, size_t size)
     for (size_t i = reserve; structure - i >= CNOR_FDT_RESERVE_ENTRY_BYTES;
          i += CNOR_FDT_RESERVE_ENTRY_BYTES)
     {
-        if (!(be32(p + i) | be32(p + i + 4u) | be32(p + i + 8u) | be32(p + i + 12u)))
+        if (!(cnor_binary_read_be32(p + i) | cnor_binary_read_be32(p + i + 4u) |
+              cnor_binary_read_be32(p + i + 8u) | cnor_binary_read_be32(p + i + 12u)))
         {
             ended = true;
             break;
@@ -350,7 +314,7 @@ cnor_fdt_cell(const cnor_fdt_property_t *property, size_t index, uint32_t *cell)
     {
         return false;
     }
-    *cell = be32(property->bytes + index * CNOR_FDT_CELL_BYTES);
+    *cell = cnor_binary_read_be32(property->bytes + index * CNOR_FDT_CELL_BYTES);
     return true;
 }
 
@@ -365,7 +329,7 @@ cnor_fdt_strings(const cnor_fdt_property_t *property, const char **strings, size
     size_t pos = 0, used = 0;
     while (pos < property->size)
     {
-        size_t length = terminated(property->bytes + pos, property->size - pos);
+        size_t length = cnor_text_terminated(property->bytes + pos, property->size - pos);
         if (!length || length == 1u || used == capacity)
         {
             return false;

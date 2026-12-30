@@ -5,6 +5,7 @@
 #include "adapters/storage/mstick/pro.h"
 #include "adapters/storage/mstick/attributes.h"
 #include "adapters/storage/mstick/format.h"
+#include "cnor/binary.h"
 
 /**
  * @brief Wait for one unambiguous card interrupt state.
@@ -48,12 +49,8 @@ read_units(const cnor_mstick_transport_t *transport, uint8_t command, uint32_t f
 {
     uint8_t packet[CNOR_MSTICK_COMMAND_BYTES];
     packet[0] = command;
-    packet[1] = (uint8_t)(count >> CNOR_MSTICK_BYTE_SHIFT);
-    packet[2] = (uint8_t)count;
-    packet[3] = (uint8_t)(first >> (CNOR_MSTICK_BYTE_SHIFT * 3u));
-    packet[4] = (uint8_t)(first >> (CNOR_MSTICK_BYTE_SHIFT * 2u));
-    packet[5] = (uint8_t)(first >> CNOR_MSTICK_BYTE_SHIFT);
-    packet[6] = (uint8_t)first;
+    cnor_binary_write_be16(packet + 1, count);
+    cnor_binary_write_be32(packet + 1 + sizeof(count), first);
     if (!transport->exchange(transport->context, CNOR_MSTICK_TPC_EXT_CMD, packet, NULL,
                              sizeof(packet)))
     {

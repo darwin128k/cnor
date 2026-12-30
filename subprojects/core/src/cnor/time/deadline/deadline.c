@@ -3,6 +3,7 @@
  * @brief Monotonic deadline storage and one-shot dispatch.
  */
 #include "cnor/time/deadline.h"
+#include "cnor/math.h"
 
 bool
 cnor_deadline_init(cnor_deadline_queue_t *queue, cnor_deadline_slot_t *slots, size_t capacity,
@@ -28,7 +29,9 @@ bool
 cnor_deadline_schedule(cnor_deadline_queue_t *queue, uint64_t delay,
                        cnor_deadline_handler_fn_t handler, void *context)
 {
-    if (!queue || !handler || !delay || queue->dispatching || delay > UINT64_MAX - queue->now)
+    uint64_t due;
+    if (!queue || !handler || !delay || queue->dispatching ||
+        !cnor_math_add_u64(queue->now, delay, &due))
     {
         return false;
     }
@@ -49,7 +52,7 @@ cnor_deadline_schedule(cnor_deadline_queue_t *queue, uint64_t delay,
     {
         return false;
     }
-    free_slot->due = queue->now + delay;
+    free_slot->due = due;
     free_slot->context = context;
     free_slot->handler = handler;
     return true;
@@ -79,11 +82,12 @@ cnor_deadline_cancel(cnor_deadline_queue_t *queue, cnor_deadline_handler_fn_t ha
 bool
 cnor_deadline_advance(cnor_deadline_queue_t *queue, uint64_t elapsed)
 {
-    if (!queue || !elapsed || queue->dispatching || elapsed > UINT64_MAX - queue->now)
+    uint64_t now;
+    if (!queue || !elapsed || queue->dispatching || !cnor_math_add_u64(queue->now, elapsed, &now))
     {
         return false;
     }
-    queue->now += elapsed;
+    queue->now = now;
     queue->dispatching = true;
     for (;;)
     {

@@ -7,28 +7,15 @@
 #include "cnor/module/descriptor.h"
 #include "cnor/text.h"
 #include "cnor/module/runtime.h"
-
-/**
- * @brief Decode an unaligned little-endian word.
- * @param[in] data Four readable bytes.
- * @return Decoded word.
- */
-static uint32_t
-word(const uint8_t *data)
-{
-    uint32_t value = 0;
-    for (unsigned i = 0; i < sizeof(value); ++i)
-    {
-        value |= (uint32_t)data[i] << (i * CNOR_MODULE_IMAGE_BYTE_SHIFT);
-    }
-    return value;
-}
+#include "cnor/binary.h"
+#include "cnor/memory/bytes.h"
 
 uint32_t
 cnor_module_image_requirement(const cnor_module_image_view_t *view, size_t index)
 {
-    return view && index < view->requires_count ? word(view->requires + index * sizeof(uint32_t))
-                                                : 0;
+    return view && index < view->requires_count
+               ? cnor_binary_read_le32(view->requires + index * sizeof(uint32_t))
+               : 0;
 }
 
 /**
@@ -39,24 +26,12 @@ cnor_module_image_requirement(const cnor_module_image_view_t *view, size_t index
 static bool
 valid_name(const uint8_t *name)
 {
-    size_t i = 0;
-    while (i < CNOR_MODULE_IMAGE_CAP_NAME_BYTES && name[i])
-    {
-        ++i;
-    }
-    if (!i || i == CNOR_MODULE_IMAGE_CAP_NAME_BYTES ||
-        cnor_text_equal((const char *)name, CNOR_MODULE_RUNTIME_CONTRACT))
+    size_t size = cnor_text_terminated(name, CNOR_MODULE_IMAGE_CAP_NAME_BYTES);
+    if (size <= 1u || cnor_text_equal((const char *)name, CNOR_MODULE_RUNTIME_CONTRACT))
     {
         return false;
     }
-    while (i < CNOR_MODULE_IMAGE_CAP_NAME_BYTES)
-    {
-        if (name[i++])
-        {
-            return false;
-        }
-    }
-    return true;
+    return cnor_memory_bytes_is_zero(name + size, CNOR_MODULE_IMAGE_CAP_NAME_BYTES - size);
 }
 
 /**
@@ -73,8 +48,8 @@ valid_records(const uint8_t *records, size_t imports, size_t exports, uint32_t i
     for (size_t i = 0; i < imports + exports; ++i)
     {
         const uint8_t *record = records + i * CNOR_MODULE_IMAGE_CAP_BYTES;
-        uint32_t provider = word(record);
-        uint32_t version = word(record + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET);
+        uint32_t provider = cnor_binary_read_le32(record);
+        uint32_t version = cnor_binary_read_le32(record + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET);
         const uint8_t *name = record + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET;
         if (!provider || !version || !valid_name(name) ||
             (i < imports ? provider == id : provider != id))
@@ -84,8 +59,8 @@ valid_records(const uint8_t *records, size_t imports, size_t exports, uint32_t i
         for (size_t j = 0; j < i; ++j)
         {
             const uint8_t *prior = records + j * CNOR_MODULE_IMAGE_CAP_BYTES;
-            if (word(prior) == provider &&
-                word(prior + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET) == version &&
+            if (cnor_binary_read_le32(prior) == provider &&
+                cnor_binary_read_le32(prior + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET) == version &&
                 cnor_text_equal((const char *)(prior + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET),
                                 (const char *)name))
             {
@@ -101,13 +76,13 @@ cnor_module_image_parse(const uint8_t *bytes, size_t size, uint32_t machine, uin
                         cnor_module_image_view_t *view)
 {
     if (!bytes || !view || size < CNOR_MODULE_IMAGE_HEADER_BYTES || !machine || !alignment ||
-        (alignment & (alignment - 1u)) || word(bytes) != CNOR_MODULE_IMAGE_MAGIC ||
-        word(bytes + CNOR_MODULE_IMAGE_ABI_OFFSET) != CNOR_MODULE_VERSION ||
-        word(bytes + CNOR_MODULE_IMAGE_MACHINE_OFFSET) != machine)
+        (alignment & (alignment - 1u)) || cnor_binary_read_le32(bytes) != CNOR_MODULE_IMAGE_MAGIC ||
+        cnor_binary_read_le32(bytes + CNOR_MODULE_IMAGE_ABI_OFFSET) != CNOR_MODULE_VERSION ||
+        cnor_binary_read_le32(bytes + CNOR_MODULE_IMAGE_MACHINE_OFFSET) != machine)
     {
         return false;
     }
-    uint32_t format = word(bytes + CNOR_MODULE_IMAGE_FORMAT_OFFSET);
+    uint32_t format = cnor_binary_read_le32(bytes + CNOR_MODULE_IMAGE_FORMAT_OFFSET);
     size_t header = CNOR_MODULE_IMAGE_HEADER_BYTES;
     size_t imports = 0;
     size_t exports = 0;
@@ -118,8 +93,10 @@ cnor_module_image_parse(const uint8_t *bytes, size_t size, uint32_t machine, uin
         {
             return false;
         }
-        uint32_t import_count = word(bytes + CNOR_MODULE_IMAGE_IMPORT_COUNT_OFFSET);
-        uint32_t export_count = word(bytes + CNOR_MODULE_IMAGE_EXPORT_COUNT_OFFSET);
+        uint32_t import_count =
+            cnor_binary_read_le32(bytes + CNOR_MODULE_IMAGE_IMPORT_COUNT_OFFSET);
+        uint32_t export_count =
+            cnor_binary_read_le32(bytes + CNOR_MODULE_IMAGE_EXPORT_COUNT_OFFSET);
         if (import_count > CNOR_MODULE_BINDING_MAX || export_count > CNOR_MODULE_BINDING_MAX)
         {
             return false;
@@ -131,11 +108,11 @@ cnor_module_image_parse(const uint8_t *bytes, size_t size, uint32_t machine, uin
     {
         return false;
     }
-    uint32_t id = word(bytes + CNOR_MODULE_IMAGE_ID_OFFSET);
-    uint32_t count = word(bytes + CNOR_MODULE_IMAGE_REQUIRES_OFFSET);
-    uint32_t length = word(bytes + CNOR_MODULE_IMAGE_PAYLOAD_OFFSET);
-    uint32_t start = word(bytes + CNOR_MODULE_IMAGE_START_OFFSET);
-    uint32_t stop = word(bytes + CNOR_MODULE_IMAGE_STOP_OFFSET);
+    uint32_t id = cnor_binary_read_le32(bytes + CNOR_MODULE_IMAGE_ID_OFFSET);
+    uint32_t count = cnor_binary_read_le32(bytes + CNOR_MODULE_IMAGE_REQUIRES_OFFSET);
+    uint32_t length = cnor_binary_read_le32(bytes + CNOR_MODULE_IMAGE_PAYLOAD_OFFSET);
+    uint32_t start = cnor_binary_read_le32(bytes + CNOR_MODULE_IMAGE_START_OFFSET);
+    uint32_t stop = cnor_binary_read_le32(bytes + CNOR_MODULE_IMAGE_STOP_OFFSET);
     if (!id || count > CNOR_MODULE_IMAGE_MAX_REQUIRES || count > (size - header) / sizeof(uint32_t))
     {
         return false;
@@ -159,14 +136,14 @@ cnor_module_image_parse(const uint8_t *bytes, size_t size, uint32_t machine, uin
     = bytes + header;
     for (uint32_t i = 0; i < count; ++i)
     {
-        uint32_t required = word(requires + i * sizeof(uint32_t));
+        uint32_t required = cnor_binary_read_le32(requires + i * sizeof(uint32_t));
         if (!required || required == id)
         {
             return false;
         }
         for (uint32_t j = 0; j < i; ++j)
         {
-            if (word(requires + j * sizeof(uint32_t)) == required)
+            if (cnor_binary_read_le32(requires + j * sizeof(uint32_t)) == required)
             {
                 return false;
             }
@@ -229,8 +206,8 @@ cnor_module_image_matches(const cnor_module_image_view_t *view,
             version = exported->version;
             contract = exported->contract;
         }
-        if (!contract || word(record) != provider ||
-            word(record + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET) != version ||
+        if (!contract || cnor_binary_read_le32(record) != provider ||
+            cnor_binary_read_le32(record + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET) != version ||
             !cnor_text_equal((const char *)(record + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET), contract))
         {
             return false;

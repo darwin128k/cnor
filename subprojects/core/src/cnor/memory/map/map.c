@@ -3,6 +3,7 @@
  * @brief Independent physical memory map validation.
  */
 #include "cnor/memory/map.h"
+#include "cnor/math.h"
 
 bool
 cnor_memory_map_validate(const cnor_memory_range_t *ranges, size_t count)
@@ -15,12 +16,12 @@ cnor_memory_map_validate(const cnor_memory_range_t *ranges, size_t count)
     for (size_t i = 0; i < count; ++i)
     {
         const cnor_memory_range_t *range = &ranges[i];
-        if (!range->size || range->base < end || range->size > UINT64_MAX - range->base ||
+        if (!range->size || range->base < end ||
+            !cnor_math_add_u64(range->base, range->size, &end) ||
             range->kind < CNOR_MEMORY_AVAILABLE || range->kind > CNOR_MEMORY_DEVICE)
         {
             return false;
         }
-        end = range->base + range->size;
     }
     return true;
 }

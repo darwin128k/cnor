@@ -1,2 +1,3 @@
 cnor_part(cnor_module_image_signed signed.c)
 target_link_libraries(cnor_module_image_signed PUBLIC cnor_module_image)
+target_link_libraries(cnor_module_image_signed PRIVATE cnor_binary)

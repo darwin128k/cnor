@@ -3,6 +3,7 @@
  * @brief RAM disk with no allocation or hosted libc dependency.
  */
 #include "adapters/storage/ramdisk/ramdisk.h"
+#include "cnor/memory/bytes.h"
 
 /**
  * @brief Read validated logical blocks from RAM.
@@ -18,10 +19,7 @@ read_blocks(void *context, uint64_t first, size_t count, uint8_t *data)
     cnor_ramdisk_t *disk = context;
     size_t offset = (size_t)first * disk->block.geometry.bytes;
     size_t size = count * disk->block.geometry.bytes;
-    for (size_t i = 0; i < size; ++i)
-    {
-        data[i] = disk->data[offset + i];
-    }
+    cnor_memory_bytes_copy(data, disk->data + offset, size);
     return true;
 }
 
@@ -39,10 +37,7 @@ write_blocks(void *context, uint64_t first, size_t count, const uint8_t *data)
     cnor_ramdisk_t *disk = context;
     size_t offset = (size_t)first * disk->block.geometry.bytes;
     size_t size = count * disk->block.geometry.bytes;
-    for (size_t i = 0; i < size; ++i)
-    {
-        disk->data[offset + i] = data[i];
-    }
+    cnor_memory_bytes_copy(disk->data + offset, data, size);
     return true;
 }
 

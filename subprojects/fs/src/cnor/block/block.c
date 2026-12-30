@@ -3,22 +3,12 @@
  * @brief Bounds-checked block provider operations.
  */
 #include "cnor/block.h"
+#include "cnor/math.h"
 
 bool
 cnor_block_shift(uint32_t bytes, uint32_t *shift)
 {
-    if (!bytes || (bytes & (bytes - 1u)) || !shift)
-    {
-        return false;
-    }
-    uint32_t value = 0;
-    while (bytes > 1u)
-    {
-        bytes >>= 1u;
-        ++value;
-    }
-    *shift = value;
-    return true;
+    return cnor_math_pow2_shift_u32(bytes, shift);
 }
 
 bool

@@ -4,34 +4,12 @@
  */
 #include "adapters/storage/mstick/attributes.h"
 #include "adapters/storage/mstick/format.h"
-
-/**
- * @brief Read an unaligned big-endian word.
- * @param[in] data Two readable bytes.
- * @return Decoded word.
- */
-static uint16_t
-word(const uint8_t *data)
-{
-    return (uint16_t)(((uint16_t)data[0] << CNOR_MSTICK_BYTE_SHIFT) | data[1]);
-}
-
-/**
- * @brief Read an unaligned big-endian double word.
- * @param[in] data Four readable bytes.
- * @return Decoded double word.
- */
-static uint32_t
-dword(const uint8_t *data)
-{
-    return ((uint32_t)word(data) << (CNOR_MSTICK_BYTE_SHIFT * sizeof(uint16_t))) |
-           word(data + sizeof(uint16_t));
-}
+#include "cnor/binary.h"
 
 bool
 cnor_mstick_system_offset(const uint8_t *sector, uint32_t *offset)
 {
-    if (!sector || !offset || word(sector) != CNOR_MSTICK_ATTR_SIGNATURE)
+    if (!sector || !offset || cnor_binary_read_be16(sector) != CNOR_MSTICK_ATTR_SIGNATURE)
     {
         return false;
     }
@@ -48,8 +26,8 @@ cnor_mstick_system_offset(const uint8_t *sector, uint32_t *offset)
         const uint8_t *entry = sector + CNOR_MSTICK_ATTR_FIRST + i * CNOR_MSTICK_ATTR_ENTRY_BYTES;
         if (entry[CNOR_MSTICK_ATTR_ID] == CNOR_MSTICK_ATTR_SYSINFO)
         {
-            uint32_t at = dword(entry);
-            uint32_t size = dword(entry + CNOR_MSTICK_ATTR_SIZE);
+            uint32_t at = cnor_binary_read_be32(entry);
+            uint32_t size = cnor_binary_read_be32(entry + CNOR_MSTICK_ATTR_SIZE);
             if (found || size < CNOR_MSTICK_SYSINFO_BYTES ||
                 at < CNOR_MSTICK_ATTR_FIRST + count * CNOR_MSTICK_ATTR_ENTRY_BYTES ||
                 at >= CNOR_MSTICK_ATTRIBUTE_LIMIT || size > CNOR_MSTICK_ATTRIBUTE_LIMIT - at)
@@ -70,13 +48,14 @@ cnor_mstick_system_offset(const uint8_t *sector, uint32_t *offset)
 bool
 cnor_mstick_system_capacity(const uint8_t *info, uint32_t *sectors)
 {
-    if (!info || !sectors || word(info + CNOR_MSTICK_SYSINFO_UNIT_SIZE) != CNOR_MSTICK_SECTOR)
+    if (!info || !sectors ||
+        cnor_binary_read_be16(info + CNOR_MSTICK_SYSINFO_UNIT_SIZE) != CNOR_MSTICK_SECTOR)
     {
         return false;
     }
-    uint32_t blocks = word(info + CNOR_MSTICK_SYSINFO_BLOCK_COUNT);
-    uint32_t user = word(info + CNOR_MSTICK_SYSINFO_USER_COUNT);
-    uint32_t unit = word(info + CNOR_MSTICK_SYSINFO_BLOCK_SIZE);
+    uint32_t blocks = cnor_binary_read_be16(info + CNOR_MSTICK_SYSINFO_BLOCK_COUNT);
+    uint32_t user = cnor_binary_read_be16(info + CNOR_MSTICK_SYSINFO_USER_COUNT);
+    uint32_t unit = cnor_binary_read_be16(info + CNOR_MSTICK_SYSINFO_BLOCK_SIZE);
     if (!unit || !user || user > blocks)
     {
         return false;

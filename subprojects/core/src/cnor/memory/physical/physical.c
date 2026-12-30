@@ -4,6 +4,7 @@
  */
 #include "cnor/memory/physical.h"
 #include "cnor/memory/map.h"
+#include "cnor/math.h"
 
 /**
  * @brief Determine if a complete page is inside usable RAM.
@@ -56,9 +57,10 @@ bool
 cnor_physical_init(cnor_physical_t *state, cnor_physical_page_t *pages, size_t capacity,
                    const cnor_physical_config_t *config)
 {
-    if (!state || !pages || !config || !config->page_size ||
-        (config->page_size & (config->page_size - 1u)) || !config->arena.size ||
-        config->arena.size > UINT64_MAX - config->arena.base ||
+    uint32_t shift;
+    if (!state || !pages || !config || !cnor_math_pow2_shift_u32(config->page_size, &shift) ||
+        !config->arena.size ||
+        !cnor_math_range_u64(UINT64_MAX, config->arena.base, config->arena.size) ||
         (config->arena.base & (config->page_size - 1u)) ||
         (config->arena.size & (config->page_size - 1u)) ||
         (config->reserved_count && !config->reserved) ||
@@ -67,11 +69,6 @@ cnor_physical_init(cnor_physical_t *state, cnor_physical_page_t *pages, size_t c
         return false;
     }
 
-    unsigned shift = 0;
-    for (uint32_t size = config->page_size; size > 1u; size >>= 1u)
-    {
-        ++shift;
-    }
     uint64_t count = config->arena.size >> shift;
     if (count > capacity)
     {
@@ -80,7 +77,7 @@ cnor_physical_init(cnor_physical_t *state, cnor_physical_page_t *pages, size_t c
     for (size_t i = 0; i < config->reserved_count; ++i)
     {
         const cnor_memory_span_t *span = &config->reserved[i];
-        if (!span->size || span->size > UINT64_MAX - span->base)
+        if (!span->size || !cnor_math_range_u64(UINT64_MAX, span->base, span->size))
         {
             return false;
         }

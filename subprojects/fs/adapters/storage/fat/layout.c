@@ -5,24 +5,25 @@
 #include "adapters/storage/fat/layout.h"
 #include "adapters/storage/fat/format.h"
 #include "cnor/block/bytes.h"
+#include "cnor/binary.h"
+#include "cnor/math.h"
 
 uint16_t
 cnor_fat_word(const uint8_t *data)
 {
-    return (uint16_t)((uint16_t)data[0] | ((uint16_t)data[1] << CNOR_FAT_BYTE_SHIFT));
+    return cnor_binary_read_le16(data);
 }
 
 uint32_t
 cnor_fat_dword(const uint8_t *data)
 {
-    return (uint32_t)cnor_fat_word(data) | ((uint32_t)cnor_fat_word(data + sizeof(uint16_t))
-                                            << (CNOR_FAT_BYTE_SHIFT * sizeof(uint16_t)));
+    return cnor_binary_read_le32(data);
 }
 
 bool
 cnor_fat_read_bytes(const cnor_fat_t *volume, uint64_t offset, uint8_t *data, size_t size)
 {
-    return offset <= volume->length && size <= volume->length - offset &&
+    return cnor_math_range_u64(volume->length, offset, size) &&
            cnor_block_bytes_read(volume->block, volume->base + offset, data, size, volume->scratch,
                                  volume->scratch_size);
 }

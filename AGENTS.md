@@ -26,6 +26,10 @@ Read before changing the project. These are design constraints, not just style.
   board, bootloader or operating system.
 - There is no mandatory FS, UI, network or graphics subsystem. Modules must
   remain replaceable; an absent optional module is a normal situation.
+- Extract genuinely shared byte, text and arithmetic mechanisms into
+  foundation. Link only the needed targets. Preserve caller-side extent,
+  ownership and protocol checks; do not use ordinary memory helpers for
+  volatile device access or cryptographic erasure.
 - Keep platform calls out of portable mechanisms. Use C99; architecture-specific
   assembly belongs at a hardware boundary. No hosted libc requirement in the
   portable core.
