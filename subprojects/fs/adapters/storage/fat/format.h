@@ -161,6 +161,12 @@
 #    define CNOR_FAT_ATTR_OFFSET 11u
 #endif
 /**
+ * @brief Read-only file attribute.
+ */
+#ifndef CNOR_FAT_ATTR_READ_ONLY
+#    define CNOR_FAT_ATTR_READ_ONLY 0x01u
+#endif
+/**
  * @brief Volume label attribute; also excludes long-name records.
  */
 #ifndef CNOR_FAT_ATTR_VOLUME

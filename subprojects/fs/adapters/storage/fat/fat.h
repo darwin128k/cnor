@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief Optional read-only FAT filesystem over the native block contract.
+ * @brief Optional FAT lookup and read mechanism over the native block contract.
  */
 #ifndef CNOR_FAT_H
 #define CNOR_FAT_H
@@ -11,7 +11,7 @@
 #include "cnor/fs.h"
 
 /**
- * @brief Serialized volume backed by an immutable FAT partition or image.
+ * @brief Serialized volume backed by a FAT partition or image.
  * No global state, allocation, partition parsing or hosted library is required.
  */
 struct cnor_fat
@@ -53,7 +53,7 @@ struct cnor_fat
      */
     size_t scratch_size;
     /**
-     * @brief Read-only provider to mount through VFS.
+     * @brief Native provider to mount through VFS.
      */
     cnor_fs_t fs;
 };
@@ -81,4 +81,12 @@ bool
 cnor_fat_init(cnor_fat_t *volume, cnor_fat_kind_t kind, const cnor_block_t *block, uint64_t base,
               uint64_t length, cnor_fat_slot_t *slots, size_t count, uint8_t *scratch,
               size_t scratch_size);
+/**
+ * @brief Resolve a live native cookie to its stable open slot.
+ * @param[in,out] volume Live serialized volume.
+ * @param[in] cookie Native slot index plus one.
+ * @return Borrowed open slot or null.
+ */
+cnor_fat_slot_t *
+cnor_fat_open_slot(cnor_fat_t *volume, uint32_t cookie);
 #endif

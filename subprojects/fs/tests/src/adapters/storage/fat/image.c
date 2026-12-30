@@ -2,6 +2,7 @@
  * @file
  * @brief Interoperability test with an independently formatted FAT16 or FAT32 disk image.
  */
+#include "adapters/storage/fat/write/write.h"
 #include "adapters/storage/fat16/fat16.h"
 #include "adapters/storage/fat32/fat32.h"
 #include "adapters/storage/ramdisk/ramdisk.h"
@@ -68,15 +69,34 @@ load_image(const char *path, size_t *size)
 }
 
 /**
+ * @brief Save a test-only image for independent filesystem verification.
+ * @param[in] path Output host filename.
+ * @param[in] data Complete image.
+ * @param[in] size Image size in bytes.
+ * @return true on successful output and close.
+ */
+static bool
+save_image(const char *path, const uint8_t *data, size_t size)
+{
+    FILE *file = fopen(path, "wb");
+    if (!file)
+    {
+        return false;
+    }
+    bool written = fwrite(data, 1, size, file) == size;
+    return fclose(file) == 0 && written;
+}
+
+/**
  * @brief Compare every file byte read through the VFS against the original host file.
  * @param[in] argc Argument count.
- * @param[in] argv Image and reference file paths, FAT variant and optional block size selector.
- * @return Zero when both data and read-only semantics agree.
+ * @param[in] argv Image and reference file paths, FAT variant, optional block size and output path.
+ * @return Zero when data and read-only or overwrite semantics agree.
  */
 int
 main(int argc, char **argv)
 {
-    CHECK(argc == 4 || argc == 5);
+    CHECK(argc >= 4 && argc <= 6);
     bool wide = !strcmp(argv[3], "32");
     CHECK(wide || !strcmp(argv[3], "16"));
     size_t image_size, expected_size;
@@ -84,7 +104,9 @@ main(int argc, char **argv)
     uint8_t *expected = load_image(argv[2], &expected_size);
     CHECK(image && expected);
     cnor_ramdisk_t disk;
-    CHECK(cnor_ramdisk_init(&disk, image, image_size, argc == 5 ? IMAGE_SECTOR : 512u, false));
+    bool overwrite = argc == 6;
+    bool large = argc >= 5 && !strcmp(argv[4], "large-block");
+    CHECK(cnor_ramdisk_init(&disk, image, image_size, large ? IMAGE_SECTOR : 512u, overwrite));
     cnor_fat_t volume;
     cnor_fat_slot_t slots[2];
     uint8_t scratch[IMAGE_SECTOR], buffer[997];
@@ -114,6 +136,35 @@ main(int argc, char **argv)
     size_t actual;
     CHECK(cnor_vfs_read(&file, buffer, sizeof(buffer), &actual) && !actual);
     CHECK(cnor_vfs_close(&file) && cnor_vfs_unmount(&mount));
+    if (overwrite)
+    {
+        CHECK(cnor_fat_write_init(&volume, wide ? CNOR_FAT_KIND_32 : CNOR_FAT_KIND_16, &disk.block,
+                                  0, image_size, slots, 2, scratch, sizeof(scratch)));
+        CHECK(cnor_vfs_mount(&vfs, &mount, "disk", &volume.fs));
+        CHECK(cnor_vfs_open(&vfs, path, CNOR_FS_READ_WRITE, &file));
+        CHECK(expected_size > 500u + sizeof(buffer));
+        memset(buffer, 'X', sizeof(buffer));
+        CHECK(cnor_vfs_seek(&file, 500));
+        CHECK(cnor_vfs_write(&file, buffer, sizeof(buffer), &actual) && actual == sizeof(buffer));
+        memcpy(expected + 500, buffer, sizeof(buffer));
+        CHECK(cnor_vfs_close(&file) && cnor_vfs_unmount(&mount));
+        CHECK(cnor_fat_init(&volume, wide ? CNOR_FAT_KIND_32 : CNOR_FAT_KIND_16, &disk.block, 0,
+                            image_size, slots, 2, scratch, sizeof(scratch)));
+        CHECK(cnor_vfs_mount(&vfs, &mount, "disk", &volume.fs));
+        CHECK(cnor_vfs_open(&vfs, path, CNOR_FS_READ, &file));
+        CHECK(cnor_vfs_size(&file, &bytes) && bytes == expected_size);
+        offset = 0;
+        while (offset < expected_size)
+        {
+            CHECK(cnor_vfs_read(&file, buffer, sizeof(buffer), &actual));
+            CHECK(actual && actual <= expected_size - offset);
+            CHECK(!memcmp(buffer, expected + offset, actual));
+            offset += actual;
+        }
+        CHECK(cnor_vfs_close(&file) && cnor_vfs_unmount(&mount));
+        CHECK(save_image(argv[5], image, image_size));
+        printf("FAT%s overwrite and remount: %zu bytes matched through VFS\n", argv[3], offset);
+    }
     printf("FAT%s image: %zu bytes matched through VFS\n", argv[3], offset);
     free(expected);
     free(image);

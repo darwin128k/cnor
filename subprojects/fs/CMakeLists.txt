@@ -11,6 +11,7 @@ add_subdirectory(src/cnor/vfs ${CNOR_PART_EXCLUDE})
 add_subdirectory(adapters/storage/ramdisk ${CNOR_PART_EXCLUDE})
 add_subdirectory(adapters/storage/extent ${CNOR_PART_EXCLUDE})
 add_subdirectory(adapters/storage/fat ${CNOR_PART_EXCLUDE})
+add_subdirectory(adapters/storage/fat/write ${CNOR_PART_EXCLUDE})
 add_subdirectory(adapters/storage/fat16 ${CNOR_PART_EXCLUDE})
 add_subdirectory(adapters/storage/fat32 ${CNOR_PART_EXCLUDE})
 add_subdirectory(adapters/storage/mstick ${CNOR_PART_EXCLUDE})
@@ -42,20 +43,29 @@ if(CNOR_PROJECT_TESTS)
     foreach(case geometry fragment active reserved_bits mirror cycle bad_chain bad_checksum bad_ordinal bad_padding bad_type duplicate unicode unicode_boundary high_start lfn_limit lfn_exact)
         add_test(NAME fat32.${case} COMMAND cnor_fat32_tests ${case})
     endforeach()
+    add_executable(cnor_fat_write_tests tests/src/adapters/storage/fat/write/test.c)
+    target_link_libraries(cnor_fat_write_tests PRIVATE cnor_fat_write cnor_vfs cnor_ramdisk)
+    foreach(variant 16 32)
+        foreach(case policy bounds fragment large corruption write_failure flush_failure)
+            add_test(NAME fat${variant}.write_${case} COMMAND cnor_fat_write_tests ${variant} ${case})
+        endforeach()
+    endforeach()
     option(CNOR_TEST_FAT16_IMAGE "Test an independently formatted FAT16 image" OFF)
     option(CNOR_TEST_FAT32_IMAGE "Test an independently formatted FAT32 image" OFF)
     if(CNOR_TEST_FAT16_IMAGE OR CNOR_TEST_FAT32_IMAGE)
         find_program(CNOR_MKFS_FAT NAMES mkfs.fat)
         find_program(CNOR_MMD NAMES mmd)
         find_program(CNOR_MCOPY NAMES mcopy)
-        if(NOT CNOR_MKFS_FAT OR NOT CNOR_MMD OR NOT CNOR_MCOPY)
-            message(FATAL_ERROR "FAT image test requires mkfs.fat, mmd and mcopy")
+        find_program(CNOR_FSCK_FAT NAMES fsck.fat)
+        if(NOT CNOR_MKFS_FAT OR NOT CNOR_MMD OR NOT CNOR_MCOPY OR NOT CNOR_FSCK_FAT)
+            message(FATAL_ERROR "FAT image test requires mkfs.fat, fsck.fat, mmd and mcopy")
         endif()
         add_executable(cnor_fat_image_tests tests/src/adapters/storage/fat/image.c)
-        target_link_libraries(cnor_fat_image_tests PRIVATE cnor_fat16 cnor_fat32 cnor_vfs cnor_ramdisk)
+        target_link_libraries(cnor_fat_image_tests PRIVATE cnor_fat_write cnor_fat16 cnor_fat32 cnor_vfs cnor_ramdisk)
         if(CNOR_TEST_FAT16_IMAGE)
             add_test(NAME fat16.external_image COMMAND "${CMAKE_COMMAND}"
                 "-DMKFS=${CNOR_MKFS_FAT}" "-DMMD=${CNOR_MMD}" "-DMCOPY=${CNOR_MCOPY}"
+                "-DFSCK=${CNOR_FSCK_FAT}"
                 "-DPROBE=$<TARGET_FILE:cnor_fat_image_tests>"
                 "-DOUTPUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/fat16-image"
                 -P "${PROJECT_SOURCE_DIR}/tests/src/adapters/storage/fat/image.cmake")
@@ -63,6 +73,7 @@ if(CNOR_PROJECT_TESTS)
         if(CNOR_TEST_FAT32_IMAGE)
             add_test(NAME fat32.external_image COMMAND "${CMAKE_COMMAND}"
                 "-DMKFS=${CNOR_MKFS_FAT}" "-DMMD=${CNOR_MMD}" "-DMCOPY=${CNOR_MCOPY}"
+                "-DFSCK=${CNOR_FSCK_FAT}"
                 "-DPROBE=$<TARGET_FILE:cnor_fat_image_tests>" "-DFAT_VARIANT=32"
                 "-DOUTPUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/fat32-image"
                 -P "${PROJECT_SOURCE_DIR}/tests/src/adapters/storage/fat/image.cmake")

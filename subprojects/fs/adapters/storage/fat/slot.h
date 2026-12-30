@@ -1,9 +1,10 @@
 /**
  * @file
- * @brief Caller-owned open-file storage for the read-only FAT provider.
+ * @brief Caller-owned open-file storage for the FAT provider.
  */
 #ifndef CNOR_FAT_SLOT_H
 #define CNOR_FAT_SLOT_H
+#include "cnor/fs/mode.h"
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -17,6 +18,10 @@ struct cnor_fat_slot
      * @brief Whether this slot holds an open file.
      */
     bool open;
+    /**
+     * @brief Access granted at open time.
+     */
+    cnor_fs_mode_t mode;
     /**
      * @brief First data cluster, zero for an empty file.
      */

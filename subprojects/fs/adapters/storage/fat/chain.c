@@ -114,3 +114,22 @@ cnor_fat_chain_length(const cnor_fat_t *volume, uint32_t first, uint32_t expecte
     }
     return false;
 }
+
+bool
+cnor_fat_chain_seek(const cnor_fat_t *volume, uint32_t first, uint32_t offset, uint32_t *cluster)
+{
+    uint32_t skip = offset >> volume->geometry.cluster_shift;
+    if (!cluster || !cnor_fat_valid_cluster(volume, first) || skip >= volume->geometry.clusters)
+    {
+        return false;
+    }
+    while (skip--)
+    {
+        if (!cnor_fat_next_cluster(volume, first, &first) || !cnor_fat_valid_cluster(volume, first))
+        {
+            return false;
+        }
+    }
+    *cluster = first;
+    return true;
+}

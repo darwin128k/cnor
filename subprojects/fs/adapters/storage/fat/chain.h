@@ -44,4 +44,14 @@ cnor_fat_next_cluster(const cnor_fat_t *volume, uint32_t cluster, uint32_t *next
  */
 bool
 cnor_fat_chain_length(const cnor_fat_t *volume, uint32_t first, uint32_t expected, uint32_t *count);
+/**
+ * @brief Find the data cluster containing a byte offset in a validated finite chain.
+ * @param[in] volume Live volume.
+ * @param[in] first Verified first cluster.
+ * @param[in] offset In-file byte offset.
+ * @param[out] cluster Writable cluster number, unchanged on failure.
+ * @return true for a readable valid cluster at the requested offset.
+ */
+bool
+cnor_fat_chain_seek(const cnor_fat_t *volume, uint32_t first, uint32_t offset, uint32_t *cluster);
 #endif

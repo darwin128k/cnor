@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief Bounded read-only FAT lookup and cluster-chain traversal.
+ * @brief Bounded FAT lookup and cluster-chain traversal.
  */
 #include "adapters/storage/fat/fat.h"
 #include "adapters/storage/fat/format.h"
@@ -9,14 +9,8 @@
 #include "adapters/storage/fat/directory.h"
 #include "cnor/fs/path.h"
 
-/**
- * @brief Resolve an open native cookie to its slot.
- * @param[in,out] volume Live serialized volume.
- * @param[in] cookie Native slot index plus one.
- * @return Borrowed open slot or null.
- */
-static cnor_fat_slot_t *
-slot(cnor_fat_t *volume, uint32_t cookie)
+cnor_fat_slot_t *
+cnor_fat_open_slot(cnor_fat_t *volume, uint32_t cookie)
 {
     return volume && cookie && cookie <= volume->count && volume->slots[cookie - 1u].open
                ? &volume->slots[cookie - 1u]
@@ -27,7 +21,7 @@ slot(cnor_fat_t *volume, uint32_t cookie)
  * @brief Open an existing regular file via canonical relative names.
  * @param[in,out] context Live volume.
  * @param[in] path Canonical relative pathname.
- * @param[in] mode Requested access, read-only.
+ * @param[in] mode Requested access, limited to enabled operations.
  * @param[out] file Writable native cookie.
  * @return true only after successful lookup and chain validation.
  */
@@ -35,7 +29,9 @@ static bool
 open_file(void *context, const char *path, cnor_fs_mode_t mode, uint32_t *file)
 {
     cnor_fat_t *volume = context;
-    if (!volume || !file || mode != CNOR_FS_READ || !cnor_fs_path_valid(path))
+    if (!volume || !file || !cnor_fs_path_valid(path) ||
+        (mode != CNOR_FS_READ &&
+         (!volume->fs.write || (mode != CNOR_FS_WRITE && mode != CNOR_FS_READ_WRITE))))
     {
         return false;
     }
@@ -67,7 +63,8 @@ open_file(void *context, const char *path, cnor_fs_mode_t mode, uint32_t *file)
         bool is_directory = (entry[CNOR_FAT_ATTR_OFFSET] & CNOR_FAT_ATTR_DIRECTORY) != 0;
         if (!*path)
         {
-            if (is_directory)
+            if (is_directory ||
+                (mode != CNOR_FS_READ && (entry[CNOR_FAT_ATTR_OFFSET] & CNOR_FAT_ATTR_READ_ONLY)))
             {
                 return false;
             }
@@ -81,6 +78,7 @@ open_file(void *context, const char *path, cnor_fs_mode_t mode, uint32_t *file)
             }
             volume->slots[index].first = first;
             volume->slots[index].size = size;
+            volume->slots[index].mode = mode;
             volume->slots[index].open = true;
             *file = (uint32_t)(index + 1u);
             return true;
@@ -107,8 +105,9 @@ static bool
 read_file(void *context, uint32_t file, uint64_t offset, uint8_t *data, size_t size, size_t *actual)
 {
     cnor_fat_t *volume = context;
-    cnor_fat_slot_t *s = slot(volume, file);
-    if (!s || !actual || (!data && size))
+    cnor_fat_slot_t *s = cnor_fat_open_slot(volume, file);
+    if (!s || (s->mode != CNOR_FS_READ && s->mode != CNOR_FS_READ_WRITE) || !actual ||
+        (!data && size))
     {
         return false;
     }
@@ -119,16 +118,11 @@ read_file(void *context, uint32_t file, uint64_t offset, uint8_t *data, size_t s
     }
     uint32_t available = s->size - (uint32_t)offset;
     size_t take = available < size ? (size_t)available : size;
-    uint32_t skip = (uint32_t)offset >> volume->geometry.cluster_shift;
     uint32_t within = (uint32_t)offset & (volume->geometry.cluster_bytes - 1u);
-    uint32_t cluster = s->first;
-    while (skip--)
+    uint32_t cluster;
+    if (!cnor_fat_chain_seek(volume, s->first, (uint32_t)offset, &cluster))
     {
-        if (!cnor_fat_next_cluster(volume, cluster, &cluster) ||
-            !cnor_fat_valid_cluster(volume, cluster))
-        {
-            return false;
-        }
+        return false;
     }
     size_t done = 0;
     while (done < take)
@@ -162,7 +156,7 @@ read_file(void *context, uint32_t file, uint64_t offset, uint8_t *data, size_t s
 static bool
 file_size(void *context, uint32_t file, uint64_t *size)
 {
-    cnor_fat_slot_t *s = slot(context, file);
+    cnor_fat_slot_t *s = cnor_fat_open_slot(context, file);
     if (!s || !size)
     {
         return false;
@@ -180,7 +174,7 @@ file_size(void *context, uint32_t file, uint64_t *size)
 static bool
 close_file(void *context, uint32_t file)
 {
-    cnor_fat_slot_t *s = slot(context, file);
+    cnor_fat_slot_t *s = cnor_fat_open_slot(context, file);
     if (!s)
     {
         return false;
@@ -217,6 +211,7 @@ cnor_fat_init(cnor_fat_t *volume, cnor_fat_kind_t kind, const cnor_block_t *bloc
     for (size_t i = 0; i < count; ++i)
     {
         slots[i].open = false;
+        slots[i].mode = CNOR_FS_READ;
         slots[i].first = 0;
         slots[i].size = 0;
     }
