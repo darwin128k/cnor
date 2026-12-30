@@ -105,21 +105,21 @@ cmake -S . -B build-portable-no-std -DBUILD_TESTING=OFF -DCNOR_PROJECTS="foundat
 cmake --build build-portable-no-std
 ```
 
-These commands use GCC or Clang. Platform target compositions may still use
-standard type headers during migration; the matching underlying types keep their ABI
-compatible. See [Decision 0056](docs/decisions/0056-native-primitives.md),
+These commands use GCC or Clang. Native platform target compositions, user
+executables and module fixtures also use only CNOR primitive types; matching
+underlying types preserve the ABI. See [Decision 0056](docs/decisions/0056-native-primitives.md),
 [Decision 0057](docs/decisions/0057-core-primitives.md),
 [Decision 0058](docs/decisions/0058-fs-primitives.md),
 [Decision 0059](docs/decisions/0059-device-primitives.md),
 [Decision 0060](docs/decisions/0060-runtime-primitives.md),
-[Decision 0061](docs/decisions/0061-system-primitives.md) and
-[Decision 0062](docs/decisions/0062-platform-adapter-primitives.md).
+[Decision 0061](docs/decisions/0061-system-primitives.md),
+[Decision 0062](docs/decisions/0062-platform-adapter-primitives.md) and
+[Decision 0063](docs/decisions/0063-native-target-primitives.md).
 The optional Monocypher implementation still uses its own standard headers;
 CNOR exposes only its native types at the verifier boundary.
 All C platform adapters now use CNOR types. Their seven independently
 selectable normalization and device libraries can be built without standard
-include paths, leaving the native target compositions and hosted tools
-separate:
+include paths, with no native image or hosted tool required:
 
 ```sh
 cmake -S subprojects/platform -B build-platform-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc

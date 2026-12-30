@@ -8,9 +8,11 @@
 #include "cnor/ipc/channel.h"
 #include "cnor/process/task.h"
 #include "cnor/process/preempt.h"
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/address.h"
+#include "cnor/types/boolean.h"
+#include "cnor/types/null.h"
 
 /**
  * @brief One shared code page, two private data pages and one rendezvous page.
@@ -38,7 +40,7 @@ struct cnor_qemu_caller
     /**
      * @brief Trusted sender and receiver identifier.
      */
-    uint32_t id;
+    cnor_uint32_t id;
     /**
      * @brief Mailbox of the first process.
      */
@@ -74,9 +76,9 @@ exit_call(void *context, const cnor_syscall_request_t *request)
  * @return Borrowed mailbox, or NULL for unknown receiver.
  */
 static cnor_ipc_channel_t *
-mailbox(const cnor_qemu_caller_t *caller, uint32_t id)
+mailbox(const cnor_qemu_caller_t *caller, cnor_uint32_t id)
 {
-    return id == CNOR_QEMU_USER_A ? caller->a : id == CNOR_QEMU_USER_B ? caller->b : NULL;
+    return id == CNOR_QEMU_USER_A ? caller->a : id == CNOR_QEMU_USER_B ? caller->b : CNOR_NULL;
 }
 
 /**
@@ -173,9 +175,9 @@ wait_call(void *context, const cnor_syscall_request_t *request)
  * @param[in] value Word value.
  */
 static void
-write_word(uint64_t frame, size_t offset, uint32_t value)
+write_word(cnor_uint64_t frame, cnor_size_t offset, cnor_uint32_t value)
 {
-    volatile uint32_t *word = (volatile uint32_t *)(uintptr_t)(frame + offset);
+    volatile cnor_uint32_t *word = (volatile cnor_uint32_t *)(cnor_uintptr_t)(frame + offset);
     *word = value;
 }
 
@@ -185,10 +187,10 @@ write_word(uint64_t frame, size_t offset, uint32_t value)
  * @param[in] offset Byte offset.
  * @return Current word value.
  */
-static uint32_t
-read_word(uint64_t frame, size_t offset)
+static cnor_uint32_t
+read_word(cnor_uint64_t frame, cnor_size_t offset)
 {
-    volatile uint32_t *word = (volatile uint32_t *)(uintptr_t)(frame + offset);
+    volatile cnor_uint32_t *word = (volatile cnor_uint32_t *)(cnor_uintptr_t)(frame + offset);
     return *word;
 }
 
@@ -204,10 +206,10 @@ read_word(uint64_t frame, size_t offset)
  * @param[in] reason Expected hardware fault reason.
  * @return true only if the user continuation terminates with the expected fault.
  */
-static bool
+static cnor_bool_t
 run_fault(cnor_process_image_t *image, cnor_space_t *cpu, cnor_syscall_t *calls,
-          cnor_process_enter_fn_t enter, uint64_t frame, uint32_t role, uintptr_t address,
-          cnor_exception_reason_t reason)
+          cnor_process_enter_fn_t enter, cnor_uint64_t frame, cnor_uint32_t role,
+          cnor_uintptr_t address, cnor_exception_reason_t reason)
 {
     cnor_process_session_t session;
     write_word(frame, CNOR_QEMU_USER_ROLE, role);
@@ -229,33 +231,34 @@ run_fault(cnor_process_image_t *image, cnor_space_t *cpu, cnor_syscall_t *calls,
  * @param[in] shared Explicitly shared, zeroed rendezvous page.
  * @return true when each process is interrupted and both exit after the rendezvous.
  */
-static bool
+static cnor_bool_t
 preempt_probe(cnor_process_image_t *first, cnor_process_image_t *second, cnor_space_t *cpu,
-              cnor_syscall_t *calls, cnor_process_enter_fn_t enter, uint64_t frame_a,
-              uint64_t frame_b, uint64_t shared)
+              cnor_syscall_t *calls, cnor_process_enter_fn_t enter, cnor_uint64_t frame_a,
+              cnor_uint64_t frame_b, cnor_uint64_t shared)
 {
-    if (!cnor_virtual_map_user(first->space, CNOR_QEMU_USER_SHARED, shared, true))
+    if (!cnor_virtual_map_user(first->space, CNOR_QEMU_USER_SHARED, shared, CNOR_TRUE))
     {
-        return false;
+        return CNOR_FALSE;
     }
-    if (!cnor_virtual_map_user(second->space, CNOR_QEMU_USER_SHARED, shared, true))
+    if (!cnor_virtual_map_user(second->space, CNOR_QEMU_USER_SHARED, shared, CNOR_TRUE))
     {
         (void)cnor_virtual_unmap(first->space, CNOR_QEMU_USER_SHARED);
-        return false;
+        return CNOR_FALSE;
     }
     write_word(frame_a, CNOR_QEMU_USER_ROLE, CNOR_QEMU_USER_BUSY_A);
     write_word(frame_b, CNOR_QEMU_USER_ROLE, CNOR_QEMU_USER_BUSY_B);
     cnor_scheduler_t scheduler;
     cnor_task_slot_t slots[2];
     cnor_process_preempt_t a, b;
-    bool ok = cnor_scheduler_init(&scheduler, slots, 2) &&
-              cnor_process_preempt_init(&a, cpu, first, calls, enter, CNOR_QEMU_USER_QUANTUM) &&
-              cnor_process_preempt_init(&b, cpu, second, calls, enter, CNOR_QEMU_USER_QUANTUM) &&
-              cnor_scheduler_add(&scheduler, cnor_process_preempt_resume, &a) &&
-              cnor_scheduler_add(&scheduler, cnor_process_preempt_resume, &b);
+    cnor_bool_t ok =
+        cnor_scheduler_init(&scheduler, slots, 2) &&
+        cnor_process_preempt_init(&a, cpu, first, calls, enter, CNOR_QEMU_USER_QUANTUM) &&
+        cnor_process_preempt_init(&b, cpu, second, calls, enter, CNOR_QEMU_USER_QUANTUM) &&
+        cnor_scheduler_add(&scheduler, cnor_process_preempt_resume, &a) &&
+        cnor_scheduler_add(&scheduler, cnor_process_preempt_resume, &b);
     cnor_scheduler_result_t result = CNOR_SCHEDULER_PROGRESS;
-    for (size_t i = 0; ok && i < CNOR_QEMU_USER_INTERVAL_LIMIT && result == CNOR_SCHEDULER_PROGRESS;
-         ++i)
+    for (cnor_size_t i = 0;
+         ok && i < CNOR_QEMU_USER_INTERVAL_LIMIT && result == CNOR_SCHEDULER_PROGRESS; ++i)
     {
         result = cnor_scheduler_step(&scheduler);
         ok = !cpu->active;
@@ -267,37 +270,37 @@ preempt_probe(cnor_process_image_t *first, cnor_process_image_t *second, cnor_sp
          b.task.session.exit_code == CNOR_QEMU_USER_SUCCESS &&
          read_word(shared, CNOR_QEMU_USER_FLAG_A) == CNOR_QEMU_USER_PHASE_TWO &&
          read_word(shared, CNOR_QEMU_USER_FLAG_B) == CNOR_QEMU_USER_PHASE_TWO;
-    bool ua = cnor_virtual_unmap(first->space, CNOR_QEMU_USER_SHARED);
-    bool ub = cnor_virtual_unmap(second->space, CNOR_QEMU_USER_SHARED);
+    cnor_bool_t ua = cnor_virtual_unmap(first->space, CNOR_QEMU_USER_SHARED);
+    cnor_bool_t ub = cnor_virtual_unmap(second->space, CNOR_QEMU_USER_SHARED);
     return ok && ua && ub;
 }
 
-bool
+cnor_bool_t
 cnor_qemu_user_probe(cnor_physical_t *physical, cnor_process_image_t *first,
                      cnor_process_image_t *second, cnor_space_select_fn_t select,
-                     cnor_process_enter_fn_t enter, const uint8_t *code, size_t code_size,
-                     uintptr_t kernel_address)
+                     cnor_process_enter_fn_t enter, const cnor_uint8_t *code, cnor_size_t code_size,
+                     cnor_uintptr_t kernel_address)
 {
     if (!first || !second || !first->space || !second->space || first->native == second->native ||
         !code || !code_size || code_size > first->space->page_size ||
         first->space->page_size != second->space->page_size)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    uint64_t frames[CNOR_QEMU_USER_FRAMES];
-    size_t allocated = 0;
+    cnor_uint64_t frames[CNOR_QEMU_USER_FRAMES];
+    cnor_size_t allocated = 0;
     while (allocated < CNOR_QEMU_USER_FRAMES &&
            cnor_physical_allocate(physical, &frames[allocated]))
     {
         ++allocated;
     }
-    bool ok = allocated == CNOR_QEMU_USER_FRAMES;
+    cnor_bool_t ok = allocated == CNOR_QEMU_USER_FRAMES;
     if (ok)
     {
-        for (size_t i = 0; i < allocated; ++i)
+        for (cnor_size_t i = 0; i < allocated; ++i)
         {
-            volatile uint8_t *page = (volatile uint8_t *)(uintptr_t)frames[i];
-            for (size_t j = 0; j < first->space->page_size; ++j)
+            volatile cnor_uint8_t *page = (volatile cnor_uint8_t *)(cnor_uintptr_t)frames[i];
+            for (cnor_size_t j = 0; j < first->space->page_size; ++j)
             {
                 page[j] = i == 0 && j < code_size ? code[j] : 0;
             }
@@ -320,10 +323,10 @@ cnor_qemu_user_probe(cnor_physical_t *physical, cnor_process_image_t *first,
              cnor_ipc_channel_init(&a, &scheduler, CNOR_QEMU_USER_A, &slot_a, 1) &&
              cnor_ipc_channel_init(&b, &scheduler, CNOR_QEMU_USER_B, &slot_b, 1) &&
              cnor_syscall_init(&calls, entries, sizeof(entries) / sizeof(entries[0])) &&
-             cnor_virtual_map_user(first->space, CNOR_QEMU_USER_CODE, frames[0], false) &&
-             cnor_virtual_map_user(second->space, CNOR_QEMU_USER_CODE, frames[0], false) &&
-             cnor_virtual_map_user(first->space, CNOR_QEMU_USER_DATA, frames[1], true) &&
-             cnor_virtual_map_user(second->space, CNOR_QEMU_USER_DATA, frames[2], true);
+             cnor_virtual_map_user(first->space, CNOR_QEMU_USER_CODE, frames[0], CNOR_FALSE) &&
+             cnor_virtual_map_user(second->space, CNOR_QEMU_USER_CODE, frames[0], CNOR_FALSE) &&
+             cnor_virtual_map_user(first->space, CNOR_QEMU_USER_DATA, frames[1], CNOR_TRUE) &&
+             cnor_virtual_map_user(second->space, CNOR_QEMU_USER_DATA, frames[2], CNOR_TRUE);
         first->entry = second->entry = CNOR_QEMU_USER_CODE;
         first->stack = second->stack = CNOR_QEMU_USER_DATA + first->space->page_size;
         first->context = &caller_a;
@@ -359,19 +362,19 @@ cnor_qemu_user_probe(cnor_physical_t *physical, cnor_process_image_t *first,
              run_fault(second, &cpu, &calls, enter, frames[2], CNOR_QEMU_USER_EXEC_FAULT,
                        kernel_address, CNOR_EXCEPTION_PROTECTION) &&
              run_fault(first, &cpu, &calls, enter, frames[1], CNOR_QEMU_USER_READ_FAULT,
-                       (uintptr_t)frames[2], CNOR_EXCEPTION_NOT_PRESENT) &&
+                       (cnor_uintptr_t)frames[2], CNOR_EXCEPTION_NOT_PRESENT) &&
              preempt_probe(first, second, &cpu, &calls, enter, frames[1], frames[2], frames[3]);
-        if (cpu.active && !cnor_space_select(&cpu, NULL))
+        if (cpu.active && !cnor_space_select(&cpu, CNOR_NULL))
         {
-            return false;
+            return CNOR_FALSE;
         }
-        bool ua = cnor_virtual_unmap(first->space, CNOR_QEMU_USER_CODE);
-        bool ub = cnor_virtual_unmap(second->space, CNOR_QEMU_USER_CODE);
-        bool da = cnor_virtual_unmap(first->space, CNOR_QEMU_USER_DATA);
-        bool db = cnor_virtual_unmap(second->space, CNOR_QEMU_USER_DATA);
+        cnor_bool_t ua = cnor_virtual_unmap(first->space, CNOR_QEMU_USER_CODE);
+        cnor_bool_t ub = cnor_virtual_unmap(second->space, CNOR_QEMU_USER_CODE);
+        cnor_bool_t da = cnor_virtual_unmap(first->space, CNOR_QEMU_USER_DATA);
+        cnor_bool_t db = cnor_virtual_unmap(second->space, CNOR_QEMU_USER_DATA);
         ok = ok && ua && ub && da && db;
-        first->context = NULL;
-        second->context = NULL;
+        first->context = CNOR_NULL;
+        second->context = CNOR_NULL;
     }
     while (allocated)
     {

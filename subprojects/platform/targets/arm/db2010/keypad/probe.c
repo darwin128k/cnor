@@ -10,9 +10,10 @@
 #include "targets/arm/db2010/clock.h"
 #include "adapters/hardware/db2010/irq/register.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
+#include "cnor/types/null.h"
 
 /**
  * @brief Ordered transitions expected from the external contact-injection fixture.
@@ -31,7 +32,7 @@ static const cnor_input_event_t expected[] = {
 static void
 timer_hook(void *context)
 {
-    volatile uint32_t *ticks = context;
+    volatile cnor_uint32_t *ticks = context;
     ++*ticks;
 }
 
@@ -40,15 +41,15 @@ timer_hook(void *context)
  * @param[in] source Live input service.
  * @return true if every transition arrives in the expected order.
  */
-static bool
+static cnor_bool_t
 consume(const cnor_input_source_t *source)
 {
     if (!source || !source->poll)
     {
-        return false;
+        return CNOR_FALSE;
     }
     cnor_arm_semihost_write("CNOR DB2010: keypad ready\n");
-    for (size_t i = 0; i < sizeof(expected) / sizeof(expected[0]);)
+    for (cnor_size_t i = 0; i < sizeof(expected) / sizeof(expected[0]);)
     {
         cnor_input_event_t event;
         cnor_input_status_t status = source->poll(source->context, &event);
@@ -60,14 +61,14 @@ consume(const cnor_input_source_t *source)
         if (status != CNOR_INPUT_EVENT || event.key != expected[i].key ||
             event.action != expected[i].action)
         {
-            return false;
+            return CNOR_FALSE;
         }
         ++i;
     }
-    return true;
+    return CNOR_TRUE;
 }
 
-bool
+cnor_bool_t
 cnor_db2010_keypad_probe(void)
 {
     static const char *const compatible[] = {"cnor,db2010-w810-keypad"};
@@ -85,34 +86,34 @@ cnor_db2010_keypad_probe(void)
     cnor_db2010_clock_t clock;
     if (!cnor_db2010_clock_start(&clock))
     {
-        return false;
+        return CNOR_FALSE;
     }
     keypad.dispatcher = &clock.dispatcher;
     if (cnor_device_bind(&binding, &device, drivers, 1, &keypad) != CNOR_BINDING_OK)
     {
         cnor_db2010_clock_stop(&clock);
-        return false;
+        return CNOR_FALSE;
     }
     cnor_service_registry_t registry;
     const cnor_service_t *slots[1];
     cnor_service_capability_t capability = {CNOR_INPUT_SOURCE_CONTRACT, CNOR_INPUT_SOURCE_VERSION,
                                             &keypad.source};
-    cnor_service_t service = {1, 0, NULL, 0, &capability, 1};
+    cnor_service_t service = {1, 0, CNOR_NULL, 0, &capability, 1};
     cnor_service_lease_t lease = {0};
     if (!cnor_service_init(&registry, slots, sizeof(slots) / sizeof(slots[0])) ||
         cnor_service_publish(&registry, &service) != CNOR_SERVICE_OK)
     {
         (void)cnor_device_unbind(&binding);
         cnor_db2010_clock_stop(&clock);
-        return false;
+        return CNOR_FALSE;
     }
-    bool ok = cnor_service_acquire(&registry, service.id, CNOR_INPUT_SOURCE_CONTRACT,
-                                   CNOR_INPUT_SOURCE_VERSION, &lease) == CNOR_SERVICE_OK;
+    cnor_bool_t ok = cnor_service_acquire(&registry, service.id, CNOR_INPUT_SOURCE_CONTRACT,
+                                          CNOR_INPUT_SOURCE_VERSION, &lease) == CNOR_SERVICE_OK;
     if (ok)
     {
         const cnor_input_source_t *source = cnor_service_interface(&lease);
-        uint32_t start = clock.ticks;
-        uint32_t hook_ticks = 0;
+        cnor_uint32_t start = clock.ticks;
+        cnor_uint32_t hook_ticks = 0;
         ok = cnor_db2010_irq_post_attach(timer_hook, &hook_ticks);
         if (ok)
         {
@@ -124,11 +125,11 @@ cnor_db2010_keypad_probe(void)
         ok = cnor_service_release(&lease) && ok;
     }
     ok = cnor_service_withdraw(&registry, service.id) == CNOR_SERVICE_OK && ok;
-    bool stopped = cnor_device_unbind(&binding) == CNOR_BINDING_OK;
+    cnor_bool_t stopped = cnor_device_unbind(&binding) == CNOR_BINDING_OK;
     /* Check that disabling keypad did not disable TIMER1. */
-    uint32_t before = clock.ticks;
+    cnor_uint32_t before = clock.ticks;
     cnor_arm_irq_wait();
-    bool timer_alive = clock.ticks > before;
+    cnor_bool_t timer_alive = clock.ticks > before;
     cnor_db2010_clock_stop(&clock);
     if (ok && stopped && timer_alive)
     {

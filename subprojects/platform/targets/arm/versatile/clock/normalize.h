@@ -5,8 +5,8 @@
 #ifndef CNOR_VERSATILE_CLOCK_NORMALIZE_H
 #define CNOR_VERSATILE_CLOCK_NORMALIZE_H
 #include "targets/arm/versatile/clock/descriptor.h"
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Normalize the board timer and resolve its explicit PL190 phandle.
@@ -17,7 +17,7 @@
  * @return true on successful normalization, false on unsupported or malformed input.
  * The output is unusable on failure and may contain partial data.
  */
-bool
+cnor_bool_t
 cnor_versatile_timer_from_dtb(cnor_versatile_timer_description_t *description, const void *bytes,
-                              size_t size);
+                              cnor_size_t size);
 #endif

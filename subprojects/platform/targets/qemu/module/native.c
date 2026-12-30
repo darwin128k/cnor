@@ -5,9 +5,11 @@
 #include "targets/qemu/module/native.h"
 #include "cnor/elf32/layout.h"
 #include "cnor/module/image/format.h"
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/address.h"
+#include "cnor/types/boolean.h"
+#include "cnor/types/null.h"
 #if defined(CNOR_QEMU_MODULE_ARM)
 #    include "adapters/hardware/arm/paging/paging.h"
 #    include "adapters/hardware/arm/exception/exception.h"
@@ -62,25 +64,25 @@
 /**
  * @brief Aligned dedicated native code arena.
  */
-extern uint8_t cnor_qemu_module_arena[];
+extern cnor_uint8_t cnor_qemu_module_arena[];
 /**
  * @brief Exclusive end of native code arena.
  */
-extern uint8_t cnor_qemu_module_arena_end[];
+extern cnor_uint8_t cnor_qemu_module_arena_end[];
 /**
  * @brief Exact controlled store instruction.
  */
-extern uint8_t cnor_qemu_module_write_instruction[];
+extern cnor_uint8_t cnor_qemu_module_write_instruction[];
 /**
  * @brief Exact continuation after the rejected store.
  */
-extern uint8_t cnor_qemu_module_write_continuation[];
+extern cnor_uint8_t cnor_qemu_module_write_continuation[];
 
 /**
  * @brief Read native execution-mode control register.
  * @return Native control register value.
  */
-extern uint32_t
+extern cnor_uint32_t
 cnor_qemu_module_control(void);
 
 /**
@@ -95,29 +97,29 @@ cnor_qemu_module_sync(void);
  * @param[in] value Deliberately different byte.
  */
 extern void
-cnor_qemu_module_try_write(uint8_t *address, uint32_t value);
+cnor_qemu_module_try_write(cnor_uint8_t *address, cnor_uint32_t value);
 
 /**
  * @brief Confirm that the current hardware mode matches the chosen arena policy.
  * @param[in] space Active address space or null for flat mode.
  * @return true when the native controls enforce the selected profile.
  */
-static bool
+static cnor_bool_t
 mode_valid(const cnor_virtual_t *space)
 {
-    uint32_t control = cnor_qemu_module_control();
+    cnor_uint32_t control = cnor_qemu_module_control();
 #if defined(CNOR_QEMU_MODULE_ARM)
     if (control & CNOR_QEMU_MODULE_ARM_CACHE)
     {
-        return false;
+        return CNOR_FALSE;
     }
 #else
     if (space && !(control & CNOR_QEMU_MODULE_X86_WRITE_PROTECT))
     {
-        return false;
+        return CNOR_FALSE;
     }
 #endif
-    return ((control & CNOR_QEMU_MODULE_MMU) != 0) == (space != NULL);
+    return ((control & CNOR_QEMU_MODULE_MMU) != 0) == (space != CNOR_NULL);
 }
 
 /**
@@ -126,19 +128,19 @@ mode_valid(const cnor_virtual_t *space)
  * @param[in] sealed True for supervisor read-only executable mode.
  * @return true after a verified transition.
  */
-static bool
-protect(void *context, bool sealed)
+static cnor_bool_t
+protect(void *context, cnor_bool_t sealed)
 {
     cnor_qemu_module_page_t *page = context;
     if (!mode_valid(page->space))
     {
-        return false;
+        return CNOR_FALSE;
     }
     if (!page->space)
     {
-        return true;
+        return CNOR_TRUE;
     }
-    uintptr_t base = page->base;
+    cnor_uintptr_t base = page->base;
 #if defined(CNOR_QEMU_MODULE_ARM)
     return cnor_arm_paging_protect_identity(page->space->backend->context, base, !sealed);
 #else
@@ -169,8 +171,8 @@ rejected_write(void *context, const cnor_exception_event_t *event)
     cnor_qemu_module_native_t *native = context;
     if (native->fault_seen || event->user_mode || event->kind != CNOR_EXCEPTION_PAGE_FAULT ||
         event->reason != CNOR_EXCEPTION_PROTECTION ||
-        event->address != (uintptr_t)cnor_module_arena_pool_address(&native->lease) ||
-        event->instruction != (uintptr_t)cnor_qemu_module_write_instruction ||
+        event->address != (cnor_uintptr_t)cnor_module_arena_pool_address(&native->lease) ||
+        event->instruction != (cnor_uintptr_t)cnor_qemu_module_write_instruction ||
 #if defined(CNOR_QEMU_MODULE_ARM)
         event->access != CNOR_EXCEPTION_ACCESS_UNKNOWN)
 #else
@@ -179,7 +181,7 @@ rejected_write(void *context, const cnor_exception_event_t *event)
     {
         return CNOR_EXCEPTION_STOP;
     }
-    native->fault_seen = true;
+    native->fault_seen = CNOR_TRUE;
     return CNOR_EXCEPTION_RESUME;
 }
 
@@ -189,25 +191,25 @@ rejected_write(void *context, const cnor_exception_event_t *event)
  * @param[in,out] native Native sealed arena.
  * @return true after a real abort and verified unchanged read-only translation.
  */
-static bool
+static cnor_bool_t
 prove_read_only(cnor_qemu_module_native_t *native)
 {
     cnor_exception_dispatcher_t dispatcher;
     cnor_virtual_mapping_t mapping;
-    uintptr_t address = (uintptr_t)cnor_module_arena_pool_address(&native->lease);
+    cnor_uintptr_t address = (cnor_uintptr_t)cnor_module_arena_pool_address(&native->lease);
     if (!address)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    native->fault_seen = false;
+    native->fault_seen = CNOR_FALSE;
     if (!cnor_virtual_lookup(native->pool->space, address, &mapping) ||
         mapping.physical != address || mapping.user || mapping.writable ||
         !cnor_exception_init(&dispatcher, rejected_write, native) ||
         !cnor_exception_arm_recovery(&dispatcher, address,
-                                     (uintptr_t)cnor_qemu_module_write_instruction,
-                                     (uintptr_t)cnor_qemu_module_write_continuation))
+                                     (cnor_uintptr_t)cnor_qemu_module_write_instruction,
+                                     (cnor_uintptr_t)cnor_qemu_module_write_continuation))
     {
-        return false;
+        return CNOR_FALSE;
     }
 #if defined(CNOR_QEMU_MODULE_ARM)
     if (!cnor_arm_exception_attach(&dispatcher))
@@ -215,11 +217,11 @@ prove_read_only(cnor_qemu_module_native_t *native)
     if (!cnor_x86_exception_attach(&dispatcher))
 #endif
     {
-        return false;
+        return CNOR_FALSE;
     }
-    volatile uint8_t *byte = (volatile uint8_t *)address;
-    uint8_t original = *byte;
-    cnor_qemu_module_try_write((uint8_t *)address, original ^ UINT8_MAX);
+    volatile cnor_uint8_t *byte = (volatile cnor_uint8_t *)address;
+    cnor_uint8_t original = *byte;
+    cnor_qemu_module_try_write((cnor_uint8_t *)address, original ^ CNOR_UINT8_MAX);
 #if defined(CNOR_QEMU_MODULE_ARM)
     cnor_arm_exception_detach();
 #else
@@ -250,7 +252,7 @@ stop_smoke(void)
  * @param[out] stop Optional stop callback.
  * @return true after successful copy, seal and native protection proof.
  */
-static bool
+static cnor_bool_t
 stage(void *context, const cnor_module_image_view_t *view, cnor_module_start_fn_t *start,
       cnor_module_stop_fn_t *stop)
 {
@@ -258,9 +260,9 @@ stage(void *context, const cnor_module_image_view_t *view, cnor_module_start_fn_
     if (!native || !cnor_module_arena_pool_acquire(&native->pool->pool, &native->lease,
                                                    view->payload_size, native->minimum))
     {
-        return false;
+        return CNOR_FALSE;
     }
-    native->fault_seen = false;
+    native->fault_seen = CNOR_FALSE;
     if (!cnor_module_arena_pool_stage(&native->lease, view->payload, view->payload_size) ||
         (native->pool->space && !prove_read_only(native)))
     {
@@ -268,13 +270,13 @@ stage(void *context, const cnor_module_image_view_t *view, cnor_module_start_fn_
         {
             stop_smoke();
         }
-        return false;
+        return CNOR_FALSE;
     }
-    uintptr_t address = (uintptr_t)cnor_module_arena_pool_address(&native->lease);
+    cnor_uintptr_t address = (cnor_uintptr_t)cnor_module_arena_pool_address(&native->lease);
     *start = (cnor_module_start_fn_t)(address + view->start);
-    *stop = view->stop == CNOR_MODULE_IMAGE_NO_STOP ? NULL
+    *stop = view->stop == CNOR_MODULE_IMAGE_NO_STOP ? CNOR_NULL
                                                     : (cnor_module_stop_fn_t)(address + view->stop);
-    return true;
+    return CNOR_TRUE;
 }
 
 /**
@@ -282,30 +284,31 @@ stage(void *context, const cnor_module_image_view_t *view, cnor_module_start_fn_
  * @param[in,out] context Native arena ownership state.
  * @return true after release, false preserving sealed ownership.
  */
-static bool
+static cnor_bool_t
 release(void *context)
 {
     cnor_qemu_module_native_t *native = context;
     return native && cnor_module_arena_pool_release(&native->lease);
 }
 
-bool
+cnor_bool_t
 cnor_qemu_module_pool_init(cnor_qemu_module_pool_t *pool, cnor_virtual_t *space)
 {
-    size_t capacity = (uintptr_t)cnor_qemu_module_arena_end - (uintptr_t)cnor_qemu_module_arena;
+    cnor_size_t capacity =
+        (cnor_uintptr_t)cnor_qemu_module_arena_end - (cnor_uintptr_t)cnor_qemu_module_arena;
     if (!pool || pool->pool.self || !mode_valid(space) ||
         capacity != CNOR_QEMU_MODULE_PAGE_BYTES * CNOR_QEMU_MODULE_PAGE_COUNT ||
         (space && (cnor_virtual_page_size(space) != CNOR_QEMU_MODULE_PAGE_BYTES ||
-                   ((uintptr_t)cnor_qemu_module_arena & (CNOR_QEMU_MODULE_PAGE_BYTES - 1u)))))
+                   ((cnor_uintptr_t)cnor_qemu_module_arena & (CNOR_QEMU_MODULE_PAGE_BYTES - 1u)))))
     {
-        return false;
+        return CNOR_FALSE;
     }
     pool->space = space;
-    for (size_t i = 0; i < CNOR_QEMU_MODULE_PAGE_COUNT; ++i)
+    for (cnor_size_t i = 0; i < CNOR_QEMU_MODULE_PAGE_COUNT; ++i)
     {
-        uint8_t *base = cnor_qemu_module_arena + i * CNOR_QEMU_MODULE_PAGE_BYTES;
+        cnor_uint8_t *base = cnor_qemu_module_arena + i * CNOR_QEMU_MODULE_PAGE_BYTES;
         pool->pages[i].space = space;
-        pool->pages[i].base = (uintptr_t)base;
+        pool->pages[i].base = (cnor_uintptr_t)base;
         pool->memory[i].policy = space ? CNOR_MODULE_CODE_READ_ONLY : CNOR_MODULE_CODE_FLAT;
         pool->memory[i].protect = protect;
         pool->memory[i].sync = sync;
@@ -313,13 +316,13 @@ cnor_qemu_module_pool_init(cnor_qemu_module_pool_t *pool, cnor_virtual_t *space)
         pool->slots[i].bytes = base;
         pool->slots[i].capacity = CNOR_QEMU_MODULE_PAGE_BYTES;
         pool->slots[i].backend = &pool->memory[i];
-        pool->slots[i].arena.sealed = false;
-        pool->slots[i].owner = NULL;
+        pool->slots[i].arena.sealed = CNOR_FALSE;
+        pool->slots[i].owner = CNOR_NULL;
     }
     return cnor_module_arena_pool_init(&pool->pool, pool->slots, CNOR_QEMU_MODULE_PAGE_COUNT);
 }
 
-bool
+cnor_bool_t
 cnor_qemu_module_backend(cnor_module_image_backend_t *backend, cnor_qemu_module_native_t *native,
                          cnor_qemu_module_pool_t *pool, cnor_module_code_policy_t minimum)
 {
@@ -327,50 +330,52 @@ cnor_qemu_module_backend(cnor_module_image_backend_t *backend, cnor_qemu_module_
         !mode_valid(pool->space) ||
         (unsigned)minimum > (pool->space ? CNOR_MODULE_CODE_READ_ONLY : CNOR_MODULE_CODE_FLAT))
     {
-        return false;
+        return CNOR_FALSE;
     }
     native->pool = pool;
     native->minimum = minimum;
-    native->fault_seen = false;
+    native->fault_seen = CNOR_FALSE;
     backend->machine = CNOR_QEMU_MODULE_MACHINE;
     backend->alignment = CNOR_QEMU_MODULE_ALIGNMENT;
     backend->stage = stage;
     backend->release = release;
     backend->context = native;
-    return true;
+    return CNOR_TRUE;
 }
 
-bool
-cnor_qemu_module_contains(const cnor_qemu_module_native_t *native, uintptr_t address)
+cnor_bool_t
+cnor_qemu_module_contains(const cnor_qemu_module_native_t *native, cnor_uintptr_t address)
 {
-    uintptr_t base = native ? (uintptr_t)cnor_module_arena_pool_address(&native->lease) : 0;
+    cnor_uintptr_t base =
+        native ? (cnor_uintptr_t)cnor_module_arena_pool_address(&native->lease) : 0;
     if (!base || address < base || address - base >= CNOR_QEMU_MODULE_PAGE_BYTES)
     {
-        return false;
+        return CNOR_FALSE;
     }
     cnor_virtual_mapping_t mapping;
     return !native->pool->space || (cnor_virtual_lookup(native->pool->space, base, &mapping) &&
                                     mapping.physical == base && !mapping.writable && !mapping.user);
 }
 
-bool
+cnor_bool_t
 cnor_qemu_module_finish(const cnor_qemu_module_pool_t *pool)
 {
     if (!pool || pool->pool.self != &pool->pool)
     {
-        return false;
+        return CNOR_FALSE;
     }
     if (cnor_module_arena_pool_used(&pool->pool))
     {
         stop_smoke();
     }
-    size_t capacity = (uintptr_t)cnor_qemu_module_arena_end - (uintptr_t)cnor_qemu_module_arena;
-    for (size_t i = 0; i < capacity; ++i)
+    cnor_size_t capacity =
+        (cnor_uintptr_t)cnor_qemu_module_arena_end - (cnor_uintptr_t)cnor_qemu_module_arena;
+    for (cnor_size_t i = 0; i < capacity; ++i)
     {
         if (cnor_qemu_module_arena[i])
         {
-            return false;
+            return CNOR_FALSE;
         }
     }
-    return true;
+    return CNOR_TRUE;
 }

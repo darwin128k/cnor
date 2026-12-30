@@ -5,7 +5,7 @@
 #ifndef CNOR_QEMU_VIRTUAL_H
 #define CNOR_QEMU_VIRTUAL_H
 #include "cnor/memory/physical.h"
-#include <stdbool.h>
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Activate paging and verify the same RAM through different virtual addresses.
@@ -14,6 +14,6 @@
  *
  * Starts and ends with paging disabled, with all interrupts masked.
  */
-bool
+cnor_bool_t
 cnor_qemu_virtual_test(cnor_physical_t *physical);
 #endif

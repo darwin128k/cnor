@@ -4,12 +4,12 @@
  */
 #ifndef CNOR_QEMU_PROGRAM_FILE_APP_H
 #define CNOR_QEMU_PROGRAM_FILE_APP_H
-#include <stdbool.h>
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Exercise file open, permissions, transfers, seek and terminal close.
  * @return true on exact round trip and rejection of invalid requests.
  */
-bool
+cnor_bool_t
 cnor_qemu_program_file_app(void);
 #endif

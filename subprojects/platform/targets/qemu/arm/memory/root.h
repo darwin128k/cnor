@@ -4,8 +4,8 @@
  */
 #ifndef CNOR_QEMU_ARM_MEMORY_ROOT_H
 #define CNOR_QEMU_ARM_MEMORY_ROOT_H
-#include <stdint.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
 
 /**
  * @brief One aligned native directory and bounded coarse-table pool.
@@ -15,15 +15,15 @@ struct cnor_qemu_arm_root
     /**
      * @brief Aligned 16 KiB first-level directory.
      */
-    uint32_t *directory;
+    cnor_uint32_t *directory;
     /**
      * @brief Aligned coarse table storage.
      */
-    uint32_t *tables;
+    cnor_uint32_t *tables;
     /**
      * @brief Number of complete coarse tables in storage.
      */
-    size_t count;
+    cnor_size_t count;
 };
 /**
  * @brief Alias for one native root's storage.

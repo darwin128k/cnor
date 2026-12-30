@@ -5,13 +5,13 @@
 #ifndef CNOR_QEMU_PROGRAM_STORAGE_FATDISK_H
 #define CNOR_QEMU_PROGRAM_STORAGE_FATDISK_H
 #include "cnor/block.h"
-#include <stdbool.h>
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Bind the independently formatted image without materializing zero sectors.
  * @param[out] disk Fresh block provider descriptor kept live during the test.
  * @return true for a consistent generated sparse image.
  */
-bool
+cnor_bool_t
 cnor_qemu_fatdisk_init(cnor_block_t *disk);
 #endif

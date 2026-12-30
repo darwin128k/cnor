@@ -6,7 +6,7 @@
 #define CNOR_ARM_VERSATILE_MODULE_H
 #include "cnor/boot/info.h"
 #include "targets/qemu/arm/memory/layout.h"
-#include <stdbool.h>
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Stage and execute a module under supervisor write protection.
@@ -14,6 +14,6 @@
  * @param[in] layout Prepared ARM memory layout.
  * @return true after actual protected execution and release.
  */
-bool
+cnor_bool_t
 cnor_versatile_module_probe(const cnor_boot_info_t *boot, const cnor_qemu_arm_memory_t *layout);
 #endif

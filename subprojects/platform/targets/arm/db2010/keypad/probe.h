@@ -4,7 +4,7 @@
  */
 #ifndef CNOR_DB2010_KEYPAD_PROBE_H
 #define CNOR_DB2010_KEYPAD_PROBE_H
-#include <stdbool.h>
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Eight distinct host contact changes produce ten normalized events.
@@ -18,6 +18,6 @@
  * The external QMP test bounds the execution time.
  * @return true for the exact sequence and successful service teardown.
  */
-bool
+cnor_bool_t
 cnor_db2010_keypad_probe(void);
 #endif

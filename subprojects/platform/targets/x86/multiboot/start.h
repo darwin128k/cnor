@@ -4,7 +4,7 @@
  */
 #ifndef CNOR_QEMU_START_H
 #define CNOR_QEMU_START_H
-#include <stdint.h>
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Compose the loader adapter, UART backend and portable kernel.
@@ -12,5 +12,5 @@
  * @param[in] information Physical address of the trusted loader information.
  */
 void
-cnor_qemu_entry(uint32_t magic, uint32_t information);
+cnor_qemu_entry(cnor_uint32_t magic, cnor_uint32_t information);
 #endif

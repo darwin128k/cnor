@@ -7,7 +7,7 @@
 #include "targets/qemu/module/entry.h"
 #include "targets/qemu/module/input.h"
 #include "targets/qemu/module/contracts.h"
-#include <stdbool.h>
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Trusted mutable storage for the independently loaded provider.
@@ -21,7 +21,7 @@ struct cnor_qemu_module_provider
     /**
      * @brief Active only while the provider is started.
      */
-    bool active;
+    cnor_bool_t active;
     /**
      * @brief Successful native starts.
      */

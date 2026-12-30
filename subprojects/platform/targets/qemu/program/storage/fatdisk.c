@@ -3,9 +3,11 @@
  * @brief Losslessly reconstruct sectors of a host-generated FAT test image.
  */
 #include "targets/qemu/program/storage/fatdisk.h"
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/address.h"
+#include "cnor/types/boolean.h"
+#include "cnor/types/null.h"
 
 /**
  * @brief Logical sector size of the generated disk in bytes.
@@ -16,32 +18,33 @@
 /**
  * @brief Total size of the independently generated disk in logical sectors.
  */
-extern const uint32_t cnor_qemu_fat_total_sectors;
+extern const cnor_uint32_t cnor_qemu_fat_total_sectors;
 /**
  * @brief Sorted logical block addresses for all nonzero sectors.
  */
-extern const uint32_t cnor_qemu_fat_lbas[];
+extern const cnor_uint32_t cnor_qemu_fat_lbas[];
 /**
  * @brief Exclusive end of the logical block address table.
  */
-extern const uint32_t cnor_qemu_fat_lbas_end[];
+extern const cnor_uint32_t cnor_qemu_fat_lbas_end[];
 /**
  * @brief Exact original bytes of the nonzero sectors in table order.
  */
-extern const uint8_t cnor_qemu_fat_image[];
+extern const cnor_uint8_t cnor_qemu_fat_image[];
 /**
  * @brief Exclusive end of the compact sector bytes.
  */
-extern const uint8_t cnor_qemu_fat_image_end[];
+extern const cnor_uint8_t cnor_qemu_fat_image_end[];
 
 /**
  * @brief Count generated sparse image entries.
  * @return Number of stored sectors.
  */
-static size_t
+static cnor_size_t
 stored_count(void)
 {
-    return ((uintptr_t)cnor_qemu_fat_lbas_end - (uintptr_t)cnor_qemu_fat_lbas) / sizeof(uint32_t);
+    return ((cnor_uintptr_t)cnor_qemu_fat_lbas_end - (cnor_uintptr_t)cnor_qemu_fat_lbas) /
+           sizeof(cnor_uint32_t);
 }
 
 /**
@@ -50,14 +53,14 @@ stored_count(void)
  * @param[out] data Writable sector.
  */
 static void
-read_sector(uint32_t lba, uint8_t *data)
+read_sector(cnor_uint32_t lba, cnor_uint8_t *data)
 {
-    size_t count = stored_count();
-    size_t lo = 0;
-    size_t hi = count;
+    cnor_size_t count = stored_count();
+    cnor_size_t lo = 0;
+    cnor_size_t hi = count;
     while (lo < hi)
     {
-        size_t mid = lo + (hi - lo) / 2u;
+        cnor_size_t mid = lo + (hi - lo) / 2u;
         if (cnor_qemu_fat_lbas[mid] < lba)
         {
             lo = mid + 1u;
@@ -67,12 +70,12 @@ read_sector(uint32_t lba, uint8_t *data)
             hi = mid;
         }
     }
-    const uint8_t *source = NULL;
+    const cnor_uint8_t *source = CNOR_NULL;
     if (lo < count && cnor_qemu_fat_lbas[lo] == lba)
     {
         source = cnor_qemu_fat_image + lo * CNOR_QEMU_FATDISK_BLOCK;
     }
-    for (size_t i = 0; i < CNOR_QEMU_FATDISK_BLOCK; ++i)
+    for (cnor_size_t i = 0; i < CNOR_QEMU_FATDISK_BLOCK; ++i)
     {
         data[i] = source ? source[i] : 0;
     }
@@ -86,45 +89,45 @@ read_sector(uint32_t lba, uint8_t *data)
  * @param[out] data Writable buffer for the validated range.
  * @return true on complete transfer.
  */
-static bool
-read_blocks(void *context, uint64_t first, size_t count, uint8_t *data)
+static cnor_bool_t
+read_blocks(void *context, cnor_uint64_t first, cnor_size_t count, cnor_uint8_t *data)
 {
     (void)context;
     if (first >= cnor_qemu_fat_total_sectors || count > cnor_qemu_fat_total_sectors - first)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    for (size_t i = 0; i < count; ++i)
+    for (cnor_size_t i = 0; i < count; ++i)
     {
-        read_sector((uint32_t)first + (uint32_t)i, data + i * CNOR_QEMU_FATDISK_BLOCK);
+        read_sector((cnor_uint32_t)first + (cnor_uint32_t)i, data + i * CNOR_QEMU_FATDISK_BLOCK);
     }
-    return true;
+    return CNOR_TRUE;
 }
 
-bool
+cnor_bool_t
 cnor_qemu_fatdisk_init(cnor_block_t *disk)
 {
-    size_t count = stored_count();
+    cnor_size_t count = stored_count();
     if (!disk || !count || count > cnor_qemu_fat_total_sectors ||
-        count > SIZE_MAX / CNOR_QEMU_FATDISK_BLOCK ||
-        (uintptr_t)cnor_qemu_fat_image_end - (uintptr_t)cnor_qemu_fat_image !=
+        count > CNOR_SIZE_MAX / CNOR_QEMU_FATDISK_BLOCK ||
+        (cnor_uintptr_t)cnor_qemu_fat_image_end - (cnor_uintptr_t)cnor_qemu_fat_image !=
             count * CNOR_QEMU_FATDISK_BLOCK)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    for (size_t i = 0; i < count; ++i)
+    for (cnor_size_t i = 0; i < count; ++i)
     {
         if (cnor_qemu_fat_lbas[i] >= cnor_qemu_fat_total_sectors ||
             (i && cnor_qemu_fat_lbas[i] <= cnor_qemu_fat_lbas[i - 1u]))
         {
-            return false;
+            return CNOR_FALSE;
         }
     }
     disk->geometry.bytes = CNOR_QEMU_FATDISK_BLOCK;
     disk->geometry.count = cnor_qemu_fat_total_sectors;
     disk->read = read_blocks;
-    disk->write = NULL;
-    disk->flush = NULL;
-    disk->context = NULL;
-    return true;
+    disk->write = CNOR_NULL;
+    disk->flush = CNOR_NULL;
+    disk->context = CNOR_NULL;
+    return CNOR_TRUE;
 }

@@ -6,6 +6,9 @@
 #define CNOR_QEMU_MODULE_PAGING_ARM_H
 #include "targets/qemu/arm/memory/layout.h"
 #include "adapters/hardware/arm/paging/paging.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Prepare and activate the isolated identity mapping for a native module.
@@ -18,8 +21,8 @@
  * @param[in] count Number of extra pages.
  * @return true only after successful native activation.
  */
-bool
+cnor_bool_t
 cnor_qemu_module_arm_space(cnor_arm_paging_t *native, cnor_virtual_backend_t *backend,
                            cnor_virtual_t *space, const cnor_qemu_arm_memory_t *layout,
-                           const uint32_t *extra, size_t count);
+                           const cnor_uint32_t *extra, cnor_size_t count);
 #endif

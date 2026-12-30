@@ -7,9 +7,9 @@
 #include "cnor/scheduler.h"
 #include "cnor/time/deadline.h"
 #include "cnor/task/sleep.h"
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Shared logical deadline clock and completion observations.
@@ -23,11 +23,11 @@ struct cnor_qemu_sleep_clock
     /**
      * @brief IRQ advancement failure flag.
      */
-    volatile bool failed;
+    volatile cnor_bool_t failed;
     /**
      * @brief Number of completed tasks.
      */
-    size_t completed;
+    cnor_size_t completed;
 };
 /**
  * @brief Alias for the shared deadline clock.
@@ -54,11 +54,11 @@ struct cnor_qemu_sleep_task
     /**
      * @brief Requested nonzero delay in delivered ticks.
      */
-    uint64_t delay;
+    cnor_uint64_t delay;
     /**
      * @brief Expected completion order.
      */
-    size_t order;
+    cnor_size_t order;
 };
 /**
  * @brief Alias for task-local sleep arguments.
@@ -75,7 +75,7 @@ tick(void *context)
     cnor_qemu_sleep_clock_t *clock = context;
     if (!cnor_deadline_advance(&clock->queue, 1u))
     {
-        clock->failed = true;
+        clock->failed = CNOR_TRUE;
     }
 }
 
@@ -85,20 +85,20 @@ tick(void *context)
  * @param[in] control Portable event wait controls.
  * @return true on exact logical expiration and successful task continuation.
  */
-static bool
+static cnor_bool_t
 entry(void *context, const cnor_task_control_t *control)
 {
     cnor_qemu_sleep_task_t *task = context;
     if (!control->wait)
     {
-        return false;
+        return CNOR_FALSE;
     }
     task->mask->disable();
-    bool ok = cnor_sleep_arm(&task->sleep, task->delay);
+    cnor_bool_t ok = cnor_sleep_arm(&task->sleep, task->delay);
     task->mask->enable();
     if (!ok || !control->wait(control->context, &task->sleep.event))
     {
-        return false;
+        return CNOR_FALSE;
     }
     task->mask->disable();
     ok = cnor_sleep_finish(&task->sleep) &&
@@ -112,15 +112,15 @@ entry(void *context, const cnor_task_control_t *control)
     return ok;
 }
 
-bool
+cnor_bool_t
 cnor_qemu_sleep_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *runtime)
 {
     if (!physical || !runtime || !runtime->mask || !runtime->idle || !runtime->attach ||
         !runtime->detach || runtime->mask->enabled())
     {
-        return false;
+        return CNOR_FALSE;
     }
-    uint64_t delays[] = {CNOR_QEMU_SLEEP_SHORT, CNOR_QEMU_SLEEP_LONG};
+    cnor_uint64_t delays[] = {CNOR_QEMU_SLEEP_SHORT, CNOR_QEMU_SLEEP_LONG};
     cnor_qemu_stack_t stacks[sizeof(delays) / sizeof(delays[0])];
     cnor_preempt_task_t tasks[sizeof(delays) / sizeof(delays[0])];
     cnor_qemu_sleep_task_t arguments[sizeof(delays) / sizeof(delays[0])];
@@ -129,18 +129,19 @@ cnor_qemu_sleep_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *runt
     cnor_preempt_session_t session;
     cnor_scheduler_t scheduler;
     cnor_qemu_sleep_clock_t clock;
-    clock.failed = false;
+    clock.failed = CNOR_FALSE;
     clock.completed = 0;
-    bool ok = cnor_deadline_init(&clock.queue, alarms, sizeof(alarms) / sizeof(alarms[0]), 0) &&
-              cnor_scheduler_init(&scheduler, slots, sizeof(slots) / sizeof(slots[0])) &&
-              cnor_preempt_init(&session, runtime->mask, CNOR_QEMU_PREEMPT_TICKS);
-    size_t allocated = 0;
+    cnor_bool_t ok =
+        cnor_deadline_init(&clock.queue, alarms, sizeof(alarms) / sizeof(alarms[0]), 0) &&
+        cnor_scheduler_init(&scheduler, slots, sizeof(slots) / sizeof(slots[0])) &&
+        cnor_preempt_init(&session, runtime->mask, CNOR_QEMU_PREEMPT_TICKS);
+    cnor_size_t allocated = 0;
     while (ok && allocated < sizeof(delays) / sizeof(delays[0]))
     {
-        size_t i = allocated;
+        cnor_size_t i = allocated;
         if (!cnor_qemu_stack_acquire(physical, &stacks[i]))
         {
-            ok = false;
+            ok = CNOR_FALSE;
             break;
         }
         ++allocated;
@@ -156,22 +157,22 @@ cnor_qemu_sleep_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *runt
              cnor_scheduler_add(&scheduler, cnor_preempt_resume, &tasks[i]);
     }
 
-    bool attached = ok && runtime->attach(tick, &clock);
+    cnor_bool_t attached = ok && runtime->attach(tick, &clock);
     ok = attached;
-    bool idle = false;
+    cnor_bool_t idle = CNOR_FALSE;
     unsigned idle_waits = 0;
-    for (size_t i = 0; ok && i < CNOR_QEMU_SLEEP_MAX_STEPS; ++i)
+    for (cnor_size_t i = 0; ok && i < CNOR_QEMU_SLEEP_MAX_STEPS; ++i)
     {
         cnor_scheduler_result_t result = cnor_scheduler_step(&scheduler);
         if (runtime->mask->enabled())
         {
             runtime->mask->disable();
-            ok = false;
+            ok = CNOR_FALSE;
             break;
         }
         if (result == CNOR_SCHEDULER_IDLE)
         {
-            idle = true;
+            idle = CNOR_TRUE;
             break;
         }
         if (result == CNOR_SCHEDULER_WAITING)
@@ -190,7 +191,7 @@ cnor_qemu_sleep_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *runt
         runtime->detach();
     }
     ok = ok && idle && idle_waits && clock.completed == sizeof(delays) / sizeof(delays[0]);
-    for (size_t i = 0; i < allocated; ++i)
+    for (cnor_size_t i = 0; i < allocated; ++i)
     {
         if (ok)
         {
@@ -198,7 +199,7 @@ cnor_qemu_sleep_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *runt
         }
         if (!cnor_qemu_stack_release(physical, &stacks[i]))
         {
-            ok = false;
+            ok = CNOR_FALSE;
         }
     }
     return ok;

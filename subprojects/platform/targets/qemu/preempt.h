@@ -7,7 +7,7 @@
 #include "cnor/memory/physical.h"
 #include "cnor/task/preempt.h"
 #include "cnor/irq/post.h"
-#include <stdbool.h>
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Number of real timer notifications per preemptive execution interval.
@@ -36,7 +36,7 @@
  * @param[in,out] context Borrowed hook state.
  * @return true on successful attachment.
  */
-typedef bool (*cnor_qemu_hook_attach_fn_t)(cnor_irq_post_fn_t hook, void *context);
+typedef cnor_bool_t (*cnor_qemu_hook_attach_fn_t)(cnor_irq_post_fn_t hook, void *context);
 
 /**
  * @brief Detach the acknowledged IRQ hook for the current board.
@@ -54,7 +54,7 @@ typedef void (*cnor_qemu_hook_detach_fn_t)(void);
  * @param[in] detach Required IRQ hook detachment.
  * @return true if real IRQs preempt both tasks and they complete their rendezvous.
  */
-bool
+cnor_bool_t
 cnor_qemu_preempt_probe(cnor_physical_t *physical, const cnor_stack_backend_t *backend,
                         const cnor_irq_mask_backend_t *mask, void *const *task_contexts,
                         void *const *host_contexts, cnor_qemu_hook_attach_fn_t attach,

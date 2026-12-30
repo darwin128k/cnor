@@ -5,8 +5,8 @@
 #ifndef CNOR_QEMU_EXCEPTION_H
 #define CNOR_QEMU_EXCEPTION_H
 #include "cnor/memory/virtual.h"
-#include <stdint.h>
-#include <stdbool.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Trigger and recover from actual missing-page and write-protection faults and a breakpoint.
@@ -16,6 +16,6 @@
  *
  * Requires initialized native descriptor tables, masked IRQs and one CPU.
  */
-bool
-cnor_qemu_exception_test(cnor_virtual_t *space, uint64_t frame);
+cnor_bool_t
+cnor_qemu_exception_test(cnor_virtual_t *space, cnor_uint64_t frame);
 #endif

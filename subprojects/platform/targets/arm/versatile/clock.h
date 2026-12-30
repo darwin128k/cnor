@@ -13,6 +13,7 @@
 #include "adapters/hardware/arm/pl190/pl190.h"
 #include "adapters/hardware/arm/pl190/register.h"
 #include "adapters/hardware/arm/sp804/sp804.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Caller-owned ARM timer integration state.
@@ -62,11 +63,11 @@ struct cnor_versatile_clock
     /**
      * @brief Whether the actual IRQ-driven deadline has fired.
      */
-    volatile bool expired;
+    volatile cnor_bool_t expired;
     /**
      * @brief Whether a timer or deadline operation failed.
      */
-    volatile bool failed;
+    volatile cnor_bool_t failed;
 };
 /**
  * @brief Alias for ARM timer smoke state.
@@ -94,6 +95,6 @@ cnor_versatile_clock_stop(void *context);
  * @param[in,out] clock Active clock state with IRQs initially masked.
  * @return true on successful expiration with IRQs masked again.
  */
-bool
+cnor_bool_t
 cnor_versatile_clock_wait(cnor_versatile_clock_t *clock);
 #endif

@@ -92,13 +92,13 @@ jobs:
           path: external/monocypher
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 gcc-multilib dosfstools mtools openssl
-      - run: cmake -S . -B build-x86 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+      - run: cmake -S . -B build-x86 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-nostdinc
       - run: cmake --build build-x86 --target cnor_x86_smoke
-      - run: cmake -S . -B build-x86-vfs -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON
+      - run: cmake -S . -B build-x86-vfs -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCMAKE_C_FLAGS=-nostdinc
       - run: cmake --build build-x86-vfs --target cnor_x86_smoke
-      - run: cmake -S . -B build-x86-fat -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT16=ON
+      - run: cmake -S . -B build-x86-fat -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT16=ON -DCMAKE_C_FLAGS=-nostdinc
       - run: cmake --build build-x86-fat --target cnor_x86_smoke
-      - run: cmake -S . -B build-x86-fat32 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON
+      - run: cmake -S . -B build-x86-fat32 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON -DCMAKE_C_FLAGS=-nostdinc
       - run: cmake --build build-x86-fat32 --target cnor_x86_smoke
       - run: cmake -S . -B build-x86-signed -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON -DCNOR_QEMU_USE_SIGNED_MODULE=ON -DCNOR_MONOCYPHER_SOURCE_DIR=${{ github.workspace }}/external/monocypher
       - run: cmake --build build-x86-signed --target cnor_x86_smoke
@@ -113,15 +113,15 @@ jobs:
           path: external/monocypher
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-arm gcc-arm-none-eabi binutils-arm-none-eabi device-tree-compiler dosfstools mtools openssl
-      - run: cmake -S . -B build-arm -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+      - run: cmake -S . -B build-arm -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS="-mcpu=arm926ej-s -marm -mfloat-abi=soft -nostdinc"
       - run: cmake --build build-arm
       - run: cmake --build build-arm --target cnor_memory_virtual cnor_exception cnor_scheduler cnor_quantum cnor_sleep cnor_stack_task cnor_preempt
       - run: cmake --build build-arm --target cnor_arm_smoke
-      - run: cmake -S . -B build-arm-dtb -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON
+      - run: cmake -S . -B build-arm-dtb -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCMAKE_C_FLAGS="-mcpu=arm926ej-s -marm -mfloat-abi=soft -nostdinc"
       - run: cmake --build build-arm-dtb --target cnor_arm_smoke
-      - run: cmake -S . -B build-arm-fat -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT16=ON
+      - run: cmake -S . -B build-arm-fat -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT16=ON -DCMAKE_C_FLAGS="-mcpu=arm926ej-s -marm -mfloat-abi=soft -nostdinc"
       - run: cmake --build build-arm-fat --target cnor_arm_smoke
-      - run: cmake -S . -B build-arm-fat32 -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON
+      - run: cmake -S . -B build-arm-fat32 -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON -DCMAKE_C_FLAGS="-mcpu=arm926ej-s -marm -mfloat-abi=soft -nostdinc"
       - run: cmake --build build-arm-fat32 --target cnor_arm_smoke
       - run: cmake -S . -B build-arm-signed -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON -DCNOR_QEMU_USE_SIGNED_MODULE=ON -DCNOR_MONOCYPHER_SOURCE_DIR=${{ github.workspace }}/external/monocypher
       - run: cmake --build build-arm-signed --target cnor_arm_smoke

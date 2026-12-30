@@ -6,8 +6,8 @@
 #include "targets/qemu/memory/fault.h"
 #include "targets/qemu/memory/layout.h"
 #include "adapters/hardware/x86/exception/exception.h"
-#include <stdint.h>
-#include <stdbool.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Accept only the expected supervisor breakpoint.
@@ -18,32 +18,32 @@
 static cnor_exception_action_t
 breakpoint(void *context, const cnor_exception_event_t *event)
 {
-    volatile bool *seen = context;
+    volatile cnor_bool_t *seen = context;
     if (*seen || event->user_mode || !event->instruction ||
         event->kind != CNOR_EXCEPTION_BREAKPOINT)
     {
         return CNOR_EXCEPTION_STOP;
     }
-    *seen = true;
+    *seen = CNOR_TRUE;
     return CNOR_EXCEPTION_RESUME;
 }
 
-bool
-cnor_qemu_exception_test(cnor_virtual_t *space, uint64_t frame)
+cnor_bool_t
+cnor_qemu_exception_test(cnor_virtual_t *space, cnor_uint64_t frame)
 {
-    if (!cnor_qemu_fault_probe(space, frame, CNOR_QEMU_VIRTUAL_ALIAS, true,
+    if (!cnor_qemu_fault_probe(space, frame, CNOR_QEMU_VIRTUAL_ALIAS, CNOR_TRUE,
                                cnor_x86_exception_attach, cnor_x86_exception_detach) ||
-        !cnor_qemu_fault_probe(space, frame, CNOR_QEMU_FAULT_ALIAS, true, cnor_x86_exception_attach,
-                               cnor_x86_exception_detach))
+        !cnor_qemu_fault_probe(space, frame, CNOR_QEMU_FAULT_ALIAS, CNOR_TRUE,
+                               cnor_x86_exception_attach, cnor_x86_exception_detach))
     {
-        return false;
+        return CNOR_FALSE;
     }
-    bool seen = false;
+    cnor_bool_t seen = CNOR_FALSE;
     cnor_exception_dispatcher_t dispatcher;
     if (!cnor_exception_init(&dispatcher, breakpoint, &seen) ||
         !cnor_x86_exception_attach(&dispatcher))
     {
-        return false;
+        return CNOR_FALSE;
     }
     cnor_x86_breakpoint_probe();
     cnor_x86_exception_detach();

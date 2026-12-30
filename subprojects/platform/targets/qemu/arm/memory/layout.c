@@ -4,9 +4,9 @@
  */
 #include "targets/qemu/arm/memory/layout.h"
 #include "targets/qemu/memory/virtual.h"
-#include <stdbool.h>
+#include "cnor/types/boolean.h"
 
-bool
+cnor_bool_t
 cnor_qemu_arm_map_kernel(cnor_virtual_t *space, const cnor_qemu_arm_memory_t *layout)
 {
     return layout && layout->vector_end && layout->vector_end <= layout->image_start &&

@@ -5,6 +5,7 @@
 #ifndef CNOR_VERSATILE_SERVICE_H
 #define CNOR_VERSATILE_SERVICE_H
 #include "targets/arm/versatile/clock.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Publish, acquire, read and withdraw a live timer service.
@@ -12,6 +13,6 @@
  * @return true when actual IRQ ticks advance through the typed interface
  * and all registry leases and publications have been released.
  */
-bool
+cnor_bool_t
 cnor_versatile_service_probe(cnor_versatile_clock_t *clock);
 #endif

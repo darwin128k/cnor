@@ -6,6 +6,10 @@
 #include "adapters/storage/ramdisk/ramdisk.h"
 #include "adapters/storage/extent/extent.h"
 #include "cnor/process/load/file.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
+#include "cnor/types/null.h"
 
 /**
  * @brief Maximum test executable file length and pre-provisioned disk extent.
@@ -23,41 +27,42 @@
 /**
  * @brief Volatile backing image for the temporary filesystem.
  */
-static uint8_t disk_bytes[CNOR_QEMU_STORAGE_BYTES];
+static cnor_uint8_t disk_bytes[CNOR_QEMU_STORAGE_BYTES];
 /**
  * @brief Sector scratch for partial block transfers.
  */
-static uint8_t sector[CNOR_QEMU_STORAGE_BLOCK];
+static cnor_uint8_t sector[CNOR_QEMU_STORAGE_BLOCK];
 /**
  * @brief Separate bounded ELF read buffer; never aliases disk storage.
  */
-static uint8_t executable[CNOR_QEMU_STORAGE_BYTES];
+static cnor_uint8_t executable[CNOR_QEMU_STORAGE_BYTES];
 
-bool
-cnor_qemu_program_storage_load(cnor_process_pages_t *pages, const uint8_t *bytes, size_t size,
-                               const cnor_process_load_config_t *config,
+cnor_bool_t
+cnor_qemu_program_storage_load(cnor_process_pages_t *pages, const cnor_uint8_t *bytes,
+                               cnor_size_t size, const cnor_process_load_config_t *config,
                                cnor_process_image_t *image)
 {
     cnor_ramdisk_t disk;
     cnor_extent_t volume;
-    cnor_extent_entry_t entry = {"bin/probe.elf", 0, sizeof(disk_bytes), 0, true};
+    cnor_extent_entry_t entry = {"bin/probe.elf", 0, sizeof(disk_bytes), 0, CNOR_TRUE};
     cnor_vfs_t vfs;
     cnor_vfs_mount_t mount;
-    mount.owner = NULL;
+    mount.owner = CNOR_NULL;
     cnor_vfs_mount_t *slots[1];
     cnor_vfs_file_t file;
-    file.mount = NULL;
+    file.mount = CNOR_NULL;
     if (!bytes || !size || size > sizeof(disk_bytes) ||
-        !cnor_ramdisk_init(&disk, disk_bytes, sizeof(disk_bytes), CNOR_QEMU_STORAGE_BLOCK, true) ||
+        !cnor_ramdisk_init(&disk, disk_bytes, sizeof(disk_bytes), CNOR_QEMU_STORAGE_BLOCK,
+                           CNOR_TRUE) ||
         !cnor_extent_init(&volume, &disk.block, &entry, 1, sector, sizeof(sector)) ||
         !cnor_vfs_init(&vfs, slots, 1) || !cnor_vfs_mount(&vfs, &mount, "ram", &volume.fs))
     {
-        return false;
+        return CNOR_FALSE;
     }
-    bool opened = cnor_vfs_open(&vfs, "/ram/bin/probe.elf", CNOR_FS_WRITE, &file);
-    size_t actual;
-    bool ok = opened && cnor_vfs_write(&file, bytes, size, &actual) && actual == size &&
-              cnor_block_flush(&disk.block);
+    cnor_bool_t opened = cnor_vfs_open(&vfs, "/ram/bin/probe.elf", CNOR_FS_WRITE, &file);
+    cnor_size_t actual;
+    cnor_bool_t ok = opened && cnor_vfs_write(&file, bytes, size, &actual) && actual == size &&
+                     cnor_block_flush(&disk.block);
     if (opened)
     {
         ok = cnor_vfs_close(&file) && ok;
@@ -70,7 +75,7 @@ cnor_qemu_program_storage_load(cnor_process_pages_t *pages, const uint8_t *bytes
     }
     else
     {
-        ok = false;
+        ok = CNOR_FALSE;
     }
     return cnor_vfs_unmount(&mount) && ok;
 }

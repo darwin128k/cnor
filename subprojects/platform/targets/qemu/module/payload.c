@@ -3,8 +3,8 @@
  * @brief Independent position-independent native C99 module, not linked to the kernel.
  */
 #include "targets/qemu/module/fixture.h"
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/boolean.h"
+#include "cnor/types/null.h"
 
 /**
  * @brief Bind the synthetic device using code in the separately loaded image.
@@ -12,17 +12,17 @@
  * @param[in] device Validated device description.
  * @return true on successful activation.
  */
-bool
+cnor_bool_t
 cnor_qemu_native_driver_probe(void *context, const cnor_device_t *device)
 {
     cnor_qemu_module_fixture_t *fixture = context;
     if (!fixture || !device || !device->id || fixture->cookie != CNOR_QEMU_MODULE_STARTED ||
         fixture->probes != fixture->removes)
     {
-        return false;
+        return CNOR_FALSE;
     }
     ++fixture->probes;
-    return true;
+    return CNOR_TRUE;
 }
 
 /**
@@ -30,17 +30,17 @@ cnor_qemu_native_driver_probe(void *context, const cnor_device_t *device)
  * @param[in,out] context Trusted fixture state.
  * @return true after successful removal.
  */
-bool
+cnor_bool_t
 cnor_qemu_native_driver_remove(void *context)
 {
     cnor_qemu_module_fixture_t *fixture = context;
     if (!fixture || fixture->cookie != CNOR_QEMU_MODULE_STARTED ||
         fixture->probes != fixture->removes + 1u)
     {
-        return false;
+        return CNOR_FALSE;
     }
     ++fixture->removes;
-    return true;
+    return CNOR_TRUE;
 }
 
 /**
@@ -80,7 +80,7 @@ cnor_native_module_stop(void *context)
     const cnor_qemu_module_input_t *input = fixture->input;
     fixture->result.value = input->read(input->context);
     fixture->cookie = CNOR_QEMU_MODULE_STOPPED;
-    fixture->driver.probe = NULL;
-    fixture->driver.remove = NULL;
+    fixture->driver.probe = CNOR_NULL;
+    fixture->driver.remove = CNOR_NULL;
     ++fixture->stops;
 }

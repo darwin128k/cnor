@@ -6,7 +6,7 @@
 #define CNOR_QEMU_TASK_PROBE_H
 #include "cnor/memory/physical.h"
 #include "cnor/task/stack/backend.h"
-#include <stdbool.h>
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Number of tasks in the cooperative demonstration.
@@ -40,7 +40,7 @@
  * Both arrays contain CNOR_QEMU_TASK_COUNT distinct writable contexts.
  * Caller satisfies the backend's ABI and IRQ masking requirements.
  */
-bool
+cnor_bool_t
 cnor_qemu_task_probe(cnor_physical_t *physical, const cnor_stack_backend_t *backend,
                      void *const *task_contexts, void *const *host_contexts);
 #endif

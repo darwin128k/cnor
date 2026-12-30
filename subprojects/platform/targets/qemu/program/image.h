@@ -6,9 +6,9 @@
 #define CNOR_QEMU_PROGRAM_IMAGE_H
 #include "cnor/process/pages.h"
 #include "cnor/process/image.h"
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Maximum private frames per test process.
@@ -27,9 +27,9 @@
  * @param[in] count Number of bytes to copy.
  * @return true after all frame bytes are initialized.
  */
-bool
-cnor_qemu_program_fill(void *context, uint64_t physical, size_t page_bytes, size_t offset,
-                       const uint8_t *source, size_t count);
+cnor_bool_t
+cnor_qemu_program_fill(void *context, cnor_uint64_t physical, cnor_size_t page_bytes,
+                       cnor_size_t offset, const cnor_uint8_t *source, cnor_size_t count);
 
 /**
  * @brief Load the separately linked ELF into a board-owned root.
@@ -41,9 +41,9 @@ cnor_qemu_program_fill(void *context, uint64_t physical, size_t page_bytes, size
  * @param[out] image Output loaded process descriptor.
  * @return true on successful load.
  */
-bool
+cnor_bool_t
 cnor_qemu_program_load(cnor_process_pages_t *pages, const cnor_process_image_t *native,
-                       uint16_t machine, uint32_t alignment, void *context,
+                       cnor_uint16_t machine, cnor_uint32_t alignment, void *context,
                        cnor_process_image_t *image);
 
 /**
@@ -53,6 +53,7 @@ cnor_qemu_program_load(cnor_process_pages_t *pages, const cnor_process_image_t *
  * @param[in] count Number of expected records, at most twice CNOR_QEMU_PROGRAM_PAGES.
  * @return true when each frame is reacquired and released.
  */
-bool
-cnor_qemu_program_reuse(cnor_physical_t *physical, const uint64_t *expected, size_t count);
+cnor_bool_t
+cnor_qemu_program_reuse(cnor_physical_t *physical, const cnor_uint64_t *expected,
+                        cnor_size_t count);
 #endif

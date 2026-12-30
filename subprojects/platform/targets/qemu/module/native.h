@@ -8,8 +8,8 @@
 #include "cnor/module/arena/pool.h"
 #include "cnor/memory/virtual.h"
 #include "targets/qemu/module/pages.h"
-#include <stdint.h>
-#include <stdbool.h>
+#include "cnor/types/address.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Native protection context for one exclusive mapped page.
@@ -23,7 +23,7 @@ struct cnor_qemu_module_page
     /**
      * @brief Exact identity address of this page.
      */
-    uintptr_t base;
+    cnor_uintptr_t base;
 };
 /**
  * @brief Alias for one native page.
@@ -81,7 +81,7 @@ struct cnor_qemu_module_native
     /**
      * @brief True after a real rejected supervisor store.
      */
-    volatile bool fault_seen;
+    volatile cnor_bool_t fault_seen;
 };
 /**
  * @brief Alias for an individual native image backend.
@@ -94,7 +94,7 @@ typedef struct cnor_qemu_module_native cnor_qemu_module_native_t;
  * @param[in,out] space Active exclusive identity space, null for flat mode.
  * @return true for a supported native profile.
  */
-bool
+cnor_bool_t
 cnor_qemu_module_pool_init(cnor_qemu_module_pool_t *pool, cnor_virtual_t *space);
 
 /**
@@ -105,7 +105,7 @@ cnor_qemu_module_pool_init(cnor_qemu_module_pool_t *pool, cnor_virtual_t *space)
  * @param[in] minimum Required policy; WX is rejected on legacy MMUs.
  * @return true when the native execution profile satisfies the minimum.
  */
-bool
+cnor_bool_t
 cnor_qemu_module_backend(cnor_module_image_backend_t *backend, cnor_qemu_module_native_t *native,
                          cnor_qemu_module_pool_t *pool, cnor_module_code_policy_t minimum);
 
@@ -115,8 +115,8 @@ cnor_qemu_module_backend(cnor_module_image_backend_t *backend, cnor_qemu_module_
  * @param[in] address Native callback address.
  * @return true if within that independent protected page.
  */
-bool
-cnor_qemu_module_contains(const cnor_qemu_module_native_t *native, uintptr_t address);
+cnor_bool_t
+cnor_qemu_module_contains(const cnor_qemu_module_native_t *native, cnor_uintptr_t address);
 
 /**
  * @brief Verify all reservations are released before deactivating the native space.
@@ -124,6 +124,6 @@ cnor_qemu_module_contains(const cnor_qemu_module_native_t *native, uintptr_t add
  * @param[in] pool Initialized native pool.
  * @return true when all reserved bytes are cleared.
  */
-bool
+cnor_bool_t
 cnor_qemu_module_finish(const cnor_qemu_module_pool_t *pool);
 #endif

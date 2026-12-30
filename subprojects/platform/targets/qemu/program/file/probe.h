@@ -8,8 +8,8 @@
 #include "cnor/process/image.h"
 #include "cnor/process/enter.h"
 #include "cnor/memory/space/select.h"
-#include <stdint.h>
-#include <stdbool.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Load and execute the real file fixture using trusted native root operations.
@@ -21,8 +21,8 @@
  * @param[in] alignment Native entry alignment in bytes.
  * @return true on verified user calls, stored payload and terminal cleanup.
  */
-bool
+cnor_bool_t
 cnor_qemu_program_file_probe(cnor_physical_t *physical, const cnor_process_image_t *native,
                              cnor_space_select_fn_t select, cnor_process_enter_fn_t enter,
-                             uint16_t machine, uint32_t alignment);
+                             cnor_uint16_t machine, cnor_uint32_t alignment);
 #endif

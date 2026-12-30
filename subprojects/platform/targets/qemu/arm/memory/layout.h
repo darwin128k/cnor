@@ -6,8 +6,8 @@
 #define CNOR_QEMU_ARM_MEMORY_LAYOUT_H
 #include "targets/qemu/arm/memory/root.h"
 #include "cnor/memory/virtual.h"
-#include <stdint.h>
-#include <stdbool.h>
+#include "cnor/types/address.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Prepared board-specific identity regions and native root storage.
@@ -17,23 +17,23 @@ struct cnor_qemu_arm_memory
     /**
      * @brief Exclusive low-vector region end (from zero).
      */
-    uintptr_t vector_end;
+    cnor_uintptr_t vector_end;
     /**
      * @brief Inclusive linked kernel image address.
      */
-    uintptr_t image_start;
+    cnor_uintptr_t image_start;
     /**
      * @brief Exclusive kernel image end, including root storage.
      */
-    uintptr_t image_end;
+    cnor_uintptr_t image_end;
     /**
      * @brief Page-aligned IRQ-controller MMIO base.
      */
-    uintptr_t irq;
+    cnor_uintptr_t irq;
     /**
      * @brief Page-aligned timer MMIO base.
      */
-    uintptr_t timer;
+    cnor_uintptr_t timer;
     /**
      * @brief Native first root storage.
      */
@@ -54,6 +54,6 @@ typedef struct cnor_qemu_arm_memory cnor_qemu_arm_memory_t;
  * @param[in] layout Borrowed board-specific memory binding.
  * @return true if all required identity mappings were established.
  */
-bool
+cnor_bool_t
 cnor_qemu_arm_map_kernel(cnor_virtual_t *space, const cnor_qemu_arm_memory_t *layout);
 #endif

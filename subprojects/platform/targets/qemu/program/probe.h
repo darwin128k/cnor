@@ -6,8 +6,8 @@
 #define CNOR_QEMU_PROGRAM_PROBE_H
 #include "cnor/process.h"
 #include "cnor/memory/physical.h"
-#include <stdint.h>
-#include <stdbool.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Load the separately linked executable twice and schedule both private processes.
@@ -23,8 +23,9 @@
  * Requires masked IRQs, flat addressing and an active hardware timer.
  * Native root storage belongs to the board and is returned to its caller.
  */
-bool
+cnor_bool_t
 cnor_qemu_program_probe(cnor_physical_t *physical, const cnor_process_image_t *first,
                         const cnor_process_image_t *second, cnor_space_select_fn_t select,
-                        cnor_process_enter_fn_t enter, uint16_t machine, uint32_t alignment);
+                        cnor_process_enter_fn_t enter, cnor_uint16_t machine,
+                        cnor_uint32_t alignment);
 #endif

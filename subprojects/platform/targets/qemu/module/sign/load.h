@@ -8,9 +8,9 @@
 #include "cnor/device/catalog.h"
 #include "targets/qemu/module/fixture.h"
 #include "targets/qemu/module/provider/fixture.h"
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Reject tampered and unsigned images, then load the genuine signed file.
@@ -29,10 +29,10 @@
  * @param[in,out] base_bindings Exact prerequisite export plan.
  * @return true only after authentication rejection tests and successful genuine load.
  */
-bool
+cnor_bool_t
 cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module_runtime_t *runtime,
-                             cnor_vfs_t *vfs, const char *path, uint8_t *scratch, size_t capacity,
-                             const cnor_module_image_backend_t *backend,
+                             cnor_vfs_t *vfs, const char *path, cnor_uint8_t *scratch,
+                             cnor_size_t capacity, const cnor_module_image_backend_t *backend,
                              cnor_qemu_module_fixture_t *context,
                              const cnor_module_bindings_t *bindings, const char *provider_path,
                              const cnor_module_image_backend_t *provider_backend,

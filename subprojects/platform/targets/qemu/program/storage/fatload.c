@@ -10,6 +10,10 @@
 #endif
 #include "targets/qemu/program/storage/fatdisk.h"
 #include "cnor/process/load/file.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
+#include "cnor/types/null.h"
 
 /**
  * @brief Size limit for the original independently linked test executable.
@@ -26,17 +30,17 @@
 /**
  * @brief Disjoint sector scratch.
  */
-static uint8_t sector[CNOR_QEMU_FAT_BLOCK];
+static cnor_uint8_t sector[CNOR_QEMU_FAT_BLOCK];
 /**
  * @brief Separate bounded ELF read buffer.
  */
-static uint8_t executable[CNOR_QEMU_FAT_EXECUTABLE_BYTES];
+static cnor_uint8_t executable[CNOR_QEMU_FAT_EXECUTABLE_BYTES];
 
-bool
-cnor_qemu_program_fat_load(cnor_process_pages_t *pages, const uint8_t *bytes, size_t size,
+cnor_bool_t
+cnor_qemu_program_fat_load(cnor_process_pages_t *pages, const cnor_uint8_t *bytes, cnor_size_t size,
                            const cnor_process_load_config_t *config, cnor_process_image_t *image)
 {
-    uint64_t disk_size;
+    cnor_uint64_t disk_size;
     cnor_block_t disk;
     cnor_fat_t volume;
     cnor_fat_slot_t slot;
@@ -44,8 +48,8 @@ cnor_qemu_program_fat_load(cnor_process_pages_t *pages, const uint8_t *bytes, si
     cnor_vfs_mount_t mount;
     cnor_vfs_mount_t *mounts[1];
     cnor_vfs_file_t file;
-    mount.owner = NULL;
-    file.mount = NULL;
+    mount.owner = CNOR_NULL;
+    file.mount = CNOR_NULL;
     if (!bytes || !size || size > sizeof(executable) || !cnor_qemu_fatdisk_init(&disk) ||
         !cnor_block_capacity(&disk, &disk_size) ||
 #if defined(CNOR_QEMU_USE_FAT32)
@@ -55,19 +59,19 @@ cnor_qemu_program_fat_load(cnor_process_pages_t *pages, const uint8_t *bytes, si
 #endif
         !cnor_vfs_init(&vfs, mounts, 1) || !cnor_vfs_mount(&vfs, &mount, "fat", &volume.fs))
     {
-        return false;
+        return CNOR_FALSE;
     }
 #if defined(CNOR_QEMU_USE_FAT32)
     const char *path = "/fat/long program folder/user process payload.elf";
 #else
     const char *path = "/fat/bin/probe.elf";
 #endif
-    bool opened = cnor_vfs_open(&vfs, path, CNOR_FS_READ, &file);
-    uint64_t file_size;
-    bool ok =
+    cnor_bool_t opened = cnor_vfs_open(&vfs, path, CNOR_FS_READ, &file);
+    cnor_uint64_t file_size;
+    cnor_bool_t ok =
         opened && cnor_vfs_size(&file, &file_size) && file_size == size &&
         cnor_process_load_elf_file(pages, &file, executable, sizeof(executable), config, image);
-    for (size_t i = 0; ok && i < size; ++i)
+    for (cnor_size_t i = 0; ok && i < size; ++i)
     {
         ok = executable[i] == bytes[i];
     }

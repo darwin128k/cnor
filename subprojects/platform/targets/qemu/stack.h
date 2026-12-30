@@ -5,9 +5,9 @@
 #ifndef CNOR_QEMU_STACK_H
 #define CNOR_QEMU_STACK_H
 #include "cnor/memory/physical.h"
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Pattern placed at each task stack's low boundary.
@@ -24,7 +24,7 @@ struct cnor_qemu_stack
     /**
      * @brief Owned page base.
      */
-    uint64_t frame;
+    cnor_uint64_t frame;
     /**
      * @brief Usable stack storage, excluding the low-boundary canary word.
      */
@@ -32,7 +32,7 @@ struct cnor_qemu_stack
     /**
      * @brief Usable extent in bytes.
      */
-    size_t size;
+    cnor_size_t size;
 };
 /**
  * @brief Alias for a guarded target stack.
@@ -45,7 +45,7 @@ typedef struct cnor_qemu_stack cnor_qemu_stack_t;
  * @param[out] stack Writable stack descriptor.
  * @return true on allocation, false otherwise.
  */
-bool
+cnor_bool_t
 cnor_qemu_stack_acquire(cnor_physical_t *physical, cnor_qemu_stack_t *stack);
 
 /**
@@ -54,6 +54,6 @@ cnor_qemu_stack_acquire(cnor_physical_t *physical, cnor_qemu_stack_t *stack);
  * @param[in] stack Descriptor of an inactive acquired stack.
  * @return true if guard and release succeeded.
  */
-bool
+cnor_bool_t
 cnor_qemu_stack_release(cnor_physical_t *physical, const cnor_qemu_stack_t *stack);
 #endif
