@@ -99,9 +99,10 @@ address spaces, user mode with system calls and IPC, blocking IPC, user
 preemption, the ELF32 process lifecycle, process cancellation, tasks,
 preemption, wait and wake, and a timed sleep.
 
-The ARM targets remain unverified: no cross toolchain is installed. The hosted
-platform tests of the multiboot, DB2010 and Versatile adapters pass, but they
-are not native boot tests and are not reported as such.
+The ARM targets were verified later, with the ARM926 cross toolchain, in
+decision 0068. The hosted platform tests of the multiboot, DB2010 and
+Versatile adapters pass, but they are not native boot tests and are not
+reported as such.
 
 The documentation target could not be validated here either: no Doxygen
 executable is installed. The changed files keep their documentation blocks and
