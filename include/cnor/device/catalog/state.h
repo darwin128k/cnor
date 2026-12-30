@@ -6,6 +6,7 @@
 #define CNOR_DEVICE_CATALOG_STATE_H
 #include "cnor/device/binding/state.h"
 #include "cnor/module/image.h"
+#include "cnor/module/resolver/state.h"
 
 /**
  * @brief Caller-owned instance, not copyable or movable while owned.
@@ -25,6 +26,10 @@ struct cnor_device_catalog_binding
      * @brief Native code and runtime ownership.
      */
     cnor_module_image_t image;
+    /**
+     * @brief Owned optional dependency transaction, null for a single image.
+     */
+    cnor_module_resolver_t *resolver;
     /**
      * @brief Driver capability lease pins the module throughout binding.
      */

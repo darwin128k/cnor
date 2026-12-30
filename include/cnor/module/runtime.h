@@ -27,6 +27,23 @@ cnor_module_runtime_init(cnor_module_runtime_t *runtime, const cnor_service_t **
                          size_t capacity, const cnor_boot_info_t *boot);
 
 /**
+ * @brief Report unused runtime module slots.
+ * @param[in] runtime Initialized serialized namespace.
+ * @return Number of unused slots, or zero when invalid or busy.
+ */
+size_t
+cnor_module_runtime_available(const cnor_module_runtime_t *runtime);
+
+/**
+ * @brief Validate a detached module's exact ABI binding plan.
+ * @param[in] id Nonzero prospective module identity.
+ * @param[in] bindings Trusted readable plan, null when unbound.
+ * @return true for valid declarations and empty import slots.
+ */
+bool
+cnor_module_runtime_bindings_valid(uint32_t id, const cnor_module_bindings_t *bindings);
+
+/**
  * @brief Activate an ordinary module after all its declared dependencies are active.
  * The same descriptor can be supplied by a static or file-loaded implementation.
  * Lifecycle callbacks are serialized and may not reenter this runtime.

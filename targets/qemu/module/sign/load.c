@@ -41,7 +41,8 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
                              cnor_vfs_t *vfs, const char *path, uint8_t *scratch, size_t capacity,
                              const cnor_module_image_backend_t *backend,
                              cnor_qemu_module_fixture_t *context,
-                             const cnor_module_bindings_t *bindings)
+                             const cnor_module_bindings_t *bindings, const cnor_module_t *base,
+                             const cnor_module_bindings_t *base_bindings)
 {
     cnor_ed25519_key_t key = {CNOR_QEMU_SIGNED_KEY_ID, CNOR_QEMU_SIGNED_PUBLIC_BYTES};
     cnor_ed25519_trust_t trust;
@@ -98,6 +99,33 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
         return false;
     }
     --entry.module_id;
-    return cnor_device_catalog_attach(catalog, runtime, &device, &entry, 1, &reader, scratch,
-                                      capacity, &verifier, context) == CNOR_CATALOG_OK;
+    static cnor_module_resolver_t resolver;
+    static cnor_module_resolver_slot_t graph_slots[2];
+    cnor_module_resolver_spec_t specs[] = {
+        {base->id, NULL, 0, base_bindings, base, NULL, 0, 0, NULL, NULL},
+        {entry.module_id, NULL, 0, bindings, NULL, path, entry.algorithm, entry.key, backend,
+         context}};
+    /* An authenticated root cannot add a plain dependency absent from its trusted image. */
+    uint32_t unexpected = base->id;
+    specs[1].
+        requires
+    = &unexpected;
+    specs[1].requires_count = 1;
+    if (cnor_device_catalog_attach_resolved(
+            catalog, runtime, &device, &entry, 1, &resolver, graph_slots,
+            sizeof(graph_slots) / sizeof(graph_slots[0]), specs, sizeof(specs) / sizeof(specs[0]),
+            &reader, scratch, capacity, &verifier, context) != CNOR_CATALOG_AUTH_FAILED ||
+        runtime->registry.count || runtime->registry.leases || resolver.self || context->starts)
+    {
+        return false;
+    }
+    specs[1].
+        requires
+    = NULL;
+    specs[1].requires_count = 0;
+    return cnor_device_catalog_attach_resolved(catalog, runtime, &device, &entry, 1, &resolver,
+                                               graph_slots,
+                                               sizeof(graph_slots) / sizeof(graph_slots[0]), specs,
+                                               sizeof(specs) / sizeof(specs[0]), &reader, scratch,
+                                               capacity, &verifier, context) == CNOR_CATALOG_OK;
 }

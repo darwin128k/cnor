@@ -46,15 +46,24 @@ cnor_module_runtime_init(cnor_module_runtime_t *runtime, const cnor_service_t **
     return true;
 }
 
-/**
- * @brief Validate plan storage and reserve the internal active-module capability.
- * @param[in] module Module descriptor.
- * @param[in] bindings Optional stable plan.
- * @return true for structurally valid distinct import slots and export keys.
- */
-static bool
-valid_bindings(const cnor_module_t *module, const cnor_module_bindings_t *bindings)
+size_t
+cnor_module_runtime_available(const cnor_module_runtime_t *runtime)
 {
+    if (!runtime || !runtime->boot || runtime->busy ||
+        runtime->registry.count > runtime->registry.capacity)
+    {
+        return 0;
+    }
+    return runtime->registry.capacity - runtime->registry.count;
+}
+
+bool
+cnor_module_runtime_bindings_valid(uint32_t id, const cnor_module_bindings_t *bindings)
+{
+    if (!id)
+    {
+        return false;
+    }
     if (!bindings)
     {
         return true;
@@ -69,7 +78,7 @@ valid_bindings(const cnor_module_t *module, const cnor_module_bindings_t *bindin
     for (size_t i = 0; i < bindings->import_count; ++i)
     {
         const cnor_module_import_t *import = &bindings->imports[i];
-        if (!import->provider || import->provider == module->id || !import->contract ||
+        if (!import->provider || import->provider == id || !import->contract ||
             !*import->contract || !import->version || bindings->interfaces[i] ||
             cnor_text_equal(import->contract, CNOR_MODULE_RUNTIME_CONTRACT))
         {
@@ -163,7 +172,8 @@ cnor_module_runtime_start_bound(cnor_module_runtime_t *runtime, cnor_module_runt
 {
     if (!runtime || !entry || !module || entry->owner || !runtime->boot ||
         module->version != CNOR_MODULE_VERSION || !module->id || !module->start ||
-        (module->requires_count && !module->requires) || !valid_bindings(module, bindings))
+        (module->requires_count && !module->requires) ||
+        !cnor_module_runtime_bindings_valid(module->id, bindings))
     {
         return CNOR_INVALID;
     }

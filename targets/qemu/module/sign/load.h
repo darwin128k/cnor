@@ -19,6 +19,8 @@
  * @param[in] backend Trusted native executable backend.
  * @param[in,out] context Trusted native callback context.
  * @param[in,out] bindings Trusted binding plan.
+ * @param[in] base Trusted built-in prerequisite.
+ * @param[in,out] base_bindings Exact prerequisite export plan.
  * @return true only after authentication rejection tests and successful genuine load.
  */
 bool
@@ -26,5 +28,6 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
                              cnor_vfs_t *vfs, const char *path, uint8_t *scratch, size_t capacity,
                              const cnor_module_image_backend_t *backend,
                              cnor_qemu_module_fixture_t *context,
-                             const cnor_module_bindings_t *bindings);
+                             const cnor_module_bindings_t *bindings, const cnor_module_t *base,
+                             const cnor_module_bindings_t *base_bindings);
 #endif

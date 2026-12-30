@@ -1,0 +1,2 @@
+cnor_part(cnor_module_resolver resolver.c)
+target_link_libraries(cnor_module_resolver PUBLIC cnor_module_image_signed)

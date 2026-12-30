@@ -7,6 +7,7 @@
 #include "cnor/device/binding.h"
 #include "cnor/module/image/parse.h"
 #include "cnor/module/image/signed.h"
+#include "cnor/module/resolver.h"
 #include "cnor/service.h"
 #include "cnor/text.h"
 
@@ -71,6 +72,15 @@ cleanup(cnor_device_catalog_binding_t *instance)
     {
         return CNOR_CATALOG_CLEANUP_FAILED;
     }
+    if (instance->resolver)
+    {
+        cnor_status_t status = cnor_module_resolver_unload(instance->resolver);
+        if (status != CNOR_OK)
+        {
+            return status == CNOR_BUSY ? CNOR_CATALOG_BUSY : CNOR_CATALOG_CLEANUP_FAILED;
+        }
+        instance->resolver = NULL;
+    }
     if (instance->image.prepared)
     {
         cnor_status_t status = cnor_module_image_unload(&instance->image);
@@ -95,6 +105,63 @@ fail(cnor_device_catalog_binding_t *instance, cnor_device_catalog_status_t cause
     cnor_device_catalog_status_t status = cleanup(instance);
     instance->busy = false;
     return status == CNOR_CATALOG_OK ? cause : status;
+}
+
+/**
+ * @brief Require an exact driver capability in the trusted native plan.
+ * @param[in] entry Selected catalog entry.
+ * @return true for an exact valid driver export.
+ */
+static bool
+driver_plan(const cnor_device_catalog_entry_t *entry)
+{
+    if (!entry->bindings || !cnor_module_runtime_bindings_valid(entry->module_id, entry->bindings))
+    {
+        return false;
+    }
+    for (size_t i = 0; i < entry->bindings->export_count; ++i)
+    {
+        const cnor_service_capability_t *capability = &entry->bindings->exports[i];
+        if (capability->version == CNOR_DEVICE_DRIVER_VERSION &&
+            cnor_text_equal(capability->contract, CNOR_DEVICE_DRIVER_CONTRACT) &&
+            capability->interface)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * @brief Pin and bind the activated driver's exact capability.
+ * @param[in,out] instance Owned catalog state.
+ * @param[in,out] runtime Initialized runtime.
+ * @param[in] device Trusted device.
+ * @param[in] entry Selected entry.
+ * @param[in,out] driver_context Trusted device state.
+ * @return Explicit binding result, rolling back owned activation on failure.
+ */
+static cnor_device_catalog_status_t
+bind_loaded(cnor_device_catalog_binding_t *instance, cnor_module_runtime_t *runtime,
+            const cnor_device_t *device, const cnor_device_catalog_entry_t *entry,
+            void *driver_context)
+{
+    if (cnor_module_runtime_acquire_service(runtime, entry->module_id, CNOR_DEVICE_DRIVER_CONTRACT,
+                                            CNOR_DEVICE_DRIVER_VERSION,
+                                            &instance->lease) != CNOR_SERVICE_OK)
+    {
+        return fail(instance, CNOR_CATALOG_BIND_FAILED);
+    }
+    const cnor_driver_t *driver = cnor_service_interface(&instance->lease);
+    if (!driver ||
+        cnor_device_compatible_rank(device, driver->compatible) !=
+            cnor_device_compatible_rank(device, entry->compatible) ||
+        cnor_device_bind(&instance->binding, device, &driver, 1, driver_context) != CNOR_BINDING_OK)
+    {
+        return fail(instance, CNOR_CATALOG_BIND_FAILED);
+    }
+    instance->busy = false;
+    return CNOR_CATALOG_OK;
 }
 
 cnor_device_catalog_status_t
@@ -152,18 +219,7 @@ cnor_device_catalog_attach(cnor_device_catalog_binding_t *instance, cnor_module_
     {
         return fail(instance, CNOR_CATALOG_BIND_FAILED);
     }
-    bool driver_export = false;
-    for (size_t i = 0; i < entry->bindings->export_count; ++i)
-    {
-        const cnor_service_capability_t *capability = &entry->bindings->exports[i];
-        if (capability->version == CNOR_DEVICE_DRIVER_VERSION &&
-            cnor_text_equal(capability->contract, CNOR_DEVICE_DRIVER_CONTRACT) &&
-            capability->interface)
-        {
-            driver_export = true;
-        }
-    }
-    if (!driver_export)
+    if (!driver_plan(entry))
     {
         return fail(instance, CNOR_CATALOG_BIND_FAILED);
     }
@@ -172,22 +228,72 @@ cnor_device_catalog_attach(cnor_device_catalog_binding_t *instance, cnor_module_
     {
         return fail(instance, CNOR_CATALOG_LOAD_FAILED);
     }
-    if (cnor_module_runtime_acquire_service(runtime, entry->module_id, CNOR_DEVICE_DRIVER_CONTRACT,
-                                            CNOR_DEVICE_DRIVER_VERSION,
-                                            &instance->lease) != CNOR_SERVICE_OK)
+    return bind_loaded(instance, runtime, device, entry, driver_context);
+}
+
+cnor_device_catalog_status_t
+cnor_device_catalog_attach_resolved(cnor_device_catalog_binding_t *instance,
+                                    cnor_module_runtime_t *runtime, const cnor_device_t *device,
+                                    const cnor_device_catalog_entry_t *entries, size_t count,
+                                    cnor_module_resolver_t *resolver,
+                                    cnor_module_resolver_slot_t *slots, size_t slot_count,
+                                    const cnor_module_resolver_spec_t *specs, size_t spec_count,
+                                    const cnor_device_catalog_source_t *source, uint8_t *scratch,
+                                    size_t capacity, const cnor_module_verifier_t *verifier,
+                                    void *driver_context)
+{
+    if (!instance || !runtime || !resolver || !slots || !slot_count || !specs || !spec_count ||
+        spec_count > SIZE_MAX / sizeof(*specs) || !source || !source->read || !scratch ||
+        !capacity || !verifier || !verifier->verify ||
+        (instance->self && instance->self != instance))
     {
-        return fail(instance, CNOR_CATALOG_BIND_FAILED);
+        return CNOR_CATALOG_INVALID;
     }
-    const cnor_driver_t *driver = cnor_service_interface(&instance->lease);
-    if (!driver ||
-        cnor_device_compatible_rank(device, driver->compatible) !=
-            cnor_device_compatible_rank(device, entry->compatible) ||
-        cnor_device_bind(&instance->binding, device, &driver, 1, driver_context) != CNOR_BINDING_OK)
+    if (instance->self || instance->busy || instance->image.prepared || instance->lease.registry ||
+        instance->binding.driver || instance->resolver || resolver->self || resolver->busy ||
+        runtime->busy)
     {
-        return fail(instance, CNOR_CATALOG_BIND_FAILED);
+        return CNOR_CATALOG_BUSY;
     }
-    instance->busy = false;
-    return CNOR_CATALOG_OK;
+    const cnor_device_catalog_entry_t *entry;
+    cnor_device_catalog_status_t selected =
+        cnor_device_catalog_select(device, entries, count, &entry);
+    if (selected != CNOR_CATALOG_OK)
+    {
+        return selected;
+    }
+    const cnor_module_resolver_spec_t *root = NULL;
+    for (size_t i = 0; i < spec_count; ++i)
+    {
+        if (specs[i].id == entry->module_id)
+        {
+            if (root)
+            {
+                return CNOR_CATALOG_INVALID;
+            }
+            root = &specs[i];
+        }
+    }
+    if (!root || root->builtin || root->algorithm != entry->algorithm || root->key != entry->key ||
+        !cnor_text_equal(root->locator, entry->locator) || root->backend != entry->backend ||
+        root->context != entry->module_context || root->bindings != entry->bindings ||
+        !driver_plan(entry))
+    {
+        return CNOR_CATALOG_INVALID;
+    }
+    instance->self = instance;
+    instance->busy = true;
+    instance->resolver = resolver;
+    cnor_status_t status =
+        cnor_module_resolver_load(resolver, runtime, slots, slot_count, specs, spec_count,
+                                  entry->module_id, source, scratch, capacity, verifier);
+    if (status != CNOR_OK)
+    {
+        return fail(instance, status == CNOR_AUTH_FAILED ? CNOR_CATALOG_AUTH_FAILED
+                              : status == CNOR_BUSY      ? CNOR_CATALOG_BUSY
+                                                         : CNOR_CATALOG_LOAD_FAILED);
+    }
+    return bind_loaded(instance, runtime, device, entry, driver_context);
 }
 
 cnor_device_catalog_status_t

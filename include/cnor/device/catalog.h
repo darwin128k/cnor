@@ -51,6 +51,38 @@ cnor_device_catalog_attach(cnor_device_catalog_binding_t *instance, cnor_module_
                            const cnor_module_verifier_t *verifier, void *driver_context);
 
 /**
+ * @brief Select a signed driver and activate its trusted dependency graph before binding.
+ * The selected graph root must exactly match the catalog rule. The resolver
+ * owns only newly activated modules and pins already active prerequisites.
+ * @param[in,out] instance Stable detached device binding.
+ * @param[in,out] runtime Initialized serialized runtime.
+ * @param[in] device Immutable trusted device description, live through detach.
+ * @param[in] entries Trusted immutable device catalog.
+ * @param[in] count Number of catalog entries.
+ * @param[in,out] resolver Stable detached dependency transaction, live through detach.
+ * @param[in,out] slots Stable zero-initialized or drained resolver storage.
+ * @param[in] slot_count Number of available resolver slots.
+ * @param[in] specs Trusted graph specifications, borrowed during load.
+ * @param[in] spec_count Number of graph specifications.
+ * @param[in] source Complete-image source adapter.
+ * @param[out] scratch Exclusive disjoint image buffer.
+ * @param[in] capacity Buffer capacity in bytes.
+ * @param[in] verifier Trusted signature verifier.
+ * @param[in,out] driver_context Trusted per-device state, live through detach.
+ * @return Explicit result; pending teardown is retained for retry.
+ */
+cnor_device_catalog_status_t
+cnor_device_catalog_attach_resolved(cnor_device_catalog_binding_t *instance,
+                                    cnor_module_runtime_t *runtime, const cnor_device_t *device,
+                                    const cnor_device_catalog_entry_t *entries, size_t count,
+                                    cnor_module_resolver_t *resolver,
+                                    cnor_module_resolver_slot_t *slots, size_t slot_count,
+                                    const cnor_module_resolver_spec_t *specs, size_t spec_count,
+                                    const cnor_device_catalog_source_t *source, uint8_t *scratch,
+                                    size_t capacity, const cnor_module_verifier_t *verifier,
+                                    void *driver_context);
+
+/**
  * @brief Quiesce the device, release the driver lease and unload its owned module.
  * Failed device removal retains the lease. External leases may defer module unload.
  * @param[in,out] instance Stable owned or already detached instance.

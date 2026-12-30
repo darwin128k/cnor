@@ -55,6 +55,14 @@ struct cnor_qemu_module_request
      * @brief Canonical module path within the source namespace.
      */
     const char *path;
+    /**
+     * @brief Trusted built-in prerequisite.
+     */
+    const cnor_module_t *base;
+    /**
+     * @brief Exact ABI declaration of the prerequisite.
+     */
+    const cnor_module_bindings_t *base_bindings;
 };
 /**
  * @brief Alias for one module load request.
@@ -113,7 +121,7 @@ load_source(void *context, cnor_vfs_t *vfs)
 #if defined(CNOR_QEMU_USE_SIGNED_MODULE)
     return cnor_qemu_module_signed_load(&catalog, request->runtime, vfs, request->path, file_bytes,
                                         sizeof(file_bytes), request->backend, request->fixture,
-                                        request->bindings);
+                                        request->bindings, request->base, request->base_bindings);
 #else
     cnor_vfs_file_t file;
     file.mount = NULL;
@@ -134,8 +142,10 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, const cnor_module_image_bac
 {
     cnor_module_runtime_t runtime;
     const cnor_service_t *slots[2];
+#if !defined(CNOR_QEMU_USE_SIGNED_MODULE)
     cnor_module_runtime_entry_t base_entry;
     base_entry.owner = NULL;
+#endif
     bool base_active = false;
     cnor_module_t base = {
         CNOR_MODULE_VERSION, CNOR_QEMU_MODULE_BASE_ID, NULL, 0, base_start, base_stop,
@@ -158,19 +168,20 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, const cnor_module_image_bac
     lease.next = NULL;
     lease.id = 0;
     lease.capability = NULL;
-    if (!mount || !path || !backend || !cnor_module_runtime_init(&runtime, slots, 2, boot) ||
-        cnor_module_runtime_start_bound(&runtime, &base_entry, &base, &base_bindings) != CNOR_OK)
+    if (!mount || !path || !backend || !cnor_module_runtime_init(&runtime, slots, 2, boot))
     {
         return false;
     }
-    cnor_qemu_module_request_t request = {&runtime, backend, &fixture, &bindings, path};
-#if defined(CNOR_QEMU_USE_SIGNED_MODULE)
-    cnor_module_image_t *loaded = &catalog.image;
-#else
-    cnor_module_image_t *loaded = &image;
+#if !defined(CNOR_QEMU_USE_SIGNED_MODULE)
+    if (cnor_module_runtime_start_bound(&runtime, &base_entry, &base, &base_bindings) != CNOR_OK)
+    {
+        return false;
+    }
 #endif
-    bool ok = mount(load_source, &request) && loaded->prepared && fixture.starts == 1u &&
-              !fixture.stops && fixture.cookie == CNOR_QEMU_MODULE_STARTED && base_active &&
+    cnor_qemu_module_request_t request = {&runtime, backend, &fixture,      &bindings,
+                                          path,     &base,   &base_bindings};
+    bool ok = mount(load_source, &request) && fixture.starts == 1u && !fixture.stops &&
+              fixture.cookie == CNOR_QEMU_MODULE_STARTED && base_active &&
               fixture.result.value == CNOR_QEMU_MODULE_COOKIE;
     /* Destroy the original file buffer; the source mount has already been released. */
     for (size_t i = 0; i < sizeof(file_bytes); ++i)
@@ -179,30 +190,35 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, const cnor_module_image_bac
     }
     if (ok)
     {
-        ok = cnor_module_runtime_stop(&base_entry) == CNOR_BUSY &&
-             cnor_module_runtime_acquire_service(
+        ok = cnor_module_runtime_acquire_service(
                  &runtime, CNOR_QEMU_MODULE_DYNAMIC_ID, CNOR_QEMU_MODULE_RESULT,
                  CNOR_QEMU_MODULE_SERVICE_VERSION, &lease) == CNOR_SERVICE_OK &&
              cnor_service_interface(&lease) == &fixture.result &&
-             cnor_module_image_unload(loaded) == CNOR_BUSY &&
              fixture.cookie == CNOR_QEMU_MODULE_STARTED;
+#if defined(CNOR_QEMU_USE_SIGNED_MODULE)
+        ok = ok && fixture.probes == 1u && !fixture.removes &&
+             cnor_device_catalog_detach(&catalog) == CNOR_CATALOG_BUSY && fixture.removes == 1u &&
+             !fixture.stops && base_active;
+#else
+        ok = ok && cnor_module_runtime_stop(&base_entry) == CNOR_BUSY &&
+             cnor_module_image_unload(&image) == CNOR_BUSY;
+#endif
     }
     if (lease.registry)
     {
         ok = cnor_module_runtime_release(&runtime, &lease) && ok;
     }
-    if (loaded->prepared)
-    {
-        /* Prove the stop callback reads its still-pinned import, not a stale result. */
-        fixture.result.value = 0;
+    /* Prove stop reads its still-pinned import, not a stale result. */
+    fixture.result.value = 0;
 #if defined(CNOR_QEMU_USE_SIGNED_MODULE)
-        ok = fixture.probes == 1u && !fixture.removes && ok;
-        ok = cnor_device_catalog_detach(&catalog) == CNOR_CATALOG_OK && fixture.removes == 1u && ok;
+    bool stopped = cnor_device_catalog_detach(&catalog) == CNOR_CATALOG_OK && fixture.removes == 1u;
 #else
-        ok = cnor_module_image_unload(loaded) == CNOR_OK && ok;
-#endif
+    if (image.prepared)
+    {
+        ok = cnor_module_image_unload(&image) == CNOR_OK && ok;
     }
     bool stopped = cnor_module_runtime_stop(&base_entry) == CNOR_OK;
+#endif
     return ok && stopped && !base_active && !runtime.registry.count && !runtime.registry.leases &&
            fixture.starts == 1u && fixture.stops == 1u &&
            fixture.cookie == CNOR_QEMU_MODULE_STOPPED && !fixture.input &&

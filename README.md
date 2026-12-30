@@ -428,3 +428,12 @@ capability through device removal. The source interface is independent
 of VFS; `cnor_device_catalog_file` is an optional complete-file adapter.
 Built-in drivers and the core do not require a catalog, filesystem or
 cryptographic implementation. See [Decision 0048](docs/decisions/0048-driver-catalog.md).
+
+The optional `cnor_module_resolver` validates a trusted reachable module
+graph before activation, follows both plain dependencies and exact-version
+service imports, and activates only missing prerequisites in topological order.
+Already active providers are leased, not restarted or owned. Signed native
+images must match the selected graph declarations before staging. The
+resolved device catalog uses the same ordinary runtime and driver lifecycle;
+failure unwinds newly activated modules in reverse order. See
+[Decision 0049](docs/decisions/0049-runtime-dependencies.md).
