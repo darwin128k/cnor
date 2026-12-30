@@ -73,6 +73,10 @@ Measured in an Ubuntu 22.04 environment with the toolchain above:
 - The Meson build of decision 0067 passes 447 of 447 after the dependency was
   mirrored.
 
+Every scenario above was run again on the tree that also contains the merged
+native target primitive migration, so the results describe the current sources
+and not only the tree in which the defects were found.
+
 The documentation target could not be validated: no Doxygen executable is
 installed. The changed functions keep their documentation blocks, and the new
 dependency is declared in both build descriptions.
