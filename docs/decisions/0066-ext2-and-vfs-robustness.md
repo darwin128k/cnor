@@ -90,9 +90,16 @@ Two cases were added to the virtual filesystem tests:
   standard header; the search covers every portable project.
 - The independently created `mke2fs` volume of decision 0065 still passes.
 
-The native scenarios could not be run in this environment: the x86 Multiboot
-target needs a 32-bit toolchain and QEMU, and neither is installed, while the
-ARM targets need a cross toolchain that is not installed either. The hosted
+The native x86 scenario was run in a separate environment: an Ubuntu 22.04
+installation with GCC 11.4 and its multilib support built the x86 Multiboot
+target in release mode (`CNOR_BUILD_X86_MULTIBOOT=ON`), and `qemu-system-i386`
+ran the `cnor_x86_smoke` target to a pass. That scenario covers kernel entry,
+the timer interrupt, physical and virtual memory, exceptions, independent
+address spaces, user mode with system calls and IPC, blocking IPC, user
+preemption, the ELF32 process lifecycle, process cancellation, tasks,
+preemption, wait and wake, and a timed sleep.
+
+The ARM targets remain unverified: no cross toolchain is installed. The hosted
 platform tests of the multiboot, DB2010 and Versatile adapters pass, but they
 are not native boot tests and are not reported as such.
 
