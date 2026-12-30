@@ -84,8 +84,9 @@ native sizes, pointer representations, logical type and null constant in
 separate `cnor/types/` headers. The compiler ABI adapter supplies the actual
 underlying C types; an explicit build-provided adapter can support another
 compiler. Incompatible widths, ranges and signedness fail compilation.
-No standard names are redefined. The foundation, core, fs, device and default runtime projects now
-compile without standard headers:
+No standard names are redefined. All six portable projects (foundation,
+core, fs, device, default runtime and system) now compile without standard
+headers, both separately and as one selected build:
 
 ```sh
 cmake -S subprojects/foundation -B build-foundation-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
@@ -98,15 +99,20 @@ cmake -S subprojects/device -B build-device-no-std -DBUILD_TESTING=OFF -DCMAKE_C
 cmake --build build-device-no-std
 cmake -S subprojects/runtime -B build-runtime-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-runtime-no-std
+cmake -S subprojects/system -B build-system-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+cmake --build build-system-no-std
+cmake -S . -B build-portable-no-std -DBUILD_TESTING=OFF -DCNOR_PROJECTS="foundation;core;fs;device;runtime;system" -DCMAKE_C_FLAGS=-nostdinc
+cmake --build build-portable-no-std
 ```
 
-This command uses GCC or Clang. Other projects may still use the standard
+This command uses GCC or Clang. Platform adapters may still use the standard
 type headers during migration; the matching underlying types keep their ABI
 compatible. See [Decision 0056](docs/decisions/0056-native-primitives.md),
 [Decision 0057](docs/decisions/0057-core-primitives.md),
 [Decision 0058](docs/decisions/0058-fs-primitives.md),
-[Decision 0059](docs/decisions/0059-device-primitives.md) and
-[Decision 0060](docs/decisions/0060-runtime-primitives.md).
+[Decision 0059](docs/decisions/0059-device-primitives.md),
+[Decision 0060](docs/decisions/0060-runtime-primitives.md) and
+[Decision 0061](docs/decisions/0061-system-primitives.md).
 The optional Monocypher implementation still uses its own standard headers;
 CNOR exposes only its native types at the verifier boundary.
 

@@ -3,30 +3,30 @@
  * @brief Compose optional VFS read with the independent ELF32 loader.
  */
 #include "cnor/process/load/file.h"
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
-bool
-cnor_process_load_elf_file(cnor_process_pages_t *pages, cnor_vfs_file_t *file, uint8_t *scratch,
-                           size_t capacity, const cnor_process_load_config_t *config,
-                           cnor_process_image_t *image)
+cnor_bool_t
+cnor_process_load_elf_file(cnor_process_pages_t *pages, cnor_vfs_file_t *file,
+                           cnor_uint8_t *scratch, cnor_size_t capacity,
+                           const cnor_process_load_config_t *config, cnor_process_image_t *image)
 {
-    uint64_t length;
+    cnor_uint64_t length;
     if (!pages || !scratch || !config || !image || !cnor_vfs_size(file, &length) || !length ||
         length > capacity || !cnor_vfs_seek(file, 0))
     {
-        return false;
+        return CNOR_FALSE;
     }
-    size_t read = 0;
-    while (read < (size_t)length)
+    cnor_size_t read = 0;
+    while (read < (cnor_size_t)length)
     {
-        size_t actual;
-        if (!cnor_vfs_read(file, scratch + read, (size_t)length - read, &actual) || !actual)
+        cnor_size_t actual;
+        if (!cnor_vfs_read(file, scratch + read, (cnor_size_t)length - read, &actual) || !actual)
         {
-            return false;
+            return CNOR_FALSE;
         }
         read += actual;
     }
-    return cnor_process_load_elf32(pages, scratch, (size_t)length, config, image);
+    return cnor_process_load_elf32(pages, scratch, (cnor_size_t)length, config, image);
 }

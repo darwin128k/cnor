@@ -9,6 +9,9 @@
 #include "cnor/module/image/signed.h"
 #include "cnor/device/catalog.h"
 #include "module-public.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Reject one modified envelope byte and restore the caller buffer.

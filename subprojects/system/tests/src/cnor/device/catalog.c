@@ -10,6 +10,8 @@
 #include "cnor/service.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Report a failed assertion at its line.

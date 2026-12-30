@@ -6,8 +6,8 @@
 #define CNOR_MODULE_IMAGE_FILE_READ_H
 #include "cnor/module/status.h"
 #include "cnor/vfs.h"
-#include <stdint.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
 
 /**
  * @brief Read an entire nonempty file into exclusive caller-owned storage.
@@ -19,5 +19,6 @@
  * @return CNOR_OK after a complete bounded read.
  */
 cnor_status_t
-cnor_module_image_read_file(cnor_vfs_file_t *file, uint8_t *scratch, size_t capacity, size_t *size);
+cnor_module_image_read_file(cnor_vfs_file_t *file, cnor_uint8_t *scratch, cnor_size_t capacity,
+                            cnor_size_t *size);
 #endif

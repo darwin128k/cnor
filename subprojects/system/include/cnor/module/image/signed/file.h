@@ -6,8 +6,8 @@
 #define CNOR_MODULE_IMAGE_SIGNED_FILE_H
 #include "cnor/module/image/signed.h"
 #include "cnor/vfs.h"
-#include <stdint.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
 
 /**
  * @brief Read and authenticate a complete file before native executable staging.
@@ -26,8 +26,8 @@
  */
 cnor_status_t
 cnor_module_image_load_signed_file(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
-                                   cnor_vfs_file_t *file, uint8_t *scratch, size_t capacity,
-                                   const cnor_module_image_backend_t *backend, void *context,
-                                   const cnor_module_bindings_t *bindings,
+                                   cnor_vfs_file_t *file, cnor_uint8_t *scratch,
+                                   cnor_size_t capacity, const cnor_module_image_backend_t *backend,
+                                   void *context, const cnor_module_bindings_t *bindings,
                                    const cnor_module_verifier_t *verifier);
 #endif

@@ -8,6 +8,9 @@
 #include "cnor/device/catalog.h"
 #include "targets/qemu/module/fixture.h"
 #include "targets/qemu/module/provider/fixture.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Reject tampered and unsigned images, then load the genuine signed file.

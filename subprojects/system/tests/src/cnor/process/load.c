@@ -12,6 +12,8 @@
 #include "fixture.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Return failure at the assertion site.
