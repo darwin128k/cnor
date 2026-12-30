@@ -4,9 +4,9 @@
  */
 #ifndef CNOR_MODULE_SOURCE_H
 #define CNOR_MODULE_SOURCE_H
-#include <stdbool.h>
-#include <stdint.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Read a whole image and finish source access before returning success.
@@ -20,8 +20,9 @@
  * @param[out] size Exact byte count on success, unchanged on failure.
  * @return true only after a complete nonempty bounded read and source close.
  */
-typedef bool (*cnor_module_source_read_fn_t)(void *context, const char *locator, uint8_t *bytes,
-                                             size_t capacity, size_t *size);
+typedef cnor_bool_t (*cnor_module_source_read_fn_t)(void *context, const char *locator,
+                                                    cnor_uint8_t *bytes, cnor_size_t capacity,
+                                                    cnor_size_t *size);
 
 /**
  * @brief Replaceable source descriptor.

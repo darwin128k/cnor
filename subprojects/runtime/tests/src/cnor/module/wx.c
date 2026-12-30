@@ -17,6 +17,8 @@
 #include <sys/resource.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Return test failure at the assertion site.

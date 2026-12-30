@@ -7,6 +7,8 @@
 #include "cnor/service.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Report failed case assertion.

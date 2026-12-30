@@ -6,6 +6,7 @@
 #define CNOR_MODULE_RUNTIME_ENTRY_H
 #include "cnor/module/runtime/state.h"
 #include "cnor/module/runtime/bindings.h"
+#include "cnor/types/size.h"
 
 /**
  * @brief Caller-owned lifecycle identity; never copy or move while attached.
@@ -35,7 +36,7 @@ struct cnor_module_runtime_entry
     /**
      * @brief Number of successfully acquired import leases.
      */
-    size_t import_count;
+    cnor_size_t import_count;
     /**
      * @brief Private service node for dependency and lease tracking.
      */

@@ -5,6 +5,9 @@
 #include "targets/qemu/module/native.h"
 #include "cnor/elf32/layout.h"
 #include "cnor/module/image/format.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 #if defined(CNOR_QEMU_MODULE_ARM)
 #    include "adapters/hardware/arm/paging/paging.h"
 #    include "adapters/hardware/arm/exception/exception.h"

@@ -10,20 +10,24 @@
 #include "cnor/module/resolver.h"
 #include "cnor/service.h"
 #include "cnor/text.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
+#include "cnor/types/null.h"
 
 cnor_device_catalog_status_t
 cnor_device_catalog_select(const cnor_device_t *device, const cnor_device_catalog_entry_t *entries,
-                           size_t count, const cnor_device_catalog_entry_t **selected)
+                           cnor_size_t count, const cnor_device_catalog_entry_t **selected)
 {
     if (!selected || !cnor_device_validate(device) || (count && !entries) ||
-        count > SIZE_MAX / sizeof(*entries))
+        count > CNOR_SIZE_MAX / sizeof(*entries))
     {
         return CNOR_CATALOG_INVALID;
     }
-    size_t best = SIZE_MAX;
-    const cnor_device_catalog_entry_t *match = NULL;
-    bool ambiguous = false;
-    for (size_t i = 0; i < count; ++i)
+    cnor_size_t best = CNOR_SIZE_MAX;
+    const cnor_device_catalog_entry_t *match = CNOR_NULL;
+    cnor_bool_t ambiguous = CNOR_FALSE;
+    for (cnor_size_t i = 0; i < count; ++i)
     {
         const cnor_device_catalog_entry_t *entry = &entries[i];
         if (!entry->compatible || !entry->compatible[0] || !entry->locator || !entry->locator[0] ||
@@ -31,8 +35,8 @@ cnor_device_catalog_select(const cnor_device_t *device, const cnor_device_catalo
         {
             return CNOR_CATALOG_INVALID;
         }
-        size_t rank = cnor_device_compatible_rank(device, entry->compatible);
-        if (rank == SIZE_MAX)
+        cnor_size_t rank = cnor_device_compatible_rank(device, entry->compatible);
+        if (rank == CNOR_SIZE_MAX)
         {
             continue;
         }
@@ -40,11 +44,11 @@ cnor_device_catalog_select(const cnor_device_t *device, const cnor_device_catalo
         {
             best = rank;
             match = entry;
-            ambiguous = false;
+            ambiguous = CNOR_FALSE;
         }
         else if (rank == best)
         {
-            ambiguous = true;
+            ambiguous = CNOR_TRUE;
         }
     }
     if (!match)
@@ -79,7 +83,7 @@ cleanup(cnor_device_catalog_binding_t *instance)
         {
             return status == CNOR_BUSY ? CNOR_CATALOG_BUSY : CNOR_CATALOG_CLEANUP_FAILED;
         }
-        instance->resolver = NULL;
+        instance->resolver = CNOR_NULL;
     }
     if (instance->image.prepared)
     {
@@ -89,7 +93,7 @@ cleanup(cnor_device_catalog_binding_t *instance)
             return status == CNOR_BUSY ? CNOR_CATALOG_BUSY : CNOR_CATALOG_CLEANUP_FAILED;
         }
     }
-    instance->self = NULL;
+    instance->self = CNOR_NULL;
     return CNOR_CATALOG_OK;
 }
 
@@ -103,7 +107,7 @@ static cnor_device_catalog_status_t
 fail(cnor_device_catalog_binding_t *instance, cnor_device_catalog_status_t cause)
 {
     cnor_device_catalog_status_t status = cleanup(instance);
-    instance->busy = false;
+    instance->busy = CNOR_FALSE;
     return status == CNOR_CATALOG_OK ? cause : status;
 }
 
@@ -112,24 +116,24 @@ fail(cnor_device_catalog_binding_t *instance, cnor_device_catalog_status_t cause
  * @param[in] entry Selected catalog entry.
  * @return true for an exact valid driver export.
  */
-static bool
+static cnor_bool_t
 driver_plan(const cnor_device_catalog_entry_t *entry)
 {
     if (!entry->bindings || !cnor_module_runtime_bindings_valid(entry->module_id, entry->bindings))
     {
-        return false;
+        return CNOR_FALSE;
     }
-    for (size_t i = 0; i < entry->bindings->export_count; ++i)
+    for (cnor_size_t i = 0; i < entry->bindings->export_count; ++i)
     {
         const cnor_service_capability_t *capability = &entry->bindings->exports[i];
         if (capability->version == CNOR_DEVICE_DRIVER_VERSION &&
             cnor_text_equal(capability->contract, CNOR_DEVICE_DRIVER_CONTRACT) &&
             capability->interface)
         {
-            return true;
+            return CNOR_TRUE;
         }
     }
-    return false;
+    return CNOR_FALSE;
 }
 
 /**
@@ -160,15 +164,15 @@ bind_loaded(cnor_device_catalog_binding_t *instance, cnor_module_runtime_t *runt
     {
         return fail(instance, CNOR_CATALOG_BIND_FAILED);
     }
-    instance->busy = false;
+    instance->busy = CNOR_FALSE;
     return CNOR_CATALOG_OK;
 }
 
 cnor_device_catalog_status_t
 cnor_device_catalog_attach(cnor_device_catalog_binding_t *instance, cnor_module_runtime_t *runtime,
                            const cnor_device_t *device, const cnor_device_catalog_entry_t *entries,
-                           size_t count, const cnor_device_catalog_source_t *source,
-                           uint8_t *scratch, size_t capacity,
+                           cnor_size_t count, const cnor_device_catalog_source_t *source,
+                           cnor_uint8_t *scratch, cnor_size_t capacity,
                            const cnor_module_verifier_t *verifier, void *driver_context)
 {
     if (!instance || !runtime || !source || !source->read || !scratch || !capacity || !verifier ||
@@ -194,12 +198,12 @@ cnor_device_catalog_attach(cnor_device_catalog_binding_t *instance, cnor_module_
         return CNOR_CATALOG_INVALID;
     }
     instance->self = instance;
-    instance->busy = true;
+    instance->busy = CNOR_TRUE;
     if (cnor_module_runtime_acquire(runtime, entry->module_id, &instance->lease))
     {
         return fail(instance, CNOR_CATALOG_BUSY);
     }
-    size_t size = 0;
+    cnor_size_t size = 0;
     if (!source->read(source->context, entry->locator, scratch, capacity, &size) || !size ||
         size > capacity)
     {
@@ -232,18 +236,16 @@ cnor_device_catalog_attach(cnor_device_catalog_binding_t *instance, cnor_module_
 }
 
 cnor_device_catalog_status_t
-cnor_device_catalog_attach_resolved(cnor_device_catalog_binding_t *instance,
-                                    cnor_module_runtime_t *runtime, const cnor_device_t *device,
-                                    const cnor_device_catalog_entry_t *entries, size_t count,
-                                    cnor_module_resolver_t *resolver,
-                                    cnor_module_resolver_slot_t *slots, size_t slot_count,
-                                    const cnor_module_resolver_spec_t *specs, size_t spec_count,
-                                    const cnor_device_catalog_source_t *source, uint8_t *scratch,
-                                    size_t capacity, const cnor_module_verifier_t *verifier,
-                                    void *driver_context)
+cnor_device_catalog_attach_resolved(
+    cnor_device_catalog_binding_t *instance, cnor_module_runtime_t *runtime,
+    const cnor_device_t *device, const cnor_device_catalog_entry_t *entries, cnor_size_t count,
+    cnor_module_resolver_t *resolver, cnor_module_resolver_slot_t *slots, cnor_size_t slot_count,
+    const cnor_module_resolver_spec_t *specs, cnor_size_t spec_count,
+    const cnor_device_catalog_source_t *source, cnor_uint8_t *scratch, cnor_size_t capacity,
+    const cnor_module_verifier_t *verifier, void *driver_context)
 {
     if (!instance || !runtime || !resolver || !slots || !slot_count || !specs || !spec_count ||
-        spec_count > SIZE_MAX / sizeof(*specs) || !source || !source->read || !scratch ||
+        spec_count > CNOR_SIZE_MAX / sizeof(*specs) || !source || !source->read || !scratch ||
         !capacity || !verifier || !verifier->verify ||
         (instance->self && instance->self != instance))
     {
@@ -262,8 +264,8 @@ cnor_device_catalog_attach_resolved(cnor_device_catalog_binding_t *instance,
     {
         return selected;
     }
-    const cnor_module_resolver_spec_t *root = NULL;
-    for (size_t i = 0; i < spec_count; ++i)
+    const cnor_module_resolver_spec_t *root = CNOR_NULL;
+    for (cnor_size_t i = 0; i < spec_count; ++i)
     {
         if (specs[i].id == entry->module_id)
         {
@@ -282,7 +284,7 @@ cnor_device_catalog_attach_resolved(cnor_device_catalog_binding_t *instance,
         return CNOR_CATALOG_INVALID;
     }
     instance->self = instance;
-    instance->busy = true;
+    instance->busy = CNOR_TRUE;
     instance->resolver = resolver;
     cnor_status_t status =
         cnor_module_resolver_load(resolver, runtime, slots, slot_count, specs, spec_count,
@@ -311,8 +313,8 @@ cnor_device_catalog_detach(cnor_device_catalog_binding_t *instance)
     {
         return CNOR_CATALOG_OK;
     }
-    instance->busy = true;
+    instance->busy = CNOR_TRUE;
     cnor_device_catalog_status_t status = cleanup(instance);
-    instance->busy = false;
+    instance->busy = CNOR_FALSE;
     return status;
 }

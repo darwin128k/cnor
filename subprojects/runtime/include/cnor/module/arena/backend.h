@@ -4,7 +4,7 @@
  */
 #ifndef CNOR_MODULE_ARENA_BACKEND_H
 #define CNOR_MODULE_ARENA_BACKEND_H
-#include <stdbool.h>
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Minimum enforced protection for a reserved native code arena.
@@ -38,7 +38,7 @@ typedef enum cnor_module_code_policy cnor_module_code_policy_t;
  * @param[in] sealed True for executable sealed mode, false for writable staging mode.
  * @return true after the requested permission transition.
  */
-typedef bool (*cnor_module_arena_protect_fn_t)(void *context, bool sealed);
+typedef cnor_bool_t (*cnor_module_arena_protect_fn_t)(void *context, cnor_bool_t sealed);
 
 /**
  * @brief Synchronize data writes and instruction visibility for this arena.

@@ -1,2 +1,3 @@
 cnor_part(cnor_device_catalog catalog.c)
+target_link_libraries(cnor_device_catalog PUBLIC cnor_types)
 target_link_libraries(cnor_device_catalog PUBLIC cnor_device_binding cnor_module_image_signed cnor_module_resolver)

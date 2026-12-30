@@ -5,9 +5,11 @@
 #include "cnor/module/image/signed.h"
 #include "cnor/module/image/signed/format.h"
 #include "cnor/binary.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
 
 cnor_status_t
-cnor_module_image_authenticate(const uint8_t *bytes, size_t size,
+cnor_module_image_authenticate(const cnor_uint8_t *bytes, cnor_size_t size,
                                const cnor_module_verifier_t *verifier,
                                cnor_module_signed_view_t *view)
 {
@@ -22,18 +24,19 @@ cnor_module_image_authenticate(const uint8_t *bytes, size_t size,
     {
         return CNOR_AUTH_FAILED;
     }
-    uint32_t algorithm = cnor_binary_read_le32(bytes + CNOR_MODULE_SIGNED_ALGORITHM_OFFSET);
-    uint32_t key = cnor_binary_read_le32(bytes + CNOR_MODULE_SIGNED_KEY_OFFSET);
-    uint32_t length = cnor_binary_read_le32(bytes + CNOR_MODULE_SIGNED_IMAGE_OFFSET);
-    uint32_t signature_size = cnor_binary_read_le32(bytes + CNOR_MODULE_SIGNED_SIGNATURE_OFFSET);
-    size_t available = size - CNOR_MODULE_SIGNED_HEADER_BYTES;
+    cnor_uint32_t algorithm = cnor_binary_read_le32(bytes + CNOR_MODULE_SIGNED_ALGORITHM_OFFSET);
+    cnor_uint32_t key = cnor_binary_read_le32(bytes + CNOR_MODULE_SIGNED_KEY_OFFSET);
+    cnor_uint32_t length = cnor_binary_read_le32(bytes + CNOR_MODULE_SIGNED_IMAGE_OFFSET);
+    cnor_uint32_t signature_size =
+        cnor_binary_read_le32(bytes + CNOR_MODULE_SIGNED_SIGNATURE_OFFSET);
+    cnor_size_t available = size - CNOR_MODULE_SIGNED_HEADER_BYTES;
     if (!algorithm || !key || !length || !signature_size ||
         signature_size > CNOR_MODULE_SIGNED_MAX_SIGNATURE || length > available ||
         signature_size != available - length)
     {
         return CNOR_AUTH_FAILED;
     }
-    size_t message_size = CNOR_MODULE_SIGNED_HEADER_BYTES + (size_t)length;
+    cnor_size_t message_size = CNOR_MODULE_SIGNED_HEADER_BYTES + (cnor_size_t)length;
     if (!verifier->verify(verifier->context, algorithm, key, bytes, message_size,
                           bytes + message_size, signature_size))
     {
@@ -48,7 +51,7 @@ cnor_module_image_authenticate(const uint8_t *bytes, size_t size,
 
 cnor_status_t
 cnor_module_image_load_signed(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
-                              const uint8_t *bytes, size_t size,
+                              const cnor_uint8_t *bytes, cnor_size_t size,
                               const cnor_module_image_backend_t *backend, void *context,
                               const cnor_module_bindings_t *bindings,
                               const cnor_module_verifier_t *verifier)

@@ -8,6 +8,8 @@
 #include "cnor/module/arena/pool.h"
 #include "cnor/memory/virtual.h"
 #include "targets/qemu/module/pages.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Native protection context for one exclusive mapped page.

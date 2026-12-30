@@ -4,7 +4,6 @@
  */
 #ifndef CNOR_MODULE_IMAGE_SIGNED_FORMAT_H
 #define CNOR_MODULE_IMAGE_SIGNED_FORMAT_H
-#include <stdint.h>
 /**
  * @brief Little-endian envelope magic, bytes CNSG.
  */

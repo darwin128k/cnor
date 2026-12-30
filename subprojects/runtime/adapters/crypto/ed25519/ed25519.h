@@ -6,6 +6,9 @@
 #define CNOR_CRYPTO_ED25519_H
 #include "cnor/module/image/signed/format.h"
 #include "cnor/module/image/signed/verifier.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Maximum externally provisioned trusted keys per adapter.
@@ -24,11 +27,11 @@ struct cnor_ed25519_key
     /**
      * @brief Local trusted key identity.
      */
-    uint32_t id;
+    cnor_uint32_t id;
     /**
      * @brief Standard encoded Ed25519 public key bytes.
      */
-    uint8_t bytes[CNOR_MODULE_ED25519_KEY_BYTES];
+    cnor_uint8_t bytes[CNOR_MODULE_ED25519_KEY_BYTES];
 };
 /**
  * @brief Alias for one trusted public key record.
@@ -47,7 +50,7 @@ struct cnor_ed25519_trust
     /**
      * @brief Number of trusted keys.
      */
-    size_t count;
+    cnor_size_t count;
 };
 /**
  * @brief Alias for one immutable key policy.
@@ -63,7 +66,7 @@ typedef struct cnor_ed25519_trust cnor_ed25519_trust_t;
  * @param[in] count Nonzero bounded key count.
  * @return true for nonzero distinct trusted key identities.
  */
-bool
+cnor_bool_t
 cnor_ed25519_init(cnor_module_verifier_t *verifier, cnor_ed25519_trust_t *trust,
-                  const cnor_ed25519_key_t *keys, size_t count);
+                  const cnor_ed25519_key_t *keys, cnor_size_t count);
 #endif

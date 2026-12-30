@@ -4,6 +4,9 @@
  */
 #include "cnor/device/catalog/file.h"
 #include "cnor/module/image/file/read.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 bool
 cnor_device_catalog_file_close(cnor_device_catalog_file_t *source)

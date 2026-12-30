@@ -5,6 +5,7 @@
 #include "adapters/crypto/ed25519/ed25519.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
 
 /**
  * @brief Fail the current test if a condition is false.

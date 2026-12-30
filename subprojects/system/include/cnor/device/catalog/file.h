@@ -6,6 +6,9 @@
 #define CNOR_DEVICE_CATALOG_FILE_H
 #include "cnor/device/catalog/source.h"
 #include "cnor/vfs.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Stable caller-owned file source, initially zero except for vfs.

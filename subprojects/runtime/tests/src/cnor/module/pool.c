@@ -5,6 +5,8 @@
 #include "cnor/module/arena/pool.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Return test failure at the assertion site.

@@ -6,6 +6,7 @@
 #define CNOR_DEVICE_CATALOG_ENTRY_H
 #include "cnor/module/runtime/bindings.h"
 #include "cnor/module/image/backend.h"
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Exact native capability exported by a runtime device driver.
@@ -36,15 +37,15 @@ struct cnor_device_catalog_entry
     /**
      * @brief Required nonzero authenticated module identity.
      */
-    uint32_t module_id;
+    cnor_uint32_t module_id;
     /**
      * @brief Required nonzero signature algorithm.
      */
-    uint32_t algorithm;
+    cnor_uint32_t algorithm;
     /**
      * @brief Required nonzero provisioned signing key identity.
      */
-    uint32_t key;
+    cnor_uint32_t key;
     /**
      * @brief Trusted exclusive native code backend, live through detach.
      */

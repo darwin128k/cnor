@@ -4,7 +4,7 @@
  */
 #ifndef CNOR_MODULE_ARENA_POOL_LEASE_H
 #define CNOR_MODULE_ARENA_POOL_LEASE_H
-#include <stddef.h>
+#include "cnor/types/size.h"
 
 struct cnor_module_arena_pool;
 
@@ -21,7 +21,7 @@ struct cnor_module_arena_pool_lease
     /**
      * @brief Reserved slot index.
      */
-    size_t index;
+    cnor_size_t index;
 };
 /**
  * @brief Alias for one exclusive reservation.

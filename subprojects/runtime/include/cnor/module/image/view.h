@@ -4,8 +4,8 @@
  */
 #ifndef CNOR_MODULE_IMAGE_VIEW_H
 #define CNOR_MODULE_IMAGE_VIEW_H
-#include <stddef.h>
-#include <stdint.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
 
 /**
  * @brief Normalized pointer-free image metadata and borrowed code bytes.
@@ -15,48 +15,48 @@ struct cnor_module_image_view
     /**
      * @brief Unique module identifier.
      */
-    uint32_t id;
+    cnor_uint32_t id;
     /**
      * @brief Validated wire-format version.
      */
-    uint32_t format;
+    cnor_uint32_t format;
     /**
      * @brief Borrowed encoded capability declarations, imports then exports.
      */
-    const uint8_t *capabilities;
+    const cnor_uint8_t *capabilities;
     /**
      * @brief Count of required capability records.
      */
-    size_t import_count;
+    cnor_size_t import_count;
     /**
      * @brief Count of advertised capability records.
      */
-    size_t export_count;
+    cnor_size_t export_count;
     /**
      * @brief Borrowed encoded dependency words, not native pointers.
      */
-    const uint8_t *
+    const cnor_uint8_t *
         requires;
     /**
      * @brief Number of dependency identifiers.
      */
-    size_t requires_count;
+    cnor_size_t requires_count;
     /**
      * @brief Borrowed position-independent executable payload.
      */
-    const uint8_t *payload;
+    const cnor_uint8_t *payload;
     /**
      * @brief Payload size in bytes.
      */
-    size_t payload_size;
+    cnor_size_t payload_size;
     /**
      * @brief Start callback offset within payload.
      */
-    uint32_t start;
+    cnor_uint32_t start;
     /**
      * @brief Stop callback offset or absent-stop marker.
      */
-    uint32_t stop;
+    cnor_uint32_t stop;
 };
 /**
  * @brief Alias for a checked native module image.

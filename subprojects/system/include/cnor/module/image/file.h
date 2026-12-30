@@ -6,6 +6,8 @@
 #define CNOR_MODULE_IMAGE_FILE_H
 #include "cnor/module/image.h"
 #include "cnor/vfs.h"
+#include <stdint.h>
+#include <stddef.h>
 
 /**
  * @brief Read a complete trusted module file and stage it through the image loader.

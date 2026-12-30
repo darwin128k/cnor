@@ -6,6 +6,8 @@
 #define CNOR_MODULE_IMAGE_SIGNED_FILE_H
 #include "cnor/module/image/signed.h"
 #include "cnor/vfs.h"
+#include <stdint.h>
+#include <stddef.h>
 
 /**
  * @brief Read and authenticate a complete file before native executable staging.

@@ -4,17 +4,20 @@
  */
 #include "adapters/crypto/ed25519/ed25519.h"
 #include "monocypher-ed25519.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Reject obviously invalid unprovisioned public key encodings.
  * @param[in] bytes Fixed-size trusted public key.
  * @return true if nonzero and not the encoded identity.
  */
-static bool
-nontrivial(const uint8_t *bytes)
+static cnor_bool_t
+nontrivial(const cnor_uint8_t *bytes)
 {
-    uint8_t rest = 0;
-    for (size_t i = 1; i < CNOR_MODULE_ED25519_KEY_BYTES; ++i)
+    cnor_uint8_t rest = 0;
+    for (cnor_size_t i = 1; i < CNOR_MODULE_ED25519_KEY_BYTES; ++i)
     {
         rest |= bytes[i];
     }
@@ -32,17 +35,17 @@ nontrivial(const uint8_t *bytes)
  * @param[in] signature_size Exact signature byte length.
  * @return true only after successful cryptographic verification.
  */
-static bool
-verify(void *context, uint32_t algorithm, uint32_t key, const uint8_t *message, size_t message_size,
-       const uint8_t *signature, size_t signature_size)
+static cnor_bool_t
+verify(void *context, cnor_uint32_t algorithm, cnor_uint32_t key, const cnor_uint8_t *message,
+       cnor_size_t message_size, const cnor_uint8_t *signature, cnor_size_t signature_size)
 {
     const cnor_ed25519_trust_t *trust = context;
     if (!trust || algorithm != CNOR_MODULE_SIGNED_ED25519 || !key || !message || !signature ||
         signature_size != CNOR_MODULE_ED25519_SIGNATURE_BYTES)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    for (size_t i = 0; i < trust->count; ++i)
+    for (cnor_size_t i = 0; i < trust->count; ++i)
     {
         if (trust->keys[i].id == key)
         {
@@ -50,28 +53,28 @@ verify(void *context, uint32_t algorithm, uint32_t key, const uint8_t *message, 
                    0;
         }
     }
-    return false;
+    return CNOR_FALSE;
 }
 
-bool
+cnor_bool_t
 cnor_ed25519_init(cnor_module_verifier_t *verifier, cnor_ed25519_trust_t *trust,
-                  const cnor_ed25519_key_t *keys, size_t count)
+                  const cnor_ed25519_key_t *keys, cnor_size_t count)
 {
     if (!verifier || !trust || !keys || !count || count > CNOR_ED25519_MAX_KEYS)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    for (size_t i = 0; i < count; ++i)
+    for (cnor_size_t i = 0; i < count; ++i)
     {
         if (!keys[i].id || !nontrivial(keys[i].bytes))
         {
-            return false;
+            return CNOR_FALSE;
         }
-        for (size_t j = 0; j < i; ++j)
+        for (cnor_size_t j = 0; j < i; ++j)
         {
             if (keys[j].id == keys[i].id)
             {
-                return false;
+                return CNOR_FALSE;
             }
         }
     }
@@ -79,5 +82,5 @@ cnor_ed25519_init(cnor_module_verifier_t *verifier, cnor_ed25519_trust_t *trust,
     trust->count = count;
     verifier->verify = verify;
     verifier->context = trust;
-    return true;
+    return CNOR_TRUE;
 }
