@@ -4,8 +4,8 @@
  */
 #ifndef CNOR_FS_CLOSE_H
 #define CNOR_FS_CLOSE_H
-#include <stdbool.h>
-#include <stdint.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Close one live native open cookie.
@@ -13,5 +13,5 @@
  * @param[in] file Native open cookie.
  * @return true when released, false when the close must be retried.
  */
-typedef bool (*cnor_fs_close_fn_t)(void *context, uint32_t file);
+typedef cnor_bool_t (*cnor_fs_close_fn_t)(void *context, cnor_uint32_t file);
 #endif

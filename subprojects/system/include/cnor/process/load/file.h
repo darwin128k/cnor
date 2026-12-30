@@ -6,6 +6,9 @@
 #define CNOR_PROCESS_LOAD_FILE_H
 #include "cnor/process/load.h"
 #include "cnor/vfs.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Read an entire existing ELF file through VFS before using the existing loader.

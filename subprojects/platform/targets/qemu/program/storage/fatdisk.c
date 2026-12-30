@@ -3,6 +3,9 @@
  * @brief Losslessly reconstruct sectors of a host-generated FAT test image.
  */
 #include "targets/qemu/program/storage/fatdisk.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Logical sector size of the generated disk in bytes.

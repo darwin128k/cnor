@@ -4,7 +4,7 @@
  */
 #ifndef CNOR_FS_PATH_H
 #define CNOR_FS_PATH_H
-#include <stdbool.h>
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Validate a terminated mount-relative path.
@@ -12,6 +12,6 @@
  * @param[in] path Readable terminated path.
  * @return true for a nonempty canonical relative path.
  */
-bool
+cnor_bool_t
 cnor_fs_path_valid(const char *path);
 #endif

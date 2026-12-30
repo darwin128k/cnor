@@ -7,6 +7,9 @@
 #include "targets/qemu/module/native.h"
 #include "cnor/module/image/file.h"
 #include "cnor/service.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 #if defined(CNOR_QEMU_USE_SIGNED_MODULE)
 #    include "targets/qemu/module/sign/load.h"
 #    include "cnor/device/catalog.h"

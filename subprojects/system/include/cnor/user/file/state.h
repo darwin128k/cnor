@@ -8,6 +8,9 @@
 #include "cnor/user/file/slot.h"
 #include "cnor/user/file/access.h"
 #include "cnor/vfs.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Stable kernel-owned file table, independent from service tokens.

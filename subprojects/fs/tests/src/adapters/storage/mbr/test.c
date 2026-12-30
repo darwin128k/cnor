@@ -7,6 +7,8 @@
 #include "adapters/storage/ramdisk/ramdisk.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Return test failure at the assertion site.

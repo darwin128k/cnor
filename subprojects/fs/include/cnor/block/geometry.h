@@ -4,7 +4,7 @@
  */
 #ifndef CNOR_BLOCK_GEOMETRY_H
 #define CNOR_BLOCK_GEOMETRY_H
-#include <stdint.h>
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Fixed logical block count and bytes per block.
@@ -14,11 +14,11 @@ struct cnor_block_geometry
     /**
      * @brief Nonzero power-of-two logical block size in bytes.
      */
-    uint32_t bytes;
+    cnor_uint32_t bytes;
     /**
      * @brief Nonzero number of addressable blocks.
      */
-    uint64_t count;
+    cnor_uint64_t count;
 };
 /**
  * @brief Alias for block geometry.

@@ -5,6 +5,8 @@
 #ifndef CNOR_USER_FILE_ACCESS_H
 #define CNOR_USER_FILE_ACCESS_H
 #include "cnor/user/memory.h"
+#include <stdint.h>
+#include <stddef.h>
 
 /**
  * @brief Borrowed active-root copy binding independent of filesystem implementation.

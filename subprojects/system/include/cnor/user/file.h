@@ -7,6 +7,8 @@
 #include "cnor/user/file/state.h"
 #include "cnor/syscall/request.h"
 #include "cnor/syscall/result.h"
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Initialize fresh stable descriptor slots and immutable exact-path policy.

@@ -6,6 +6,8 @@
 #define CNOR_MODULE_IMAGE_FILE_READ_H
 #include "cnor/module/status.h"
 #include "cnor/vfs.h"
+#include <stdint.h>
+#include <stddef.h>
 
 /**
  * @brief Read an entire nonempty file into exclusive caller-owned storage.

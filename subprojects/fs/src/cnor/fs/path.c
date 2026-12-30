@@ -3,7 +3,8 @@
  * @brief Canonical relative path validation without allocations.
  */
 #include "cnor/fs/path.h"
-#include <stddef.h>
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief ASCII delete control byte, not valid in canonical paths.
@@ -12,15 +13,15 @@
 #    define CNOR_FS_PATH_DELETE 127u
 #endif
 
-bool
+cnor_bool_t
 cnor_fs_path_valid(const char *path)
 {
     if (!path || !*path)
     {
-        return false;
+        return CNOR_FALSE;
     }
     const char *component = path;
-    size_t length = 0;
+    cnor_size_t length = 0;
     for (;; ++path)
     {
         unsigned char character = (unsigned char)*path;
@@ -29,11 +30,11 @@ cnor_fs_path_valid(const char *path)
             if (!length || (length == 1u && component[0] == '.') ||
                 (length == 2u && component[0] == '.' && component[1] == '.'))
             {
-                return false;
+                return CNOR_FALSE;
             }
             if (!character)
             {
-                return true;
+                return CNOR_TRUE;
             }
             component = path + 1;
             length = 0;
@@ -42,7 +43,7 @@ cnor_fs_path_valid(const char *path)
         {
             if (character < ' ' || character == CNOR_FS_PATH_DELETE || character == '\\')
             {
-                return false;
+                return CNOR_FALSE;
             }
             ++length;
         }

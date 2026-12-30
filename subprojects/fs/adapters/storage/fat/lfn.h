@@ -5,6 +5,9 @@
 #ifndef CNOR_FAT_LFN_H
 #define CNOR_FAT_LFN_H
 #include "adapters/storage/fat/name.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Pending long-name sequence carried across directory sectors and clusters.
@@ -14,23 +17,23 @@ struct cnor_fat_lfn
     /**
      * @brief UTF-16 units including final record padding.
      */
-    uint16_t units[CNOR_FAT_LFN_RECORDS * CNOR_FAT_LFN_UNITS];
+    cnor_uint16_t units[CNOR_FAT_LFN_RECORDS * CNOR_FAT_LFN_UNITS];
     /**
      * @brief Number of UTF-16 units supplied by the sequence.
      */
-    size_t capacity;
+    cnor_size_t capacity;
     /**
      * @brief Next expected descending ordinal, zero after a complete sequence.
      */
-    uint8_t remaining;
+    cnor_uint8_t remaining;
     /**
      * @brief Required short alias checksum.
      */
-    uint8_t checksum;
+    cnor_uint8_t checksum;
     /**
      * @brief Whether the sequence has a valid last-record start.
      */
-    bool valid;
+    cnor_bool_t valid;
 };
 /**
  * @brief Alias for one pending long-name sequence.
@@ -50,7 +53,7 @@ cnor_fat_lfn_reset(cnor_fat_lfn_t *state);
  * @param[in] entry Complete directory record with long-name attribute.
  */
 void
-cnor_fat_lfn_add(cnor_fat_lfn_t *state, const uint8_t *entry);
+cnor_fat_lfn_add(cnor_fat_lfn_t *state, const cnor_uint8_t *entry);
 
 /**
  * @brief Match a complete valid long name attached to its short alias.
@@ -59,7 +62,7 @@ cnor_fat_lfn_add(cnor_fat_lfn_t *state, const uint8_t *entry);
  * @param[in] name Validated requested component.
  * @return true only on exact folded name, ordinal, checksum and padding agreement.
  */
-bool
-cnor_fat_lfn_matches(const cnor_fat_lfn_t *state, const uint8_t *entry,
+cnor_bool_t
+cnor_fat_lfn_matches(const cnor_fat_lfn_t *state, const cnor_uint8_t *entry,
                      const cnor_fat_name_t *name);
 #endif

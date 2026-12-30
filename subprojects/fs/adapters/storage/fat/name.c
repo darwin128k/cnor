@@ -5,6 +5,9 @@
 #include "adapters/storage/fat/name.h"
 #include "cnor/text/utf8.h"
 #include "cnor/text/utf16.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief ASCII delete character is not a permitted FAT filename unit.
@@ -20,10 +23,10 @@
 #    define CNOR_FAT_NAME_UTF8_MAX (CNOR_FAT_LFN_MAX * CNOR_TEXT_UTF8_MAX_BYTES)
 #endif
 
-uint16_t
-cnor_fat_fold(uint16_t unit)
+cnor_uint16_t
+cnor_fat_fold(cnor_uint16_t unit)
 {
-    return unit >= 'a' && unit <= 'z' ? (uint16_t)(unit - 'a' + 'A') : unit;
+    return unit >= 'a' && unit <= 'z' ? (cnor_uint16_t)(unit - 'a' + 'A') : unit;
 }
 
 /**
@@ -31,12 +34,12 @@ cnor_fat_fold(uint16_t unit)
  * @param[in] scalar Decoded Unicode scalar.
  * @return true for a permitted filename character.
  */
-static bool
-permitted(uint32_t scalar)
+static cnor_bool_t
+permitted(cnor_uint32_t scalar)
 {
     if (scalar < ' ' || scalar == CNOR_FAT_NAME_DEL || scalar == CNOR_FAT_LFN_FILL)
     {
-        return false;
+        return CNOR_FALSE;
     }
     switch (scalar)
     {
@@ -49,9 +52,9 @@ permitted(uint32_t scalar)
     case '?':
     case '\\':
     case '|':
-        return false;
+        return CNOR_FALSE;
     default:
-        return true;
+        return CNOR_TRUE;
     }
 }
 
@@ -60,12 +63,12 @@ permitted(uint32_t scalar)
  * @param[in] value A folded code unit.
  * @return true for a legal ASCII short-name character.
  */
-static bool
-short_character(uint16_t value)
+static cnor_bool_t
+short_character(cnor_uint16_t value)
 {
     if ((value >= 'A' && value <= 'Z') || (value >= '0' && value <= '9'))
     {
-        return true;
+        return CNOR_TRUE;
     }
     switch (value)
     {
@@ -85,9 +88,9 @@ short_character(uint16_t value)
     case '^':
     case '#':
     case '&':
-        return true;
+        return CNOR_TRUE;
     default:
-        return false;
+        return CNOR_FALSE;
     }
 }
 
@@ -96,76 +99,76 @@ short_character(uint16_t value)
  * @param[in,out] name Validated folded units and writable alias.
  * @return true when the full name is representable as a short alias.
  */
-static bool
+static cnor_bool_t
 short_alias(cnor_fat_name_t *name)
 {
-    for (size_t i = 0; i < CNOR_FAT_NAME_BYTES; ++i)
+    for (cnor_size_t i = 0; i < CNOR_FAT_NAME_BYTES; ++i)
     {
         name->short_name[i] = ' ';
     }
-    size_t stem = 0;
-    size_t extension = 0;
-    bool dot = false;
-    for (size_t i = 0; i < name->count; ++i)
+    cnor_size_t stem = 0;
+    cnor_size_t extension = 0;
+    cnor_bool_t dot = CNOR_FALSE;
+    for (cnor_size_t i = 0; i < name->count; ++i)
     {
-        uint16_t value = name->units[i];
+        cnor_uint16_t value = name->units[i];
         if (value == '.')
         {
             if (dot || !stem)
             {
-                return false;
+                return CNOR_FALSE;
             }
-            dot = true;
+            dot = CNOR_TRUE;
         }
         else
         {
             if (!short_character(value) || (!dot && stem == CNOR_FAT_BASE_BYTES) ||
                 (dot && extension == CNOR_FAT_EXT_BYTES))
             {
-                return false;
+                return CNOR_FALSE;
             }
             if (dot)
             {
-                name->short_name[CNOR_FAT_BASE_BYTES + extension++] = (uint8_t)value;
+                name->short_name[CNOR_FAT_BASE_BYTES + extension++] = (cnor_uint8_t)value;
             }
             else
             {
-                name->short_name[stem++] = (uint8_t)value;
+                name->short_name[stem++] = (cnor_uint8_t)value;
             }
         }
     }
     return stem && (!dot || extension);
 }
 
-bool
+cnor_bool_t
 cnor_fat_name_parse(const char **path, cnor_fat_name_t *name)
 {
     const char *p = *path;
-    size_t count = 0;
-    size_t remaining = 0;
+    cnor_size_t count = 0;
+    cnor_size_t remaining = 0;
     while (p[remaining] && p[remaining] != '/')
     {
         if (remaining == CNOR_FAT_NAME_UTF8_MAX)
         {
-            return false;
+            return CNOR_FALSE;
         }
         ++remaining;
     }
     while (remaining)
     {
-        uint32_t scalar;
-        size_t used = cnor_text_utf8_decode((const uint8_t *)p, remaining, &scalar);
+        cnor_uint32_t scalar;
+        cnor_size_t used = cnor_text_utf8_decode((const cnor_uint8_t *)p, remaining, &scalar);
         if (!used || !permitted(scalar))
         {
-            return false;
+            return CNOR_FALSE;
         }
-        size_t units =
+        cnor_size_t units =
             cnor_text_utf16_encode(scalar, name->units + count, CNOR_FAT_LFN_MAX - count);
         if (!units)
         {
-            return false;
+            return CNOR_FALSE;
         }
-        for (size_t i = 0; i < units; ++i)
+        for (cnor_size_t i = 0; i < units; ++i)
         {
             name->units[count + i] = cnor_fat_fold(name->units[count + i]);
         }
@@ -175,27 +178,27 @@ cnor_fat_name_parse(const char **path, cnor_fat_name_t *name)
     }
     if (!count || name->units[count - 1u] == '.' || name->units[count - 1u] == ' ')
     {
-        return false;
+        return CNOR_FALSE;
     }
     name->count = count;
     name->short_valid = short_alias(name);
     *path = *p == '/' ? p + 1 : p;
-    return true;
+    return CNOR_TRUE;
 }
 
-bool
-cnor_fat_short_matches(const uint8_t *entry, const cnor_fat_name_t *name)
+cnor_bool_t
+cnor_fat_short_matches(const cnor_uint8_t *entry, const cnor_fat_name_t *name)
 {
     if (!name->short_valid)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    for (size_t i = 0; i < CNOR_FAT_NAME_BYTES; ++i)
+    for (cnor_size_t i = 0; i < CNOR_FAT_NAME_BYTES; ++i)
     {
         if (entry[i] != name->short_name[i])
         {
-            return false;
+            return CNOR_FALSE;
         }
     }
-    return true;
+    return CNOR_TRUE;
 }

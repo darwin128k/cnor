@@ -25,6 +25,8 @@ jobs:
           cmake --build build-foundation-no-std
           cmake -S subprojects/core -B build-core-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
           cmake --build build-core-no-std
+          cmake -S subprojects/fs -B build-fs-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+          cmake --build build-fs-no-std
           cmake -S . -B build-fs-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=fs
           cmake --build build-fs-only
           cmake -S . -B build-core-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=core

@@ -6,6 +6,7 @@
 #define CNOR_MSTICK_PRO_H
 #include "adapters/storage/mstick/transport.h"
 #include "cnor/block.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Caller-owned serialized card state.
@@ -24,7 +25,7 @@ struct cnor_mstick_pro
     /**
      * @brief True only while initialized and no transfer failure has occurred.
      */
-    bool ready;
+    cnor_bool_t ready;
 };
 /**
  * @brief Alias for one Memory Stick PRO storage instance.
@@ -38,6 +39,6 @@ typedef struct cnor_mstick_pro cnor_mstick_pro_t;
  * @param[in] transport Already powered, responsive, exclusive packet provider.
  * @return true when card identification, attributes and capacity are valid.
  */
-bool
+cnor_bool_t
 cnor_mstick_pro_init(cnor_mstick_pro_t *card, const cnor_mstick_transport_t *transport);
 #endif

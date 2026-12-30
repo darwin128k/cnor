@@ -3,6 +3,9 @@
  * @brief Compose optional VFS read with the independent ELF32 loader.
  */
 #include "cnor/process/load/file.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 bool
 cnor_process_load_elf_file(cnor_process_pages_t *pages, cnor_vfs_file_t *file, uint8_t *scratch,

@@ -12,6 +12,9 @@
 #include "cnor/device/binding.h"
 #include "cnor/service.h"
 #include "targets/qemu/arm/semihost.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Serialized sector scratch for the temporary mount.

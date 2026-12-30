@@ -6,6 +6,9 @@
 #include "cnor/user/file/abi.h"
 #include "cnor/fs/path.h"
 #include "cnor/text.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Validate one scalar file access mode.

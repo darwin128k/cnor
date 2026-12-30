@@ -5,6 +5,7 @@
 #ifndef CNOR_USER_FILE_SLOT_H
 #define CNOR_USER_FILE_SLOT_H
 #include "cnor/vfs/file.h"
+#include <stdint.h>
 
 /**
  * @brief One opaque file token and its kernel-owned native open binding.

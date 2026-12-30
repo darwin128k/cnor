@@ -9,6 +9,9 @@
 #include "adapters/storage/fat/slot.h"
 #include "cnor/block.h"
 #include "cnor/fs.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Serialized volume backed by a FAT partition or image.
@@ -23,11 +26,11 @@ struct cnor_fat
     /**
      * @brief Byte offset of the partition on the block provider.
      */
-    uint64_t base;
+    cnor_uint64_t base;
     /**
      * @brief Validated volume length in bytes.
      */
-    uint64_t length;
+    cnor_uint64_t length;
     /**
      * @brief Checked FAT layout.
      */
@@ -43,15 +46,15 @@ struct cnor_fat
     /**
      * @brief Number of accessible slots.
      */
-    size_t count;
+    cnor_size_t count;
     /**
      * @brief Disjoint logical-block transfer scratch.
      */
-    uint8_t *scratch;
+    cnor_uint8_t *scratch;
     /**
      * @brief Accessible scratch size in bytes.
      */
-    size_t scratch_size;
+    cnor_size_t scratch_size;
     /**
      * @brief Native provider to mount through VFS.
      */
@@ -77,10 +80,10 @@ typedef struct cnor_fat cnor_fat_t;
  * @param[in] scratch_size Accessible scratch bytes.
  * @return true for supported, in-range FAT geometry.
  */
-bool
-cnor_fat_init(cnor_fat_t *volume, cnor_fat_kind_t kind, const cnor_block_t *block, uint64_t base,
-              uint64_t length, cnor_fat_slot_t *slots, size_t count, uint8_t *scratch,
-              size_t scratch_size);
+cnor_bool_t
+cnor_fat_init(cnor_fat_t *volume, cnor_fat_kind_t kind, const cnor_block_t *block,
+              cnor_uint64_t base, cnor_uint64_t length, cnor_fat_slot_t *slots, cnor_size_t count,
+              cnor_uint8_t *scratch, cnor_size_t scratch_size);
 /**
  * @brief Resolve a live native cookie to its stable open slot.
  * @param[in,out] volume Live serialized volume.
@@ -88,5 +91,5 @@ cnor_fat_init(cnor_fat_t *volume, cnor_fat_kind_t kind, const cnor_block_t *bloc
  * @return Borrowed open slot or null.
  */
 cnor_fat_slot_t *
-cnor_fat_open_slot(cnor_fat_t *volume, uint32_t cookie);
+cnor_fat_open_slot(cnor_fat_t *volume, cnor_uint32_t cookie);
 #endif

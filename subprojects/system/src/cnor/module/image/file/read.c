@@ -3,6 +3,8 @@
  * @brief Bounded complete image read, independent of the authentication policy.
  */
 #include "cnor/module/image/file/read.h"
+#include <stdint.h>
+#include <stddef.h>
 
 cnor_status_t
 cnor_module_image_read_file(cnor_vfs_file_t *file, uint8_t *scratch, size_t capacity, size_t *size)

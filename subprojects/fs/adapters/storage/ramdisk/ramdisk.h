@@ -5,6 +5,9 @@
 #ifndef CNOR_RAMDISK_H
 #define CNOR_RAMDISK_H
 #include "cnor/block.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Caller-owned RAM disk; media bytes are not owned by the driver.
@@ -14,7 +17,7 @@ struct cnor_ramdisk
     /**
      * @brief Borrowed readable or writable backing storage.
      */
-    uint8_t *data;
+    cnor_uint8_t *data;
     /**
      * @brief Native provider descriptor with fixed geometry.
      */
@@ -34,7 +37,7 @@ typedef struct cnor_ramdisk cnor_ramdisk_t;
  * @param[in] writable Whether writes are allowed.
  * @return true on valid geometry.
  */
-bool
-cnor_ramdisk_init(cnor_ramdisk_t *disk, uint8_t *data, size_t size, uint32_t block_bytes,
-                  bool writable);
+cnor_bool_t
+cnor_ramdisk_init(cnor_ramdisk_t *disk, cnor_uint8_t *data, cnor_size_t size,
+                  cnor_uint32_t block_bytes, cnor_bool_t writable);
 #endif

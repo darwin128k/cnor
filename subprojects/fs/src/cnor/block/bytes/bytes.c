@@ -5,6 +5,9 @@
 #include "cnor/block/bytes.h"
 #include "cnor/math.h"
 #include "cnor/memory/bytes.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Validate the entire byte request and sector scratch.
@@ -16,34 +19,34 @@
  * @param[in] scratch_size Accessible sector bytes.
  * @return true for an in-range request.
  */
-static bool
-valid(const cnor_block_t *block, uint64_t offset, const void *data, size_t size,
-      const uint8_t *scratch, size_t scratch_size)
+static cnor_bool_t
+valid(const cnor_block_t *block, cnor_uint64_t offset, const void *data, cnor_size_t size,
+      const cnor_uint8_t *scratch, cnor_size_t scratch_size)
 {
-    uint64_t capacity;
+    cnor_uint64_t capacity;
     return cnor_block_capacity(block, &capacity) && cnor_math_range_u64(capacity, offset, size) &&
            (!size || (data && scratch && scratch_size >= block->geometry.bytes));
 }
 
-bool
-cnor_block_bytes_read(const cnor_block_t *block, uint64_t offset, uint8_t *data, size_t size,
-                      uint8_t *scratch, size_t scratch_size)
+cnor_bool_t
+cnor_block_bytes_read(const cnor_block_t *block, cnor_uint64_t offset, cnor_uint8_t *data,
+                      cnor_size_t size, cnor_uint8_t *scratch, cnor_size_t scratch_size)
 {
     if (!valid(block, offset, data, size, scratch, scratch_size))
     {
-        return false;
+        return CNOR_FALSE;
     }
-    size_t unit = block->geometry.bytes;
-    uint32_t shift;
+    cnor_size_t unit = block->geometry.bytes;
+    cnor_uint32_t shift;
     if (!cnor_block_shift(block->geometry.bytes, &shift))
     {
-        return false;
+        return CNOR_FALSE;
     }
     while (size)
     {
-        uint64_t first = offset >> shift;
-        size_t inside = (size_t)(offset & (unit - 1u));
-        size_t take = unit - inside;
+        cnor_uint64_t first = offset >> shift;
+        cnor_size_t inside = (cnor_size_t)(offset & (unit - 1u));
+        cnor_size_t take = unit - inside;
         if (take > size)
         {
             take = size;
@@ -52,14 +55,14 @@ cnor_block_bytes_read(const cnor_block_t *block, uint64_t offset, uint8_t *data,
         {
             if (!cnor_block_read(block, first, 1, data, take))
             {
-                return false;
+                return CNOR_FALSE;
             }
         }
         else
         {
             if (!cnor_block_read(block, first, 1, scratch, scratch_size))
             {
-                return false;
+                return CNOR_FALSE;
             }
             cnor_memory_bytes_copy(data, scratch + inside, take);
         }
@@ -67,28 +70,28 @@ cnor_block_bytes_read(const cnor_block_t *block, uint64_t offset, uint8_t *data,
         data += take;
         size -= take;
     }
-    return true;
+    return CNOR_TRUE;
 }
 
-bool
-cnor_block_bytes_write(const cnor_block_t *block, uint64_t offset, const uint8_t *data, size_t size,
-                       uint8_t *scratch, size_t scratch_size)
+cnor_bool_t
+cnor_block_bytes_write(const cnor_block_t *block, cnor_uint64_t offset, const cnor_uint8_t *data,
+                       cnor_size_t size, cnor_uint8_t *scratch, cnor_size_t scratch_size)
 {
     if (!valid(block, offset, data, size, scratch, scratch_size) || !block->write)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    size_t unit = block->geometry.bytes;
-    uint32_t shift;
+    cnor_size_t unit = block->geometry.bytes;
+    cnor_uint32_t shift;
     if (!cnor_block_shift(block->geometry.bytes, &shift))
     {
-        return false;
+        return CNOR_FALSE;
     }
     while (size)
     {
-        uint64_t first = offset >> shift;
-        size_t inside = (size_t)(offset & (unit - 1u));
-        size_t take = unit - inside;
+        cnor_uint64_t first = offset >> shift;
+        cnor_size_t inside = (cnor_size_t)(offset & (unit - 1u));
+        cnor_size_t take = unit - inside;
         if (take > size)
         {
             take = size;
@@ -97,24 +100,24 @@ cnor_block_bytes_write(const cnor_block_t *block, uint64_t offset, const uint8_t
         {
             if (!cnor_block_write(block, first, 1, data, take))
             {
-                return false;
+                return CNOR_FALSE;
             }
         }
         else
         {
             if (!cnor_block_read(block, first, 1, scratch, scratch_size))
             {
-                return false;
+                return CNOR_FALSE;
             }
             cnor_memory_bytes_copy(scratch + inside, data, take);
             if (!cnor_block_write(block, first, 1, scratch, scratch_size))
             {
-                return false;
+                return CNOR_FALSE;
             }
         }
         offset += take;
         data += take;
         size -= take;
     }
-    return true;
+    return CNOR_TRUE;
 }

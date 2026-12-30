@@ -84,7 +84,7 @@ native sizes, pointer representations, logical type and null constant in
 separate `cnor/types/` headers. The compiler ABI adapter supplies the actual
 underlying C types; an explicit build-provided adapter can support another
 compiler. Incompatible widths, ranges and signedness fail compilation.
-No standard names are redefined. All production foundation and core sources now
+No standard names are redefined. All production foundation, core and fs sources now
 compile without standard headers:
 
 ```sh
@@ -92,12 +92,15 @@ cmake -S subprojects/foundation -B build-foundation-no-std -DBUILD_TESTING=OFF -
 cmake --build build-foundation-no-std
 cmake -S subprojects/core -B build-core-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-core-no-std
+cmake -S subprojects/fs -B build-fs-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+cmake --build build-fs-no-std
 ```
 
 This command uses GCC or Clang. Other projects may still use the standard
 type headers during migration; the matching underlying types keep their ABI
-compatible. See [Decision 0056](docs/decisions/0056-native-primitives.md)
-and [Decision 0057](docs/decisions/0057-core-primitives.md).
+compatible. See [Decision 0056](docs/decisions/0056-native-primitives.md),
+[Decision 0057](docs/decisions/0057-core-primitives.md) and
+[Decision 0058](docs/decisions/0058-fs-primitives.md).
 
 The independently buildable foundation now provides explicit endian integer
 encoding (`cnor_binary`), disjoint byte copy/fill and zero checks

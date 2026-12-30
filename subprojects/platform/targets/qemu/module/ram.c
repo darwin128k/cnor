@@ -6,6 +6,9 @@
 #include "targets/qemu/module/probe.h"
 #include "adapters/storage/ramdisk/ramdisk.h"
 #include "adapters/storage/extent/extent.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Native logical block size for the padded image.

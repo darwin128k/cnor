@@ -5,6 +5,7 @@
 #ifndef CNOR_QEMU_MODULE_VISIT_H
 #define CNOR_QEMU_MODULE_VISIT_H
 #include "cnor/vfs.h"
+#include <stdbool.h>
 
 /**
  * @brief Visit a temporary source namespace, closing native files before return.

@@ -5,6 +5,7 @@
 #ifndef CNOR_QEMU_PROGRAM_STORAGE_FATDISK_H
 #define CNOR_QEMU_PROGRAM_STORAGE_FATDISK_H
 #include "cnor/block.h"
+#include <stdbool.h>
 
 /**
  * @brief Bind the independently formatted image without materializing zero sectors.

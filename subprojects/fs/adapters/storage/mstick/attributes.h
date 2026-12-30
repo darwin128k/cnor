@@ -4,8 +4,8 @@
  */
 #ifndef CNOR_MSTICK_ATTRIBUTES_H
 #define CNOR_MSTICK_ATTRIBUTES_H
-#include <stdbool.h>
-#include <stdint.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Find the unique bounded system information attribute.
@@ -13,8 +13,8 @@
  * @param[out] offset Byte offset of the system information prefix.
  * @return true when the table and system information range are valid.
  */
-bool
-cnor_mstick_system_offset(const uint8_t *sector, uint32_t *offset);
+cnor_bool_t
+cnor_mstick_system_offset(const cnor_uint8_t *sector, cnor_uint32_t *offset);
 
 /**
  * @brief Decode the advertised user capacity for supported 512-byte units.
@@ -22,6 +22,6 @@ cnor_mstick_system_offset(const uint8_t *sector, uint32_t *offset);
  * @param[out] sectors Logical user-data sector count.
  * @return true for nonempty consistent geometry.
  */
-bool
-cnor_mstick_system_capacity(const uint8_t *info, uint32_t *sectors);
+cnor_bool_t
+cnor_mstick_system_capacity(const cnor_uint8_t *info, cnor_uint32_t *sectors);
 #endif

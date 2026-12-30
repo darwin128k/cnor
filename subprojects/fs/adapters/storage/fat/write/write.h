@@ -5,6 +5,9 @@
 #ifndef CNOR_FAT_WRITE_H
 #define CNOR_FAT_WRITE_H
 #include "adapters/storage/fat/fat.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Initialize an existing, exclusively owned FAT volume for bounded overwrite.
@@ -28,8 +31,8 @@
  * @param[in] scratch_size Accessible scratch bytes.
  * @return true when the writable provider is initialized and safe geometry is established.
  */
-bool
+cnor_bool_t
 cnor_fat_write_init(cnor_fat_t *volume, cnor_fat_kind_t kind, const cnor_block_t *block,
-                    uint64_t base, uint64_t length, cnor_fat_slot_t *slots, size_t count,
-                    uint8_t *scratch, size_t scratch_size);
+                    cnor_uint64_t base, cnor_uint64_t length, cnor_fat_slot_t *slots,
+                    cnor_size_t count, cnor_uint8_t *scratch, cnor_size_t scratch_size);
 #endif

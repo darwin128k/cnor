@@ -7,6 +7,7 @@
 #include "cnor/boot/info.h"
 #include "cnor/memory/virtual.h"
 #include "targets/qemu/module/visit.h"
+#include <stdbool.h>
 
 /**
  * @brief Execute independently linked modules from a temporary VFS source.

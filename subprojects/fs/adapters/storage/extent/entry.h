@@ -4,8 +4,8 @@
  */
 #ifndef CNOR_EXTENT_ENTRY_H
 #define CNOR_EXTENT_ENTRY_H
-#include <stdbool.h>
-#include <stdint.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief One volatile directory entry describing a fixed nonoverlapping disk extent.
@@ -21,19 +21,19 @@ struct cnor_extent_entry
     /**
      * @brief First byte of the reserved extent.
      */
-    uint64_t offset;
+    cnor_uint64_t offset;
     /**
      * @brief Reserved capacity in bytes.
      */
-    uint64_t capacity;
+    cnor_uint64_t capacity;
     /**
      * @brief Current file length in bytes.
      */
-    uint64_t size;
+    cnor_uint64_t size;
     /**
      * @brief Whether writes to this file are allowed.
      */
-    bool writable;
+    cnor_bool_t writable;
 };
 /**
  * @brief Alias for one fixed file extent.

@@ -5,6 +5,7 @@
 #ifndef CNOR_DB2010_CARD_VISIT_H
 #define CNOR_DB2010_CARD_VISIT_H
 #include "cnor/vfs.h"
+#include <stdbool.h>
 
 /**
  * @brief Visit the live card namespace; close every opened file before returning.
