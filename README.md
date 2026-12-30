@@ -114,7 +114,7 @@ underlying types preserve the ABI. See [Decision 0056](docs/decisions/0056-nativ
 [Decision 0060](docs/decisions/0060-runtime-primitives.md),
 [Decision 0061](docs/decisions/0061-system-primitives.md),
 [Decision 0062](docs/decisions/0062-platform-adapter-primitives.md) and
-[Decision 0063](docs/decisions/0063-native-target-primitives.md).
+[Decision 0069](docs/decisions/0069-native-target-primitives.md).
 The optional Monocypher implementation still uses its own standard headers;
 CNOR exposes only its native types at the verifier boundary.
 All C platform adapters now use CNOR types. Their seven independently
