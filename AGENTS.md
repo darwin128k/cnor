@@ -30,6 +30,8 @@ Read before changing the project. These are design constraints, not just style.
   foundation. Link only the needed targets. Preserve caller-side extent,
   ownership and protocol checks; do not use ordinary memory helpers for
   volatile device access or cryptographic erasure.
+- Keep UTF encodings independent of filesystem names and UI policy. Bounded
+  views borrow caller-owned storage; they cannot validate arbitrary addresses.
 - Keep platform calls out of portable mechanisms. Use C99; architecture-specific
   assembly belongs at a hardware boundary. No hosted libc requirement in the
   portable core.

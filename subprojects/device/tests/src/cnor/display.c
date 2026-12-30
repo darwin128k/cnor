@@ -132,6 +132,17 @@ main(int argc, char **argv)
         CHECK(cnor_display_present(&display, &region, &image));
         CHECK(fixture.calls == 1);
     }
+    else if (!strcmp(argv[1], "overflow"))
+    {
+        region.y = 0;
+        region.height = 3;
+        image.size = SIZE_MAX;
+        image.stride = SIZE_MAX / 2 + 1;
+        CHECK(!cnor_display_present(&display, &region, &image));
+        region.height = 2;
+        image.stride = SIZE_MAX;
+        CHECK(!cnor_display_present(&display, &region, &image));
+    }
     else if (!strcmp(argv[1], "format"))
     {
         image.format = CNOR_PIXEL_RGBX8888;

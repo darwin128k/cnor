@@ -4,6 +4,7 @@
  */
 #include "cnor/module/arena.h"
 #include "cnor/memory/bytes.h"
+#include "cnor/memory/view.h"
 
 /**
  * @brief Clear the complete writable region and synchronize the native backend.
@@ -51,8 +52,14 @@ cnor_module_arena_stage(cnor_module_arena_t *arena, const uint8_t *bytes, size_t
     {
         return false;
     }
+    uint8_t *padding =
+        cnor_memory_view_write(arena->bytes, arena->capacity, size, arena->capacity - size);
+    if (!padding)
+    {
+        return false;
+    }
     cnor_memory_bytes_copy(arena->bytes, bytes, size);
-    cnor_memory_bytes_fill(arena->bytes + size, 0, arena->capacity - size);
+    cnor_memory_bytes_fill(padding, 0, arena->capacity - size);
     arena->backend->sync(arena->backend->context);
     if (!arena->backend->protect(arena->backend->context, true))
     {

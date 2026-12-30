@@ -1,0 +1,33 @@
+/**
+ * @file
+ * @brief Bounded, strict UTF-16 scalar encoding and decoding.
+ */
+#ifndef CNOR_TEXT_UTF16_H
+#define CNOR_TEXT_UTF16_H
+#include <stddef.h>
+#include <stdint.h>
+
+/**
+ * @brief Decode one complete Unicode scalar, including U+0000.
+ * @param[in] data Readable code units, in native unit order; may be null.
+ * @param[in] size Available code units.
+ * @param[out] scalar Writable Unicode scalar, unchanged on failure.
+ * @return Number of consumed code units, or zero for invalid or truncated input.
+ *
+ * Rejects surrogate scalars and malformed sequences. Does not scan for a terminator.
+ */
+size_t
+cnor_text_utf16_decode(const uint16_t *data, size_t size, uint32_t *scalar);
+
+/**
+ * @brief Encode one valid Unicode scalar, including U+0000.
+ * @param[in] scalar Unicode scalar to encode.
+ * @param[out] data Writable code units, in native unit order; may be null.
+ * @param[in] capacity Available code units.
+ * @return Number of written code units, or zero on failure.
+ *
+ * Writes nothing on failure. Does not append a terminator or perform normalization.
+ */
+size_t
+cnor_text_utf16_encode(uint32_t scalar, uint16_t *data, size_t capacity);
+#endif

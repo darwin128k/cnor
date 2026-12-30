@@ -8,6 +8,7 @@
 #include "cnor/binary.h"
 #include "cnor/math.h"
 #include "cnor/memory/bytes.h"
+#include "cnor/memory/view.h"
 
 /**
  * @brief Decoded structure token with bounded borrowed data.
@@ -67,12 +68,17 @@ advance(const cnor_fdt_t *view, size_t *pos, size_t length)
 static bool
 decode(const cnor_fdt_t *view, size_t pos, token_t *token)
 {
-    if (!view || !view->structure || pos % CNOR_FDT_CELL_BYTES ||
-        !cnor_math_range_size(view->structure_size, pos, CNOR_FDT_CELL_BYTES))
+    if (!view || pos % CNOR_FDT_CELL_BYTES)
     {
         return false;
     }
-    token->kind = cnor_binary_read_be32(view->structure + pos);
+    const uint8_t *cell =
+        cnor_memory_view_read(view->structure, view->structure_size, pos, CNOR_FDT_CELL_BYTES);
+    if (!cell)
+    {
+        return false;
+    }
+    token->kind = cnor_binary_read_be32(cell);
     pos += CNOR_FDT_CELL_BYTES;
     token->name = NULL;
     token->property.bytes = NULL;

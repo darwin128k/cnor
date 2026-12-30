@@ -40,6 +40,16 @@ bool
 cnor_math_add_u64(uint64_t left, uint64_t right, uint64_t *result);
 
 /**
+ * @brief Multiply two sizes without overflow.
+ * @param[in] left First operand.
+ * @param[in] right Second operand.
+ * @param[out] result Writable product, unchanged on failure.
+ * @return true only when the product is representable and result is not null.
+ */
+bool
+cnor_math_multiply_size(size_t left, size_t right, size_t *result);
+
+/**
  * @brief Round a size upward to a power-of-two boundary.
  * @param[in] value Original size.
  * @param[in] alignment Nonzero power of two.

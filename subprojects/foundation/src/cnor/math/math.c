@@ -28,6 +28,38 @@ cnor_math_add_u64(uint64_t left, uint64_t right, uint64_t *result)
 }
 
 bool
+cnor_math_multiply_size(size_t left, size_t right, size_t *result)
+{
+    if (!result)
+    {
+        return false;
+    }
+    size_t product = 0;
+    while (right)
+    {
+        if (right & 1u)
+        {
+            if (left > SIZE_MAX - product)
+            {
+                return false;
+            }
+            product += left;
+        }
+        right >>= 1u;
+        if (right)
+        {
+            if (left > SIZE_MAX - left)
+            {
+                return false;
+            }
+            left += left;
+        }
+    }
+    *result = product;
+    return true;
+}
+
+bool
 cnor_math_align_up_size(size_t value, size_t alignment, size_t *result)
 {
     if (!result || !alignment || (alignment & (alignment - 1u)))

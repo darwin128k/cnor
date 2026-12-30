@@ -4,6 +4,7 @@
  */
 #include "cnor/display.h"
 #include "cnor/pixel.h"
+#include "cnor/math.h"
 
 bool
 cnor_display_present(const cnor_display_t *display, const cnor_display_region_t *region,
@@ -17,13 +18,18 @@ cnor_display_present(const cnor_display_t *display, const cnor_display_region_t 
         return false;
     }
     size_t bytes = cnor_pixel_size(image->format);
-    if (!bytes || region->width > SIZE_MAX / bytes)
+    size_t row;
+    size_t offset;
+#if SIZE_MAX < UINT32_MAX
+    if (region->width > SIZE_MAX || region->height - 1u > SIZE_MAX)
     {
         return false;
     }
-    size_t row = (size_t)region->width * bytes;
-    if (image->stride < row || image->size < row ||
-        (uint64_t)(region->height - 1u) > (image->size - row) / image->stride)
+#endif
+    if (!bytes || !cnor_math_multiply_size((size_t)region->width, bytes, &row) ||
+        image->stride < row ||
+        !cnor_math_multiply_size((size_t)(region->height - 1u), image->stride, &offset) ||
+        !cnor_math_range_size(image->size, offset, row))
     {
         return false;
     }

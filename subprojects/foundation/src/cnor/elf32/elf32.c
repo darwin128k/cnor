@@ -6,6 +6,7 @@
 #include "cnor/elf32/layout.h"
 #include "cnor/binary.h"
 #include "cnor/math.h"
+#include "cnor/memory/view.h"
 
 /**
  * @brief Find one full bounded program header.
@@ -16,12 +17,15 @@
 static const uint8_t *
 header(const cnor_elf32_t *image, size_t index)
 {
+    size_t offset;
     if (!image || !image->bytes || image->table > image->size || index >= image->count ||
-        index >= (image->size - image->table) / CNOR_ELF32_PROGRAM_BYTES)
+        !cnor_math_multiply_size(index, CNOR_ELF32_PROGRAM_BYTES, &offset) ||
+        offset > image->size - image->table)
     {
         return NULL;
     }
-    return image->bytes + image->table + index * CNOR_ELF32_PROGRAM_BYTES;
+    return cnor_memory_view_read(image->bytes, image->size, image->table + offset,
+                                 CNOR_ELF32_PROGRAM_BYTES);
 }
 
 bool

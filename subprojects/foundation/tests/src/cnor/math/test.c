@@ -56,6 +56,20 @@ main(int argc, char **argv)
         CHECK(!cnor_math_add_u64(0, 0, NULL));
         CHECK(cnor_math_add_u64(0, 0, &out) && out == 0);
     }
+    else if (!strcmp(argv[1], "multiply"))
+    {
+        size_t out = 42;
+        CHECK(cnor_math_multiply_size(0, SIZE_MAX, &out) && out == 0);
+        CHECK(cnor_math_multiply_size(SIZE_MAX, 0, &out) && out == 0);
+        CHECK(cnor_math_multiply_size(7, 9, &out) && out == 63);
+        CHECK(cnor_math_multiply_size(SIZE_MAX, 1, &out) && out == SIZE_MAX);
+        CHECK(cnor_math_multiply_size(1, SIZE_MAX, &out) && out == SIZE_MAX);
+        CHECK(!cnor_math_multiply_size(SIZE_MAX, 2, &out) && out == SIZE_MAX);
+        CHECK(!cnor_math_multiply_size(2, SIZE_MAX, &out) && out == SIZE_MAX);
+        CHECK(cnor_math_multiply_size(SIZE_MAX / 3, 3, &out) && out == (SIZE_MAX / 3) * 3);
+        CHECK(!cnor_math_multiply_size(SIZE_MAX / 3 + 1, 3, &out));
+        CHECK(!cnor_math_multiply_size(0, 0, NULL));
+    }
     else if (!strcmp(argv[1], "align"))
     {
         size_t out = 0;

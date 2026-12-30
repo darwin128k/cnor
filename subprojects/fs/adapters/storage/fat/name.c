@@ -3,74 +3,27 @@
  * @brief UTF-8 component decoding and portable short alias normalization.
  */
 #include "adapters/storage/fat/name.h"
-#include "adapters/storage/fat/unicode.h"
+#include "cnor/text/utf8.h"
+#include "cnor/text/utf16.h"
+
+/**
+ * @brief ASCII delete character is not a permitted FAT filename unit.
+ */
+#ifndef CNOR_FAT_NAME_DEL
+#    define CNOR_FAT_NAME_DEL 0x7fu
+#endif
+
+/**
+ * @brief Upper byte bound for one UTF-8 component before unit conversion.
+ */
+#ifndef CNOR_FAT_NAME_UTF8_MAX
+#    define CNOR_FAT_NAME_UTF8_MAX (CNOR_FAT_LFN_MAX * CNOR_TEXT_UTF8_MAX_BYTES)
+#endif
 
 uint16_t
 cnor_fat_fold(uint16_t unit)
 {
     return unit >= 'a' && unit <= 'z' ? (uint16_t)(unit - 'a' + 'A') : unit;
-}
-
-/**
- * @brief Decode exactly one shortest-form UTF-8 scalar.
- * @param[in,out] cursor Readable terminated input, advanced on success.
- * @param[out] scalar Decoded Unicode scalar.
- * @return true for a valid nonzero scalar.
- */
-static bool
-decode(const char **cursor, uint32_t *scalar)
-{
-    const unsigned char *p = (const unsigned char *)*cursor;
-    uint32_t value = *p++;
-    uint32_t minimum = 0;
-    unsigned count = 0;
-    if (!value)
-    {
-        return false;
-    }
-    if (value <= CNOR_FAT_ASCII_MAX)
-    {
-        count = 0;
-    }
-    else if (value >= CNOR_FAT_UTF8_TWO_MIN && value <= CNOR_FAT_UTF8_TWO_MAX)
-    {
-        value &= CNOR_FAT_UTF8_TWO_MASK;
-        count = 1u;
-        minimum = CNOR_FAT_UTF8_TWO_SCALAR;
-    }
-    else if (value >= CNOR_FAT_UTF8_THREE_MIN && value <= CNOR_FAT_UTF8_THREE_MAX)
-    {
-        value &= CNOR_FAT_UTF8_THREE_MASK;
-        count = 2u;
-        minimum = CNOR_FAT_UTF8_THREE_SCALAR;
-    }
-    else if (value >= CNOR_FAT_UTF8_FOUR_MIN && value <= CNOR_FAT_UTF8_FOUR_MAX)
-    {
-        value &= CNOR_FAT_UTF8_FOUR_MASK;
-        count = 3u;
-        minimum = CNOR_FAT_UTF16_SUPPLEMENTARY;
-    }
-    else
-    {
-        return false;
-    }
-    while (count--)
-    {
-        uint8_t byte = *p++;
-        if ((byte & CNOR_FAT_UTF8_CONT_MASK) != CNOR_FAT_UTF8_CONT_TAG)
-        {
-            return false;
-        }
-        value = (value << CNOR_FAT_UTF8_CONT_BITS) | (byte & CNOR_FAT_UTF8_CONT_PAYLOAD);
-    }
-    if (value < minimum || value > CNOR_FAT_UNICODE_MAX ||
-        (value >= CNOR_FAT_SURROGATE_HIGH && value <= CNOR_FAT_SURROGATE_END))
-    {
-        return false;
-    }
-    *cursor = (const char *)p;
-    *scalar = value;
-    return true;
 }
 
 /**
@@ -81,7 +34,7 @@ decode(const char **cursor, uint32_t *scalar)
 static bool
 permitted(uint32_t scalar)
 {
-    if (scalar < ' ' || scalar == CNOR_FAT_ASCII_MAX || scalar == CNOR_FAT_LFN_FILL)
+    if (scalar < ' ' || scalar == CNOR_FAT_NAME_DEL || scalar == CNOR_FAT_LFN_FILL)
     {
         return false;
     }
@@ -189,29 +142,36 @@ cnor_fat_name_parse(const char **path, cnor_fat_name_t *name)
 {
     const char *p = *path;
     size_t count = 0;
-    while (*p && *p != '/')
+    size_t remaining = 0;
+    while (p[remaining] && p[remaining] != '/')
     {
-        uint32_t scalar;
-        if (!decode(&p, &scalar) || !permitted(scalar) || count == CNOR_FAT_LFN_MAX)
+        if (remaining == CNOR_FAT_NAME_UTF8_MAX)
         {
             return false;
         }
-        if (scalar < CNOR_FAT_UTF16_SUPPLEMENTARY)
+        ++remaining;
+    }
+    while (remaining)
+    {
+        uint32_t scalar;
+        size_t used = cnor_text_utf8_decode((const uint8_t *)p, remaining, &scalar);
+        if (!used || !permitted(scalar))
         {
-            name->units[count++] = cnor_fat_fold((uint16_t)scalar);
+            return false;
         }
-        else
+        size_t units =
+            cnor_text_utf16_encode(scalar, name->units + count, CNOR_FAT_LFN_MAX - count);
+        if (!units)
         {
-            if (count + 1u >= CNOR_FAT_LFN_MAX)
-            {
-                return false;
-            }
-            scalar -= CNOR_FAT_UTF16_SUPPLEMENTARY;
-            name->units[count++] =
-                (uint16_t)(CNOR_FAT_SURROGATE_HIGH + (scalar >> CNOR_FAT_SURROGATE_BITS));
-            name->units[count++] =
-                (uint16_t)(CNOR_FAT_SURROGATE_LOW + (scalar & CNOR_FAT_SURROGATE_MASK));
+            return false;
         }
+        for (size_t i = 0; i < units; ++i)
+        {
+            name->units[count + i] = cnor_fat_fold(name->units[count + i]);
+        }
+        count += units;
+        p += used;
+        remaining -= used;
     }
     if (!count || name->units[count - 1u] == '.' || name->units[count - 1u] == ' ')
     {

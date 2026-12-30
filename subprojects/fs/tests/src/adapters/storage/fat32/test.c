@@ -5,6 +5,7 @@
 #include "adapters/storage/fat32/fat32.h"
 #include "adapters/storage/fat16/fat16.h"
 #include "adapters/storage/fat/format.h"
+#include "adapters/storage/fat/name.h"
 #include "adapters/storage/ramdisk/ramdisk.h"
 #include "cnor/vfs.h"
 #include <stdio.h>
@@ -274,6 +275,28 @@ int
 main(int argc, char **argv)
 {
     CHECK(argc == 2);
+    if (!strcmp(argv[1], "unicode_boundary"))
+    {
+        cnor_fat_name_t name;
+        char component[260];
+        memset(component, 'a', 253);
+        memcpy(component + 253, "\xf0\x9f\x98\x80/1", 7);
+        const char *path = component;
+        CHECK(cnor_fat_name_parse(&path, &name));
+        CHECK(name.count == 255 && name.units[253] == 0xd83d && name.units[254] == 0xde00);
+        CHECK(!strcmp(path, "1") && !name.short_valid);
+
+        memset(component, 'a', 254);
+        memcpy(component + 254, "\xf0\x9f\x98\x80", 5);
+        path = component;
+        CHECK(!cnor_fat_name_parse(&path, &name) && path == component);
+        path = "\xf0\x9f/next";
+        const char *original = path;
+        CHECK(!cnor_fat_name_parse(&path, &name) && path == original);
+        path = "\xef\xbf\xbf";
+        CHECK(!cnor_fat_name_parse(&path, &name));
+        return 0;
+    }
     fixture();
     cnor_ramdisk_t disk;
     CHECK(cnor_ramdisk_init(&disk, media, sizeof(media), TEST_SECTOR, false));
