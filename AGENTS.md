@@ -53,6 +53,20 @@ Read before changing the project. These are design constraints, not just style.
   snake_case; type aliases end in `_t`.
 - Use lowercase, preferably single-word directory names. Represent hierarchy
   through directories, not flattened folder names joined by underscores.
+- Every semantic directory below a project contributes an ordered namespace
+  segment to the public C symbol prefix and the module/library name. The
+  logical root namespace is `cnor`, including for adapters. Do not duplicate
+  a final source/header stem if it already names the containing mechanism.
+  For example, `src/cnor/flash/nor/nor.c` owns `cnor_flash_nor_*` symbols.
+- A directory used only for organization, packaging, discovery or build
+  layout must contain a zero-byte `.namespace-ignore` marker. Ignore exactly
+  that directory's name when deriving the namespace, not its children.
+  A marker never changes includes, targets, dependencies or symbol names;
+  it is a visible architectural convention. Keep corresponding markers in
+  mirrored include/source/test paths where that organizational directory exists.
+- Do not mark a semantic or mixed-use directory merely to hide an existing
+  naming mismatch. Preserve established public contracts and record such
+  exceptions for a separate, explicit compatibility migration.
 - Declare a named structure or enum first, followed immediately by its typedef:
   `struct cnor_example { ... };` then
   `typedef struct cnor_example cnor_example_t;`.
