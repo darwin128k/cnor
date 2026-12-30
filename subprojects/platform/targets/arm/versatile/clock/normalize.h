@@ -5,6 +5,8 @@
 #ifndef CNOR_VERSATILE_CLOCK_NORMALIZE_H
 #define CNOR_VERSATILE_CLOCK_NORMALIZE_H
 #include "targets/arm/versatile/clock/descriptor.h"
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Normalize the board timer and resolve its explicit PL190 phandle.

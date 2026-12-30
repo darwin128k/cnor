@@ -4,7 +4,7 @@
  */
 #ifndef CNOR_DISPLAY_REGION_H
 #define CNOR_DISPLAY_REGION_H
-#include <stdint.h>
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Nonempty rectangle in display pixel coordinates.
@@ -14,19 +14,19 @@ struct cnor_display_region
     /**
      * @brief Left edge in pixels.
      */
-    uint32_t x;
+    cnor_uint32_t x;
     /**
      * @brief Top edge in pixels.
      */
-    uint32_t y;
+    cnor_uint32_t y;
     /**
      * @brief Width in pixels.
      */
-    uint32_t width;
+    cnor_uint32_t width;
     /**
      * @brief Height in pixels.
      */
-    uint32_t height;
+    cnor_uint32_t height;
 };
 /**
  * @brief Alias for the rectangular destination.

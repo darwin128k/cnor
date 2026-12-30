@@ -5,10 +5,10 @@
 #include "cnor/user/device/input.h"
 #include "cnor/user/device/abi.h"
 #include "cnor/input/source.h"
-#include <stdint.h>
+#include "cnor/types/numeric.h"
 
 cnor_syscall_result_t
-cnor_user_device_input(void *context, const void *provider, uint32_t argument)
+cnor_user_device_input(void *context, const void *provider, cnor_uint32_t argument)
 {
     (void)context;
     const cnor_input_source_t *source = provider;
@@ -32,8 +32,8 @@ cnor_user_device_input(void *context, const void *provider, uint32_t argument)
             event.action >= CNOR_KEY_PRESS && event.action <= CNOR_KEY_REPEAT)
         {
             result.status = CNOR_SYSCALL_OK;
-            result.value =
-                ((uint32_t)event.action << CNOR_USER_INPUT_ACTION_SHIFT) | (uint32_t)event.key;
+            result.value = ((cnor_uint32_t)event.action << CNOR_USER_INPUT_ACTION_SHIFT) |
+                           (cnor_uint32_t)event.key;
         }
         break;
     default:

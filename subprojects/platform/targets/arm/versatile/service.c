@@ -7,6 +7,9 @@
 #include "adapters/hardware/arm/interrupt/entry.h"
 #include "cnor/service.h"
 #include "cnor/time/source.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Board-provider identity in the probe registry.

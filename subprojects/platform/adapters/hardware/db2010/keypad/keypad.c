@@ -7,6 +7,9 @@
 #include "adapters/hardware/db2010/irq/irq.h"
 #include "adapters/hardware/db2010/irq/register.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Scan all supported rows using native 16-bit register accesses.

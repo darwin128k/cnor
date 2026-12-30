@@ -4,9 +4,9 @@
  */
 #ifndef CNOR_DEVICE_RESOURCE_H
 #define CNOR_DEVICE_RESOURCE_H
-#include <stdbool.h>
 #include "cnor/device/resource/kind.h"
 #include "cnor/device/resource/value.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief One named resource with borrowed immutable name.
@@ -37,6 +37,6 @@ typedef struct cnor_resource cnor_resource_t;
  * @return true for a recognized, representable resource.
  * This does not grant access or prove that hardware exists.
  */
-bool
+cnor_bool_t
 cnor_resource_validate(const cnor_resource_t *resource);
 #endif

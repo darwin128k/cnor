@@ -6,6 +6,8 @@
 #define CNOR_INPUT_H
 #include "cnor/input/state.h"
 #include "cnor/input/status.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Bind caller-owned storage to a fresh input queue.
@@ -14,8 +16,8 @@
  * @param[in] capacity Nonzero number of event slots.
  * @return true on valid initialization, false without modifying the queue otherwise.
  */
-bool
-cnor_input_init(cnor_input_t *input, cnor_input_event_t *slots, size_t capacity);
+cnor_bool_t
+cnor_input_init(cnor_input_t *input, cnor_input_event_t *slots, cnor_size_t capacity);
 
 /**
  * @brief Submit one normalized transition from a trusted backend.
@@ -26,7 +28,7 @@ cnor_input_init(cnor_input_t *input, cnor_input_event_t *slots, size_t capacity)
  * @param[in] event Readable transition copied during the call.
  * @return true if queued, false for invalid input, overflow or unacknowledged loss.
  */
-bool
+cnor_bool_t
 cnor_input_push(cnor_input_t *input, const cnor_input_event_t *event);
 
 /**
@@ -44,6 +46,6 @@ cnor_input_poll(cnor_input_t *input, cnor_input_event_t *event);
  * @param[in] input Initialized serialized queue.
  * @return true when readable, false for empty or invalid input.
  */
-bool
+cnor_bool_t
 cnor_input_ready(const cnor_input_t *input);
 #endif

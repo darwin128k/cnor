@@ -6,6 +6,7 @@
 #define CNOR_DEVICE_RESOURCE_VALUE_H
 #include "cnor/device/resource/range.h"
 #include "cnor/device/resource/irq.h"
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Interpret only the member selected by the resource kind.
@@ -23,7 +24,7 @@ union cnor_resource_value
     /**
      * @brief Nonzero frequency in hertz for a fixed clock.
      */
-    uint64_t clock_hz;
+    cnor_uint64_t clock_hz;
 };
 /**
  * @brief Alias for resource payload.

@@ -3,3 +3,5 @@ cnor_part(cnor_user_device_display display.c)
 target_link_libraries(cnor_user_device_display PUBLIC cnor_user_memory cnor_display)
 
 target_link_libraries(cnor_user_device_input PUBLIC cnor_core_headers cnor_input)
+target_link_libraries(cnor_user_device_input PUBLIC cnor_types)
+target_link_libraries(cnor_user_device_display PUBLIC cnor_types)

@@ -4,9 +4,9 @@
  */
 #ifndef CNOR_INPUT_STATE_H
 #define CNOR_INPUT_STATE_H
-#include <stdbool.h>
-#include <stddef.h>
 #include "cnor/input/event.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Bounded FIFO state, owned by the input mechanism.
@@ -21,19 +21,19 @@ struct cnor_input
     /**
      * @brief Number of available event slots.
      */
-    size_t capacity;
+    cnor_size_t capacity;
     /**
      * @brief Index of oldest event.
      */
-    size_t head;
+    cnor_size_t head;
     /**
      * @brief Number of queued events.
      */
-    size_t count;
+    cnor_size_t count;
     /**
      * @brief Sticky indication of lost transitions.
      */
-    bool lost;
+    cnor_bool_t lost;
 };
 /**
  * @brief Alias for the bounded input queue.

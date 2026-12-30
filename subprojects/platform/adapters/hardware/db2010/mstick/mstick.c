@@ -6,6 +6,9 @@
 #include "adapters/hardware/db2010/mstick/register.h"
 #include "adapters/storage/mstick/format.h"
 #include "cnor/device.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Read one native halfword register.

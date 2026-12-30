@@ -10,6 +10,9 @@
 #include "targets/arm/db2010/clock.h"
 #include "adapters/hardware/db2010/irq/register.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Ordered transitions expected from the external contact-injection fixture.

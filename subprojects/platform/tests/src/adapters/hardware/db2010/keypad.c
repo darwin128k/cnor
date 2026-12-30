@@ -5,6 +5,8 @@
 #include "adapters/hardware/db2010/keypad/matrix.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Return a failing test result with the failed expression.

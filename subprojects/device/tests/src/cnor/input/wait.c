@@ -7,6 +7,7 @@
 #include "cnor/user/device/input/wait.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdbool.h>
 
 /**
  * @brief Fail the current test at the assertion site.

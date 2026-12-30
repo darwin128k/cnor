@@ -6,6 +6,8 @@
 #define CNOR_DB2010_MSTICK_H
 #include "adapters/storage/mstick/pro.h"
 #include "cnor/device/driver.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Caller-owned exclusive controller and card instance.

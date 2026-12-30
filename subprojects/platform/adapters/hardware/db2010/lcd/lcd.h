@@ -6,6 +6,8 @@
 #define CNOR_DB2010_LCD_H
 #include "cnor/device/driver.h"
 #include "cnor/display.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Caller-owned LCD instance; hardware access stays in the driver.

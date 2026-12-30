@@ -3,24 +3,25 @@
  * @brief Bounded input transitions with explicit loss recovery.
  */
 #include "cnor/input.h"
-#include <stdint.h>
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
-bool
-cnor_input_init(cnor_input_t *input, cnor_input_event_t *slots, size_t capacity)
+cnor_bool_t
+cnor_input_init(cnor_input_t *input, cnor_input_event_t *slots, cnor_size_t capacity)
 {
-    if (!input || !slots || !capacity || capacity > SIZE_MAX / sizeof(*slots))
+    if (!input || !slots || !capacity || capacity > CNOR_SIZE_MAX / sizeof(*slots))
     {
-        return false;
+        return CNOR_FALSE;
     }
     input->slots = slots;
     input->capacity = capacity;
     input->head = 0;
     input->count = 0;
-    input->lost = false;
-    return true;
+    input->lost = CNOR_FALSE;
+    return CNOR_TRUE;
 }
 
-bool
+cnor_bool_t
 cnor_input_push(cnor_input_t *input, const cnor_input_event_t *event)
 {
     if (!input || !input->slots || !input->capacity || !event || event->key <= CNOR_KEY_UNKNOWN ||
@@ -29,21 +30,22 @@ cnor_input_push(cnor_input_t *input, const cnor_input_event_t *event)
          event->action != CNOR_KEY_REPEAT) ||
         input->lost)
     {
-        return false;
+        return CNOR_FALSE;
     }
     if (input->count == input->capacity)
     {
         input->head = 0;
         input->count = 0;
-        input->lost = true;
-        return false;
+        input->lost = CNOR_TRUE;
+        return CNOR_FALSE;
     }
-    size_t remaining = input->capacity - input->head;
-    size_t tail = input->count < remaining ? input->head + input->count : input->count - remaining;
+    cnor_size_t remaining = input->capacity - input->head;
+    cnor_size_t tail =
+        input->count < remaining ? input->head + input->count : input->count - remaining;
     input->slots[tail].key = event->key;
     input->slots[tail].action = event->action;
     ++input->count;
-    return true;
+    return CNOR_TRUE;
 }
 
 cnor_input_status_t
@@ -55,7 +57,7 @@ cnor_input_poll(cnor_input_t *input, cnor_input_event_t *event)
     }
     if (input->lost)
     {
-        input->lost = false;
+        input->lost = CNOR_FALSE;
         return CNOR_INPUT_LOST;
     }
     if (!input->count)
@@ -72,7 +74,7 @@ cnor_input_poll(cnor_input_t *input, cnor_input_event_t *event)
     return CNOR_INPUT_EVENT;
 }
 
-bool
+cnor_bool_t
 cnor_input_ready(const cnor_input_t *input)
 {
     return input && input->slots && input->capacity && (input->count || input->lost);

@@ -8,6 +8,9 @@
 #include "adapters/hardware/arm/sp804/register.h"
 #include "cnor/device.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Observe the deadline reached by actual IRQ notifications.

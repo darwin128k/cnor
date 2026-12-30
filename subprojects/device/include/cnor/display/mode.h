@@ -4,8 +4,8 @@
  */
 #ifndef CNOR_DISPLAY_MODE_H
 #define CNOR_DISPLAY_MODE_H
-#include <stdint.h>
 #include "cnor/pixel/format.h"
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Visible display extent and accepted pixel encoding.
@@ -15,11 +15,11 @@ struct cnor_display_mode
     /** 
      * @brief Width in pixels.
      */
-    uint32_t width;
+    cnor_uint32_t width;
     /**
      * @brief Height in pixels.
      */
-    uint32_t height;
+    cnor_uint32_t height;
     /**
      * @brief Encoding accepted by the display backend.
      */

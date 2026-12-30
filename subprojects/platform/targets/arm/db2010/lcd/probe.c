@@ -10,6 +10,9 @@
 #include "cnor/device/binding.h"
 #include "cnor/display/contract.h"
 #include "cnor/service.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Full-screen test source; no frame allocation is required by the driver.

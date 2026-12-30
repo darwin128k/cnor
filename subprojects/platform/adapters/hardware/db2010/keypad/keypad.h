@@ -9,6 +9,8 @@
 #include "cnor/irq.h"
 #include "cnor/input/source.h"
 #include "cnor/input/notification.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Caller-owned keypad driver state; consumers borrow only its interfaces.

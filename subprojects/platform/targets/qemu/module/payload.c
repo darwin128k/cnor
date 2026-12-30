@@ -3,6 +3,8 @@
  * @brief Independent position-independent native C99 module, not linked to the kernel.
  */
 #include "targets/qemu/module/fixture.h"
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Bind the synthetic device using code in the separately loaded image.

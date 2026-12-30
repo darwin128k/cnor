@@ -3,6 +3,9 @@
  * @brief Supply the linked DTB to the board-specific normalization adapter.
  */
 #include "targets/arm/versatile/clock/normalize.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Beginning of the linked original DTB.
