@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TEST_ELF32_FIXTURE_H
 #define CNOR_TEST_ELF32_FIXTURE_H
+#include <stdint.h>
 #include "cnor/elf32/layout.h"
 #include <stddef.h>
 

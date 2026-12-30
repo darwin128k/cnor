@@ -18,15 +18,15 @@ cnor_x86_uart_init(cnor_x86_uart_t *uart)
     cnor_x86_port_write8(uart->base + CNOR_X86_UART_MCR, CNOR_X86_UART_MCR_INIT);
 }
 
-bool
-cnor_x86_uart_write(void *context, const char *data, size_t size)
+cnor_bool_t
+cnor_x86_uart_write(void *context, const char *data, cnor_size_t size)
 {
     cnor_x86_uart_t *uart = context;
     if (!uart || (!data && size))
     {
-        return false;
+        return CNOR_FALSE;
     }
-    for (size_t i = 0; i < size; ++i)
+    for (cnor_size_t i = 0; i < size; ++i)
     {
         unsigned polls = CNOR_X86_UART_POLL_LIMIT;
         while (!(cnor_x86_port_read8(uart->base + CNOR_X86_UART_LSR) &
@@ -34,10 +34,10 @@ cnor_x86_uart_write(void *context, const char *data, size_t size)
         {
             if (!polls--)
             {
-                return false;
+                return CNOR_FALSE;
             }
         }
-        cnor_x86_port_write8(uart->base + CNOR_X86_UART_DATA, (uint8_t)data[i]);
+        cnor_x86_port_write8(uart->base + CNOR_X86_UART_DATA, (cnor_uint8_t)data[i]);
     }
-    return true;
+    return CNOR_TRUE;
 }

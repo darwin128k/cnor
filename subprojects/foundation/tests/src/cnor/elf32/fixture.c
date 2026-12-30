@@ -2,6 +2,7 @@
  * @file
  * @brief Build explicit portable ELF32 byte records without host struct layout.
  */
+#include <stdint.h>
 #include "fixture.h"
 #include <string.h>
 

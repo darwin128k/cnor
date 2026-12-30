@@ -4,91 +4,91 @@
  */
 #include "cnor/math.h"
 
-bool
-cnor_math_range_size(size_t extent, size_t offset, size_t size)
+cnor_bool_t
+cnor_math_range_size(cnor_size_t extent, cnor_size_t offset, cnor_size_t size)
 {
     return offset <= extent && size <= extent - offset;
 }
 
-bool
-cnor_math_range_u64(uint64_t extent, uint64_t offset, uint64_t size)
+cnor_bool_t
+cnor_math_range_u64(cnor_uint64_t extent, cnor_uint64_t offset, cnor_uint64_t size)
 {
     return offset <= extent && size <= extent - offset;
 }
 
-bool
-cnor_math_add_u64(uint64_t left, uint64_t right, uint64_t *result)
+cnor_bool_t
+cnor_math_add_u64(cnor_uint64_t left, cnor_uint64_t right, cnor_uint64_t *result)
 {
-    if (!result || right > UINT64_MAX - left)
+    if (!result || right > CNOR_UINT64_MAX - left)
     {
-        return false;
+        return CNOR_FALSE;
     }
     *result = left + right;
-    return true;
+    return CNOR_TRUE;
 }
 
-bool
-cnor_math_multiply_size(size_t left, size_t right, size_t *result)
+cnor_bool_t
+cnor_math_multiply_size(cnor_size_t left, cnor_size_t right, cnor_size_t *result)
 {
     if (!result)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    size_t product = 0;
+    cnor_size_t product = 0;
     while (right)
     {
         if (right & 1u)
         {
-            if (left > SIZE_MAX - product)
+            if (left > CNOR_SIZE_MAX - product)
             {
-                return false;
+                return CNOR_FALSE;
             }
             product += left;
         }
         right >>= 1u;
         if (right)
         {
-            if (left > SIZE_MAX - left)
+            if (left > CNOR_SIZE_MAX - left)
             {
-                return false;
+                return CNOR_FALSE;
             }
             left += left;
         }
     }
     *result = product;
-    return true;
+    return CNOR_TRUE;
 }
 
-bool
-cnor_math_align_up_size(size_t value, size_t alignment, size_t *result)
+cnor_bool_t
+cnor_math_align_up_size(cnor_size_t value, cnor_size_t alignment, cnor_size_t *result)
 {
     if (!result || !alignment || (alignment & (alignment - 1u)))
     {
-        return false;
+        return CNOR_FALSE;
     }
-    size_t mask = alignment - 1u;
-    size_t padding = (alignment - (value & mask)) & mask;
-    if (padding > SIZE_MAX - value)
+    cnor_size_t mask = alignment - 1u;
+    cnor_size_t padding = (alignment - (value & mask)) & mask;
+    if (padding > CNOR_SIZE_MAX - value)
     {
-        return false;
+        return CNOR_FALSE;
     }
     *result = value + padding;
-    return true;
+    return CNOR_TRUE;
 }
 
-bool
-cnor_math_pow2_shift_u32(uint32_t value, uint32_t *shift)
+cnor_bool_t
+cnor_math_pow2_shift_u32(cnor_uint32_t value, cnor_uint32_t *shift)
 {
     if (!shift || !value || (value & (value - 1u)))
     {
-        return false;
+        return CNOR_FALSE;
     }
-    uint32_t count = 0;
+    cnor_uint32_t count = 0;
     while (value > 1u)
     {
         value >>= 1u;
         ++count;
     }
     *shift = count;
-    return true;
+    return CNOR_TRUE;
 }

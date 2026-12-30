@@ -5,40 +5,40 @@
 #include "cnor/memory/bytes.h"
 
 void
-cnor_memory_bytes_copy(void *destination, const void *source, size_t size)
+cnor_memory_bytes_copy(void *destination, const void *source, cnor_size_t size)
 {
     unsigned char *out = destination;
     const unsigned char *in = source;
-    for (size_t i = 0; i < size; ++i)
+    for (cnor_size_t i = 0; i < size; ++i)
     {
         out[i] = in[i];
     }
 }
 
 void
-cnor_memory_bytes_fill(void *data, uint8_t value, size_t size)
+cnor_memory_bytes_fill(void *data, cnor_uint8_t value, cnor_size_t size)
 {
     unsigned char *bytes = data;
-    for (size_t i = 0; i < size; ++i)
+    for (cnor_size_t i = 0; i < size; ++i)
     {
         bytes[i] = value;
     }
 }
 
-bool
-cnor_memory_bytes_is_zero(const void *data, size_t size)
+cnor_bool_t
+cnor_memory_bytes_is_zero(const void *data, cnor_size_t size)
 {
     const unsigned char *bytes = data;
     if (size && !bytes)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    for (size_t i = 0; i < size; ++i)
+    for (cnor_size_t i = 0; i < size; ++i)
     {
         if (bytes[i])
         {
-            return false;
+            return CNOR_FALSE;
         }
     }
-    return true;
+    return CNOR_TRUE;
 }

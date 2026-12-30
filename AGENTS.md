@@ -35,6 +35,12 @@ Read before changing the project. These are design constraints, not just style.
 - Keep platform calls out of portable mechanisms. Use C99; architecture-specific
   assembly belongs at a hardware boundary. No hosted libc requirement in the
   portable core.
+- Foundation owns the CNOR primitive types. Its production code must not
+  include standard library headers. Use individual `cnor/types/` headers, not
+  a types umbrella. Keep compiler ABI mapping in its dedicated adapter; do not
+  redefine standard C names. Migrate other projects separately, preserving
+  source and binary calling contracts. Hosted tests may use standard headers
+  as independent ABI references.
 
 ## Names and files
 

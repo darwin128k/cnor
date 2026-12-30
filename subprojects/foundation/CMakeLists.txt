@@ -5,6 +5,7 @@ cnor_project_tests()
 add_library(cnor_foundation INTERFACE)
 target_include_directories(cnor_foundation INTERFACE "${PROJECT_SOURCE_DIR}/include")
 
+add_subdirectory(src/cnor/types ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/binary ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/memory/bytes ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/math ${CNOR_PART_EXCLUDE})
@@ -16,6 +17,38 @@ add_subdirectory(src/cnor/pixel ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/elf32 ${CNOR_PART_EXCLUDE})
 
 if(CNOR_PROJECT_TESTS)
+    cnor_part(cnor_types_freestanding_probe tests/src/cnor/types/freestanding.c)
+    target_link_libraries(cnor_types_freestanding_probe PRIVATE cnor_types)
+    if(MSVC)
+        target_compile_options(cnor_types_freestanding_probe PRIVATE /X)
+    elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(cnor_types_freestanding_probe PRIVATE -nostdinc)
+    endif()
+    add_executable(cnor_types_tests tests/src/cnor/types/test.c)
+    target_link_libraries(cnor_types_tests PRIVATE cnor_types)
+    foreach(case numeric size address boolean null)
+        add_test(NAME types.${case} COMMAND cnor_types_tests ${case})
+    endforeach()
+    include(CheckCSourceCompiles)
+    set(CMAKE_REQUIRED_INCLUDES "${PROJECT_SOURCE_DIR}/include")
+    check_c_source_compiles("
+#ifndef CNOR_ABI_UINT8_TYPE
+#define CNOR_ABI_UINT8_TYPE unsigned short
+#endif
+#include \"cnor/types/numeric.h\"
+int main(void) { return 0; }
+" CNOR_TYPES_BAD_ABI_ACCEPTED)
+    check_c_source_compiles("
+#ifndef CNOR_ABI_UINT32_TYPE
+#define CNOR_ABI_UINT32_TYPE signed int
+#endif
+#include \"cnor/types/numeric.h\"
+int main(void) { return 0; }
+" CNOR_TYPES_BAD_SIGN_ACCEPTED)
+    unset(CMAKE_REQUIRED_INCLUDES)
+    if(CNOR_TYPES_BAD_ABI_ACCEPTED OR CNOR_TYPES_BAD_SIGN_ACCEPTED)
+        message(FATAL_ERROR "CNOR accepted an incompatible octet type")
+    endif()
     add_executable(cnor_binary_tests tests/src/cnor/binary/test.c)
     target_link_libraries(cnor_binary_tests PRIVATE cnor_binary)
     foreach(case read_le read_be write_le write_be limits)

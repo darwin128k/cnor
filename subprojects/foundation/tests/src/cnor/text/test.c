@@ -2,6 +2,7 @@
  * @file
  * @brief Bounded string termination and existing exact comparison tests.
  */
+#include <stddef.h>
 #include "cnor/text.h"
 #include <stdio.h>
 #include <string.h>

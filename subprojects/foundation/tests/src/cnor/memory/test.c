@@ -2,6 +2,8 @@
  * @file
  * @brief Independent memory-operation boundary tests.
  */
+#include <stdint.h>
+#include <stddef.h>
 #include "cnor/memory/bytes.h"
 #include <stdio.h>
 #include <string.h>

@@ -4,7 +4,7 @@
  */
 #include "cnor/pixel.h"
 
-size_t
+cnor_size_t
 cnor_pixel_size(cnor_pixel_format_t format)
 {
     switch (format)

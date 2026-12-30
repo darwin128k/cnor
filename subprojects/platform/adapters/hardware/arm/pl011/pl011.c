@@ -7,7 +7,7 @@
 #include "adapters/hardware/mmio.h"
 
 void
-cnor_pl011_init(cnor_pl011_t *uart, uint32_t integer, uint32_t fraction)
+cnor_pl011_init(cnor_pl011_t *uart, cnor_uint32_t integer, cnor_uint32_t fraction)
 {
     cnor_mmio_write32(uart->base + CNOR_PL011_CONTROL, 0);
     cnor_mmio_write32(uart->base + CNOR_PL011_MASK, 0);
@@ -18,25 +18,25 @@ cnor_pl011_init(cnor_pl011_t *uart, uint32_t integer, uint32_t fraction)
     cnor_mmio_write32(uart->base + CNOR_PL011_CONTROL, CNOR_PL011_ENABLE);
 }
 
-bool
-cnor_pl011_write(void *context, const char *data, size_t size)
+cnor_bool_t
+cnor_pl011_write(void *context, const char *data, cnor_size_t size)
 {
     cnor_pl011_t *uart = context;
     if (!uart || (!data && size))
     {
-        return false;
+        return CNOR_FALSE;
     }
-    for (size_t i = 0; i < size; ++i)
+    for (cnor_size_t i = 0; i < size; ++i)
     {
         unsigned polls = CNOR_PL011_POLL_LIMIT;
         while (cnor_mmio_read32(uart->base + CNOR_PL011_FLAGS) & CNOR_PL011_TX_FULL)
         {
             if (!polls--)
             {
-                return false;
+                return CNOR_FALSE;
             }
         }
-        cnor_mmio_write32(uart->base + CNOR_PL011_DATA, (uint8_t)data[i]);
+        cnor_mmio_write32(uart->base + CNOR_PL011_DATA, (cnor_uint8_t)data[i]);
     }
-    return true;
+    return CNOR_TRUE;
 }

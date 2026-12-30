@@ -20,8 +20,9 @@
  * truncated tables, overflowing addresses and entry outside executable file bytes.
  * No sections, relocations, interpreter, TLS or dynamic linking are used.
  */
-bool
-cnor_elf32_open(cnor_elf32_t *image, const uint8_t *bytes, size_t size, uint16_t machine);
+cnor_bool_t
+cnor_elf32_open(cnor_elf32_t *image, const cnor_uint8_t *bytes, cnor_size_t size,
+                cnor_uint16_t machine);
 
 /**
  * @brief Obtain a loadable program header by its original table index.
@@ -30,6 +31,6 @@ cnor_elf32_open(cnor_elf32_t *image, const uint8_t *bytes, size_t size, uint16_t
  * @param[out] segment Writable decoded segment, unchanged on failure.
  * @return true for a validated loadable entry; false for PT_NULL or invalid arguments.
  */
-bool
-cnor_elf32_segment(const cnor_elf32_t *image, size_t index, cnor_elf32_segment_t *segment);
+cnor_bool_t
+cnor_elf32_segment(const cnor_elf32_t *image, cnor_size_t index, cnor_elf32_segment_t *segment);
 #endif

@@ -21,6 +21,8 @@ jobs:
           done
           cmake -S . -B build-foundation-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=foundation
           cmake --build build-foundation-only
+          cmake -S subprojects/foundation -B build-foundation-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+          cmake --build build-foundation-no-std
           cmake -S . -B build-fs-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=fs
           cmake --build build-fs-only
           cmake -S . -B build-core-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=core

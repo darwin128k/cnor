@@ -4,8 +4,8 @@
  */
 #ifndef CNOR_TEXT_H
 #define CNOR_TEXT_H
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/boolean.h"
+#include "cnor/types/size.h"
 
 /**
  * @brief Compare two nonempty terminated strings exactly.
@@ -13,7 +13,7 @@
  * @param[in] right Readable terminated string, possibly null.
  * @return true only when both strings are nonempty and identical.
  */
-bool
+cnor_bool_t
 cnor_text_equal(const char *left, const char *right);
 /**
  * @brief Find the first NUL in a bounded byte string.
@@ -21,6 +21,6 @@ cnor_text_equal(const char *left, const char *right);
  * @param[in] capacity Maximum accessible byte count.
  * @return Byte count including NUL, or zero when absent or data is null.
  */
-size_t
-cnor_text_terminated(const void *data, size_t capacity);
+cnor_size_t
+cnor_text_terminated(const void *data, cnor_size_t capacity);
 #endif

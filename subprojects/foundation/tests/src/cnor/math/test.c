@@ -2,6 +2,8 @@
  * @file
  * @brief Boundary and overflow checks for unsigned arithmetic helpers.
  */
+#include <stdint.h>
+#include <stddef.h>
 #include "cnor/math.h"
 #include <stdio.h>
 #include <string.h>

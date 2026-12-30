@@ -2,6 +2,8 @@
  * @file
  * @brief Static ELF parser bounds, permission and entry validation.
  */
+#include <stdint.h>
+#include <stddef.h>
 #include "cnor/elf32.h"
 #include "fixture.h"
 #include <stdio.h>

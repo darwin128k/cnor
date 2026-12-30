@@ -79,6 +79,23 @@ header-only device contract explicitly; see
 
 ## Portable foundation helpers
 
+The header-only `cnor_types` contract defines CNOR's exact-width integers,
+native sizes, pointer representations, logical type and null constant in
+separate `cnor/types/` headers. The compiler ABI adapter supplies the actual
+underlying C types; an explicit build-provided adapter can support another
+compiler. Incompatible widths, ranges and signedness fail compilation.
+No standard names are redefined. All production foundation sources now
+compile without standard headers:
+
+```sh
+cmake -S subprojects/foundation -B build-foundation-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+cmake --build build-foundation-no-std
+```
+
+This command uses GCC or Clang. Other projects may still use the standard
+type headers during migration; the matching underlying types keep their ABI
+compatible. See [Decision 0056](docs/decisions/0056-native-primitives.md).
+
 The independently buildable foundation now provides explicit endian integer
 encoding (`cnor_binary`), disjoint byte copy/fill and zero checks
 (`cnor_memory_bytes`), checked unsigned ranges, addition and alignment

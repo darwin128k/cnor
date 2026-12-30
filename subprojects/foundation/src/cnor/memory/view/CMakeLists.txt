@@ -1,2 +1,3 @@
 cnor_part(cnor_memory_view view.c)
 target_link_libraries(cnor_memory_view PRIVATE cnor_math)
+target_link_libraries(cnor_memory_view PUBLIC cnor_types)

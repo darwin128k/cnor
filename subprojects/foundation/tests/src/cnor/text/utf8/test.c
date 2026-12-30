@@ -2,6 +2,8 @@
  * @file
  * @brief Focused tests for the independent text/utf8 contract.
  */
+#include <stdint.h>
+#include <stddef.h>
 #include "cnor/text/utf8.h"
 #include <stdio.h>
 #include <string.h>

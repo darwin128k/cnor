@@ -4,8 +4,8 @@
  */
 #ifndef CNOR_ELF32_STATE_H
 #define CNOR_ELF32_STATE_H
-#include <stdint.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
 
 /**
  * @brief Validated executable metadata.
@@ -17,23 +17,23 @@ struct cnor_elf32
     /**
      * @brief Borrowed executable file bytes.
      */
-    const uint8_t *bytes;
+    const cnor_uint8_t *bytes;
     /**
      * @brief File length in bytes.
      */
-    size_t size;
+    cnor_size_t size;
     /**
      * @brief Validated executable entry virtual address.
      */
-    uint32_t entry;
+    cnor_uint32_t entry;
     /**
      * @brief File offset of program header table.
      */
-    size_t table;
+    cnor_size_t table;
     /**
      * @brief Number of program headers, including unused entries.
      */
-    size_t count;
+    cnor_size_t count;
 };
 /**
  * @brief Alias for a validated ELF32 view.

@@ -2,6 +2,7 @@
  * @file
  * @brief Independent known-byte vectors and unaligned binary encoding tests.
  */
+#include <stdint.h>
 #include "cnor/binary.h"
 #include <stdio.h>
 #include <string.h>

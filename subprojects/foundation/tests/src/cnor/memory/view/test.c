@@ -2,6 +2,8 @@
  * @file
  * @brief Focused tests for the independent memory/view contract.
  */
+#include <stdint.h>
+#include <stddef.h>
 #include "cnor/memory/view.h"
 #include <stdio.h>
 #include <string.h>

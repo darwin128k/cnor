@@ -4,9 +4,9 @@
  */
 #ifndef CNOR_MATH_H
 #define CNOR_MATH_H
-#include <stdbool.h>
-#include <stddef.h>
-#include <stdint.h>
+#include "cnor/types/boolean.h"
+#include "cnor/types/size.h"
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Check a byte interval without overflowing its exclusive endpoint.
@@ -16,8 +16,8 @@
  * @return true when the entire interval is within extent.
  * Empty intervals at the end of the extent are valid.
  */
-bool
-cnor_math_range_size(size_t extent, size_t offset, size_t size);
+cnor_bool_t
+cnor_math_range_size(cnor_size_t extent, cnor_size_t offset, cnor_size_t size);
 
 /**
  * @brief Check a 64-bit interval without overflowing its exclusive endpoint.
@@ -26,8 +26,8 @@ cnor_math_range_size(size_t extent, size_t offset, size_t size);
  * @param[in] size Requested unit count.
  * @return true when the entire interval is within extent.
  */
-bool
-cnor_math_range_u64(uint64_t extent, uint64_t offset, uint64_t size);
+cnor_bool_t
+cnor_math_range_u64(cnor_uint64_t extent, cnor_uint64_t offset, cnor_uint64_t size);
 
 /**
  * @brief Add two unsigned 64-bit values with overflow detection.
@@ -36,8 +36,8 @@ cnor_math_range_u64(uint64_t extent, uint64_t offset, uint64_t size);
  * @param[out] result Writable sum, unchanged on failure.
  * @return true only when the sum is representable and result is not null.
  */
-bool
-cnor_math_add_u64(uint64_t left, uint64_t right, uint64_t *result);
+cnor_bool_t
+cnor_math_add_u64(cnor_uint64_t left, cnor_uint64_t right, cnor_uint64_t *result);
 
 /**
  * @brief Multiply two sizes without overflow.
@@ -46,8 +46,8 @@ cnor_math_add_u64(uint64_t left, uint64_t right, uint64_t *result);
  * @param[out] result Writable product, unchanged on failure.
  * @return true only when the product is representable and result is not null.
  */
-bool
-cnor_math_multiply_size(size_t left, size_t right, size_t *result);
+cnor_bool_t
+cnor_math_multiply_size(cnor_size_t left, cnor_size_t right, cnor_size_t *result);
 
 /**
  * @brief Round a size upward to a power-of-two boundary.
@@ -56,8 +56,8 @@ cnor_math_multiply_size(size_t left, size_t right, size_t *result);
  * @param[out] result Writable aligned size, unchanged on failure.
  * @return true when the aligned result is representable.
  */
-bool
-cnor_math_align_up_size(size_t value, size_t alignment, size_t *result);
+cnor_bool_t
+cnor_math_align_up_size(cnor_size_t value, cnor_size_t alignment, cnor_size_t *result);
 
 /**
  * @brief Find the exact binary shift of a nonzero power of two.
@@ -65,6 +65,6 @@ cnor_math_align_up_size(size_t value, size_t alignment, size_t *result);
  * @param[out] shift Writable shift count, unchanged on failure.
  * @return true if value is a power of two and shift is not null.
  */
-bool
-cnor_math_pow2_shift_u32(uint32_t value, uint32_t *shift);
+cnor_bool_t
+cnor_math_pow2_shift_u32(cnor_uint32_t value, cnor_uint32_t *shift);
 #endif

@@ -4,7 +4,7 @@
  */
 #ifndef CNOR_PIXEL_H
 #define CNOR_PIXEL_H
-#include <stddef.h>
+#include "cnor/types/size.h"
 #include "cnor/pixel/format.h"
 
 /**
@@ -12,6 +12,6 @@
  * @param[in] format Pixel encoding.
  * @return Byte width, or zero for an unknown encoding.
  */
-size_t
+cnor_size_t
 cnor_pixel_size(cnor_pixel_format_t format);
 #endif
