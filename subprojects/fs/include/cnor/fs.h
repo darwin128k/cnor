@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FS_H
 #define CNOR_FS_H
+
 #include "cnor/fs/open.h"
 #include "cnor/fs/read.h"
 #include "cnor/fs/write.h"
@@ -55,4 +56,5 @@ struct cnor_fs
  * @brief Alias for a native filesystem descriptor.
  */
 typedef struct cnor_fs cnor_fs_t;
-#endif
+
+#endif /* CNOR_FS_H */

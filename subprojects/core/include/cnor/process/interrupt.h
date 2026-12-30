@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_INTERRUPT_H
 #define CNOR_PROCESS_INTERRUPT_H
+
 #include "cnor/types/boolean.h"
 
 /**
@@ -14,4 +15,5 @@
  * Called after native acknowledged timer delivery with IRQs masked.
  */
 typedef cnor_bool_t (*cnor_process_interrupt_fn_t)(void *context);
-#endif
+
+#endif /* CNOR_PROCESS_INTERRUPT_H */

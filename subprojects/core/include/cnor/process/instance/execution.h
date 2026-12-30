@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_INSTANCE_EXECUTION_H
 #define CNOR_PROCESS_INSTANCE_EXECUTION_H
+
 #include "cnor/process/preempt.h"
 
 /**
@@ -24,4 +25,5 @@ union cnor_process_execution
  * @brief Alias for exclusive execution storage.
  */
 typedef union cnor_process_execution cnor_process_execution_t;
-#endif
+
+#endif /* CNOR_PROCESS_INSTANCE_EXECUTION_H */

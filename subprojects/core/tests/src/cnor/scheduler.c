@@ -21,7 +21,8 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 
 /**
  * @brief Mock task returning a deterministic sequence of outcomes.

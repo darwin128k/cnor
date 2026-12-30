@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_VFS_MOUNT_H
 #define CNOR_VFS_MOUNT_H
+
 #include "cnor/fs.h"
 
 struct cnor_vfs;
@@ -31,4 +32,5 @@ struct cnor_vfs_mount
  * @brief Alias for a named mount binding.
  */
 typedef struct cnor_vfs_mount cnor_vfs_mount_t;
-#endif
+
+#endif /* CNOR_VFS_MOUNT_H */

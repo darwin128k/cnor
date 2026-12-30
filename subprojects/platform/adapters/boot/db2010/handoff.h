@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DB2010_HANDOFF_H
 #define CNOR_DB2010_HANDOFF_H
+
 #include "adapters/boot/db2010/layout.h"
 #include "cnor/boot/info.h"
 #include "cnor/types/numeric.h"
@@ -21,4 +22,5 @@
  */
 cnor_bool_t
 cnor_db2010_handoff(cnor_uint64_t image_end, cnor_memory_range_t *ranges, cnor_boot_info_t *boot);
-#endif
+
+#endif /* CNOR_DB2010_HANDOFF_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_FILE_STATE_H
 #define CNOR_USER_FILE_STATE_H
+
 #include "cnor/user/file/grant.h"
 #include "cnor/user/file/slot.h"
 #include "cnor/user/file/access.h"
@@ -54,4 +55,5 @@ struct cnor_user_file
  * @brief Alias for one per-process file table.
  */
 typedef struct cnor_user_file cnor_user_file_t;
-#endif
+
+#endif /* CNOR_USER_FILE_STATE_H */

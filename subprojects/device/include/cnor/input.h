@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_INPUT_H
 #define CNOR_INPUT_H
+
 #include "cnor/input/state.h"
 #include "cnor/input/status.h"
 #include "cnor/types/size.h"
@@ -48,4 +49,5 @@ cnor_input_poll(cnor_input_t *input, cnor_input_event_t *event);
  */
 cnor_bool_t
 cnor_input_ready(const cnor_input_t *input);
-#endif
+
+#endif /* CNOR_INPUT_H */

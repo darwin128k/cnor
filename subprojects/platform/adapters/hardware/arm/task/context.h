@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_ARM_TASK_CONTEXT_H
 #define CNOR_ARM_TASK_CONTEXT_H
+
 #include "cnor/task/stack/backend.h"
 #include "cnor/types/address.h"
 
@@ -47,4 +48,5 @@ cnor_arm_context_switch(void *from, const void *to);
 void
 cnor_arm_task_seed(void *context, cnor_uintptr_t stack_top, cnor_stack_bootstrap_fn_t bootstrap,
                    void *argument);
-#endif
+
+#endif /* CNOR_ARM_TASK_CONTEXT_H */

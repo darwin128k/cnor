@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DISPLAY_STATE_H
 #define CNOR_DISPLAY_STATE_H
+
 #include "cnor/display/mode.h"
 #include "cnor/display/present.h"
 
@@ -29,4 +30,5 @@ struct cnor_display
  * @brief Alias for a display provider binding.
  */
 typedef struct cnor_display cnor_display_t;
-#endif
+
+#endif /* CNOR_DISPLAY_STATE_H */

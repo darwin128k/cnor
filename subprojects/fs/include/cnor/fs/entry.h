@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FS_ENTRY_H
 #define CNOR_FS_ENTRY_H
+
 #include "cnor/fs/metadata.h"
 #include "cnor/types/size.h"
 
@@ -12,7 +13,8 @@
  */
 #ifndef CNOR_FS_NAME_UNITS
 #    define CNOR_FS_NAME_UNITS 255u
-#endif
+
+#endif /* CNOR_FS_NAME_UNITS */
 
 /**
  * @brief Maximum bytes in one listed name, including its terminator.
@@ -23,7 +25,8 @@
  */
 #ifndef CNOR_FS_NAME_BYTES
 #    define CNOR_FS_NAME_BYTES (CNOR_FS_NAME_UNITS * 3u + 1u)
-#endif
+
+#endif /* CNOR_FS_NAME_BYTES */
 
 /**
  * @brief One directory entry with its name and metadata.
@@ -47,4 +50,5 @@ struct cnor_fs_entry
  * @brief Alias for one listed directory entry.
  */
 typedef struct cnor_fs_entry cnor_fs_entry_t;
-#endif
+
+#endif /* CNOR_FS_ENTRY_H */

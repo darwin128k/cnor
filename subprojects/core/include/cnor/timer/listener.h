@@ -12,4 +12,5 @@
  * Invoked in the caller's interrupt context. Must not block or allocate.
  */
 typedef void (*cnor_timer_listener_fn_t)(void *context);
-#endif
+
+#endif /* CNOR_TIMER_LISTENER_H */

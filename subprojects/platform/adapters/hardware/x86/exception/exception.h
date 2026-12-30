@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_X86_EXCEPTION_H
 #define CNOR_X86_EXCEPTION_H
+
 #include "cnor/exception.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -60,4 +61,5 @@ cnor_x86_breakpoint_entry(void);
  */
 void
 cnor_x86_breakpoint_probe(void);
-#endif
+
+#endif /* CNOR_X86_EXCEPTION_H */

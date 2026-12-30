@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_PREEMPT_H
 #define CNOR_PROCESS_PREEMPT_H
+
 #include "cnor/process/preempt/state.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -34,4 +35,5 @@ cnor_process_preempt_init(cnor_process_preempt_t *task, cnor_space_t *cpu,
  */
 cnor_task_result_t
 cnor_process_preempt_resume(void *context);
-#endif
+
+#endif /* CNOR_PROCESS_PREEMPT_H */

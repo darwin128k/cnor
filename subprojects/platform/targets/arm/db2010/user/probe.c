@@ -39,25 +39,29 @@
  */
 #ifndef CNOR_DB2010_USER_GRANTS
 #    define CNOR_DB2010_USER_GRANTS 2u
-#endif
+
+#endif /* CNOR_DB2010_USER_GRANTS */
 /**
  * @brief Published normalized input service ID.
  */
 #ifndef CNOR_DB2010_USER_INPUT_ID
 #    define CNOR_DB2010_USER_INPUT_ID 1u
-#endif
+
+#endif /* CNOR_DB2010_USER_INPUT_ID */
 /**
  * @brief Published display service ID.
  */
 #ifndef CNOR_DB2010_USER_DISPLAY_ID
 #    define CNOR_DB2010_USER_DISPLAY_ID 2u
-#endif
+
+#endif /* CNOR_DB2010_USER_DISPLAY_ID */
 /**
  * @brief Expected up press and release interrupt count.
  */
 #ifndef CNOR_DB2010_USER_KEY_IRQS
 #    define CNOR_DB2010_USER_KEY_IRQS 2u
-#endif
+
+#endif /* CNOR_DB2010_USER_KEY_IRQS */
 
 /**
  * @brief Trusted process-specific syscall and user-copy state.

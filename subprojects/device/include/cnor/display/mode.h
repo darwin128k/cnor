@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DISPLAY_MODE_H
 #define CNOR_DISPLAY_MODE_H
+
 #include "cnor/pixel/format.h"
 #include "cnor/types/numeric.h"
 
@@ -29,4 +30,5 @@ struct cnor_display_mode
  * @brief Alias for the fixed display mode.
  */
 typedef struct cnor_display_mode cnor_display_mode_t;
-#endif
+
+#endif /* CNOR_DISPLAY_MODE_H */

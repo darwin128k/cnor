@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TASK_SLEEP_STATE_H
 #define CNOR_TASK_SLEEP_STATE_H
+
 #include "cnor/event/state.h"
 #include "cnor/scheduler/state.h"
 #include "cnor/time/deadline/queue.h"
@@ -52,4 +53,5 @@ struct cnor_sleep
  * @brief Alias for task-owned sleep state.
  */
 typedef struct cnor_sleep cnor_sleep_t;
-#endif
+
+#endif /* CNOR_TASK_SLEEP_STATE_H */

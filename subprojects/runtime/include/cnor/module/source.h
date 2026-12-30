@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_SOURCE_H
 #define CNOR_MODULE_SOURCE_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -42,4 +43,5 @@ struct cnor_module_source
  * @brief Alias for a module source descriptor.
  */
 typedef struct cnor_module_source cnor_module_source_t;
-#endif
+
+#endif /* CNOR_MODULE_SOURCE_H */

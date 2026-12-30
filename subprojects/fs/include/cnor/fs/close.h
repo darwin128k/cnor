@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FS_CLOSE_H
 #define CNOR_FS_CLOSE_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
 
@@ -14,4 +15,5 @@
  * @return true when released, false when the close must be retried.
  */
 typedef cnor_bool_t (*cnor_fs_close_fn_t)(void *context, cnor_uint32_t file);
-#endif
+
+#endif /* CNOR_FS_CLOSE_H */

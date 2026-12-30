@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MBR_H
 #define CNOR_MBR_H
+
 #include "cnor/block.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -45,4 +46,5 @@ typedef struct cnor_mbr_partition cnor_mbr_partition_t;
 cnor_bool_t
 cnor_mbr_read(const cnor_block_t *block, unsigned index, cnor_mbr_partition_t *partition,
               cnor_uint8_t *scratch, cnor_size_t scratch_size);
-#endif
+
+#endif /* CNOR_MBR_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_INPUT_NOTIFICATION_READY_H
 #define CNOR_INPUT_NOTIFICATION_READY_H
+
 #include "cnor/types/boolean.h"
 
 /**
@@ -12,4 +13,5 @@
  * @return true when readable, false when empty or inactive.
  */
 typedef cnor_bool_t (*cnor_input_ready_fn_t)(void *context);
-#endif
+
+#endif /* CNOR_INPUT_NOTIFICATION_READY_H */

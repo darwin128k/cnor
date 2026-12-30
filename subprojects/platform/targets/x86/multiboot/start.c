@@ -14,18 +14,22 @@
             "CNOR: signed driver catalog binding OK\n"                                             \
             "CNOR: runtime dependency resolution OK\n"                                             \
             "CNOR: simultaneous signed modules OK\n"
-#    endif
+
+#    endif /* CNOR_SIGNED_MODULE_MESSAGE */
 #else
 /**
  * @brief No authentication marker in the explicitly unsigned smoke composition.
  */
 #    ifndef CNOR_SIGNED_MODULE_MESSAGE
 #        define CNOR_SIGNED_MODULE_MESSAGE ""
-#    endif
-#endif
+
+#    endif /* CNOR_SIGNED_MODULE_MESSAGE */
+
+#endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
 #if defined(CNOR_QEMU_USE_DYNAMIC_MODULE)
 #    include "targets/x86/multiboot/module.h"
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_DYNAMIC_MODULE) */
 #include "targets/x86/multiboot/start.h"
 #include "targets/x86/multiboot/layout.h"
 #include "targets/x86/multiboot/clock.h"
@@ -168,7 +172,8 @@ cnor_qemu_entry(cnor_uint32_t magic, cnor_uint32_t information)
     {
         status = CNOR_START_FAILED;
     }
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_DYNAMIC_MODULE) */
     cnor_modules_stop(&session);
     cnor_x86_port_write32(CNOR_QEMU_EXIT_PORT,
                           status == CNOR_OK ? CNOR_QEMU_EXIT_SUCCESS : CNOR_QEMU_EXIT_FAILURE);

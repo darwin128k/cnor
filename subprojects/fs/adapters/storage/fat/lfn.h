@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FAT_LFN_H
 #define CNOR_FAT_LFN_H
+
 #include "adapters/storage/fat/name.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -103,4 +104,5 @@ cnor_fat_lfn_extract(const cnor_fat_lfn_t *state, const cnor_uint8_t *entry, cno
 cnor_bool_t
 cnor_fat_lfn_matches(const cnor_fat_lfn_t *state, const cnor_uint8_t *entry,
                      const cnor_fat_name_t *name);
-#endif
+
+#endif /* CNOR_FAT_LFN_H */

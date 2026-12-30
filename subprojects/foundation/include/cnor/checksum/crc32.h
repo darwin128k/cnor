@@ -8,6 +8,7 @@
  */
 #ifndef CNOR_CHECKSUM_CRC32_H
 #define CNOR_CHECKSUM_CRC32_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 
@@ -16,28 +17,32 @@
  */
 #ifndef CNOR_CHECKSUM_CRC32_POLYNOMIAL
 #    define CNOR_CHECKSUM_CRC32_POLYNOMIAL 0xedb88320u
-#endif
+
+#endif /* CNOR_CHECKSUM_CRC32_POLYNOMIAL */
 
 /**
  * @brief Initial CRC register value before any byte is processed.
  */
 #ifndef CNOR_CHECKSUM_CRC32_INITIAL
 #    define CNOR_CHECKSUM_CRC32_INITIAL 0xffffffffu
-#endif
+
+#endif /* CNOR_CHECKSUM_CRC32_INITIAL */
 
 /**
  * @brief Value exclusive-ored into the CRC register after the last byte.
  */
 #ifndef CNOR_CHECKSUM_CRC32_XOR_OUT
 #    define CNOR_CHECKSUM_CRC32_XOR_OUT 0xffffffffu
-#endif
+
+#endif /* CNOR_CHECKSUM_CRC32_XOR_OUT */
 
 /**
  * @brief Number of data bits processed per input byte.
  */
 #ifndef CNOR_CHECKSUM_CRC32_BITS
 #    define CNOR_CHECKSUM_CRC32_BITS 8u
-#endif
+
+#endif /* CNOR_CHECKSUM_CRC32_BITS */
 
 /**
  * @brief Start a new checksum computation.
@@ -82,4 +87,5 @@ cnor_checksum_crc32_final(cnor_uint32_t crc);
  */
 cnor_uint32_t
 cnor_checksum_crc32(const cnor_uint8_t *data, cnor_size_t size);
-#endif
+
+#endif /* CNOR_CHECKSUM_CRC32_H */

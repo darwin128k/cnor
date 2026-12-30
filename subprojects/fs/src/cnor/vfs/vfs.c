@@ -278,8 +278,7 @@ cnor_vfs_size(const cnor_vfs_file_t *file, cnor_uint64_t *bytes)
 cnor_bool_t
 cnor_vfs_stat(cnor_vfs_t *vfs, const char *path, cnor_fs_metadata_t *metadata)
 {
-    if (!vfs || !vfs->mounts || !metadata || !path || *path != '/' ||
-        !cnor_fs_path_valid(path + 1))
+    if (!vfs || !vfs->mounts || !metadata || !path || *path != '/' || !cnor_fs_path_valid(path + 1))
     {
         return CNOR_FALSE;
     }

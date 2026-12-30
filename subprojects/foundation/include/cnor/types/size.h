@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TYPES_SIZE_H
 #define CNOR_TYPES_SIZE_H
+
 #include "cnor/types/compiler.h"
 
 /**
@@ -21,21 +22,24 @@ typedef CNOR_ABI_PTRDIFF_TYPE cnor_ptrdiff_t;
  */
 #ifndef CNOR_SIZE_MAX
 #    define CNOR_SIZE_MAX CNOR_ABI_SIZE_MAX
-#endif
+
+#endif /* CNOR_SIZE_MAX */
 
 /**
  * @brief Largest signed pointer difference.
  */
 #ifndef CNOR_PTRDIFF_MAX
 #    define CNOR_PTRDIFF_MAX CNOR_ABI_PTRDIFF_MAX
-#endif
+
+#endif /* CNOR_PTRDIFF_MAX */
 
 /**
  * @brief Smallest signed pointer difference.
  */
 #ifndef CNOR_PTRDIFF_MIN
 #    define CNOR_PTRDIFF_MIN (-CNOR_PTRDIFF_MAX - 1)
-#endif
+
+#endif /* CNOR_PTRDIFF_MIN */
 
 /**
  * @brief Compile-time native size width and maximum check.
@@ -55,4 +59,4 @@ typedef char cnor_types_check_ptrdiff_t[(sizeof(cnor_ptrdiff_t) == sizeof((char 
                                             ? 1
                                             : -1];
 
-#endif
+#endif /* CNOR_TYPES_SIZE_H */

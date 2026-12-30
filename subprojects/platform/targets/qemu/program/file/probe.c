@@ -23,19 +23,22 @@
  */
 #ifndef CNOR_QEMU_FILE_REGION
 #    define CNOR_QEMU_FILE_REGION 32u
-#endif
+
+#endif /* CNOR_QEMU_FILE_REGION */
 /**
  * @brief Logical block size of the file proof disk.
  */
 #ifndef CNOR_QEMU_FILE_BLOCK
 #    define CNOR_QEMU_FILE_BLOCK 16u
-#endif
+
+#endif /* CNOR_QEMU_FILE_BLOCK */
 /**
  * @brief Maximum simultaneous open file tokens.
  */
 #ifndef CNOR_QEMU_FILE_SLOTS
 #    define CNOR_QEMU_FILE_SLOTS 2u
-#endif
+
+#endif /* CNOR_QEMU_FILE_SLOTS */
 
 /**
  * @brief Writable volatile media, independent of the embedded ELF fixture volume.

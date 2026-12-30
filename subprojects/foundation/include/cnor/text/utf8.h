@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TEXT_UTF8_H
 #define CNOR_TEXT_UTF8_H
+
 #include "cnor/types/size.h"
 #include "cnor/types/numeric.h"
 
@@ -12,7 +13,8 @@
  */
 #ifndef CNOR_TEXT_UTF8_MAX_BYTES
 #    define CNOR_TEXT_UTF8_MAX_BYTES 4u
-#endif
+
+#endif /* CNOR_TEXT_UTF8_MAX_BYTES */
 
 /**
  * @brief Decode one complete Unicode scalar, including U+0000.
@@ -37,4 +39,5 @@ cnor_text_utf8_decode(const cnor_uint8_t *data, cnor_size_t size, cnor_uint32_t 
  */
 cnor_size_t
 cnor_text_utf8_encode(cnor_uint32_t scalar, cnor_uint8_t *data, cnor_size_t capacity);
-#endif
+
+#endif /* CNOR_TEXT_UTF8_H */

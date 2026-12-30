@@ -18,14 +18,16 @@
  */
 #ifndef CNOR_MODULE_VERSION
 #    define CNOR_MODULE_VERSION 1u
-#endif
+
+#endif /* CNOR_MODULE_VERSION */
 
 /**
  * @brief Reserved module identifier; never identifies a module.
  */
 #ifndef CNOR_MODULE_ID_INVALID
 #    define CNOR_MODULE_ID_INVALID 0u
-#endif
+
+#endif /* CNOR_MODULE_ID_INVALID */
 
 /**
  * @brief Descriptor of one independently registered module.
@@ -69,4 +71,4 @@ struct cnor_module
  */
 typedef struct cnor_module cnor_module_t;
 
-#endif
+#endif /* CNOR_MODULE_DESCRIPTOR_H */

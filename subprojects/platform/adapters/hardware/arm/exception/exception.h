@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_ARM_EXCEPTION_H
 #define CNOR_ARM_EXCEPTION_H
+
 #include "cnor/exception.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -47,4 +48,5 @@ cnor_arm_data_abort_entry(void);
  */
 void
 cnor_arm_prefetch_abort_entry(void);
-#endif
+
+#endif /* CNOR_ARM_EXCEPTION_H */

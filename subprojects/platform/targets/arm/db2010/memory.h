@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DB2010_TARGET_MEMORY_H
 #define CNOR_DB2010_TARGET_MEMORY_H
+
 #include "cnor/boot/info.h"
 #include "cnor/memory/physical.h"
 #include "cnor/types/boolean.h"
@@ -16,4 +17,5 @@
  */
 cnor_bool_t
 cnor_db2010_memory_test(const cnor_boot_info_t *boot, cnor_physical_t *physical);
-#endif
+
+#endif /* CNOR_DB2010_TARGET_MEMORY_H */

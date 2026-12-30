@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_RUNTIME_ENTRY_H
 #define CNOR_MODULE_RUNTIME_ENTRY_H
+
 #include "cnor/module/runtime/state.h"
 #include "cnor/module/runtime/bindings.h"
 #include "cnor/types/size.h"
@@ -46,4 +47,5 @@ struct cnor_module_runtime_entry
  * @brief Alias for a stable module entry.
  */
 typedef struct cnor_module_runtime_entry cnor_module_runtime_entry_t;
-#endif
+
+#endif /* CNOR_MODULE_RUNTIME_ENTRY_H */

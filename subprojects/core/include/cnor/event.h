@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_EVENT_H
 #define CNOR_EVENT_H
+
 #include "cnor/event/state.h"
 #include "cnor/types/boolean.h"
 
@@ -35,4 +36,5 @@ cnor_event_post(cnor_event_t *event);
  */
 cnor_bool_t
 cnor_event_take(cnor_event_t *event);
-#endif
+
+#endif /* CNOR_EVENT_H */

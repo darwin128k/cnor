@@ -31,4 +31,5 @@ enum cnor_scheduler_result
  * @brief Alias for a scheduler step result.
  */
 typedef enum cnor_scheduler_result cnor_scheduler_result_t;
-#endif
+
+#endif /* CNOR_SCHEDULER_RESULT_H */

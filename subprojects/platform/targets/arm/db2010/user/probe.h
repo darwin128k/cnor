@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DB2010_USER_PROBE_H
 #define CNOR_DB2010_USER_PROBE_H
+
 #include "cnor/memory/physical.h"
 #include "targets/qemu/arm/memory/layout.h"
 #include "cnor/types/boolean.h"
@@ -16,4 +17,5 @@
  */
 cnor_bool_t
 cnor_db2010_user_service_probe(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout);
-#endif
+
+#endif /* CNOR_DB2010_USER_PROBE_H */

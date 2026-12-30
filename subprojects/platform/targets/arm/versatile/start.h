@@ -10,4 +10,5 @@
  */
 void
 cnor_arm_versatile_entry(void);
-#endif
+
+#endif /* CNOR_VERSATILE_START_H */

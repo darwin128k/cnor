@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_ARM_PAGING_REGISTER_H
 #define CNOR_ARM_PAGING_REGISTER_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
 
@@ -35,4 +36,5 @@ cnor_arm_paging_invalidate(void);
  */
 void
 cnor_arm_paging_switch_register(cnor_uint32_t directory);
-#endif
+
+#endif /* CNOR_ARM_PAGING_REGISTER_H */

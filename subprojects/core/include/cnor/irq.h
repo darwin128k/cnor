@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_IRQ_H
 #define CNOR_IRQ_H
+
 #include "cnor/irq/dispatcher.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -60,4 +61,5 @@ cnor_irq_unbind(cnor_irq_dispatcher_t *dispatcher, cnor_uint32_t source);
  */
 cnor_bool_t
 cnor_irq_dispatch(cnor_irq_dispatcher_t *dispatcher, cnor_uint32_t source);
-#endif
+
+#endif /* CNOR_IRQ_H */

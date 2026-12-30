@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_MEMORY_H
 #define CNOR_USER_MEMORY_H
+
 #include "cnor/user/memory/read.h"
 #include "cnor/user/memory/write.h"
 #include "cnor/process/pages.h"
@@ -53,4 +54,5 @@ cnor_user_memory_read(const cnor_process_pages_t *pages, cnor_user_read_fn_t rea
 cnor_bool_t
 cnor_user_memory_write(const cnor_process_pages_t *pages, cnor_user_write_fn_t write, void *context,
                        cnor_uint32_t address, const cnor_uint8_t *source, cnor_size_t size);
-#endif
+
+#endif /* CNOR_USER_MEMORY_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_ELF32_STATE_H
 #define CNOR_ELF32_STATE_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 
@@ -39,4 +40,5 @@ struct cnor_elf32
  * @brief Alias for a validated ELF32 view.
  */
 typedef struct cnor_elf32 cnor_elf32_t;
-#endif
+
+#endif /* CNOR_ELF32_STATE_H */

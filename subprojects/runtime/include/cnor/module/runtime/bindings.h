@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_RUNTIME_BINDINGS_H
 #define CNOR_MODULE_RUNTIME_BINDINGS_H
+
 #include "cnor/service/capability.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -13,10 +14,12 @@
  */
 #ifndef CNOR_MODULE_BINDING_MAX
 #    define CNOR_MODULE_BINDING_MAX 8u
-#endif
+
+#endif /* CNOR_MODULE_BINDING_MAX */
 #if CNOR_MODULE_BINDING_MAX < 1u || CNOR_MODULE_BINDING_MAX > 32u
 #    error "CNOR module binding capacity must be between 1 and 32"
-#endif
+
+#endif /* CNOR_MODULE_BINDING_MAX < 1u || CNOR_MODULE_BINDING_MAX > 32u */
 
 /**
  * @brief Exact identity of a required native service interface.
@@ -76,4 +79,4 @@ struct cnor_module_bindings
  */
 typedef struct cnor_module_bindings cnor_module_bindings_t;
 
-#endif
+#endif /* CNOR_MODULE_RUNTIME_BINDINGS_H */

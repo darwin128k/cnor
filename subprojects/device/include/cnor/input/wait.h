@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_INPUT_WAIT_H
 #define CNOR_INPUT_WAIT_H
+
 #include "cnor/input/wait/state.h"
 #include "cnor/types/boolean.h"
 
@@ -39,4 +40,5 @@ cnor_input_wait_for(cnor_input_wait_t *wait, const cnor_input_source_t *source);
  */
 cnor_bool_t
 cnor_input_wait_close(cnor_input_wait_t *wait);
-#endif
+
+#endif /* CNOR_INPUT_WAIT_H */

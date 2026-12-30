@@ -326,8 +326,7 @@ readdir_path(void *context, const char *path, cnor_size_t index, cnor_fs_entry_t
     {
         return CNOR_FALSE;
     }
-    if (!valid_name(found.name, found.name_length) ||
-        found.name_length + 1u > CNOR_FS_NAME_BYTES)
+    if (!valid_name(found.name, found.name_length) || found.name_length + 1u > CNOR_FS_NAME_BYTES)
     {
         return CNOR_FALSE;
     }
@@ -365,8 +364,8 @@ cnor_ext2_init(cnor_ext2_t *volume, const cnor_block_t *block, cnor_uint64_t bas
     cnor_uint64_t capacity;
     if (!volume || !block || !slots || !count || count > CNOR_UINT32_MAX ||
         count > CNOR_SIZE_MAX / sizeof(*slots) || !scratch ||
-        scratch_size < block->geometry.bytes ||
-        !cnor_block_capacity(block, &capacity) || base > capacity || length > capacity - base ||
+        scratch_size < block->geometry.bytes || !cnor_block_capacity(block, &capacity) ||
+        base > capacity || length > capacity - base ||
         length < CNOR_EXT2_SUPER_OFFSET + CNOR_EXT2_SUPER_BYTES)
     {
         return CNOR_FALSE;

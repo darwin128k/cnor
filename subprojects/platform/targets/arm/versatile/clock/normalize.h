@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_VERSATILE_CLOCK_NORMALIZE_H
 #define CNOR_VERSATILE_CLOCK_NORMALIZE_H
+
 #include "targets/arm/versatile/clock/descriptor.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -20,4 +21,5 @@
 cnor_bool_t
 cnor_versatile_timer_from_dtb(cnor_versatile_timer_description_t *description, const void *bytes,
                               cnor_size_t size);
-#endif
+
+#endif /* CNOR_VERSATILE_CLOCK_NORMALIZE_H */

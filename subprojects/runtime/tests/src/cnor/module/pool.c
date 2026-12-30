@@ -22,7 +22,8 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 
 /**
  * @brief Mock permission transitions with atomic injected failures.

@@ -102,8 +102,7 @@ measured(const cnor_fat_lfn_t *state, const cnor_uint8_t *entry, cnor_size_t *le
     if (used == state->capacity)
     {
         /* A name without a terminator must fill whole records. */
-        if (state->capacity > CNOR_FAT_LFN_MAX ||
-            state->capacity % CNOR_FAT_LFN_UNITS != 0u)
+        if (state->capacity > CNOR_FAT_LFN_MAX || state->capacity % CNOR_FAT_LFN_UNITS != 0u)
         {
             return CNOR_FALSE;
         }

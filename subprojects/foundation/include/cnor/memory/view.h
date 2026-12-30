@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_VIEW_H
 #define CNOR_MEMORY_VIEW_H
+
 #include "cnor/types/size.h"
 #include "cnor/types/numeric.h"
 
@@ -34,4 +35,5 @@ cnor_memory_view_read(const void *data, cnor_size_t extent, cnor_size_t offset, 
  */
 cnor_uint8_t *
 cnor_memory_view_write(void *data, cnor_size_t extent, cnor_size_t offset, cnor_size_t size);
-#endif
+
+#endif /* CNOR_MEMORY_VIEW_H */

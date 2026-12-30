@@ -10,12 +10,15 @@
  */
 #ifndef CNOR_ARM_TASK_ALIGNMENT
 #    define CNOR_ARM_TASK_ALIGNMENT 8u
-#endif
+
+#endif /* CNOR_ARM_TASK_ALIGNMENT */
 
 /**
  * @brief Minimum bootstrap stack extent in bytes.
  */
 #ifndef CNOR_ARM_TASK_STACK_MIN
 #    define CNOR_ARM_TASK_STACK_MIN 256u
-#endif
-#endif
+
+#endif /* CNOR_ARM_TASK_STACK_MIN */
+
+#endif /* CNOR_ARM_TASK_LAYOUT_H */

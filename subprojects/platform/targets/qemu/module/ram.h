@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_MODULE_RAM_H
 #define CNOR_QEMU_MODULE_RAM_H
+
 #include "cnor/boot/info.h"
 #include "cnor/memory/virtual.h"
 #include "cnor/types/boolean.h"
@@ -16,4 +17,5 @@
  */
 cnor_bool_t
 cnor_qemu_module_ram_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space);
-#endif
+
+#endif /* CNOR_QEMU_MODULE_RAM_H */

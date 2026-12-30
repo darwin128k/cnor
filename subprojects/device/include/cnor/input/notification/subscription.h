@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_INPUT_NOTIFICATION_SUBSCRIPTION_H
 #define CNOR_INPUT_NOTIFICATION_SUBSCRIPTION_H
+
 #include "cnor/input/notification/notify.h"
 #include "cnor/types/boolean.h"
 
@@ -16,4 +17,5 @@
  */
 typedef cnor_bool_t (*cnor_input_subscription_fn_t)(void *context, cnor_input_notify_fn_t notify,
                                                     void *subscriber);
-#endif
+
+#endif /* CNOR_INPUT_NOTIFICATION_SUBSCRIPTION_H */

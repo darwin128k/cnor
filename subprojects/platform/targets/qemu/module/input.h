@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_MODULE_INPUT_H
 #define CNOR_QEMU_MODULE_INPUT_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -32,4 +33,4 @@ struct cnor_qemu_module_input
  */
 typedef struct cnor_qemu_module_input cnor_qemu_module_input_t;
 
-#endif
+#endif /* CNOR_QEMU_MODULE_INPUT_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_EXCEPTION_H
 #define CNOR_EXCEPTION_H
+
 #include "cnor/exception/dispatcher.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -54,4 +55,5 @@ cnor_exception_arm_recovery(cnor_exception_dispatcher_t *dispatcher, cnor_uint64
 cnor_uint64_t
 cnor_exception_resume_address(cnor_exception_dispatcher_t *dispatcher,
                               const cnor_exception_event_t *event);
-#endif
+
+#endif /* CNOR_EXCEPTION_H */

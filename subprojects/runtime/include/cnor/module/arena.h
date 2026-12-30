@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_ARENA_H
 #define CNOR_MODULE_ARENA_H
+
 #include "cnor/module/arena/backend.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -70,4 +71,5 @@ cnor_module_arena_stage(cnor_module_arena_t *arena, const cnor_uint8_t *bytes, c
  */
 cnor_bool_t
 cnor_module_arena_release(cnor_module_arena_t *arena);
-#endif
+
+#endif /* CNOR_MODULE_ARENA_H */

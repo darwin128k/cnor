@@ -22,7 +22,10 @@
 #        define CNOR_TYPES_ABI_HEADER "cnor/types/compiler/msvc.h"
 #    else
 #        error "CNOR needs an explicit compiler ABI adapter"
-#    endif
-#endif
+
+#    endif /* Built-in compiler ABI macros */
+
+#endif /* CNOR_TYPES_ABI_HEADER */
 #include CNOR_TYPES_ABI_HEADER
-#endif
+
+#endif /* CNOR_TYPES_COMPILER_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_SCHEDULER_QUANTUM_STATE_H
 #define CNOR_SCHEDULER_QUANTUM_STATE_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -24,4 +25,5 @@ struct cnor_quantum
  * @brief Alias for time-slice state.
  */
 typedef struct cnor_quantum cnor_quantum_t;
-#endif
+
+#endif /* CNOR_SCHEDULER_QUANTUM_STATE_H */

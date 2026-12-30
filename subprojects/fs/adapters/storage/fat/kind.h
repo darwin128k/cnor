@@ -23,4 +23,5 @@ enum cnor_fat_kind
  * @brief Alias for a supported on-disk variant.
  */
 typedef enum cnor_fat_kind cnor_fat_kind_t;
-#endif
+
+#endif /* CNOR_FAT_KIND_H */

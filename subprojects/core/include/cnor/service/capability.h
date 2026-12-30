@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_SERVICE_CAPABILITY_H
 #define CNOR_SERVICE_CAPABILITY_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -30,4 +31,5 @@ struct cnor_service_capability
  * @brief Alias for a versioned capability.
  */
 typedef struct cnor_service_capability cnor_service_capability_t;
-#endif
+
+#endif /* CNOR_SERVICE_CAPABILITY_H */

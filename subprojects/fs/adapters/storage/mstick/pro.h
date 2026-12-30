@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MSTICK_PRO_H
 #define CNOR_MSTICK_PRO_H
+
 #include "adapters/storage/mstick/transport.h"
 #include "cnor/block.h"
 #include "cnor/types/boolean.h"
@@ -41,4 +42,5 @@ typedef struct cnor_mstick_pro cnor_mstick_pro_t;
  */
 cnor_bool_t
 cnor_mstick_pro_init(cnor_mstick_pro_t *card, const cnor_mstick_transport_t *transport);
-#endif
+
+#endif /* CNOR_MSTICK_PRO_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_RESOLVER_SPEC_H
 #define CNOR_MODULE_RESOLVER_SPEC_H
+
 #include "cnor/module/image/backend.h"
 #include "cnor/module/runtime/bindings.h"
 #include "cnor/types/numeric.h"
@@ -62,4 +63,5 @@ struct cnor_module_resolver_spec
  * @brief Alias for one trusted module graph node.
  */
 typedef struct cnor_module_resolver_spec cnor_module_resolver_spec_t;
-#endif
+
+#endif /* CNOR_MODULE_RESOLVER_SPEC_H */

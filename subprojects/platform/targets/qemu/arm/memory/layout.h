@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_ARM_MEMORY_LAYOUT_H
 #define CNOR_QEMU_ARM_MEMORY_LAYOUT_H
+
 #include "targets/qemu/arm/memory/root.h"
 #include "cnor/memory/virtual.h"
 #include "cnor/types/address.h"
@@ -56,4 +57,5 @@ typedef struct cnor_qemu_arm_memory cnor_qemu_arm_memory_t;
  */
 cnor_bool_t
 cnor_qemu_arm_map_kernel(cnor_virtual_t *space, const cnor_qemu_arm_memory_t *layout);
-#endif
+
+#endif /* CNOR_QEMU_ARM_MEMORY_LAYOUT_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_X86_TASK_CONTEXT_H
 #define CNOR_X86_TASK_CONTEXT_H
+
 #include "cnor/task/stack/backend.h"
 #include "cnor/types/address.h"
 
@@ -49,4 +50,5 @@ extern const cnor_stack_backend_t cnor_x86_stack_backend;
 void
 cnor_x86_task_seed(void *context, cnor_uintptr_t stack_top, cnor_stack_bootstrap_fn_t bootstrap,
                    void *argument);
-#endif
+
+#endif /* CNOR_X86_TASK_CONTEXT_H */

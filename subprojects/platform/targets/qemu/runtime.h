@@ -4,13 +4,15 @@
  */
 #ifndef CNOR_QEMU_RUNTIME_H
 #define CNOR_QEMU_RUNTIME_H
+
 #include "targets/qemu/task.h"
 #include "targets/qemu/preempt.h"
 #include "cnor/irq/idle.h"
 
 #if CNOR_QEMU_TASK_COUNT < 2u
 #    error "The common wait and sleep probes require at least two contexts"
-#endif
+
+#endif /* CNOR_QEMU_TASK_COUNT < 2u */
 
 /**
  * @brief Board-provided native operations and caller-owned contexts.
@@ -50,4 +52,5 @@ struct cnor_qemu_runtime
  * @brief Alias for the common QEMU runtime binding.
  */
 typedef struct cnor_qemu_runtime cnor_qemu_runtime_t;
-#endif
+
+#endif /* CNOR_QEMU_RUNTIME_H */

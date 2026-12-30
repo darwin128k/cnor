@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_ARM_VERSATILE_MODULE_H
 #define CNOR_ARM_VERSATILE_MODULE_H
+
 #include "cnor/boot/info.h"
 #include "targets/qemu/arm/memory/layout.h"
 #include "cnor/types/boolean.h"
@@ -16,4 +17,5 @@
  */
 cnor_bool_t
 cnor_versatile_module_probe(const cnor_boot_info_t *boot, const cnor_qemu_arm_memory_t *layout);
-#endif
+
+#endif /* CNOR_ARM_VERSATILE_MODULE_H */

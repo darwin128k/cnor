@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_INPUT_SOURCE_H
 #define CNOR_INPUT_SOURCE_H
+
 #include "cnor/input/source/poll.h"
 
 /**
@@ -11,13 +12,15 @@
  */
 #ifndef CNOR_INPUT_SOURCE_CONTRACT
 #    define CNOR_INPUT_SOURCE_CONTRACT "cnor.input.source"
-#endif
+
+#endif /* CNOR_INPUT_SOURCE_CONTRACT */
 /**
  * @brief Native input source interface version.
  */
 #ifndef CNOR_INPUT_SOURCE_VERSION
 #    define CNOR_INPUT_SOURCE_VERSION 1u
-#endif
+
+#endif /* CNOR_INPUT_SOURCE_VERSION */
 
 /**
  * @brief Borrowed input interface, valid while its provider lease is retained.
@@ -38,4 +41,5 @@ struct cnor_input_source
  * @brief Alias for the input provider interface.
  */
 typedef struct cnor_input_source cnor_input_source_t;
-#endif
+
+#endif /* CNOR_INPUT_SOURCE_H */

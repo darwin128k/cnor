@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_X86_PIT_H
 #define CNOR_X86_PIT_H
+
 #include "cnor/timer/backend.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -25,4 +26,5 @@ cnor_x86_pit_program(void *context, cnor_uint32_t frequency_hz);
  */
 void
 cnor_x86_pit_stop(void *context);
-#endif
+
+#endif /* CNOR_X86_PIT_H */

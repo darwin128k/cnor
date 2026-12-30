@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_CONSOLE_WRITER_CALLBACK_H
 #define CNOR_CONSOLE_WRITER_CALLBACK_H
+
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
 
@@ -16,4 +17,4 @@
  */
 typedef cnor_bool_t (*cnor_console_write_fn_t)(void *context, const char *data, cnor_size_t size);
 
-#endif
+#endif /* CNOR_CONSOLE_WRITER_CALLBACK_H */

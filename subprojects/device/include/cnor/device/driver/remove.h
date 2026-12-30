@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DEVICE_DRIVER_REMOVE_H
 #define CNOR_DEVICE_DRIVER_REMOVE_H
+
 #include "cnor/types/boolean.h"
 
 /**
@@ -14,4 +15,5 @@
  * @return true when fully detached, false when cleanup must be retried.
  */
 typedef cnor_bool_t (*cnor_driver_remove_fn_t)(void *context);
-#endif
+
+#endif /* CNOR_DEVICE_DRIVER_REMOVE_H */

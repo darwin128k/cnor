@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_ARM_PL011_H
 #define CNOR_ARM_PL011_H
+
 #include "cnor/console/writer.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/address.h"
@@ -43,4 +44,5 @@ cnor_pl011_init(cnor_pl011_t *uart, cnor_uint32_t integer, cnor_uint32_t fractio
  */
 cnor_bool_t
 cnor_pl011_write(void *context, const char *data, cnor_size_t size);
-#endif
+
+#endif /* CNOR_ARM_PL011_H */

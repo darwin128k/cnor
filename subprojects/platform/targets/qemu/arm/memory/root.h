@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_ARM_MEMORY_ROOT_H
 #define CNOR_QEMU_ARM_MEMORY_ROOT_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 
@@ -29,4 +30,5 @@ struct cnor_qemu_arm_root
  * @brief Alias for one native root's storage.
  */
 typedef struct cnor_qemu_arm_root cnor_qemu_arm_root_t;
-#endif
+
+#endif /* CNOR_QEMU_ARM_MEMORY_ROOT_H */

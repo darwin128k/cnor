@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_H
 #define CNOR_PROCESS_H
+
 #include "cnor/process/enter.h"
 #include "cnor/memory/space.h"
 #include "cnor/types/numeric.h"
@@ -67,4 +68,5 @@ cnor_process_interrupt(cnor_process_session_t *session);
 cnor_bool_t
 cnor_process_fault(cnor_process_session_t *session, cnor_uint64_t address,
                    cnor_exception_reason_t reason);
-#endif
+
+#endif /* CNOR_PROCESS_H */

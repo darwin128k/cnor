@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DB2010_LCD_PROBE_H
 #define CNOR_DB2010_LCD_PROBE_H
+
 #include "cnor/types/boolean.h"
 
 /**
@@ -13,4 +14,5 @@
  */
 cnor_bool_t
 cnor_db2010_lcd_probe(void);
-#endif
+
+#endif /* CNOR_DB2010_LCD_PROBE_H */

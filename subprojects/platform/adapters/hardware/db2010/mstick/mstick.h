@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DB2010_MSTICK_H
 #define CNOR_DB2010_MSTICK_H
+
 #include "adapters/storage/mstick/pro.h"
 #include "cnor/device/driver.h"
 #include "cnor/types/numeric.h"
@@ -54,4 +55,5 @@ typedef struct cnor_db2010_mstick cnor_db2010_mstick_t;
  * PIO polling only; no IRQ delivery, DMA or physical-phone verification yet.
  */
 extern const cnor_driver_t cnor_db2010_mstick_driver;
-#endif
+
+#endif /* CNOR_DB2010_MSTICK_H */

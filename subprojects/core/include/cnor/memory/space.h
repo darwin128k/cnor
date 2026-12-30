@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_SPACE_H
 #define CNOR_MEMORY_SPACE_H
+
 #include "cnor/memory/space/state.h"
 #include "cnor/types/boolean.h"
 
@@ -27,4 +28,5 @@ cnor_space_init(cnor_space_t *space, cnor_space_select_fn_t select);
  */
 cnor_bool_t
 cnor_space_select(cnor_space_t *space, void *next);
-#endif
+
+#endif /* CNOR_MEMORY_SPACE_H */

@@ -22,7 +22,8 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 
 /**
  * @brief Fake native context for preparation and terminal lifecycle tests.

@@ -26,7 +26,8 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 
 /**
  * @brief Mock page mapping and operation observations.

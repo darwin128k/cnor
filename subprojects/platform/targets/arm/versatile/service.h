@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_VERSATILE_SERVICE_H
 #define CNOR_VERSATILE_SERVICE_H
+
 #include "targets/arm/versatile/clock.h"
 #include "cnor/types/boolean.h"
 
@@ -15,4 +16,5 @@
  */
 cnor_bool_t
 cnor_versatile_service_probe(cnor_versatile_clock_t *clock);
-#endif
+
+#endif /* CNOR_VERSATILE_SERVICE_H */

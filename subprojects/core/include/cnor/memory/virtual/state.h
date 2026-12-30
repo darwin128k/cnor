@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_VIRTUAL_STATE_H
 #define CNOR_MEMORY_VIRTUAL_STATE_H
+
 #include "cnor/memory/virtual/backend.h"
 #include "cnor/types/numeric.h"
 
@@ -27,4 +28,5 @@ struct cnor_virtual
  * @brief Alias for virtual address-space state.
  */
 typedef struct cnor_virtual cnor_virtual_t;
-#endif
+
+#endif /* CNOR_MEMORY_VIRTUAL_STATE_H */

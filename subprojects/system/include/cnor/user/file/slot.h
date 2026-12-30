@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_FILE_SLOT_H
 #define CNOR_USER_FILE_SLOT_H
+
 #include "cnor/vfs/file.h"
 #include "cnor/types/numeric.h"
 
@@ -25,4 +26,5 @@ struct cnor_user_file_slot
  * @brief Alias for one stable user file slot.
  */
 typedef struct cnor_user_file_slot cnor_user_file_slot_t;
-#endif
+
+#endif /* CNOR_USER_FILE_SLOT_H */

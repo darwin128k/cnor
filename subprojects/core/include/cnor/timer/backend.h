@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TIMER_BACKEND_H
 #define CNOR_TIMER_BACKEND_H
+
 #include "cnor/timer/program.h"
 #include "cnor/timer/stop.h"
 
@@ -30,4 +31,5 @@ struct cnor_timer_backend
  * @brief Alias for the named backend structure.
  */
 typedef struct cnor_timer_backend cnor_timer_backend_t;
-#endif
+
+#endif /* CNOR_TIMER_BACKEND_H */

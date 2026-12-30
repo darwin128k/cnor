@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_RESOLVER_H
 #define CNOR_MODULE_RESOLVER_H
+
 #include "cnor/module/resolver/state.h"
 #include "cnor/module/source.h"
 #include "cnor/module/image/signed/verifier.h"
@@ -49,4 +50,5 @@ cnor_module_resolver_load(cnor_module_resolver_t *resolver, cnor_module_runtime_
  */
 cnor_status_t
 cnor_module_resolver_unload(cnor_module_resolver_t *resolver);
-#endif
+
+#endif /* CNOR_MODULE_RESOLVER_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_FILE_H
 #define CNOR_USER_FILE_H
+
 #include "cnor/user/file/state.h"
 #include "cnor/syscall/request.h"
 #include "cnor/syscall/result.h"
@@ -43,4 +44,5 @@ cnor_user_file_call(void *context, const cnor_syscall_request_t *request);
  */
 cnor_bool_t
 cnor_user_file_close_all(cnor_user_file_t *table);
-#endif
+
+#endif /* CNOR_USER_FILE_H */

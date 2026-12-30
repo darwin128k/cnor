@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_EXCEPTION_H
 #define CNOR_QEMU_EXCEPTION_H
+
 #include "cnor/memory/virtual.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -18,4 +19,5 @@
  */
 cnor_bool_t
 cnor_qemu_exception_test(cnor_virtual_t *space, cnor_uint64_t frame);
-#endif
+
+#endif /* CNOR_QEMU_EXCEPTION_H */

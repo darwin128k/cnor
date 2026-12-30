@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_PROGRAM_PROBE_H
 #define CNOR_QEMU_PROGRAM_PROBE_H
+
 #include "cnor/process.h"
 #include "cnor/memory/physical.h"
 #include "cnor/types/numeric.h"
@@ -28,4 +29,5 @@ cnor_qemu_program_probe(cnor_physical_t *physical, const cnor_process_image_t *f
                         const cnor_process_image_t *second, cnor_space_select_fn_t select,
                         cnor_process_enter_fn_t enter, cnor_uint16_t machine,
                         cnor_uint32_t alignment);
-#endif
+
+#endif /* CNOR_QEMU_PROGRAM_PROBE_H */

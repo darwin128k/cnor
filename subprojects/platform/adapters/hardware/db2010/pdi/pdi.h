@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DB2010_PDI_H
 #define CNOR_DB2010_PDI_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 #include "cnor/types/address.h"
@@ -36,4 +37,5 @@ cnor_db2010_pdi_wait(cnor_uintptr_t base);
 cnor_bool_t
 cnor_db2010_pdi_send(cnor_uintptr_t base, const cnor_uint8_t *bytes, cnor_size_t count,
                      cnor_uint32_t data_bits);
-#endif
+
+#endif /* CNOR_DB2010_PDI_H */

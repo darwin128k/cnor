@@ -14,4 +14,4 @@
  */
 typedef void (*cnor_module_stop_fn_t)(void *context);
 
-#endif
+#endif /* CNOR_MODULE_STOP_CALLBACK_H */

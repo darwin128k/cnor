@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TIME_DEADLINE_QUEUE_H
 #define CNOR_TIME_DEADLINE_QUEUE_H
+
 #include "cnor/time/deadline/slot.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -35,4 +36,5 @@ struct cnor_deadline_queue
  * @brief Alias for a monotonic deadline queue.
  */
 typedef struct cnor_deadline_queue cnor_deadline_queue_t;
-#endif
+
+#endif /* CNOR_TIME_DEADLINE_QUEUE_H */

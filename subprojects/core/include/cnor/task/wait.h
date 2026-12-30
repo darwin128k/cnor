@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TASK_WAIT_H
 #define CNOR_TASK_WAIT_H
+
 #include "cnor/event/state.h"
 #include "cnor/types/boolean.h"
 
@@ -14,4 +15,5 @@
  * @return true after notification delivery, false on invalid state.
  */
 typedef cnor_bool_t (*cnor_task_wait_fn_t)(void *context, cnor_event_t *event);
-#endif
+
+#endif /* CNOR_TASK_WAIT_H */

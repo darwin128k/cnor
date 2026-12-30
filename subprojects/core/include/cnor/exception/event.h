@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_EXCEPTION_EVENT_H
 #define CNOR_EXCEPTION_EVENT_H
+
 #include "cnor/exception/kind.h"
 #include "cnor/exception/reason.h"
 #include "cnor/exception/access.h"
@@ -44,4 +45,5 @@ struct cnor_exception_event
  * @brief Alias for a normalized exception event.
  */
 typedef struct cnor_exception_event cnor_exception_event_t;
-#endif
+
+#endif /* CNOR_EXCEPTION_EVENT_H */

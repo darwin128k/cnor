@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TIMER_PROGRAM_H
 #define CNOR_TIMER_PROGRAM_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
 
@@ -17,4 +18,5 @@
  * On failure it must leave the source inactive.
  */
 typedef cnor_bool_t (*cnor_timer_program_fn_t)(void *context, cnor_uint32_t frequency_hz);
-#endif
+
+#endif /* CNOR_TIMER_PROGRAM_H */

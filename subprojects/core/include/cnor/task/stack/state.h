@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TASK_STACK_STATE_H
 #define CNOR_TASK_STACK_STATE_H
+
 #include "cnor/task/stack/backend.h"
 #include "cnor/task/entry.h"
 #include "cnor/task/result.h"
@@ -51,4 +52,5 @@ struct cnor_stack_task
  * @brief Alias for portable stackful execution state.
  */
 typedef struct cnor_stack_task cnor_stack_task_t;
-#endif
+
+#endif /* CNOR_TASK_STACK_STATE_H */

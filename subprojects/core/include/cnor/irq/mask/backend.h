@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_IRQ_MASK_BACKEND_H
 #define CNOR_IRQ_MASK_BACKEND_H
+
 #include "cnor/irq/mask/operation.h"
 #include "cnor/irq/mask/enabled.h"
 
@@ -29,4 +30,5 @@ struct cnor_irq_mask_backend
  * @brief Alias for native IRQ mask operations.
  */
 typedef struct cnor_irq_mask_backend cnor_irq_mask_backend_t;
-#endif
+
+#endif /* CNOR_IRQ_MASK_BACKEND_H */

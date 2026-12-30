@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MSTICK_TRANSPORT_H
 #define CNOR_MSTICK_TRANSPORT_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -40,4 +41,5 @@ struct cnor_mstick_transport
  * @brief Alias for one powered card transport.
  */
 typedef struct cnor_mstick_transport cnor_mstick_transport_t;
-#endif
+
+#endif /* CNOR_MSTICK_TRANSPORT_H */

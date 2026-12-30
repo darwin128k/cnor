@@ -43,4 +43,5 @@ enum cnor_binding_status
  * @brief Alias for a binding outcome.
  */
 typedef enum cnor_binding_status cnor_binding_status_t;
-#endif
+
+#endif /* CNOR_DEVICE_BINDING_STATUS_H */

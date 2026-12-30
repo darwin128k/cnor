@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_EXTENT_ENTRY_H
 #define CNOR_EXTENT_ENTRY_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
 
@@ -39,4 +40,5 @@ struct cnor_extent_entry
  * @brief Alias for one fixed file extent.
  */
 typedef struct cnor_extent_entry cnor_extent_entry_t;
-#endif
+
+#endif /* CNOR_EXTENT_ENTRY_H */

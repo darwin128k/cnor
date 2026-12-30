@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_RUNTIME_H
 #define CNOR_MODULE_RUNTIME_H
+
 #include "cnor/module/runtime/entry.h"
 #include "cnor/service/status.h"
 #include "cnor/types/numeric.h"
@@ -15,7 +16,8 @@
  */
 #ifndef CNOR_MODULE_RUNTIME_CONTRACT
 #    define CNOR_MODULE_RUNTIME_CONTRACT "cnor.module.active"
-#endif
+
+#endif /* CNOR_MODULE_RUNTIME_CONTRACT */
 
 /**
  * @brief Initialize an empty runtime with independent caller-owned storage.
@@ -126,4 +128,5 @@ cnor_module_runtime_descriptor(const cnor_service_lease_t *lease);
  */
 cnor_bool_t
 cnor_module_runtime_release(cnor_module_runtime_t *runtime, cnor_service_lease_t *lease);
-#endif
+
+#endif /* CNOR_MODULE_RUNTIME_H */

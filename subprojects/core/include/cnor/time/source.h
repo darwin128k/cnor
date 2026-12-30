@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TIME_SOURCE_H
 #define CNOR_TIME_SOURCE_H
+
 #include "cnor/time/source/read.h"
 #include "cnor/types/numeric.h"
 
@@ -12,14 +13,16 @@
  */
 #ifndef CNOR_TIME_SOURCE_CONTRACT
 #    define CNOR_TIME_SOURCE_CONTRACT "cnor.time.source"
-#endif
+
+#endif /* CNOR_TIME_SOURCE_CONTRACT */
 
 /**
  * @brief Exact native interface version.
  */
 #ifndef CNOR_TIME_SOURCE_VERSION
 #    define CNOR_TIME_SOURCE_VERSION 1u
-#endif
+
+#endif /* CNOR_TIME_SOURCE_VERSION */
 
 /**
  * @brief Read-only access to a periodic delivered-tick counter.
@@ -44,4 +47,5 @@ struct cnor_time_source
  * @brief Alias for a logical tick source interface.
  */
 typedef struct cnor_time_source cnor_time_source_t;
-#endif
+
+#endif /* CNOR_TIME_SOURCE_H */

@@ -17,7 +17,8 @@
  */
 #ifndef CNOR_QEMU_MODULE_RAM_BLOCK
 #    define CNOR_QEMU_MODULE_RAM_BLOCK 16u
-#endif
+
+#endif /* CNOR_QEMU_MODULE_RAM_BLOCK */
 /**
  * @brief Independently generated raw module file.
  */
@@ -40,7 +41,8 @@ extern cnor_uint8_t cnor_qemu_provider_blob[];
  * @brief Exact provider file end, before media padding.
  */
 extern cnor_uint8_t cnor_qemu_provider_blob_end[];
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
 
 /**
  * @brief Visit a temporary immutable mount of separately built files.
@@ -65,7 +67,8 @@ mount_source(cnor_qemu_module_visitor_fn_t visitor, void *context)
          (cnor_uintptr_t)cnor_qemu_provider_blob_end - (cnor_uintptr_t)cnor_qemu_provider_blob,
          (cnor_uintptr_t)cnor_qemu_provider_blob_end - (cnor_uintptr_t)cnor_qemu_provider_blob,
          CNOR_FALSE},
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
     };
     cnor_uint8_t sector[CNOR_QEMU_MODULE_RAM_BLOCK];
     cnor_vfs_t vfs;

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_SESSION_H
 #define CNOR_PROCESS_SESSION_H
+
 #include "cnor/process/outcome.h"
 #include "cnor/process/image.h"
 #include "cnor/syscall.h"
@@ -44,4 +45,5 @@ struct cnor_process_session
  * @brief Alias for a serialized user execution session.
  */
 typedef struct cnor_process_session cnor_process_session_t;
-#endif
+
+#endif /* CNOR_PROCESS_SESSION_H */

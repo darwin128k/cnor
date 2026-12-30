@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_ARENA_BACKEND_H
 #define CNOR_MODULE_ARENA_BACKEND_H
+
 #include "cnor/types/boolean.h"
 
 /**
@@ -72,4 +73,5 @@ struct cnor_module_arena_backend
  * @brief Alias for a code arena backend.
  */
 typedef struct cnor_module_arena_backend cnor_module_arena_backend_t;
-#endif
+
+#endif /* CNOR_MODULE_ARENA_BACKEND_H */

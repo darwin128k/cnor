@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_VIRTUAL_UNMAP_H
 #define CNOR_MEMORY_VIRTUAL_UNMAP_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
 
@@ -14,4 +15,5 @@
  * @return true on removal, false if unmapped or unsupported.
  */
 typedef cnor_bool_t (*cnor_virtual_unmap_fn_t)(void *context, cnor_uint64_t virtual_base);
-#endif
+
+#endif /* CNOR_MEMORY_VIRTUAL_UNMAP_H */

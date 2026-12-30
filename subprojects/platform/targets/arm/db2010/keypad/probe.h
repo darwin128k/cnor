@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DB2010_KEYPAD_PROBE_H
 #define CNOR_DB2010_KEYPAD_PROBE_H
+
 #include "cnor/types/boolean.h"
 
 /**
@@ -11,7 +12,8 @@
  */
 #ifndef CNOR_DB2010_KEYPAD_PROBE_IRQS
 #    define CNOR_DB2010_KEYPAD_PROBE_IRQS 8u
-#endif
+
+#endif /* CNOR_DB2010_KEYPAD_PROBE_IRQS */
 
 /**
  * @brief Bind and consume a sequence of model-injected physical key transitions.
@@ -20,4 +22,5 @@
  */
 cnor_bool_t
 cnor_db2010_keypad_probe(void);
-#endif
+
+#endif /* CNOR_DB2010_KEYPAD_PROBE_H */

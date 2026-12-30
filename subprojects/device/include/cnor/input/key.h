@@ -112,4 +112,5 @@ enum cnor_input_key
  * @brief Alias for a normalized key identity.
  */
 typedef enum cnor_input_key cnor_input_key_t;
-#endif
+
+#endif /* CNOR_INPUT_KEY_H */

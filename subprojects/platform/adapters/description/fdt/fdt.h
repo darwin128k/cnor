@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FDT_H
 #define CNOR_FDT_H
+
 #include "adapters/description/fdt/view.h"
 #include "adapters/description/fdt/property.h"
 #include "cnor/types/numeric.h"
@@ -64,4 +65,5 @@ cnor_fdt_cell(const cnor_fdt_property_t *property, cnor_size_t index, cnor_uint3
 cnor_bool_t
 cnor_fdt_strings(const cnor_fdt_property_t *property, const char **strings, cnor_size_t capacity,
                  cnor_size_t *count);
-#endif
+
+#endif /* CNOR_FDT_H */

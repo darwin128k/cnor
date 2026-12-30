@@ -16,14 +16,16 @@
  */
 #ifndef CNOR_VERSATILE_BOARD_SERVICE
 #    define CNOR_VERSATILE_BOARD_SERVICE 1u
-#endif
+
+#endif /* CNOR_VERSATILE_BOARD_SERVICE */
 
 /**
  * @brief Timer service identity in the probe registry.
  */
 #ifndef CNOR_VERSATILE_TIME_SERVICE
 #    define CNOR_VERSATILE_TIME_SERVICE 2u
-#endif
+
+#endif /* CNOR_VERSATILE_TIME_SERVICE */
 
 /**
  * @brief Read the current delivered logical tick while IRQs remain masked.

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_X86_INTERRUPT_TABLE_H
 #define CNOR_X86_INTERRUPT_TABLE_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
 
@@ -35,4 +36,5 @@ cnor_x86_interrupt_gate(cnor_uint32_t vector, void (*entry)(void));
  */
 cnor_bool_t
 cnor_x86_interrupt_user_gate(cnor_uint32_t vector, void (*entry)(void));
-#endif
+
+#endif /* CNOR_X86_INTERRUPT_TABLE_H */

@@ -23,4 +23,5 @@ enum cnor_exception_action
  * @brief Alias for exception disposition.
  */
 typedef enum cnor_exception_action cnor_exception_action_t;
-#endif
+
+#endif /* CNOR_EXCEPTION_ACTION_H */

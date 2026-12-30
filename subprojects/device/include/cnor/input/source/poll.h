@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_INPUT_SOURCE_POLL_H
 #define CNOR_INPUT_SOURCE_POLL_H
+
 #include "cnor/input/event.h"
 #include "cnor/input/status.h"
 
@@ -15,4 +16,5 @@
  */
 typedef cnor_input_status_t (*cnor_input_source_poll_fn_t)(void *context,
                                                            cnor_input_event_t *event);
-#endif
+
+#endif /* CNOR_INPUT_SOURCE_POLL_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_RESOLVER_SLOT_H
 #define CNOR_MODULE_RESOLVER_SLOT_H
+
 #include "cnor/module/image.h"
 #include "cnor/module/resolver/spec.h"
 #include "cnor/types/numeric.h"
@@ -43,4 +44,5 @@ struct cnor_module_resolver_slot
  * @brief Alias for one stable resolver slot.
  */
 typedef struct cnor_module_resolver_slot cnor_module_resolver_slot_t;
-#endif
+
+#endif /* CNOR_MODULE_RESOLVER_SLOT_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_INPUT_NOTIFICATION_H
 #define CNOR_INPUT_NOTIFICATION_H
+
 #include "cnor/input/source.h"
 #include "cnor/input/notification/ready.h"
 #include "cnor/input/notification/subscription.h"
@@ -13,13 +14,15 @@
  */
 #ifndef CNOR_INPUT_NOTIFICATION_CONTRACT
 #    define CNOR_INPUT_NOTIFICATION_CONTRACT "cnor.input.notification"
-#endif
+
+#endif /* CNOR_INPUT_NOTIFICATION_CONTRACT */
 /**
  * @brief Native readiness capability version.
  */
 #ifndef CNOR_INPUT_NOTIFICATION_VERSION
 #    define CNOR_INPUT_NOTIFICATION_VERSION 1u
-#endif
+
+#endif /* CNOR_INPUT_NOTIFICATION_VERSION */
 
 /**
  * @brief Separate exclusive readiness interface for the given input source.
@@ -53,4 +56,5 @@ struct cnor_input_notification
  * @brief Alias for one native readiness capability.
  */
 typedef struct cnor_input_notification cnor_input_notification_t;
-#endif
+
+#endif /* CNOR_INPUT_NOTIFICATION_H */

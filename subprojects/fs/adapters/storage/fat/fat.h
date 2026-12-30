@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FAT_H
 #define CNOR_FAT_H
+
 #include "adapters/storage/fat/geometry.h"
 #include "adapters/storage/fat/kind.h"
 #include "adapters/storage/fat/slot.h"
@@ -92,4 +93,5 @@ cnor_fat_init(cnor_fat_t *volume, cnor_fat_kind_t kind, const cnor_block_t *bloc
  */
 cnor_fat_slot_t *
 cnor_fat_open_slot(cnor_fat_t *volume, cnor_uint32_t cookie);
-#endif
+
+#endif /* CNOR_FAT_H */

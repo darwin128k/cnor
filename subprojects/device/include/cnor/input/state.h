@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_INPUT_STATE_H
 #define CNOR_INPUT_STATE_H
+
 #include "cnor/input/event.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -39,4 +40,5 @@ struct cnor_input
  * @brief Alias for the bounded input queue.
  */
 typedef struct cnor_input cnor_input_t;
-#endif
+
+#endif /* CNOR_INPUT_STATE_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_LOAD_FILE_H
 #define CNOR_PROCESS_LOAD_FILE_H
+
 #include "cnor/process/load.h"
 #include "cnor/vfs.h"
 #include "cnor/types/numeric.h"
@@ -25,4 +26,5 @@ cnor_bool_t
 cnor_process_load_elf_file(cnor_process_pages_t *pages, cnor_vfs_file_t *file,
                            cnor_uint8_t *scratch, cnor_size_t capacity,
                            const cnor_process_load_config_t *config, cnor_process_image_t *image);
-#endif
+
+#endif /* CNOR_PROCESS_LOAD_FILE_H */

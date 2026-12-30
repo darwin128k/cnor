@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DB2010_PDI_PACKET_H
 #define CNOR_DB2010_PDI_PACKET_H
+
 #include "adapters/hardware/db2010/pdi/register.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -43,4 +44,5 @@ typedef struct cnor_db2010_pdi_packet cnor_db2010_pdi_packet_t;
 cnor_bool_t
 cnor_db2010_pdi_pack(cnor_db2010_pdi_packet_t *packet, const cnor_uint8_t *bytes, cnor_size_t count,
                      cnor_uint32_t data_bits);
-#endif
+
+#endif /* CNOR_DB2010_PDI_PACKET_H */

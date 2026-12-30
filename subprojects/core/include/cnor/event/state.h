@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_EVENT_STATE_H
 #define CNOR_EVENT_STATE_H
+
 #include "cnor/types/boolean.h"
 
 /**
@@ -22,4 +23,5 @@ struct cnor_event
  * @brief Alias for binary event state.
  */
 typedef struct cnor_event cnor_event_t;
-#endif
+
+#endif /* CNOR_EVENT_STATE_H */

@@ -31,4 +31,5 @@ enum cnor_task_result
  * @brief Alias for task execution outcome.
  */
 typedef enum cnor_task_result cnor_task_result_t;
-#endif
+
+#endif /* CNOR_TASK_RESULT_H */

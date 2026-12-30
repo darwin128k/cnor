@@ -9,4 +9,5 @@
  * @brief Change delivery state of maskable interrupts on the current CPU.
  */
 typedef void (*cnor_irq_mask_fn_t)(void);
-#endif
+
+#endif /* CNOR_IRQ_MASK_OPERATION_H */

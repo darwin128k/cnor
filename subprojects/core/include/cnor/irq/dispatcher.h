@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_IRQ_DISPATCHER_H
 #define CNOR_IRQ_DISPATCHER_H
+
 #include "cnor/irq/slot.h"
 #include "cnor/irq/complete.h"
 #include "cnor/types/size.h"
@@ -38,4 +39,5 @@ struct cnor_irq_dispatcher
  * @brief Alias for the named dispatcher structure.
  */
 typedef struct cnor_irq_dispatcher cnor_irq_dispatcher_t;
-#endif
+
+#endif /* CNOR_IRQ_DISPATCHER_H */

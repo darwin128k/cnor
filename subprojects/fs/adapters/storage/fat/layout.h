@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FAT_LAYOUT_H
 #define CNOR_FAT_LAYOUT_H
+
 #include "adapters/storage/fat/fat.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -44,4 +45,5 @@ cnor_fat_read_bytes(const cnor_fat_t *volume, cnor_uint64_t offset, cnor_uint8_t
  */
 cnor_bool_t
 cnor_fat_geometry(cnor_fat_t *volume);
-#endif
+
+#endif /* CNOR_FAT_LAYOUT_H */

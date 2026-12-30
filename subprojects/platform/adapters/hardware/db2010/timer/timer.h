@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DB2010_TIMER_H
 #define CNOR_DB2010_TIMER_H
+
 #include "cnor/timer/backend.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -23,4 +24,5 @@ cnor_db2010_timer_program(void *context, cnor_uint32_t frequency_hz);
  */
 void
 cnor_db2010_timer_stop(void *context);
-#endif
+
+#endif /* CNOR_DB2010_TIMER_H */

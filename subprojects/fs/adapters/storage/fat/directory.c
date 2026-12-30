@@ -59,7 +59,7 @@ struct cnor_fat_cursor
  */
 static void
 begin(const cnor_fat_t *volume, cnor_uint32_t directory, cnor_uint32_t clusters,
-     struct cnor_fat_cursor *cursor)
+      struct cnor_fat_cursor *cursor)
 {
     cursor->cluster = directory;
     cursor->index = 0;

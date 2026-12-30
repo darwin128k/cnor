@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_PROGRAM_FILE_PROBE_H
 #define CNOR_QEMU_PROGRAM_FILE_PROBE_H
+
 #include "cnor/process/pages.h"
 #include "cnor/process/image.h"
 #include "cnor/process/enter.h"
@@ -25,4 +26,5 @@ cnor_bool_t
 cnor_qemu_program_file_probe(cnor_physical_t *physical, const cnor_process_image_t *native,
                              cnor_space_select_fn_t select, cnor_process_enter_fn_t enter,
                              cnor_uint16_t machine, cnor_uint32_t alignment);
-#endif
+
+#endif /* CNOR_QEMU_PROGRAM_FILE_PROBE_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_IMAGE_FILE_H
 #define CNOR_MODULE_IMAGE_FILE_H
+
 #include "cnor/module/image.h"
 #include "cnor/vfs.h"
 #include "cnor/types/numeric.h"
@@ -42,4 +43,5 @@ cnor_module_image_load_file_bound(cnor_module_image_t *image, cnor_module_runtim
                                   cnor_vfs_file_t *file, cnor_uint8_t *scratch,
                                   cnor_size_t capacity, const cnor_module_image_backend_t *backend,
                                   void *context, const cnor_module_bindings_t *bindings);
-#endif
+
+#endif /* CNOR_MODULE_IMAGE_FILE_H */

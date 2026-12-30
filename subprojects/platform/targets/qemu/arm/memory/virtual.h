@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_ARM_MEMORY_VIRTUAL_H
 #define CNOR_QEMU_ARM_MEMORY_VIRTUAL_H
+
 #include "cnor/memory/physical.h"
 #include "targets/qemu/arm/memory/layout.h"
 #include "cnor/types/boolean.h"
@@ -18,4 +19,5 @@
  */
 cnor_bool_t
 cnor_qemu_arm_virtual_test(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout);
-#endif
+
+#endif /* CNOR_QEMU_ARM_MEMORY_VIRTUAL_H */

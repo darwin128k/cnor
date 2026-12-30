@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TASK_SLEEP_H
 #define CNOR_TASK_SLEEP_H
+
 #include "cnor/task/sleep/state.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -52,4 +53,5 @@ cnor_sleep_finish(cnor_sleep_t *sleep);
  */
 cnor_bool_t
 cnor_sleep_cancel(cnor_sleep_t *sleep);
-#endif
+
+#endif /* CNOR_TASK_SLEEP_H */

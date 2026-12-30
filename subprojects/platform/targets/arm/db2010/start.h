@@ -10,4 +10,5 @@
  */
 void
 cnor_db2010_entry(void);
-#endif
+
+#endif /* CNOR_DB2010_START_H */

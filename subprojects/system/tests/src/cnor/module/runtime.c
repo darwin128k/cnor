@@ -28,7 +28,8 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 /**
  * @brief Writable fixture state for lifecycle callback effects.
  */
@@ -200,7 +201,8 @@ fixture(uint8_t *bytes)
 #ifndef BOUND_BYTES
 #    define BOUND_BYTES                                                                            \
         (CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES + 2u * CNOR_MODULE_IMAGE_CAP_BYTES + 8u)
-#endif
+
+#endif /* BOUND_BYTES */
 
 /**
  * @brief Construct a canonical image with capability declarations but no module ID dependency.
@@ -382,7 +384,8 @@ bound_test(const char *selector, cnor_module_runtime_t *runtime, const cnor_modu
 #ifndef SIGNED_BYTES
 #    define SIGNED_BYTES                                                                           \
         (CNOR_MODULE_SIGNED_HEADER_BYTES + 48u + CNOR_MODULE_ED25519_SIGNATURE_BYTES)
-#endif
+
+#endif /* SIGNED_BYTES */
 
 /**
  * @brief Mock signature policy state for ordering tests only.

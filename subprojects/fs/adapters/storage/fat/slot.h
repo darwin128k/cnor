@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FAT_SLOT_H
 #define CNOR_FAT_SLOT_H
+
 #include "cnor/fs/mode.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -35,4 +36,5 @@ struct cnor_fat_slot
  * @brief Alias for one open-file slot.
  */
 typedef struct cnor_fat_slot cnor_fat_slot_t;
-#endif
+
+#endif /* CNOR_FAT_SLOT_H */

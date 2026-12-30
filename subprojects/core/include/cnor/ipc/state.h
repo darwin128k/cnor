@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_IPC_STATE_H
 #define CNOR_IPC_STATE_H
+
 #include "cnor/ipc/message.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -38,4 +39,5 @@ struct cnor_ipc
  * @brief Alias for bounded IPC mailbox.
  */
 typedef struct cnor_ipc cnor_ipc_t;
-#endif
+
+#endif /* CNOR_IPC_STATE_H */

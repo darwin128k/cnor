@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_FILE_ACCESS_H
 #define CNOR_USER_FILE_ACCESS_H
+
 #include "cnor/user/memory.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -42,4 +43,5 @@ struct cnor_user_file_access
  * @brief Alias for a per-process checked copy binding.
  */
 typedef struct cnor_user_file_access cnor_user_file_access_t;
-#endif
+
+#endif /* CNOR_USER_FILE_ACCESS_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FS_PATH_H
 #define CNOR_FS_PATH_H
+
 #include "cnor/types/boolean.h"
 
 /**
@@ -14,4 +15,5 @@
  */
 cnor_bool_t
 cnor_fs_path_valid(const char *path);
-#endif
+
+#endif /* CNOR_FS_PATH_H */

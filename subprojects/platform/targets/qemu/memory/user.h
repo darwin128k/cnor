@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_MEMORY_USER_H
 #define CNOR_QEMU_MEMORY_USER_H
+
 #include "cnor/memory/physical.h"
 #include "cnor/process.h"
 #include "cnor/types/numeric.h"
@@ -31,4 +32,5 @@ cnor_qemu_user_probe(cnor_physical_t *physical, cnor_process_image_t *first,
                      cnor_process_image_t *second, cnor_space_select_fn_t select,
                      cnor_process_enter_fn_t enter, const cnor_uint8_t *code, cnor_size_t code_size,
                      cnor_uintptr_t kernel_address);
-#endif
+
+#endif /* CNOR_QEMU_MEMORY_USER_H */

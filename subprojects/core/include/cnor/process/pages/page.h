@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_PAGES_PAGE_H
 #define CNOR_PROCESS_PAGES_PAGE_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
 
@@ -29,4 +30,5 @@ struct cnor_process_page
  * @brief Alias for one process-owned page.
  */
 typedef struct cnor_process_page cnor_process_page_t;
-#endif
+
+#endif /* CNOR_PROCESS_PAGES_PAGE_H */

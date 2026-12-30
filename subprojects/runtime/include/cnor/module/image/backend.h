@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_IMAGE_BACKEND_H
 #define CNOR_MODULE_IMAGE_BACKEND_H
+
 #include "cnor/module/descriptor.h"
 #include "cnor/module/image/view.h"
 #include "cnor/types/numeric.h"
@@ -62,4 +63,5 @@ struct cnor_module_image_backend
  * @brief Alias for a trusted native image backend.
  */
 typedef struct cnor_module_image_backend cnor_module_image_backend_t;
-#endif
+
+#endif /* CNOR_MODULE_IMAGE_BACKEND_H */

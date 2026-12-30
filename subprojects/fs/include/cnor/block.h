@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_BLOCK_H
 #define CNOR_BLOCK_H
+
 #include "cnor/block/state.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -14,13 +15,15 @@
  */
 #ifndef CNOR_BLOCK_CONTRACT
 #    define CNOR_BLOCK_CONTRACT "cnor.block"
-#endif
+
+#endif /* CNOR_BLOCK_CONTRACT */
 /**
  * @brief Native block interface version.
  */
 #ifndef CNOR_BLOCK_VERSION
 #    define CNOR_BLOCK_VERSION 1u
-#endif
+
+#endif /* CNOR_BLOCK_VERSION */
 
 /**
  * @brief Validate a power-of-two block size and compute its binary shift.
@@ -73,4 +76,5 @@ cnor_block_write(const cnor_block_t *block, cnor_uint64_t first, cnor_size_t cou
  */
 cnor_bool_t
 cnor_block_flush(const cnor_block_t *block);
-#endif
+
+#endif /* CNOR_BLOCK_H */

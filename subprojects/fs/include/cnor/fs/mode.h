@@ -27,4 +27,5 @@ enum cnor_fs_mode
  * @brief Alias for valid file access mode.
  */
 typedef enum cnor_fs_mode cnor_fs_mode_t;
-#endif
+
+#endif /* CNOR_FS_MODE_H */

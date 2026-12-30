@@ -14,7 +14,8 @@
  */
 #ifndef CNOR_QEMU_FATDISK_BLOCK
 #    define CNOR_QEMU_FATDISK_BLOCK 512u
-#endif
+
+#endif /* CNOR_QEMU_FATDISK_BLOCK */
 /**
  * @brief Total size of the independently generated disk in logical sectors.
  */

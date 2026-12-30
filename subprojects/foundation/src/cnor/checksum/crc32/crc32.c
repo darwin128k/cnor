@@ -38,5 +38,6 @@ cnor_checksum_crc32_final(cnor_uint32_t crc)
 cnor_uint32_t
 cnor_checksum_crc32(const cnor_uint8_t *data, cnor_size_t size)
 {
-    return cnor_checksum_crc32_final(cnor_checksum_crc32_update(cnor_checksum_crc32_init(), data, size));
+    return cnor_checksum_crc32_final(
+        cnor_checksum_crc32_update(cnor_checksum_crc32_init(), data, size));
 }

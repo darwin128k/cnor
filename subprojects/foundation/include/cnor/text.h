@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TEXT_H
 #define CNOR_TEXT_H
+
 #include "cnor/types/boolean.h"
 #include "cnor/types/size.h"
 
@@ -23,4 +24,5 @@ cnor_text_equal(const char *left, const char *right);
  */
 cnor_size_t
 cnor_text_terminated(const void *data, cnor_size_t capacity);
-#endif
+
+#endif /* CNOR_TEXT_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_MODULE_PROVIDER_FIXTURE_H
 #define CNOR_QEMU_MODULE_PROVIDER_FIXTURE_H
+
 #include "targets/qemu/module/entry.h"
 #include "targets/qemu/module/input.h"
 #include "targets/qemu/module/contracts.h"
@@ -35,4 +36,5 @@ struct cnor_qemu_module_provider
  * @brief Alias for one provider fixture.
  */
 typedef struct cnor_qemu_module_provider cnor_qemu_module_provider_t;
-#endif
+
+#endif /* CNOR_QEMU_MODULE_PROVIDER_FIXTURE_H */

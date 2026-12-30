@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DB2010_KEYPAD_H
 #define CNOR_DB2010_KEYPAD_H
+
 #include "adapters/hardware/db2010/keypad/matrix.h"
 #include "cnor/device/driver.h"
 #include "cnor/irq.h"
@@ -72,4 +73,5 @@ typedef struct cnor_db2010_keypad cnor_db2010_keypad_t;
  * @brief Driver descriptor for the W810 modeled matrix.
  */
 extern const cnor_driver_t cnor_db2010_keypad_driver;
-#endif
+
+#endif /* CNOR_DB2010_KEYPAD_H */

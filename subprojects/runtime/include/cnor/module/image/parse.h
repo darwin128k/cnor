@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_IMAGE_PARSE_H
 #define CNOR_MODULE_IMAGE_PARSE_H
+
 #include "cnor/module/image/view.h"
 #include "cnor/module/runtime/bindings.h"
 #include "cnor/types/numeric.h"
@@ -41,4 +42,5 @@ cnor_module_image_parse(const cnor_uint8_t *bytes, cnor_size_t size, cnor_uint32
 cnor_bool_t
 cnor_module_image_matches(const cnor_module_image_view_t *view,
                           const cnor_module_bindings_t *bindings);
-#endif
+
+#endif /* CNOR_MODULE_IMAGE_PARSE_H */

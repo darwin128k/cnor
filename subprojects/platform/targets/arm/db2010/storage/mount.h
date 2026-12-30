@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DB2010_CARD_MOUNT_H
 #define CNOR_DB2010_CARD_MOUNT_H
+
 #include "targets/arm/db2010/storage/visit.h"
 #include "cnor/types/boolean.h"
 
@@ -16,4 +17,5 @@
  */
 cnor_bool_t
 cnor_db2010_card_visit(cnor_db2010_card_visit_fn_t visit, void *context);
-#endif
+
+#endif /* CNOR_DB2010_CARD_MOUNT_H */

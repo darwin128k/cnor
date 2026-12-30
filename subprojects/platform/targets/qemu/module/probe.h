@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_MODULE_PROBE_H
 #define CNOR_QEMU_MODULE_PROBE_H
+
 #include "cnor/boot/info.h"
 #include "cnor/memory/virtual.h"
 #include "targets/qemu/module/visit.h"
@@ -22,4 +23,5 @@ cnor_bool_t
 cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
                        cnor_qemu_module_mount_fn_t mount, const char *path,
                        const char *provider_path);
-#endif
+
+#endif /* CNOR_QEMU_MODULE_PROBE_H */

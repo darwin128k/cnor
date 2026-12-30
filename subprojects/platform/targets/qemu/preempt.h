@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_PREEMPT_PROBE_H
 #define CNOR_QEMU_PREEMPT_PROBE_H
+
 #include "cnor/memory/physical.h"
 #include "cnor/task/preempt.h"
 #include "cnor/irq/post.h"
@@ -14,21 +15,24 @@
  */
 #ifndef CNOR_QEMU_PREEMPT_TICKS
 #    define CNOR_QEMU_PREEMPT_TICKS 2u
-#endif
+
+#endif /* CNOR_QEMU_PREEMPT_TICKS */
 
 /**
  * @brief Number of peer-dependent rendezvous rounds.
  */
 #ifndef CNOR_QEMU_PREEMPT_ROUNDS
 #    define CNOR_QEMU_PREEMPT_ROUNDS 3u
-#endif
+
+#endif /* CNOR_QEMU_PREEMPT_ROUNDS */
 
 /**
  * @brief Maximum scheduling decisions before the smoke test fails.
  */
 #ifndef CNOR_QEMU_PREEMPT_MAX_STEPS
 #    define CNOR_QEMU_PREEMPT_MAX_STEPS 128u
-#endif
+
+#endif /* CNOR_QEMU_PREEMPT_MAX_STEPS */
 
 /**
  * @brief Attach an acknowledged IRQ hook for the current board.
@@ -59,4 +63,5 @@ cnor_qemu_preempt_probe(cnor_physical_t *physical, const cnor_stack_backend_t *b
                         const cnor_irq_mask_backend_t *mask, void *const *task_contexts,
                         void *const *host_contexts, cnor_qemu_hook_attach_fn_t attach,
                         cnor_qemu_hook_detach_fn_t detach);
-#endif
+
+#endif /* CNOR_QEMU_PREEMPT_PROBE_H */

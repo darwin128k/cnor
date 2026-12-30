@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_TASK_STATE_H
 #define CNOR_PROCESS_TASK_STATE_H
+
 #include "cnor/process.h"
 
 /**
@@ -36,4 +37,5 @@ struct cnor_process_task
  * @brief Alias for process task binding.
  */
 typedef struct cnor_process_task cnor_process_task_t;
-#endif
+
+#endif /* CNOR_PROCESS_TASK_STATE_H */

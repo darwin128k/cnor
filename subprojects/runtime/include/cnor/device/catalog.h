@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DEVICE_CATALOG_H
 #define CNOR_DEVICE_CATALOG_H
+
 #include "cnor/device/catalog/entry.h"
 #include "cnor/device/catalog/source.h"
 #include "cnor/device/catalog/state.h"
@@ -90,4 +91,5 @@ cnor_device_catalog_attach_resolved(
  */
 cnor_device_catalog_status_t
 cnor_device_catalog_detach(cnor_device_catalog_binding_t *instance);
-#endif
+
+#endif /* CNOR_DEVICE_CATALOG_H */

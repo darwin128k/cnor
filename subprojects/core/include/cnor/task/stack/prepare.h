@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TASK_STACK_PREPARE_H
 #define CNOR_TASK_STACK_PREPARE_H
+
 #include "cnor/task/stack/bootstrap.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -19,4 +20,5 @@
  */
 typedef cnor_bool_t (*cnor_stack_prepare_fn_t)(void *context, void *stack, cnor_size_t size,
                                                cnor_stack_bootstrap_fn_t bootstrap, void *argument);
-#endif
+
+#endif /* CNOR_TASK_STACK_PREPARE_H */

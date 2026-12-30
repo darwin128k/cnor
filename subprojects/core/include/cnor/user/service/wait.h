@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_SERVICE_WAIT_H
 #define CNOR_USER_SERVICE_WAIT_H
+
 #include "cnor/syscall/result.h"
 
 /**
@@ -13,4 +14,5 @@
  * @return RETURN for ready or denied, BLOCK with success only after registration.
  */
 typedef cnor_syscall_result_t (*cnor_user_service_wait_fn_t)(void *context, const void *provider);
-#endif
+
+#endif /* CNOR_USER_SERVICE_WAIT_H */

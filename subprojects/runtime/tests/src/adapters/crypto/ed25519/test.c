@@ -21,7 +21,8 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 
 /**
  * @brief Verify the published RFC 8032 section 7.1 Test 2 signature.

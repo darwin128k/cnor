@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_MODULE_NATIVE_H
 #define CNOR_QEMU_MODULE_NATIVE_H
+
 #include "cnor/module/image/backend.h"
 #include "cnor/module/arena/pool.h"
 #include "cnor/memory/virtual.h"
@@ -126,4 +127,5 @@ cnor_qemu_module_contains(const cnor_qemu_module_native_t *native, cnor_uintptr_
  */
 cnor_bool_t
 cnor_qemu_module_finish(const cnor_qemu_module_pool_t *pool);
-#endif
+
+#endif /* CNOR_QEMU_MODULE_NATIVE_H */

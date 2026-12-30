@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FAT_CHAIN_H
 #define CNOR_FAT_CHAIN_H
+
 #include "adapters/storage/fat/fat.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -58,4 +59,5 @@ cnor_fat_chain_length(const cnor_fat_t *volume, cnor_uint32_t first, cnor_uint32
 cnor_bool_t
 cnor_fat_chain_seek(const cnor_fat_t *volume, cnor_uint32_t first, cnor_uint32_t offset,
                     cnor_uint32_t *cluster);
-#endif
+
+#endif /* CNOR_FAT_CHAIN_H */

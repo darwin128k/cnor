@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MATH_H
 #define CNOR_MATH_H
+
 #include "cnor/types/boolean.h"
 #include "cnor/types/size.h"
 #include "cnor/types/numeric.h"
@@ -90,4 +91,5 @@ cnor_math_align_up_size(cnor_size_t value, cnor_size_t alignment, cnor_size_t *r
  */
 cnor_bool_t
 cnor_math_pow2_shift_u32(cnor_uint32_t value, cnor_uint32_t *shift);
-#endif
+
+#endif /* CNOR_MATH_H */

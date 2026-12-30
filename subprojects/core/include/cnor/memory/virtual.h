@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_VIRTUAL_H
 #define CNOR_MEMORY_VIRTUAL_H
+
 #include "cnor/memory/virtual/state.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -71,4 +72,5 @@ cnor_virtual_lookup(const cnor_virtual_t *space, cnor_uint64_t address,
  */
 cnor_uint32_t
 cnor_virtual_page_size(const cnor_virtual_t *space);
-#endif
+
+#endif /* CNOR_MEMORY_VIRTUAL_H */

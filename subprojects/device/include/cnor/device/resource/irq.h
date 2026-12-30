@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DEVICE_RESOURCE_IRQ_H
 #define CNOR_DEVICE_RESOURCE_IRQ_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -24,4 +25,5 @@ struct cnor_resource_irq
  * @brief Alias for an interrupt resource.
  */
 typedef struct cnor_resource_irq cnor_resource_irq_t;
-#endif
+
+#endif /* CNOR_DEVICE_RESOURCE_IRQ_H */

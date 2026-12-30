@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DEVICE_CATALOG_ENTRY_H
 #define CNOR_DEVICE_CATALOG_ENTRY_H
+
 #include "cnor/module/runtime/bindings.h"
 #include "cnor/module/image/backend.h"
 #include "cnor/types/numeric.h"
@@ -13,13 +14,15 @@
  */
 #ifndef CNOR_DEVICE_DRIVER_CONTRACT
 #    define CNOR_DEVICE_DRIVER_CONTRACT "cnor.device.driver"
-#endif
+
+#endif /* CNOR_DEVICE_DRIVER_CONTRACT */
 /**
  * @brief ABI version of the cnor_driver_t capability.
  */
 #ifndef CNOR_DEVICE_DRIVER_VERSION
 #    define CNOR_DEVICE_DRIVER_VERSION 1u
-#endif
+
+#endif /* CNOR_DEVICE_DRIVER_VERSION */
 
 /**
  * @brief Trusted immutable selection rule, never constructed from untrusted image metadata.
@@ -63,4 +66,5 @@ struct cnor_device_catalog_entry
  * @brief Alias for a trusted catalog entry.
  */
 typedef struct cnor_device_catalog_entry cnor_device_catalog_entry_t;
-#endif
+
+#endif /* CNOR_DEVICE_CATALOG_ENTRY_H */

@@ -27,4 +27,5 @@ enum cnor_physical_page
  * @brief Alias for a page slot state.
  */
 typedef enum cnor_physical_page cnor_physical_page_t;
-#endif
+
+#endif /* CNOR_MEMORY_PHYSICAL_PAGE_H */

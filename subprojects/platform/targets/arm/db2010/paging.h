@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DB2010_TARGET_PAGING_H
 #define CNOR_DB2010_TARGET_PAGING_H
+
 #include "targets/qemu/arm/memory/layout.h"
 
 /**
@@ -12,4 +13,5 @@
  */
 void
 cnor_db2010_paging_layout(cnor_qemu_arm_memory_t *layout);
-#endif
+
+#endif /* CNOR_DB2010_TARGET_PAGING_H */

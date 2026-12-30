@@ -10,4 +10,5 @@
  * @param[in,out] context Borrowed subscriber state.
  */
 typedef void (*cnor_input_notify_fn_t)(void *context);
-#endif
+
+#endif /* CNOR_INPUT_NOTIFICATION_NOTIFY_H */

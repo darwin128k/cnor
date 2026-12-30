@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TIMER_H
 #define CNOR_TIMER_H
+
 #include "cnor/timer/state.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -47,4 +48,5 @@ cnor_timer_stop(cnor_timer_t *timer);
  */
 cnor_bool_t
 cnor_timer_notify(cnor_timer_t *timer);
-#endif
+
+#endif /* CNOR_TIMER_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_PAGES_H
 #define CNOR_PROCESS_PAGES_H
+
 #include "cnor/process/pages/state.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -64,4 +65,5 @@ cnor_process_pages_owns(const cnor_process_pages_t *pages, cnor_uint64_t address
  */
 cnor_bool_t
 cnor_process_pages_release(cnor_process_pages_t *pages);
-#endif
+
+#endif /* CNOR_PROCESS_PAGES_H */

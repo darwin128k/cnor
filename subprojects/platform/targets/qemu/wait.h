@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_WAIT_PROBE_H
 #define CNOR_QEMU_WAIT_PROBE_H
+
 #include "targets/qemu/runtime.h"
 #include "cnor/types/boolean.h"
 
@@ -12,21 +13,24 @@
  */
 #ifndef CNOR_QEMU_WAIT_PATTERN_FIRST
 #    define CNOR_QEMU_WAIT_PATTERN_FIRST 0xC0DEC0DEu
-#endif
+
+#endif /* CNOR_QEMU_WAIT_PATTERN_FIRST */
 
 /**
  * @brief Second task stack-local verification pattern.
  */
 #ifndef CNOR_QEMU_WAIT_PATTERN_SECOND
 #    define CNOR_QEMU_WAIT_PATTERN_SECOND 0x53A9F18Bu
-#endif
+
+#endif /* CNOR_QEMU_WAIT_PATTERN_SECOND */
 
 /**
  * @brief Bound the number of idle returns while waiting for one IRQ notification.
  */
 #ifndef CNOR_QEMU_WAIT_MAX_IDLE
 #    define CNOR_QEMU_WAIT_MAX_IDLE 32u
-#endif
+
+#endif /* CNOR_QEMU_WAIT_MAX_IDLE */
 
 /**
  * @brief Run identical event wait and idle wake tests on the selected runtime.
@@ -36,4 +40,5 @@
  */
 cnor_bool_t
 cnor_qemu_wait_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *runtime);
-#endif
+
+#endif /* CNOR_QEMU_WAIT_PROBE_H */

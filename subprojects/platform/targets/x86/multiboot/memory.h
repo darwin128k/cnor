@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_MEMORY_H
 #define CNOR_QEMU_MEMORY_H
+
 #include "cnor/boot/info.h"
 #include "cnor/memory/physical.h"
 #include "adapters/boot/multiboot/storage.h"
@@ -21,4 +22,5 @@
 cnor_bool_t
 cnor_qemu_memory_test(const cnor_boot_info_t *boot, const cnor_multiboot_storage_t *storage,
                       cnor_physical_t *state);
-#endif
+
+#endif /* CNOR_QEMU_MEMORY_H */

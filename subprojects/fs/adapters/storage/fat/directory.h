@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FAT_DIRECTORY_H
 #define CNOR_FAT_DIRECTORY_H
+
 #include "adapters/storage/fat/fat.h"
 #include "adapters/storage/fat/name.h"
 #include "cnor/types/numeric.h"
@@ -62,4 +63,5 @@ typedef struct cnor_fat_listing cnor_fat_listing_t;
 cnor_bool_t
 cnor_fat_list(const cnor_fat_t *volume, cnor_uint32_t directory, cnor_size_t index,
               cnor_fat_listing_t *listing);
-#endif
+
+#endif /* CNOR_FAT_DIRECTORY_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_SERVICE_H
 #define CNOR_USER_SERVICE_H
+
 #include "cnor/user/service/state.h"
 #include "cnor/syscall/request.h"
 #include "cnor/types/size.h"
@@ -44,4 +45,5 @@ cnor_user_service_call(void *context, const cnor_syscall_request_t *request);
  */
 cnor_bool_t
 cnor_user_service_close_all(cnor_user_service_t *table);
-#endif
+
+#endif /* CNOR_USER_SERVICE_H */

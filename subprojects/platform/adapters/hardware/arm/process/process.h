@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_ARM_PROCESS_H
 #define CNOR_ARM_PROCESS_H
+
 #include "cnor/process.h"
 #include "adapters/hardware/arm/process/context.h"
 #include "cnor/types/numeric.h"
@@ -65,4 +66,5 @@ cnor_arm_process_trap_entry(void);
  */
 void
 cnor_arm_process_return(void);
-#endif
+
+#endif /* CNOR_ARM_PROCESS_H */

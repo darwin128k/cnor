@@ -25,7 +25,8 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 
 /**
  * @brief Simulate a temporary native close failure.
@@ -179,14 +180,14 @@ main(int argc, char **argv)
     {
         cnor_fs_metadata_t metadata;
         cnor_fs_entry_t entry;
-        CHECK(cnor_vfs_stat(&vfs, "/ram", &metadata) &&
-              metadata.kind == CNOR_FS_KIND_DIRECTORY && metadata.size == 0);
+        CHECK(cnor_vfs_stat(&vfs, "/ram", &metadata) && metadata.kind == CNOR_FS_KIND_DIRECTORY &&
+              metadata.size == 0);
         CHECK(cnor_vfs_stat(&vfs, "/ram/bin", &metadata) &&
               metadata.kind == CNOR_FS_KIND_DIRECTORY && metadata.size == 0);
         CHECK(cnor_vfs_stat(&vfs, "/ram/bin/test", &metadata) &&
               metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 0);
-        CHECK(cnor_vfs_stat(&vfs, "/ram/readme", &metadata) &&
-              metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 5);
+        CHECK(cnor_vfs_stat(&vfs, "/ram/readme", &metadata) && metadata.kind == CNOR_FS_KIND_FILE &&
+              metadata.size == 5);
         CHECK(!cnor_vfs_stat(&vfs, "/ram/missing", &metadata));
         CHECK(cnor_vfs_readdir(&vfs, "/ram", 0, &entry) && !strcmp(entry.name, "bin") &&
               entry.length == 3 && entry.metadata.kind == CNOR_FS_KIND_DIRECTORY);

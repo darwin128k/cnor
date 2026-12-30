@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TASK_PREEMPT_SESSION_H
 #define CNOR_TASK_PREEMPT_SESSION_H
+
 #include "cnor/scheduler/quantum.h"
 #include "cnor/irq/mask/backend.h"
 #include "cnor/types/boolean.h"
@@ -38,4 +39,5 @@ struct cnor_preempt_session
  * @brief Alias for preemption session.
  */
 typedef struct cnor_preempt_session cnor_preempt_session_t;
-#endif
+
+#endif /* CNOR_TASK_PREEMPT_SESSION_H */

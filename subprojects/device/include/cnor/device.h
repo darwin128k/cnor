@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DEVICE_H
 #define CNOR_DEVICE_H
+
 #include "cnor/device/descriptor.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -34,4 +35,5 @@ cnor_device_compatible_rank(const cnor_device_t *device, const char *compatible)
  */
 const cnor_resource_t *
 cnor_device_resource(const cnor_device_t *device, cnor_resource_kind_t kind, const char *name);
-#endif
+
+#endif /* CNOR_DEVICE_H */

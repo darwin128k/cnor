@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_CLOCK_H
 #define CNOR_QEMU_CLOCK_H
+
 #include "cnor/irq.h"
 #include "cnor/timer.h"
 #include "cnor/module/status.h"
@@ -15,7 +16,8 @@
  */
 #ifndef CNOR_QEMU_CLOCK_SOURCES
 #    define CNOR_QEMU_CLOCK_SOURCES 1u
-#endif
+
+#endif /* CNOR_QEMU_CLOCK_SOURCES */
 
 /**
  * @brief Caller-owned QEMU demonstration state.
@@ -74,4 +76,5 @@ cnor_qemu_clock_stop(void *context);
  */
 void
 cnor_qemu_clock_wait(cnor_qemu_clock_t *clock, cnor_uint32_t ticks);
-#endif
+
+#endif /* CNOR_QEMU_CLOCK_H */

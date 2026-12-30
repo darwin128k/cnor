@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_MODULE_PAGING_ARM_H
 #define CNOR_QEMU_MODULE_PAGING_ARM_H
+
 #include "targets/qemu/arm/memory/layout.h"
 #include "adapters/hardware/arm/paging/paging.h"
 #include "cnor/types/numeric.h"
@@ -25,4 +26,5 @@ cnor_bool_t
 cnor_qemu_module_arm_space(cnor_arm_paging_t *native, cnor_virtual_backend_t *backend,
                            cnor_virtual_t *space, const cnor_qemu_arm_memory_t *layout,
                            const cnor_uint32_t *extra, cnor_size_t count);
-#endif
+
+#endif /* CNOR_QEMU_MODULE_PAGING_ARM_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PIXEL_H
 #define CNOR_PIXEL_H
+
 #include "cnor/types/size.h"
 #include "cnor/pixel/format.h"
 
@@ -14,4 +15,5 @@
  */
 cnor_size_t
 cnor_pixel_size(cnor_pixel_format_t format);
-#endif
+
+#endif /* CNOR_PIXEL_H */

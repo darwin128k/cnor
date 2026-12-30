@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_SYSCALL_H
 #define CNOR_SYSCALL_H
+
 #include "cnor/syscall/state.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -27,4 +28,5 @@ cnor_syscall_init(cnor_syscall_t *calls, const cnor_syscall_entry_t *entries, cn
  */
 cnor_syscall_result_t
 cnor_syscall_dispatch(cnor_syscall_t *calls, void *context, const cnor_syscall_request_t *request);
-#endif
+
+#endif /* CNOR_SYSCALL_H */

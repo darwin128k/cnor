@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_RUNTIME_STATE_H
 #define CNOR_MODULE_RUNTIME_STATE_H
+
 #include "cnor/module/descriptor.h"
 #include "cnor/service/registry.h"
 #include "cnor/types/boolean.h"
@@ -30,4 +31,5 @@ struct cnor_module_runtime
  * @brief Alias for one runtime module namespace.
  */
 typedef struct cnor_module_runtime cnor_module_runtime_t;
-#endif
+
+#endif /* CNOR_MODULE_RUNTIME_STATE_H */

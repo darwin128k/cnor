@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FS_METADATA_H
 #define CNOR_FS_METADATA_H
+
 #include "cnor/fs/kind.h"
 #include "cnor/types/numeric.h"
 
@@ -25,4 +26,5 @@ struct cnor_fs_metadata
  * @brief Alias for one object's read-only metadata.
  */
 typedef struct cnor_fs_metadata cnor_fs_metadata_t;
-#endif
+
+#endif /* CNOR_FS_METADATA_H */

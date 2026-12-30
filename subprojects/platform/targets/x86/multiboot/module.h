@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_X86_MULTIBOOT_MODULE_H
 #define CNOR_X86_MULTIBOOT_MODULE_H
+
 #include "cnor/boot/info.h"
 #include "cnor/types/boolean.h"
 
@@ -14,4 +15,5 @@
  */
 cnor_bool_t
 cnor_qemu_x86_module_probe(const cnor_boot_info_t *boot);
-#endif
+
+#endif /* CNOR_X86_MULTIBOOT_MODULE_H */

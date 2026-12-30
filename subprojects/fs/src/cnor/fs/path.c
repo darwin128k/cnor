@@ -11,7 +11,8 @@
  */
 #ifndef CNOR_FS_PATH_DELETE
 #    define CNOR_FS_PATH_DELETE 127u
-#endif
+
+#endif /* CNOR_FS_PATH_DELETE */
 
 cnor_bool_t
 cnor_fs_path_valid(const char *path)

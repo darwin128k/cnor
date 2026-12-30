@@ -22,7 +22,8 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 
 /**
  * @brief Small mock display storage; tests inspect exactly what the provider writes.

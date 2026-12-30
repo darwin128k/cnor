@@ -31,67 +31,78 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 /**
  * @brief Block size of the deterministic test filesystem.
  */
 #ifndef TEST_BLOCK
 #    define TEST_BLOCK 1024u
-#endif
+
+#endif /* TEST_BLOCK */
 /**
  * @brief Number of blocks of the deterministic test filesystem.
  */
 #ifndef TEST_BLOCKS
 #    define TEST_BLOCKS 512u
-#endif
+
+#endif /* TEST_BLOCKS */
 /**
  * @brief Inode size of the deterministic test filesystem.
  */
 #ifndef TEST_INODE
 #    define TEST_INODE 128u
-#endif
+
+#endif /* TEST_INODE */
 /**
  * @brief Number of inodes of the deterministic test filesystem.
  */
 #ifndef TEST_INODES
 #    define TEST_INODES 16u
-#endif
+
+#endif /* TEST_INODES */
 /**
  * @brief First block of the inode table.
  */
 #ifndef TEST_INODE_TABLE
 #    define TEST_INODE_TABLE 5u
-#endif
+
+#endif /* TEST_INODE_TABLE */
 /**
  * @brief First block of the root directory.
  */
 #ifndef TEST_ROOT_BLOCK
 #    define TEST_ROOT_BLOCK 7u
-#endif
+
+#endif /* TEST_ROOT_BLOCK */
 /**
  * @brief First block of the single indirect pointer block of the indirect file.
  */
 #ifndef TEST_INDIRECT_TABLE
 #    define TEST_INDIRECT_TABLE 49u
-#endif
+
+#endif /* TEST_INDIRECT_TABLE */
 /**
  * @brief First block of the double indirect pointer block of the large file.
  */
 #ifndef TEST_DOUBLE_TABLE
 #    define TEST_DOUBLE_TABLE 33u
-#endif
+
+#endif /* TEST_DOUBLE_TABLE */
 /**
  * @brief First block of the second level pointer block of the large file.
  */
 #ifndef TEST_DOUBLE_LEVEL
 #    define TEST_DOUBLE_LEVEL 34u
-#endif
+
+#endif /* TEST_DOUBLE_LEVEL */
 /**
  * @brief First block reached through the double indirect mapping.
  */
 #ifndef TEST_DOUBLE_DATA
 #    define TEST_DOUBLE_DATA 306u
-#endif
+
+#endif /* TEST_DOUBLE_DATA */
 /**
  * @brief Number of pointers in one indirect block.
  */
@@ -195,8 +206,8 @@ static void
 write_inode(unsigned number, uint16_t mode, uint32_t size, uint32_t flags, const uint32_t *blocks,
             unsigned count)
 {
-    uint8_t *inode = block(TEST_INODE_TABLE + (number - 1u) / 8u) +
-                     ((number - 1u) % 8u) * TEST_INODE;
+    uint8_t *inode =
+        block(TEST_INODE_TABLE + (number - 1u) / 8u) + ((number - 1u) % 8u) * TEST_INODE;
     memset(inode, 0, TEST_INODE);
     put16(inode + CNOR_EXT2_INODE_MODE, mode);
     put32(inode + CNOR_EXT2_INODE_SIZE, size);
@@ -533,7 +544,7 @@ main(int argc, char **argv)
     if (!strcmp(argv[1], "geometry"))
     {
         CHECK(!cnor_ext2_init(&volume, &disk.block, 0, length - 1u, slots, 4, scratch,
-                             sizeof(scratch)));
+                              sizeof(scratch)));
         CHECK(!cnor_ext2_init(&volume, &disk.block, 0, length, slots, 0, scratch, sizeof(scratch)));
         CHECK(cnor_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch, sizeof(scratch)));
         CHECK(volume.super.block_bytes == TEST_BLOCK && volume.super.groups == 1 &&
@@ -624,17 +635,17 @@ main(int argc, char **argv)
         CHECK(!cnor_ext2_init(&volume, &disk.block, 0, length, slots, 4, NULL, sizeof(scratch)));
         CHECK(!cnor_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch, 1));
         CHECK(!cnor_ext2_init(&volume, &disk.block, 0, length, slots, (size_t)UINT32_MAX + 1u,
-                             scratch, sizeof(scratch)));
+                              scratch, sizeof(scratch)));
         CHECK(!cnor_ext2_init(&volume, &disk.block, 0, length, slots,
-                             SIZE_MAX / sizeof(*slots) + 1u, scratch, sizeof(scratch)));
+                              SIZE_MAX / sizeof(*slots) + 1u, scratch, sizeof(scratch)));
         CHECK(!cnor_ext2_init(&volume, &disk.block, UINT64_MAX, 1, slots, 4, scratch,
-                             sizeof(scratch)));
+                              sizeof(scratch)));
         CHECK(!cnor_ext2_init(&volume, &disk.block, length, 1, slots, 4, scratch, sizeof(scratch)));
         CHECK(!cnor_ext2_init(&volume, &disk.block, length - 1u, 2, slots, 4, scratch,
-                             sizeof(scratch)));
+                              sizeof(scratch)));
         CHECK(!cnor_ext2_init(&volume, &disk.block, 0,
-                             CNOR_EXT2_SUPER_OFFSET + CNOR_EXT2_SUPER_BYTES - 1u, slots, 4,
-                             scratch, sizeof(scratch)));
+                              CNOR_EXT2_SUPER_OFFSET + CNOR_EXT2_SUPER_BYTES - 1u, slots, 4,
+                              scratch, sizeof(scratch)));
         CHECK(cnor_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch, sizeof(scratch)));
         return 0;
     }
@@ -653,8 +664,8 @@ main(int argc, char **argv)
         CHECK(cnor_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch, sizeof(scratch)));
         cnor_ext2_group_t descriptor;
         CHECK(!cnor_ext2_group_read(&volume.reader, &volume.super, 0xffffffffu, &descriptor));
-        CHECK(!cnor_ext2_group_read(&volume.reader, &volume.super, volume.super.groups,
-                                    &descriptor));
+        CHECK(
+            !cnor_ext2_group_read(&volume.reader, &volume.super, volume.super.groups, &descriptor));
         return 0;
     }
     if (!strcmp(argv[1], "failure"))
@@ -667,10 +678,10 @@ main(int argc, char **argv)
         uint8_t other_scratch[TEST_BLOCK];
         read_budget = 0;
         CHECK(!cnor_ext2_init(&other, &failing, 0, length, other_slots, 2, other_scratch,
-                             sizeof(other_scratch)));
+                              sizeof(other_scratch)));
         read_budget = 1;
         CHECK(!cnor_ext2_init(&other, &failing, 0, length, other_slots, 2, other_scratch,
-                             sizeof(other_scratch)));
+                              sizeof(other_scratch)));
         read_budget = UINT64_MAX;
         CHECK(cnor_ext2_init(&other, &failing, 0, length, other_slots, 2, other_scratch,
                              sizeof(other_scratch)));
@@ -711,8 +722,8 @@ main(int argc, char **argv)
     uint64_t bytes = 0;
     if (!strcmp(argv[1], "listing"))
     {
-        CHECK(cnor_vfs_stat(&vfs, "/ext2", &metadata) &&
-              metadata.kind == CNOR_FS_KIND_DIRECTORY && metadata.size == 0);
+        CHECK(cnor_vfs_stat(&vfs, "/ext2", &metadata) && metadata.kind == CNOR_FS_KIND_DIRECTORY &&
+              metadata.size == 0);
         CHECK(cnor_vfs_stat(&vfs, "/ext2/hello.txt", &metadata) &&
               metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 15);
         CHECK(cnor_vfs_stat(&vfs, "/ext2/sub", &metadata) &&
@@ -728,8 +739,8 @@ main(int argc, char **argv)
         CHECK(cnor_vfs_readdir(&vfs, "/ext2", 3, &entry) && !strcmp(entry.name, "indirect.txt"));
         CHECK(cnor_vfs_readdir(&vfs, "/ext2", 4, &entry) && !strcmp(entry.name, "dindirect.txt"));
         CHECK(!cnor_vfs_readdir(&vfs, "/ext2", 5, &entry));
-        CHECK(cnor_vfs_readdir(&vfs, "/ext2/sub", 0, &entry) &&
-              !strcmp(entry.name, "inner.txt") && entry.metadata.size == 5);
+        CHECK(cnor_vfs_readdir(&vfs, "/ext2/sub", 0, &entry) && !strcmp(entry.name, "inner.txt") &&
+              entry.metadata.size == 5);
         CHECK(!cnor_vfs_readdir(&vfs, "/ext2/sub", 1, &entry));
         CHECK(!cnor_vfs_readdir(&vfs, "/ext2/hello.txt", 0, &entry));
     }

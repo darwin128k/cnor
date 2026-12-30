@@ -260,9 +260,8 @@ listing_name(const cnor_fat_listing_t *listing, cnor_fs_entry_t *entry)
     cnor_size_t length = 0;
     if (listing->long_name)
     {
-        cnor_size_t written = cnor_text_utf16_to_utf8(listing->units, listing->count,
-                                                      (cnor_uint8_t *)entry->name,
-                                                      CNOR_FS_NAME_BYTES - 1u);
+        cnor_size_t written = cnor_text_utf16_to_utf8(
+            listing->units, listing->count, (cnor_uint8_t *)entry->name, CNOR_FS_NAME_BYTES - 1u);
         if (!written)
         {
             return CNOR_FALSE;

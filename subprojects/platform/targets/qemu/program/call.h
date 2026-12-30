@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_PROGRAM_CALL_H
 #define CNOR_QEMU_PROGRAM_CALL_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -23,4 +24,5 @@ cnor_qemu_program_call(cnor_uint32_t number, cnor_uint32_t first, cnor_uint32_t 
  */
 void
 cnor_qemu_program_main(void);
-#endif
+
+#endif /* CNOR_QEMU_PROGRAM_CALL_H */

@@ -29,32 +29,37 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 
 /**
  * @brief Test physical and virtual page size in bytes.
  */
 #ifndef CNOR_TEST_PAGE
 #    define CNOR_TEST_PAGE 4096u
-#endif
+
+#endif /* CNOR_TEST_PAGE */
 /**
  * @brief Physical frame count of the mock arena.
  */
 #ifndef CNOR_TEST_FRAMES
 #    define CNOR_TEST_FRAMES 8u
-#endif
+
+#endif /* CNOR_TEST_FRAMES */
 /**
  * @brief First mock physical frame.
  */
 #ifndef CNOR_TEST_BASE
 #    define CNOR_TEST_BASE 0x1000u
-#endif
+
+#endif /* CNOR_TEST_BASE */
 /**
  * @brief Writable test stack base.
  */
 #ifndef CNOR_TEST_STACK
 #    define CNOR_TEST_STACK 0x40008000u
-#endif
+
+#endif /* CNOR_TEST_STACK */
 
 /**
  * @brief One mock installed mapping.

@@ -53,10 +53,8 @@ cnor_ext2_super_parse(const cnor_uint8_t *data, cnor_ext2_super_t *super)
     cnor_uint32_t inodes_count = cnor_binary_read_le32(data + CNOR_EXT2_SUPER_INODES_COUNT);
     cnor_uint32_t blocks_count = cnor_binary_read_le32(data + CNOR_EXT2_SUPER_BLOCKS_COUNT);
     cnor_uint32_t first_data_block = cnor_binary_read_le32(data + CNOR_EXT2_SUPER_FIRST_DATA_BLOCK);
-    cnor_uint32_t blocks_per_group =
-        cnor_binary_read_le32(data + CNOR_EXT2_SUPER_BLOCKS_PER_GROUP);
-    cnor_uint32_t inodes_per_group =
-        cnor_binary_read_le32(data + CNOR_EXT2_SUPER_INODES_PER_GROUP);
+    cnor_uint32_t blocks_per_group = cnor_binary_read_le32(data + CNOR_EXT2_SUPER_BLOCKS_PER_GROUP);
+    cnor_uint32_t inodes_per_group = cnor_binary_read_le32(data + CNOR_EXT2_SUPER_INODES_PER_GROUP);
     cnor_uint32_t first_inode = cnor_binary_read_le32(data + CNOR_EXT2_SUPER_FIRST_INODE);
     if (!inodes_count || !blocks_count || first_data_block >= blocks_count ||
         !power_of_two(blocks_per_group) || !inodes_per_group ||

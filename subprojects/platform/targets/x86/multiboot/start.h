@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_START_H
 #define CNOR_QEMU_START_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -13,4 +14,5 @@
  */
 void
 cnor_qemu_entry(cnor_uint32_t magic, cnor_uint32_t information);
-#endif
+
+#endif /* CNOR_QEMU_START_H */

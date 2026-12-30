@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_PROGRAM_SERVICES_APP_H
 #define CNOR_QEMU_PROGRAM_SERVICES_APP_H
+
 #include "cnor/types/boolean.h"
 
 /**
@@ -12,4 +13,5 @@
  */
 cnor_bool_t
 cnor_qemu_program_services(void);
-#endif
+
+#endif /* CNOR_QEMU_PROGRAM_SERVICES_APP_H */

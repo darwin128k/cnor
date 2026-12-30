@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_EXT2_DIRECTORY_H
 #define CNOR_EXT2_DIRECTORY_H
+
 #include "adapters/storage/ext2/inode.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -14,7 +15,8 @@
  */
 #ifndef CNOR_EXT2_NAME_MAX
 #    define CNOR_EXT2_NAME_MAX 255u
-#endif
+
+#endif /* CNOR_EXT2_NAME_MAX */
 
 /**
  * @brief One live entry of a linear directory.
@@ -88,4 +90,5 @@ cnor_bool_t
 cnor_ext2_directory_find(const cnor_ext2_reader_t *reader, const cnor_ext2_super_t *super,
                          const cnor_ext2_inode_t *directory, const char *name, cnor_size_t length,
                          cnor_ext2_dirent_t *result);
-#endif
+
+#endif /* CNOR_EXT2_DIRECTORY_H */

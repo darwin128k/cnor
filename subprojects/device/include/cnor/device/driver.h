@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DEVICE_DRIVER_H
 #define CNOR_DEVICE_DRIVER_H
+
 #include "cnor/device/driver/probe.h"
 #include "cnor/device/driver/remove.h"
 
@@ -30,4 +31,5 @@ struct cnor_driver
  * @brief Alias for a driver descriptor.
  */
 typedef struct cnor_driver cnor_driver_t;
-#endif
+
+#endif /* CNOR_DEVICE_DRIVER_H */

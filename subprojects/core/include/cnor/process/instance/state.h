@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_INSTANCE_STATE_H
 #define CNOR_PROCESS_INSTANCE_STATE_H
+
 #include "cnor/process/instance/config.h"
 #include "cnor/process/instance/execution.h"
 #include "cnor/process/pages.h"
@@ -52,4 +53,5 @@ struct cnor_process_instance
  * @brief Alias for managed process storage.
  */
 typedef struct cnor_process_instance cnor_process_instance_t;
-#endif
+
+#endif /* CNOR_PROCESS_INSTANCE_STATE_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_BLOCK_WRITE_H
 #define CNOR_BLOCK_WRITE_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -18,4 +19,5 @@
  */
 typedef cnor_bool_t (*cnor_block_write_fn_t)(void *context, cnor_uint64_t first, cnor_size_t count,
                                              const cnor_uint8_t *data);
-#endif
+
+#endif /* CNOR_BLOCK_WRITE_H */

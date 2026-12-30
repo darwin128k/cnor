@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_IMAGE_SIGNED_VIEW_H
 #define CNOR_MODULE_IMAGE_SIGNED_VIEW_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 
@@ -33,4 +34,5 @@ struct cnor_module_signed_view
  * @brief Alias for one authenticated view.
  */
 typedef struct cnor_module_signed_view cnor_module_signed_view_t;
-#endif
+
+#endif /* CNOR_MODULE_IMAGE_SIGNED_VIEW_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_INSTANCE_RECLAIM_H
 #define CNOR_PROCESS_INSTANCE_RECLAIM_H
+
 #include "cnor/process/image.h"
 #include "cnor/types/boolean.h"
 
@@ -17,4 +18,5 @@
  * called again for this process instance.
  */
 typedef cnor_bool_t (*cnor_process_reclaim_fn_t)(void *context, const cnor_process_image_t *image);
-#endif
+
+#endif /* CNOR_PROCESS_INSTANCE_RECLAIM_H */

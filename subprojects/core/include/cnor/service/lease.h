@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_SERVICE_LEASE_H
 #define CNOR_SERVICE_LEASE_H
+
 #include "cnor/service/capability.h"
 #include "cnor/types/numeric.h"
 
@@ -37,4 +38,5 @@ struct cnor_service_lease
  * @brief Alias for a service capability lease.
  */
 typedef struct cnor_service_lease cnor_service_lease_t;
-#endif
+
+#endif /* CNOR_SERVICE_LEASE_H */

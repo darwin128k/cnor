@@ -15,14 +15,16 @@
 #if defined(CNOR_QEMU_USE_SIGNED_MODULE)
 #    include "targets/qemu/module/sign/load.h"
 #    include "cnor/device/catalog.h"
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
 
 /**
  * @brief Module file buffer capacity, independent of the executable arena.
  */
 #ifndef CNOR_QEMU_MODULE_FILE_BYTES
 #    define CNOR_QEMU_MODULE_FILE_BYTES 8192u
-#endif
+
+#endif /* CNOR_QEMU_MODULE_FILE_BYTES */
 /**
  * @brief Caller-owned image buffer, never used for execution.
  */
@@ -34,7 +36,8 @@ static cnor_uint8_t file_bytes[CNOR_QEMU_MODULE_FILE_BYTES];
 static cnor_device_catalog_binding_t catalog;
 #else
 static cnor_module_image_t image;
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
 
 /**
  * @brief Trusted context borrowed by the synchronous source visitor.
@@ -74,7 +77,8 @@ struct cnor_qemu_module_request
      * @brief Trusted provider callback context.
      */
     cnor_qemu_module_provider_t *provider;
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
     /**
      * @brief Exact ABI declaration of the prerequisite.
      */
@@ -125,7 +129,7 @@ base_read(const void *context)
     return *(const cnor_bool_t *)context ? CNOR_QEMU_MODULE_COOKIE : 0;
 }
 
-#endif
+#endif /* !defined(CNOR_QEMU_USE_SIGNED_MODULE) */
 
 /**
  * @brief Open and load the separately compiled module through the temporary mount.
@@ -153,7 +157,8 @@ load_source(void *context, cnor_vfs_t *vfs)
                          &image, request->runtime, &file, file_bytes, sizeof(file_bytes),
                          request->backend, request->fixture, request->bindings) == CNOR_OK;
     return cnor_vfs_close(&file) && ok;
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
 }
 
 cnor_bool_t
@@ -199,7 +204,8 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
     cnor_qemu_module_input_t input = {&base_active, base_read};
     cnor_service_capability_t base_export = {CNOR_QEMU_MODULE_INPUT,
                                              CNOR_QEMU_MODULE_SERVICE_VERSION, &input};
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
     cnor_qemu_module_fixture_t fixture = {CNOR_QEMU_MODULE_COOKIE,
                                           0,
                                           0,
@@ -230,12 +236,14 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
     {
         return CNOR_FALSE;
     }
-#endif
+
+#endif /* !defined(CNOR_QEMU_USE_SIGNED_MODULE) */
     cnor_qemu_module_request_t request = {&runtime,      &backend,          &fixture,  &bindings,
                                           path,
 #if defined(CNOR_QEMU_USE_SIGNED_MODULE)
                                           provider_path, &provider_backend, &provider,
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
                                           &base_bindings};
     cnor_bool_t ok = mount(load_source, &request) && fixture.starts == 1u && !fixture.stops &&
                      fixture.cookie == CNOR_QEMU_MODULE_STARTED &&
@@ -274,7 +282,8 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
         ok = ok && base_active && cnor_module_arena_pool_used(&pool.pool) == 1u &&
              cnor_module_runtime_stop(&base_entry) == CNOR_BUSY &&
              cnor_module_image_unload(&image) == CNOR_BUSY;
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
     }
     if (lease.registry)
     {
@@ -311,7 +320,8 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
         ok = cnor_module_image_unload(&image) == CNOR_OK && ok;
     }
     cnor_bool_t stopped = cnor_module_runtime_stop(&base_entry) == CNOR_OK && !base_active;
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
     cnor_bool_t drained = cnor_qemu_module_finish(&pool);
     return ok && stopped && drained && !runtime.registry.count && !runtime.registry.leases &&
            fixture.starts == 1u && fixture.stops == 1u &&

@@ -19,7 +19,8 @@
  */
 #ifndef CNOR_BOOT_VERSION
 #    define CNOR_BOOT_VERSION 1u
-#endif
+
+#endif /* CNOR_BOOT_VERSION */
 
 /**
  * @brief Normalized boot handoff.
@@ -49,4 +50,4 @@ struct cnor_boot_info
  */
 typedef struct cnor_boot_info cnor_boot_info_t;
 
-#endif
+#endif /* CNOR_BOOT_INFO_H */

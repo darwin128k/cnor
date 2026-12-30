@@ -27,7 +27,8 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 
 /**
  * @brief Number of logical blocks in the test media.
@@ -298,7 +299,8 @@ main(int argc, char **argv)
     {
         return 2;
     }
-    CHECK(!cnor_gpt_read(&disk.block, 0, &partition, ranges, ENTRY_COUNT, scratch, sizeof(scratch)));
+    CHECK(
+        !cnor_gpt_read(&disk.block, 0, &partition, ranges, ENTRY_COUNT, scratch, sizeof(scratch)));
     CHECK(partition.base == 0 && partition.length == 0);
     return 0;
 }

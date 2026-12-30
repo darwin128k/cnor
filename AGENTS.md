@@ -112,6 +112,15 @@ Read before changing the project. These are design constraints, not just style.
   Hosted tools remain separate from native target code.
   Platform-specific extensions belong exclusively in an adapter.
 - Use traditional `#ifndef` / `#define` / `#endif` header guards.
+  Leave exactly one empty line after the matching guard `#define`, before
+  the first include, declaration or comment. Do not separate the two guard
+  directives.
+- Leave one empty line before every closing preprocessor `#endif`, including
+  nested conditions and individually guarded constants. Append a C block
+  comment identifying the matching opening condition, for example
+  `#endif /* CNOR_IRQ_H */`. Use the macro name for `#ifdef` and `#ifndef`,
+  the expression for simple `#if` directives, or a concise, unambiguous
+  description for multiline expressions. Never leave a bare `#endif`.
 - No unexplained numeric literals. Scalar domain constants are named
   preprocessor macros, not `const` objects. Every constant macro is
   individually protected with `#ifndef NAME` before its definition.

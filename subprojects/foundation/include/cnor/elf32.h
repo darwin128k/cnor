@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_ELF32_H
 #define CNOR_ELF32_H
+
 #include "cnor/elf32/state.h"
 #include "cnor/elf32/segment.h"
 
@@ -33,4 +34,5 @@ cnor_elf32_open(cnor_elf32_t *image, const cnor_uint8_t *bytes, cnor_size_t size
  */
 cnor_bool_t
 cnor_elf32_segment(const cnor_elf32_t *image, cnor_size_t index, cnor_elf32_segment_t *segment);
-#endif
+
+#endif /* CNOR_ELF32_H */

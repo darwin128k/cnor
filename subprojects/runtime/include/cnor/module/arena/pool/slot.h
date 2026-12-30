@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_ARENA_POOL_SLOT_H
 #define CNOR_MODULE_ARENA_POOL_SLOT_H
+
 #include "cnor/module/arena.h"
 #include "cnor/module/arena/pool/lease.h"
 #include "cnor/types/numeric.h"
@@ -41,4 +42,5 @@ struct cnor_module_arena_pool_slot
  * @brief Alias for one pool region.
  */
 typedef struct cnor_module_arena_pool_slot cnor_module_arena_pool_slot_t;
-#endif
+
+#endif /* CNOR_MODULE_ARENA_POOL_SLOT_H */

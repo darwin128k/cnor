@@ -21,21 +21,24 @@
  */
 #ifndef CNOR_GPT_ENTRY_MAX_BYTES
 #    define CNOR_GPT_ENTRY_MAX_BYTES 256u
-#endif
+
+#endif /* CNOR_GPT_ENTRY_MAX_BYTES */
 
 /**
  * @brief Byte width of the GUID partition table header signature.
  */
 #ifndef CNOR_GPT_SIGNATURE_LENGTH
 #    define CNOR_GPT_SIGNATURE_LENGTH 8u
-#endif
+
+#endif /* CNOR_GPT_SIGNATURE_LENGTH */
 
 /**
  * @brief Required GUID partition table header signature.
  */
 #ifndef CNOR_GPT_SIGNATURE_VALUE
 #    define CNOR_GPT_SIGNATURE_VALUE "EFI PART"
-#endif
+
+#endif /* CNOR_GPT_SIGNATURE_VALUE */
 
 /**
  * @brief Sequential reader over the logical blocks of the provider.
@@ -132,25 +135,14 @@ static cnor_uint32_t
 header_crc(const cnor_uint8_t *header, cnor_size_t size)
 {
     static const cnor_uint8_t zeros[CNOR_GPT_CRC_BYTES] = {0u, 0u, 0u, 0u};
-    cnor_uint32_t crc = cnor_checksum_crc32_update(cnor_checksum_crc32_init(), header,
-                                                    CNOR_GPT_HEADER_CRC_OFFSET);
+    cnor_uint32_t crc =
+        cnor_checksum_crc32_update(cnor_checksum_crc32_init(), header, CNOR_GPT_HEADER_CRC_OFFSET);
     crc = cnor_checksum_crc32_update(crc, zeros, CNOR_GPT_CRC_BYTES);
     crc = cnor_checksum_crc32_update(crc, header + CNOR_GPT_HEADER_CRC_OFFSET + CNOR_GPT_CRC_BYTES,
-                                      size - CNOR_GPT_HEADER_CRC_OFFSET - CNOR_GPT_CRC_BYTES);
+                                     size - CNOR_GPT_HEADER_CRC_OFFSET - CNOR_GPT_CRC_BYTES);
     return cnor_checksum_crc32_final(crc);
 }
 
-/**
- * @brief Read one partition of a validated GUID partition table.
- * @param[in] block Initialized provider.
- * @param[in] index Zero-based entry index.
- * @param[out] partition Validated partition.
- * @param[out] ranges Caller-owned working storage for validated entry ranges.
- * @param[in] range_capacity Number of range slots in ranges.
- * @param[out] scratch Scratch of at least one logical block.
- * @param[in] scratch_size Accessible scratch bytes.
- * @return true for a valid allocated in-range partition.
- */
 cnor_bool_t
 cnor_gpt_read(const cnor_block_t *block, unsigned index, cnor_gpt_partition_t *partition,
               cnor_gpt_range_t *ranges, cnor_size_t range_capacity, cnor_uint8_t *scratch,
@@ -182,7 +174,7 @@ cnor_gpt_read(const cnor_block_t *block, unsigned index, cnor_gpt_partition_t *p
         return CNOR_FALSE;
     }
     if (!cnor_memory_bytes_equal(scratch + CNOR_GPT_SIGNATURE_OFFSET, CNOR_GPT_SIGNATURE_VALUE,
-                                  CNOR_GPT_SIGNATURE_LENGTH) ||
+                                 CNOR_GPT_SIGNATURE_LENGTH) ||
         cnor_binary_read_le32(scratch + CNOR_GPT_REVISION_OFFSET) != CNOR_GPT_REVISION)
     {
         return CNOR_FALSE;
@@ -224,7 +216,7 @@ cnor_gpt_read(const cnor_block_t *block, unsigned index, cnor_gpt_partition_t *p
     /* The backup header must agree with the primary one. */
     if (!cnor_block_read(block, backup, 1, scratch, scratch_size) ||
         !cnor_memory_bytes_equal(scratch + CNOR_GPT_SIGNATURE_OFFSET, CNOR_GPT_SIGNATURE_VALUE,
-                                  CNOR_GPT_SIGNATURE_LENGTH) ||
+                                 CNOR_GPT_SIGNATURE_LENGTH) ||
         cnor_binary_read_le64(scratch + CNOR_GPT_CURRENT_OFFSET) != backup)
     {
         return CNOR_FALSE;
@@ -260,8 +252,8 @@ cnor_gpt_read(const cnor_block_t *block, unsigned index, cnor_gpt_partition_t *p
             }
             continue;
         }
-        if (blank(entry + CNOR_GPT_ENTRY_ID_OFFSET) || first > last ||
-            first < first_usable || last > last_usable)
+        if (blank(entry + CNOR_GPT_ENTRY_ID_OFFSET) || first > last || first < first_usable ||
+            last > last_usable)
         {
             return CNOR_FALSE;
         }

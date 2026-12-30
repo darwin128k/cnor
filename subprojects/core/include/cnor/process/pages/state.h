@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_PAGES_STATE_H
 #define CNOR_PROCESS_PAGES_STATE_H
+
 #include "cnor/process/pages/fill.h"
 #include "cnor/process/pages/page.h"
 #include "cnor/memory/physical.h"
@@ -52,4 +53,5 @@ struct cnor_process_pages
  * @brief Alias for a private process page set.
  */
 typedef struct cnor_process_pages cnor_process_pages_t;
-#endif
+
+#endif /* CNOR_PROCESS_PAGES_STATE_H */

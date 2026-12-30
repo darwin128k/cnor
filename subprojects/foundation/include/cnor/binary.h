@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_BINARY_H
 #define CNOR_BINARY_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -102,4 +103,4 @@ cnor_binary_read_be64(const cnor_uint8_t *bytes);
 void
 cnor_binary_write_be64(cnor_uint8_t *bytes, cnor_uint64_t value);
 
-#endif
+#endif /* CNOR_BINARY_H */

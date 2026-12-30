@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_IRQ_MASK_ENABLED_H
 #define CNOR_IRQ_MASK_ENABLED_H
+
 #include "cnor/types/boolean.h"
 
 /**
@@ -11,4 +12,5 @@
  * @return true when enabled.
  */
 typedef cnor_bool_t (*cnor_irq_enabled_fn_t)(void);
-#endif
+
+#endif /* CNOR_IRQ_MASK_ENABLED_H */

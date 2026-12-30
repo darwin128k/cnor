@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DEVICE_DESCRIPTOR_H
 #define CNOR_DEVICE_DESCRIPTOR_H
+
 #include "cnor/device/resource.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -39,4 +40,5 @@ struct cnor_device
  * @brief Alias for an immutable device description.
  */
 typedef struct cnor_device cnor_device_t;
-#endif
+
+#endif /* CNOR_DEVICE_DESCRIPTOR_H */

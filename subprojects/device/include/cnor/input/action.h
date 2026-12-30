@@ -27,4 +27,5 @@ enum cnor_input_action
  * @brief Alias for a key transition.
  */
 typedef enum cnor_input_action cnor_input_action_t;
-#endif
+
+#endif /* CNOR_INPUT_ACTION_H */

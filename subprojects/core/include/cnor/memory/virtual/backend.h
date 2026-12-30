@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_VIRTUAL_BACKEND_H
 #define CNOR_MEMORY_VIRTUAL_BACKEND_H
+
 #include "cnor/memory/virtual/map.h"
 #include "cnor/memory/virtual/unmap.h"
 #include "cnor/memory/virtual/lookup.h"
@@ -36,4 +37,5 @@ struct cnor_virtual_backend
  * @brief Alias for virtual memory backend.
  */
 typedef struct cnor_virtual_backend cnor_virtual_backend_t;
-#endif
+
+#endif /* CNOR_MEMORY_VIRTUAL_BACKEND_H */

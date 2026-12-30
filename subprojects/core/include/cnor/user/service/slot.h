@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_SERVICE_SLOT_H
 #define CNOR_USER_SERVICE_SLOT_H
+
 #include "cnor/user/service/grant.h"
 #include "cnor/service/lease.h"
 #include "cnor/types/numeric.h"
@@ -30,4 +31,5 @@ struct cnor_user_service_slot
  * @brief Alias for one descriptor slot.
  */
 typedef struct cnor_user_service_slot cnor_user_service_slot_t;
-#endif
+
+#endif /* CNOR_USER_SERVICE_SLOT_H */

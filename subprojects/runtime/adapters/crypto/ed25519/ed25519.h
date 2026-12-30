@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_CRYPTO_ED25519_H
 #define CNOR_CRYPTO_ED25519_H
+
 #include "cnor/module/image/signed/format.h"
 #include "cnor/module/image/signed/verifier.h"
 #include "cnor/types/numeric.h"
@@ -15,7 +16,8 @@
  */
 #ifndef CNOR_ED25519_MAX_KEYS
 #    define CNOR_ED25519_MAX_KEYS 32u
-#endif
+
+#endif /* CNOR_ED25519_MAX_KEYS */
 
 /**
  * @brief One trusted public key bound to a local nonzero identity.
@@ -69,4 +71,5 @@ typedef struct cnor_ed25519_trust cnor_ed25519_trust_t;
 cnor_bool_t
 cnor_ed25519_init(cnor_module_verifier_t *verifier, cnor_ed25519_trust_t *trust,
                   const cnor_ed25519_key_t *keys, cnor_size_t count);
-#endif
+
+#endif /* CNOR_CRYPTO_ED25519_H */

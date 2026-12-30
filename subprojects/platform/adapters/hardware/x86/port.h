@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_X86_PORT_H
 #define CNOR_X86_PORT_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -29,4 +30,4 @@ cnor_x86_port_write8(cnor_uint16_t port, cnor_uint8_t value);
 void
 cnor_x86_port_write32(cnor_uint16_t port, cnor_uint32_t value);
 
-#endif
+#endif /* CNOR_X86_PORT_H */

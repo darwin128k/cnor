@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_ELF32_SEGMENT_H
 #define CNOR_ELF32_SEGMENT_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
 
@@ -41,4 +42,5 @@ struct cnor_elf32_segment
  * @brief Alias for one decoded loadable segment.
  */
 typedef struct cnor_elf32_segment cnor_elf32_segment_t;
-#endif
+
+#endif /* CNOR_ELF32_SEGMENT_H */

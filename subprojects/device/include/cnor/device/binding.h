@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DEVICE_BINDING_H
 #define CNOR_DEVICE_BINDING_H
+
 #include "cnor/device/binding/state.h"
 #include "cnor/device/binding/status.h"
 #include "cnor/types/size.h"
@@ -34,4 +35,5 @@ cnor_device_bind(cnor_device_binding_t *binding, const cnor_device_t *device,
  */
 cnor_binding_status_t
 cnor_device_unbind(cnor_device_binding_t *binding);
-#endif
+
+#endif /* CNOR_DEVICE_BINDING_H */

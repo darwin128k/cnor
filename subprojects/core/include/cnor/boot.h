@@ -19,4 +19,4 @@
 cnor_bool_t
 cnor_boot_validate(const cnor_boot_info_t *info);
 
-#endif
+#endif /* CNOR_BOOT_H */

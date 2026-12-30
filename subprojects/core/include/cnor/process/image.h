@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_IMAGE_H
 #define CNOR_PROCESS_IMAGE_H
+
 #include "cnor/memory/virtual.h"
 #include "cnor/process/interrupt.h"
 #include "cnor/types/address.h"
@@ -50,4 +51,5 @@ struct cnor_process_image
  * @brief Alias for prepared user-mode image.
  */
 typedef struct cnor_process_image cnor_process_image_t;
-#endif
+
+#endif /* CNOR_PROCESS_IMAGE_H */

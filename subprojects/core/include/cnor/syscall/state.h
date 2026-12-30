@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_SYSCALL_STATE_H
 #define CNOR_SYSCALL_STATE_H
+
 #include "cnor/syscall/entry.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -30,4 +31,5 @@ struct cnor_syscall
  * @brief Alias for one system call dispatcher.
  */
 typedef struct cnor_syscall cnor_syscall_t;
-#endif
+
+#endif /* CNOR_SYSCALL_STATE_H */

@@ -31,4 +31,5 @@ enum cnor_exception_reason
  * @brief Alias for a normalized exception reason.
  */
 typedef enum cnor_exception_reason cnor_exception_reason_t;
-#endif
+
+#endif /* CNOR_EXCEPTION_REASON_H */

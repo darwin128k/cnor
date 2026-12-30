@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FS_OPEN_H
 #define CNOR_FS_OPEN_H
+
 #include "cnor/fs/mode.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -18,4 +19,5 @@
  */
 typedef cnor_bool_t (*cnor_fs_open_fn_t)(void *context, const char *path, cnor_fs_mode_t mode,
                                          cnor_uint32_t *file);
-#endif
+
+#endif /* CNOR_FS_OPEN_H */

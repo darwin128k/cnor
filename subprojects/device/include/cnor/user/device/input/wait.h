@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_DEVICE_INPUT_WAIT_H
 #define CNOR_USER_DEVICE_INPUT_WAIT_H
+
 #include "cnor/user/service/wait.h"
 
 /**
@@ -14,4 +15,5 @@
  */
 cnor_syscall_result_t
 cnor_user_device_input_wait(void *context, const void *provider);
-#endif
+
+#endif /* CNOR_USER_DEVICE_INPUT_WAIT_H */

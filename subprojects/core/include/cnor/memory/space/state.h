@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_SPACE_STATE_H
 #define CNOR_MEMORY_SPACE_STATE_H
+
 #include "cnor/memory/space/select.h"
 
 /**
@@ -24,4 +25,5 @@ struct cnor_space
  * @brief Alias for one address-space selector.
  */
 typedef struct cnor_space cnor_space_t;
-#endif
+
+#endif /* CNOR_MEMORY_SPACE_STATE_H */

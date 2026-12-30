@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MULTIBOOT_STORAGE_H
 #define CNOR_MULTIBOOT_STORAGE_H
+
 #include "cnor/memory/span.h"
 
 /**
@@ -24,4 +25,5 @@ struct cnor_multiboot_storage
  * @brief Alias for the consumed loader metadata spans.
  */
 typedef struct cnor_multiboot_storage cnor_multiboot_storage_t;
-#endif
+
+#endif /* CNOR_MULTIBOOT_STORAGE_H */

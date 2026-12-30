@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_SYSCALL_REQUEST_H
 #define CNOR_SYSCALL_REQUEST_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -31,4 +32,5 @@ struct cnor_syscall_request
  * @brief Alias for one system call request.
  */
 typedef struct cnor_syscall_request cnor_syscall_request_t;
-#endif
+
+#endif /* CNOR_SYSCALL_REQUEST_H */

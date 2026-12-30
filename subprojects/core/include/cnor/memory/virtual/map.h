@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_VIRTUAL_MAP_H
 #define CNOR_MEMORY_VIRTUAL_MAP_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
 
@@ -19,4 +20,5 @@
 typedef cnor_bool_t (*cnor_virtual_map_fn_t)(void *context, cnor_uint64_t virtual_base,
                                              cnor_uint64_t physical_base, cnor_bool_t writable,
                                              cnor_bool_t user);
-#endif
+
+#endif /* CNOR_MEMORY_VIRTUAL_MAP_H */

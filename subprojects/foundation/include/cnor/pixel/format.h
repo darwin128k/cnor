@@ -37,13 +37,15 @@ typedef enum cnor_pixel_format cnor_pixel_format_t;
  */
 #ifndef CNOR_PIXEL_8888_BYTES
 #    define CNOR_PIXEL_8888_BYTES 4u
-#endif
+
+#endif /* CNOR_PIXEL_8888_BYTES */
 
 /**
  * @brief Byte width of RGB565 pixels.
  */
 #ifndef CNOR_PIXEL_RGB565_BYTES
 #    define CNOR_PIXEL_RGB565_BYTES 2u
-#endif
 
-#endif
+#endif /* CNOR_PIXEL_RGB565_BYTES */
+
+#endif /* CNOR_PIXEL_FORMAT_H */

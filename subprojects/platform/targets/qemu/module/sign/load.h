@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_MODULE_SIGN_LOAD_H
 #define CNOR_QEMU_MODULE_SIGN_LOAD_H
+
 #include "cnor/device/catalog/file.h"
 #include "cnor/device/catalog.h"
 #include "targets/qemu/module/fixture.h"
@@ -38,4 +39,5 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
                              const cnor_module_image_backend_t *provider_backend,
                              cnor_qemu_module_provider_t *provider,
                              const cnor_module_bindings_t *base_bindings);
-#endif
+
+#endif /* CNOR_QEMU_MODULE_SIGN_LOAD_H */

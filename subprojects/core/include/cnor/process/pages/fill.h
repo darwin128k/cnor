@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_PAGES_FILL_H
 #define CNOR_PROCESS_PAGES_FILL_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -25,4 +26,5 @@
 typedef cnor_bool_t (*cnor_process_fill_fn_t)(void *context, cnor_uint64_t physical,
                                               cnor_size_t page_bytes, cnor_size_t offset,
                                               const cnor_uint8_t *source, cnor_size_t count);
-#endif
+
+#endif /* CNOR_PROCESS_PAGES_FILL_H */

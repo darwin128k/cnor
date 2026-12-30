@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MSTICK_ATTRIBUTES_H
 #define CNOR_MSTICK_ATTRIBUTES_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
 
@@ -24,4 +25,5 @@ cnor_mstick_system_offset(const cnor_uint8_t *sector, cnor_uint32_t *offset);
  */
 cnor_bool_t
 cnor_mstick_system_capacity(const cnor_uint8_t *info, cnor_uint32_t *sectors);
-#endif
+
+#endif /* CNOR_MSTICK_ATTRIBUTES_H */

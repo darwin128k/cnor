@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_SYSCALL_HANDLER_H
 #define CNOR_SYSCALL_HANDLER_H
+
 #include "cnor/syscall/request.h"
 #include "cnor/syscall/result.h"
 
@@ -15,4 +16,5 @@
  */
 typedef cnor_syscall_result_t (*cnor_syscall_handler_fn_t)(void *context,
                                                            const cnor_syscall_request_t *request);
-#endif
+
+#endif /* CNOR_SYSCALL_HANDLER_H */

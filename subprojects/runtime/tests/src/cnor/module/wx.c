@@ -8,7 +8,8 @@
  */
 #ifndef _DEFAULT_SOURCE
 #    define _DEFAULT_SOURCE
-#endif
+
+#endif /* _DEFAULT_SOURCE */
 #include "cnor/module/arena.h"
 #include <signal.h>
 #include <stdio.h>
@@ -34,14 +35,16 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 
 /**
  * @brief Code fixture's expected return value.
  */
 #ifndef EXPECTED
 #    define EXPECTED 42
-#endif
+
+#endif /* EXPECTED */
 
 /**
  * @brief Hosted single-page native protection state.

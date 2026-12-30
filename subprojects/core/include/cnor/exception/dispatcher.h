@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_EXCEPTION_DISPATCHER_H
 #define CNOR_EXCEPTION_DISPATCHER_H
+
 #include "cnor/exception/handler.h"
 #include "cnor/exception/recovery.h"
 #include "cnor/types/boolean.h"
@@ -34,4 +35,5 @@ struct cnor_exception_dispatcher
  * @brief Alias for exception dispatcher state.
  */
 typedef struct cnor_exception_dispatcher cnor_exception_dispatcher_t;
-#endif
+
+#endif /* CNOR_EXCEPTION_DISPATCHER_H */

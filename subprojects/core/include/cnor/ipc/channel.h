@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_IPC_CHANNEL_H
 #define CNOR_IPC_CHANNEL_H
+
 #include "cnor/ipc/channel/state.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -71,4 +72,5 @@ cnor_ipc_channel_wait(cnor_ipc_channel_t *channel, cnor_uint32_t receiver);
  */
 cnor_bool_t
 cnor_ipc_channel_close(cnor_ipc_channel_t *channel, cnor_uint32_t receiver);
-#endif
+
+#endif /* CNOR_IPC_CHANNEL_H */

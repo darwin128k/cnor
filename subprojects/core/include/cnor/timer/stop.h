@@ -10,4 +10,5 @@
  * @param[in,out] context Borrowed hardware state.
  */
 typedef void (*cnor_timer_stop_fn_t)(void *context);
-#endif
+
+#endif /* CNOR_TIMER_STOP_H */

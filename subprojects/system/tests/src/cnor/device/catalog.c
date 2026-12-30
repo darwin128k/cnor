@@ -27,19 +27,22 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 /**
  * @brief Test envelope length with one export and eight code bytes.
  */
 #ifndef IMAGE_BYTES
 #    define IMAGE_BYTES (CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES + CNOR_MODULE_IMAGE_CAP_BYTES + 8u)
-#endif
+
+#endif /* IMAGE_BYTES */
 /**
  * @brief Test signed envelope length.
  */
 #ifndef ENVELOPE_BYTES
 #    define ENVELOPE_BYTES (CNOR_MODULE_SIGNED_HEADER_BYTES + IMAGE_BYTES + 1u)
-#endif
+
+#endif /* ENVELOPE_BYTES */
 
 /**
  * @brief Shared fixture with deterministic authentication and injected failures.

@@ -16,7 +16,8 @@
 #else
 #    include "adapters/hardware/x86/paging/paging.h"
 #    include "adapters/hardware/x86/exception/exception.h"
-#endif
+
+#endif /* defined(CNOR_QEMU_MODULE_ARM) */
 
 /**
  * @brief Native MMU control bit.
@@ -26,20 +27,24 @@
 #        define CNOR_QEMU_MODULE_MMU 1u
 #    else
 #        define CNOR_QEMU_MODULE_MMU 0x80000000u
-#    endif
-#endif
+
+#    endif /* defined(CNOR_QEMU_MODULE_ARM) */
+
+#endif /* CNOR_QEMU_MODULE_MMU */
 /**
  * @brief ARM instruction/data caches must be disabled in this profile.
  */
 #ifndef CNOR_QEMU_MODULE_ARM_CACHE
 #    define CNOR_QEMU_MODULE_ARM_CACHE 0x1004u
-#endif
+
+#endif /* CNOR_QEMU_MODULE_ARM_CACHE */
 /**
  * @brief CR0 write-protect bit for supervisor accesses on x86.
  */
 #ifndef CNOR_QEMU_MODULE_X86_WRITE_PROTECT
 #    define CNOR_QEMU_MODULE_X86_WRITE_PROTECT 0x10000u
-#endif
+
+#endif /* CNOR_QEMU_MODULE_X86_WRITE_PROTECT */
 /**
  * @brief Required native callback alignment in bytes.
  */
@@ -48,8 +53,10 @@
 #        define CNOR_QEMU_MODULE_ALIGNMENT 4u
 #    else
 #        define CNOR_QEMU_MODULE_ALIGNMENT 1u
-#    endif
-#endif
+
+#    endif /* defined(CNOR_QEMU_MODULE_ARM) */
+
+#endif /* CNOR_QEMU_MODULE_ALIGNMENT */
 /**
  * @brief Native ELF machine corresponding to the selected backend.
  */
@@ -58,8 +65,10 @@
 #        define CNOR_QEMU_MODULE_MACHINE CNOR_ELF32_MACHINE_ARM
 #    else
 #        define CNOR_QEMU_MODULE_MACHINE CNOR_ELF32_MACHINE_X86
-#    endif
-#endif
+
+#    endif /* defined(CNOR_QEMU_MODULE_ARM) */
+
+#endif /* CNOR_QEMU_MODULE_MACHINE */
 
 /**
  * @brief Aligned dedicated native code arena.
@@ -118,7 +127,8 @@ mode_valid(const cnor_virtual_t *space)
     {
         return CNOR_FALSE;
     }
-#endif
+
+#endif /* defined(CNOR_QEMU_MODULE_ARM) */
     return ((control & CNOR_QEMU_MODULE_MMU) != 0) == (space != CNOR_NULL);
 }
 
@@ -145,7 +155,8 @@ protect(void *context, cnor_bool_t sealed)
     return cnor_arm_paging_protect_identity(page->space->backend->context, base, !sealed);
 #else
     return cnor_x86_paging_protect_identity(page->space->backend->context, base, !sealed);
-#endif
+
+#endif /* defined(CNOR_QEMU_MODULE_ARM) */
 }
 
 /**
@@ -177,7 +188,8 @@ rejected_write(void *context, const cnor_exception_event_t *event)
         event->access != CNOR_EXCEPTION_ACCESS_UNKNOWN)
 #else
         event->access != CNOR_EXCEPTION_ACCESS_WRITE)
-#endif
+
+#endif /* defined(CNOR_QEMU_MODULE_ARM) */
     {
         return CNOR_EXCEPTION_STOP;
     }
@@ -215,7 +227,8 @@ prove_read_only(cnor_qemu_module_native_t *native)
     if (!cnor_arm_exception_attach(&dispatcher))
 #else
     if (!cnor_x86_exception_attach(&dispatcher))
-#endif
+
+#endif /* defined(CNOR_QEMU_MODULE_ARM) */
     {
         return CNOR_FALSE;
     }
@@ -226,7 +239,8 @@ prove_read_only(cnor_qemu_module_native_t *native)
     cnor_arm_exception_detach();
 #else
     cnor_x86_exception_detach();
-#endif
+
+#endif /* defined(CNOR_QEMU_MODULE_ARM) */
     return native->fault_seen && !dispatcher.recovery.armed && *byte == original &&
            cnor_virtual_lookup(native->pool->space, address, &mapping) &&
            mapping.physical == address && !mapping.writable && !mapping.user;

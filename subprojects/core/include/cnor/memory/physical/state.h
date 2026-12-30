@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_PHYSICAL_STATE_H
 #define CNOR_MEMORY_PHYSICAL_STATE_H
+
 #include "cnor/memory/physical/page.h"
 #include "cnor/memory/span.h"
 #include "cnor/types/size.h"
@@ -36,4 +37,5 @@ struct cnor_physical
  * @brief Alias for physical allocator state.
  */
 typedef struct cnor_physical cnor_physical_t;
-#endif
+
+#endif /* CNOR_MEMORY_PHYSICAL_STATE_H */

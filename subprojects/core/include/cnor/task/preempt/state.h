@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TASK_PREEMPT_STATE_H
 #define CNOR_TASK_PREEMPT_STATE_H
+
 #include "cnor/task/stack/state.h"
 #include "cnor/task/preempt/session.h"
 #include "cnor/scheduler/state.h"
@@ -48,4 +49,5 @@ struct cnor_preempt_task
  * @brief Alias for preemptible task state.
  */
 typedef struct cnor_preempt_task cnor_preempt_task_t;
-#endif
+
+#endif /* CNOR_TASK_PREEMPT_STATE_H */

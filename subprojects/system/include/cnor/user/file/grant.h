@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_FILE_GRANT_H
 #define CNOR_USER_FILE_GRANT_H
+
 #include "cnor/fs/mode.h"
 
 /**
@@ -24,4 +25,5 @@ struct cnor_user_file_grant
  * @brief Alias for one pathname grant.
  */
 typedef struct cnor_user_file_grant cnor_user_file_grant_t;
-#endif
+
+#endif /* CNOR_USER_FILE_GRANT_H */

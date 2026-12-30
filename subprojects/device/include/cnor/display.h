@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DISPLAY_H
 #define CNOR_DISPLAY_H
+
 #include "cnor/display/state.h"
 #include "cnor/types/boolean.h"
 
@@ -20,4 +21,5 @@
 cnor_bool_t
 cnor_display_present(const cnor_display_t *display, const cnor_display_region_t *region,
                      const cnor_display_image_t *image);
-#endif
+
+#endif /* CNOR_DISPLAY_H */

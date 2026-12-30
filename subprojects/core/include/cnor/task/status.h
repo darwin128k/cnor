@@ -39,4 +39,5 @@ enum cnor_task_status
  * @brief Alias for scheduler-owned status.
  */
 typedef enum cnor_task_status cnor_task_status_t;
-#endif
+
+#endif /* CNOR_TASK_STATUS_H */

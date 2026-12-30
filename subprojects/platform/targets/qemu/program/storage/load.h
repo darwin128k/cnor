@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_PROGRAM_STORAGE_LOAD_H
 #define CNOR_QEMU_PROGRAM_STORAGE_LOAD_H
+
 #include "cnor/process/load.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -22,4 +23,5 @@ cnor_bool_t
 cnor_qemu_program_storage_load(cnor_process_pages_t *pages, const cnor_uint8_t *bytes,
                                cnor_size_t size, const cnor_process_load_config_t *config,
                                cnor_process_image_t *image);
-#endif
+
+#endif /* CNOR_QEMU_PROGRAM_STORAGE_LOAD_H */

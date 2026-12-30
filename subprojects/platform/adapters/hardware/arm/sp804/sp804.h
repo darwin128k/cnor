@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_ARM_SP804_H
 #define CNOR_ARM_SP804_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/address.h"
 #include "cnor/types/boolean.h"
@@ -50,4 +51,5 @@ cnor_sp804_stop(void *context);
  */
 cnor_bool_t
 cnor_sp804_acknowledge(cnor_sp804_t *timer);
-#endif
+
+#endif /* CNOR_ARM_SP804_H */

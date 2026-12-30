@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_ARM_PAGING_H
 #define CNOR_ARM_PAGING_H
+
 #include "adapters/hardware/arm/paging/state.h"
 #include "cnor/memory/virtual/backend.h"
 #include "cnor/types/numeric.h"
@@ -71,4 +72,5 @@ cnor_arm_paging_select(void *previous, void *next);
 cnor_bool_t
 cnor_arm_paging_protect_identity(cnor_arm_paging_t *state, cnor_uint32_t address,
                                  cnor_bool_t writable);
-#endif
+
+#endif /* CNOR_ARM_PAGING_H */

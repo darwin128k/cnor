@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_SERVICE_DESCRIPTOR_H
 #define CNOR_SERVICE_DESCRIPTOR_H
+
 #include "cnor/service/capability.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -45,4 +46,5 @@ struct cnor_service
  * @brief Alias for the base service descriptor.
  */
 typedef struct cnor_service cnor_service_t;
-#endif
+
+#endif /* CNOR_SERVICE_DESCRIPTOR_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_VIRTUAL_LOOKUP_H
 #define CNOR_MEMORY_VIRTUAL_LOOKUP_H
+
 #include "cnor/memory/virtual/mapping.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -17,4 +18,5 @@
  */
 typedef cnor_bool_t (*cnor_virtual_lookup_fn_t)(void *context, cnor_uint64_t virtual_base,
                                                 cnor_virtual_mapping_t *mapping);
-#endif
+
+#endif /* CNOR_MEMORY_VIRTUAL_LOOKUP_H */

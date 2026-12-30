@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_EXT2_INODE_H
 #define CNOR_EXT2_INODE_H
+
 #include "adapters/storage/ext2/reader.h"
 #include "adapters/storage/ext2/superblock.h"
 #include "adapters/storage/ext2/format.h"
@@ -83,4 +84,5 @@ cnor_ext2_inode_map(const cnor_ext2_reader_t *reader, const cnor_ext2_super_t *s
  */
 cnor_bool_t
 cnor_ext2_inode_kind(const cnor_ext2_inode_t *inode, cnor_bool_t *directory);
-#endif
+
+#endif /* CNOR_EXT2_INODE_H */

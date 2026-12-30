@@ -12,4 +12,5 @@
  * return spuriously; the caller must recheck runnable state.
  */
 typedef void (*cnor_irq_idle_fn_t)(void);
-#endif
+
+#endif /* CNOR_IRQ_IDLE_H */

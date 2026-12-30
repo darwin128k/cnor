@@ -27,13 +27,15 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 /**
  * @brief Larger test disk logical block size in bytes.
  */
 #ifndef IMAGE_SECTOR
 #    define IMAGE_SECTOR 4096u
-#endif
+
+#endif /* IMAGE_SECTOR */
 /**
  * @brief Read an ordinary host file into test-only allocated storage.
  * @param[in] path Host filename.

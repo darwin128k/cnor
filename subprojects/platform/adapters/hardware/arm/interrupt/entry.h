@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_ARM_INTERRUPT_ENTRY_H
 #define CNOR_ARM_INTERRUPT_ENTRY_H
+
 #include "cnor/irq/mask/backend.h"
 #include "cnor/types/address.h"
 #include "cnor/types/boolean.h"
@@ -66,4 +67,5 @@ cnor_arm_irq_dispatch(void);
  */
 cnor_bool_t
 cnor_arm_irq_dispatch_user(void);
-#endif
+
+#endif /* CNOR_ARM_INTERRUPT_ENTRY_H */

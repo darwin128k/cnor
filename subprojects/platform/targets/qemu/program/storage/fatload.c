@@ -7,7 +7,8 @@
 #    include "adapters/storage/fat32/fat32.h"
 #else
 #    include "adapters/storage/fat16/fat16.h"
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_FAT32) */
 #include "targets/qemu/program/storage/fatdisk.h"
 #include "cnor/process/load/file.h"
 #include "cnor/types/numeric.h"
@@ -20,13 +21,15 @@
  */
 #ifndef CNOR_QEMU_FAT_EXECUTABLE_BYTES
 #    define CNOR_QEMU_FAT_EXECUTABLE_BYTES 131072u
-#endif
+
+#endif /* CNOR_QEMU_FAT_EXECUTABLE_BYTES */
 /**
  * @brief Logical block size of the embedded disk image.
  */
 #ifndef CNOR_QEMU_FAT_BLOCK
 #    define CNOR_QEMU_FAT_BLOCK 512u
-#endif
+
+#endif /* CNOR_QEMU_FAT_BLOCK */
 /**
  * @brief Disjoint sector scratch.
  */
@@ -56,7 +59,8 @@ cnor_qemu_program_fat_load(cnor_process_pages_t *pages, const cnor_uint8_t *byte
         !cnor_fat32_init(&volume, &disk, 0, disk_size, &slot, 1, sector, sizeof(sector)) ||
 #else
         !cnor_fat16_init(&volume, &disk, 0, disk_size, &slot, 1, sector, sizeof(sector)) ||
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_FAT32) */
         !cnor_vfs_init(&vfs, mounts, 1) || !cnor_vfs_mount(&vfs, &mount, "fat", &volume.fs))
     {
         return CNOR_FALSE;
@@ -65,7 +69,8 @@ cnor_qemu_program_fat_load(cnor_process_pages_t *pages, const cnor_uint8_t *byte
     const char *path = "/fat/long program folder/user process payload.elf";
 #else
     const char *path = "/fat/bin/probe.elf";
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_FAT32) */
     cnor_bool_t opened = cnor_vfs_open(&vfs, path, CNOR_FS_READ, &file);
     cnor_uint64_t file_size;
     cnor_bool_t ok =

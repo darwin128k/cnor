@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_IPC_CHANNEL_STATE_H
 #define CNOR_IPC_CHANNEL_STATE_H
+
 #include "cnor/ipc.h"
 #include "cnor/scheduler.h"
 
@@ -29,4 +30,5 @@ struct cnor_ipc_channel
  * @brief Alias for the optional blocking availability channel.
  */
 typedef struct cnor_ipc_channel cnor_ipc_channel_t;
-#endif
+
+#endif /* CNOR_IPC_CHANNEL_STATE_H */

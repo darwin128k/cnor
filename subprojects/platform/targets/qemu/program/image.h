@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_PROGRAM_IMAGE_H
 #define CNOR_QEMU_PROGRAM_IMAGE_H
+
 #include "cnor/process/pages.h"
 #include "cnor/process/image.h"
 #include "cnor/types/numeric.h"
@@ -15,7 +16,8 @@
  */
 #ifndef CNOR_QEMU_PROGRAM_PAGES
 #    define CNOR_QEMU_PROGRAM_PAGES 8u
-#endif
+
+#endif /* CNOR_QEMU_PROGRAM_PAGES */
 
 /**
  * @brief Initialize one physical frame while addressing is flat.
@@ -56,4 +58,5 @@ cnor_qemu_program_load(cnor_process_pages_t *pages, const cnor_process_image_t *
 cnor_bool_t
 cnor_qemu_program_reuse(cnor_physical_t *physical, const cnor_uint64_t *expected,
                         cnor_size_t count);
-#endif
+
+#endif /* CNOR_QEMU_PROGRAM_IMAGE_H */

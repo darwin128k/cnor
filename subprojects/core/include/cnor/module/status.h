@@ -60,4 +60,4 @@ enum cnor_status
  */
 typedef enum cnor_status cnor_status_t;
 
-#endif
+#endif /* CNOR_MODULE_STATUS_H */

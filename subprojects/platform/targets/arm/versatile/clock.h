@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_VERSATILE_CLOCK_H
 #define CNOR_VERSATILE_CLOCK_H
+
 #include "cnor/timer.h"
 #include "cnor/device/binding.h"
 #include "targets/arm/versatile/clock/descriptor.h"
@@ -97,4 +98,5 @@ cnor_versatile_clock_stop(void *context);
  */
 cnor_bool_t
 cnor_versatile_clock_wait(cnor_versatile_clock_t *clock);
-#endif
+
+#endif /* CNOR_VERSATILE_CLOCK_H */

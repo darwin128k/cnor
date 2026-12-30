@@ -43,4 +43,5 @@ enum cnor_process_outcome
  * @brief Alias for user execution outcome.
  */
 typedef enum cnor_process_outcome cnor_process_outcome_t;
-#endif
+
+#endif /* CNOR_PROCESS_OUTCOME_H */

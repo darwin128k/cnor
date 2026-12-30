@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_SERVICE_INVOKE_H
 #define CNOR_USER_SERVICE_INVOKE_H
+
 #include "cnor/syscall/result.h"
 #include "cnor/types/numeric.h"
 
@@ -17,4 +18,5 @@
  */
 typedef cnor_syscall_result_t (*cnor_user_service_invoke_fn_t)(void *context, const void *provider,
                                                                cnor_uint32_t argument);
-#endif
+
+#endif /* CNOR_USER_SERVICE_INVOKE_H */

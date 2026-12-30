@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TASK_STACK_BACKEND_H
 #define CNOR_TASK_STACK_BACKEND_H
+
 #include "cnor/task/stack/prepare.h"
 #include "cnor/task/stack/switch.h"
 
@@ -25,4 +26,5 @@ struct cnor_stack_backend
  * @brief Alias for native stack backend.
  */
 typedef struct cnor_stack_backend cnor_stack_backend_t;
-#endif
+
+#endif /* CNOR_TASK_STACK_BACKEND_H */

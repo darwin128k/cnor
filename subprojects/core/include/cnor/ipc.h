@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_IPC_H
 #define CNOR_IPC_H
+
 #include "cnor/ipc/state.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -40,4 +41,5 @@ cnor_ipc_send(cnor_ipc_t *mailbox, cnor_uint32_t sender, cnor_uint32_t value);
  */
 cnor_bool_t
 cnor_ipc_receive(cnor_ipc_t *mailbox, cnor_uint32_t receiver, cnor_ipc_message_t *message);
-#endif
+
+#endif /* CNOR_IPC_H */

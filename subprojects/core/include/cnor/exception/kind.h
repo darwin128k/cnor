@@ -23,4 +23,5 @@ enum cnor_exception_kind
  * @brief Alias for synchronous exception classification.
  */
 typedef enum cnor_exception_kind cnor_exception_kind_t;
-#endif
+
+#endif /* CNOR_EXCEPTION_KIND_H */

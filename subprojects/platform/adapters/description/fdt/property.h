@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FDT_PROPERTY_H
 #define CNOR_FDT_PROPERTY_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 
@@ -48,4 +49,5 @@ enum cnor_fdt_result
  * @brief Alias for property lookup outcome.
  */
 typedef enum cnor_fdt_result cnor_fdt_result_t;
-#endif
+
+#endif /* CNOR_FDT_PROPERTY_H */

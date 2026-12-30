@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_SCHEDULER_STATE_H
 #define CNOR_SCHEDULER_STATE_H
+
 #include "cnor/task/slot.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -42,4 +43,5 @@ struct cnor_scheduler
  * @brief Alias for cooperative scheduler state.
  */
 typedef struct cnor_scheduler cnor_scheduler_t;
-#endif
+
+#endif /* CNOR_SCHEDULER_STATE_H */

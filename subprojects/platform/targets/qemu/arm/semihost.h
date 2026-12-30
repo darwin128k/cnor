@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_ARM_SEMIHOST_H
 #define CNOR_QEMU_ARM_SEMIHOST_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -19,4 +20,5 @@ cnor_arm_semihost_exit(cnor_uint32_t status);
  */
 void
 cnor_arm_semihost_write(const char *message);
-#endif
+
+#endif /* CNOR_QEMU_ARM_SEMIHOST_H */

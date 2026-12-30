@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_ARENA_POOL_H
 #define CNOR_MODULE_ARENA_POOL_H
+
 #include "cnor/module/arena/pool/slot.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -103,4 +104,5 @@ cnor_module_arena_pool_release(cnor_module_arena_pool_lease_t *lease);
  */
 cnor_size_t
 cnor_module_arena_pool_used(const cnor_module_arena_pool_t *pool);
-#endif
+
+#endif /* CNOR_MODULE_ARENA_POOL_H */

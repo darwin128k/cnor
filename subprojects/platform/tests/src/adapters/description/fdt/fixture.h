@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TEST_FDT_FIXTURE_H
 #define CNOR_TEST_FDT_FIXTURE_H
+
 #include <stddef.h>
 #include <stdint.h>
 
@@ -15,4 +16,5 @@ extern const uint8_t cnor_test_fdt[];
  * @brief Length of the compiled fixture, in bytes.
  */
 extern const size_t cnor_test_fdt_size;
-#endif
+
+#endif /* CNOR_TEST_FDT_FIXTURE_H */

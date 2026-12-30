@@ -27,55 +27,64 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 /**
  * @brief Test sector and cluster size.
  */
 #ifndef TEST_SECTOR
 #    define TEST_SECTOR 512u
-#endif
+
+#endif /* TEST_SECTOR */
 /**
  * @brief FAT size in sectors, sufficient for 70000 clusters.
  */
 #ifndef TEST_FAT_SECTORS
 #    define TEST_FAT_SECTORS 550u
-#endif
+
+#endif /* TEST_FAT_SECTORS */
 /**
  * @brief Number of reserved sectors.
  */
 #ifndef TEST_RESERVED
 #    define TEST_RESERVED 32u
-#endif
+
+#endif /* TEST_RESERVED */
 /**
  * @brief Test data clusters, spanning the 16-bit boundary.
  */
 #ifndef TEST_CLUSTERS
 #    define TEST_CLUSTERS 70000u
-#endif
+
+#endif /* TEST_CLUSTERS */
 /**
  * @brief First data sector after two allocation tables.
  */
 #ifndef TEST_DATA_SECTOR
 #    define TEST_DATA_SECTOR (TEST_RESERVED + 2u * TEST_FAT_SECTORS)
-#endif
+
+#endif /* TEST_DATA_SECTOR */
 /**
  * @brief Entire test disk in sectors.
  */
 #ifndef TEST_SECTORS
 #    define TEST_SECTORS (TEST_DATA_SECTOR + TEST_CLUSTERS)
-#endif
+
+#endif /* TEST_SECTORS */
 /**
  * @brief Second root directory cluster exercises the high word.
  */
 #ifndef TEST_HIGH_ROOT
 #    define TEST_HIGH_ROOT 65538u
-#endif
+
+#endif /* TEST_HIGH_ROOT */
 /**
  * @brief Second fragmented file cluster exercises the high word.
  */
 #ifndef TEST_HIGH_FILE
 #    define TEST_HIGH_FILE 65539u
-#endif
+
+#endif /* TEST_HIGH_FILE */
 /**
  * @brief Backing media, held outside the test stack.
  */
@@ -458,8 +467,8 @@ main(int argc, char **argv)
     {
         cnor_fs_metadata_t metadata;
         cnor_fs_entry_t entry;
-        CHECK(cnor_vfs_stat(&vfs, "/fat", &metadata) &&
-              metadata.kind == CNOR_FS_KIND_DIRECTORY && metadata.size == 0);
+        CHECK(cnor_vfs_stat(&vfs, "/fat", &metadata) && metadata.kind == CNOR_FS_KIND_DIRECTORY &&
+              metadata.size == 0);
         CHECK(cnor_vfs_stat(&vfs, "/fat/Long Folder", &metadata) &&
               metadata.kind == CNOR_FS_KIND_DIRECTORY);
         CHECK(cnor_vfs_stat(&vfs, "/fat/high.txt", &metadata) &&

@@ -47,4 +47,5 @@ enum cnor_service_status
  * @brief Alias for a service operation outcome.
  */
 typedef enum cnor_service_status cnor_service_status_t;
-#endif
+
+#endif /* CNOR_SERVICE_STATUS_H */

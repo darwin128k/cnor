@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_VERSATILE_HANDOFF_H
 #define CNOR_VERSATILE_HANDOFF_H
+
 #include "cnor/boot/info.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -13,7 +14,8 @@
  */
 #ifndef CNOR_VERSATILE_BOOT_RANGES
 #    define CNOR_VERSATILE_BOOT_RANGES 2u
-#endif
+
+#endif /* CNOR_VERSATILE_BOOT_RANGES */
 
 /**
  * @brief Construct a boot map from the known RAM size and reserved image extent.
@@ -28,4 +30,5 @@
 cnor_bool_t
 cnor_versatile_handoff(cnor_uint64_t ram_size, cnor_uint64_t image_end, cnor_memory_range_t *ranges,
                        cnor_boot_info_t *boot);
-#endif
+
+#endif /* CNOR_VERSATILE_HANDOFF_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_SPACE_SELECT_H
 #define CNOR_MEMORY_SPACE_SELECT_H
+
 #include "cnor/types/boolean.h"
 
 /**
@@ -13,4 +14,5 @@
  * @return true on transition; false must leave the previous selection unchanged.
  */
 typedef cnor_bool_t (*cnor_space_select_fn_t)(void *previous, void *next);
-#endif
+
+#endif /* CNOR_MEMORY_SPACE_SELECT_H */

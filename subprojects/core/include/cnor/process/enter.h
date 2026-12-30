@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_ENTER_H
 #define CNOR_PROCESS_ENTER_H
+
 #include "cnor/process/session.h"
 #include "cnor/types/address.h"
 #include "cnor/types/boolean.h"
@@ -19,4 +20,5 @@
 typedef cnor_bool_t (*cnor_process_enter_fn_t)(cnor_process_session_t *session,
                                                cnor_uintptr_t entry, cnor_uintptr_t stack,
                                                cnor_bool_t resume);
-#endif
+
+#endif /* CNOR_PROCESS_ENTER_H */

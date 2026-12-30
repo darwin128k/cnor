@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_MODULE_FIXTURE_H
 #define CNOR_QEMU_MODULE_FIXTURE_H
+
 #include "targets/qemu/module/entry.h"
 #include "targets/qemu/module/input.h"
 #include "cnor/device/driver.h"
@@ -15,13 +16,15 @@
  */
 #ifndef CNOR_QEMU_MODULE_STARTED
 #    define CNOR_QEMU_MODULE_STARTED 0xc041a11eu
-#endif
+
+#endif /* CNOR_QEMU_MODULE_STARTED */
 /**
  * @brief Sentinel set by the module's actual native stop callback.
  */
 #ifndef CNOR_QEMU_MODULE_STOPPED
 #    define CNOR_QEMU_MODULE_STOPPED 0xc041deadU
-#endif
+
+#endif /* CNOR_QEMU_MODULE_STOPPED */
 /**
  * @brief Result capability owned and written by the loaded module.
  */
@@ -80,4 +83,4 @@ struct cnor_qemu_module_fixture
  */
 typedef struct cnor_qemu_module_fixture cnor_qemu_module_fixture_t;
 
-#endif
+#endif /* CNOR_QEMU_MODULE_FIXTURE_H */

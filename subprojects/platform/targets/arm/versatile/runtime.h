@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_ARM_RUNTIME_H
 #define CNOR_QEMU_ARM_RUNTIME_H
+
 #include "targets/qemu/runtime.h"
 #include "adapters/hardware/arm/task/context.h"
 
@@ -36,4 +37,5 @@ typedef struct cnor_qemu_arm_runtime cnor_qemu_arm_runtime_t;
  */
 void
 cnor_qemu_arm_runtime_init(cnor_qemu_arm_runtime_t *state);
-#endif
+
+#endif /* CNOR_QEMU_ARM_RUNTIME_H */

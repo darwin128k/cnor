@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_SCHEDULER_QUANTUM_H
 #define CNOR_SCHEDULER_QUANTUM_H
+
 #include "cnor/scheduler/quantum/state.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -34,4 +35,5 @@ cnor_quantum_reset(cnor_quantum_t *quantum);
  */
 cnor_bool_t
 cnor_quantum_tick(cnor_quantum_t *quantum);
-#endif
+
+#endif /* CNOR_SCHEDULER_QUANTUM_H */

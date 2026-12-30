@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FS_READ_H
 #define CNOR_FS_READ_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -20,4 +21,5 @@
  */
 typedef cnor_bool_t (*cnor_fs_read_fn_t)(void *context, cnor_uint32_t file, cnor_uint64_t offset,
                                          cnor_uint8_t *data, cnor_size_t size, cnor_size_t *actual);
-#endif
+
+#endif /* CNOR_FS_READ_H */

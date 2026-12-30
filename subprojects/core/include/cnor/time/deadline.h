@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TIME_DEADLINE_H
 #define CNOR_TIME_DEADLINE_H
+
 #include "cnor/time/deadline/queue.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -57,4 +58,5 @@ cnor_deadline_cancel(cnor_deadline_queue_t *queue, cnor_deadline_handler_fn_t ha
  */
 cnor_bool_t
 cnor_deadline_advance(cnor_deadline_queue_t *queue, cnor_uint64_t elapsed);
-#endif
+
+#endif /* CNOR_TIME_DEADLINE_H */

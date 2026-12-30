@@ -14,4 +14,5 @@
  * transitions and meets the native backend's ABI and IRQ requirements.
  */
 typedef void (*cnor_stack_switch_fn_t)(void *from, const void *to);
-#endif
+
+#endif /* CNOR_TASK_STACK_SWITCH_H */

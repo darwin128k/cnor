@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_TASK_H
 #define CNOR_PROCESS_TASK_H
+
 #include "cnor/process/task/state.h"
 #include "cnor/task/result.h"
 #include "cnor/types/boolean.h"
@@ -35,4 +36,5 @@ cnor_process_task_init(cnor_process_task_t *task, cnor_space_t *cpu,
  */
 cnor_task_result_t
 cnor_process_task_resume(void *context);
-#endif
+
+#endif /* CNOR_PROCESS_TASK_H */

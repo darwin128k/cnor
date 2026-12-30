@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DISPLAY_IMAGE_H
 #define CNOR_DISPLAY_IMAGE_H
+
 #include "cnor/pixel/format.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -35,4 +36,5 @@ struct cnor_display_image
  * @brief Alias for a borrowed image.
  */
 typedef struct cnor_display_image cnor_display_image_t;
-#endif
+
+#endif /* CNOR_DISPLAY_IMAGE_H */

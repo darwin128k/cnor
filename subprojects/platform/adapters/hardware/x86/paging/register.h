@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_X86_PAGING_REGISTER_H
 #define CNOR_X86_PAGING_REGISTER_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -34,4 +35,5 @@ cnor_x86_paging_invalidate(cnor_uint32_t address);
  */
 void
 cnor_x86_paging_switch_register(cnor_uint32_t directory);
-#endif
+
+#endif /* CNOR_X86_PAGING_REGISTER_H */

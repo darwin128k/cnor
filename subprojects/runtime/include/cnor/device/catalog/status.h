@@ -55,4 +55,5 @@ enum cnor_device_catalog_status
  * @brief Alias for a catalog operation outcome.
  */
 typedef enum cnor_device_catalog_status cnor_device_catalog_status_t;
-#endif
+
+#endif /* CNOR_DEVICE_CATALOG_STATUS_H */

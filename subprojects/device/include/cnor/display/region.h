@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DISPLAY_REGION_H
 #define CNOR_DISPLAY_REGION_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -32,4 +33,5 @@ struct cnor_display_region
  * @brief Alias for the rectangular destination.
  */
 typedef struct cnor_display_region cnor_display_region_t;
-#endif
+
+#endif /* CNOR_DISPLAY_REGION_H */

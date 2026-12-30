@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_MAP_H
 #define CNOR_MEMORY_MAP_H
+
 #include "cnor/memory/range.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -16,4 +17,5 @@
  */
 cnor_bool_t
 cnor_memory_map_validate(const cnor_memory_range_t *ranges, cnor_size_t count);
-#endif
+
+#endif /* CNOR_MEMORY_MAP_H */

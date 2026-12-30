@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_INSTANCE_DETACH_H
 #define CNOR_PROCESS_INSTANCE_DETACH_H
+
 #include "cnor/process/image.h"
 #include "cnor/types/boolean.h"
 
@@ -18,4 +19,5 @@
  * native-storage reclamation. It may not resume or register this process.
  */
 typedef cnor_bool_t (*cnor_process_detach_fn_t)(void *context, const cnor_process_image_t *image);
-#endif
+
+#endif /* CNOR_PROCESS_INSTANCE_DETACH_H */

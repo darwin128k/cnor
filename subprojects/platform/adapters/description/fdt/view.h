@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FDT_VIEW_H
 #define CNOR_FDT_VIEW_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 
@@ -38,4 +39,5 @@ struct cnor_fdt
  * @brief Alias for a flattened tree view.
  */
 typedef struct cnor_fdt cnor_fdt_t;
-#endif
+
+#endif /* CNOR_FDT_VIEW_H */

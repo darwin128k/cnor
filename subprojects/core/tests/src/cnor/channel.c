@@ -20,7 +20,8 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 
 /**
  * @brief Receive one scalar after an optional scheduler wait.

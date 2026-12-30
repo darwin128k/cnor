@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DB2010_TARGET_CLOCK_H
 #define CNOR_DB2010_TARGET_CLOCK_H
+
 #include "adapters/hardware/db2010/irq/irq.h"
 #include "cnor/timer.h"
 #include "cnor/types/numeric.h"
@@ -54,4 +55,5 @@ cnor_db2010_clock_start(cnor_db2010_clock_t *clock);
  */
 void
 cnor_db2010_clock_stop(cnor_db2010_clock_t *clock);
-#endif
+
+#endif /* CNOR_DB2010_TARGET_CLOCK_H */

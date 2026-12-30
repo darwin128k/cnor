@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_HARDWARE_MMIO_H
 #define CNOR_HARDWARE_MMIO_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/address.h"
 
@@ -22,4 +23,5 @@ cnor_mmio_read32(cnor_uintptr_t address);
  */
 void
 cnor_mmio_write32(cnor_uintptr_t address, cnor_uint32_t value);
-#endif
+
+#endif /* CNOR_HARDWARE_MMIO_H */

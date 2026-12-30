@@ -23,4 +23,5 @@ enum cnor_fs_kind
  * @brief Alias for a valid filesystem object kind.
  */
 typedef enum cnor_fs_kind cnor_fs_kind_t;
-#endif
+
+#endif /* CNOR_FS_KIND_H */

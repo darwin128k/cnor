@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_SYSCALL_RESULT_H
 #define CNOR_SYSCALL_RESULT_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -82,4 +83,5 @@ struct cnor_syscall_result
  * @brief Alias for system call result.
  */
 typedef struct cnor_syscall_result cnor_syscall_result_t;
-#endif
+
+#endif /* CNOR_SYSCALL_RESULT_H */

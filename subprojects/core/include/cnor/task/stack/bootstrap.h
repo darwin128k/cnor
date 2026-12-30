@@ -12,4 +12,5 @@
  * The native trampoline must stop if this continuation ever returns.
  */
 typedef void (*cnor_stack_bootstrap_fn_t)(void *context);
-#endif
+
+#endif /* CNOR_TASK_STACK_BOOTSTRAP_H */

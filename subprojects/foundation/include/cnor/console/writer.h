@@ -6,6 +6,7 @@
  */
 #ifndef CNOR_CONSOLE_WRITER_H
 #define CNOR_CONSOLE_WRITER_H
+
 #include "cnor/console/writer/callback.h"
 
 /**
@@ -26,4 +27,5 @@ struct cnor_console_writer
  * @brief Alias for the named console writer structure.
  */
 typedef struct cnor_console_writer cnor_console_writer_t;
-#endif
+
+#endif /* CNOR_CONSOLE_WRITER_H */

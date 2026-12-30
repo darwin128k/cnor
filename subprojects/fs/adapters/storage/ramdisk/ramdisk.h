@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_RAMDISK_H
 #define CNOR_RAMDISK_H
+
 #include "cnor/block.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -40,4 +41,5 @@ typedef struct cnor_ramdisk cnor_ramdisk_t;
 cnor_bool_t
 cnor_ramdisk_init(cnor_ramdisk_t *disk, cnor_uint8_t *data, cnor_size_t size,
                   cnor_uint32_t block_bytes, cnor_bool_t writable);
-#endif
+
+#endif /* CNOR_RAMDISK_H */

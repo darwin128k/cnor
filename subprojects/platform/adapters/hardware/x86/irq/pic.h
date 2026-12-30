@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_X86_IRQ_PIC_H
 #define CNOR_X86_IRQ_PIC_H
+
 #include "cnor/irq.h"
 #include "cnor/irq/post.h"
 #include "cnor/types/numeric.h"
@@ -75,4 +76,5 @@ cnor_x86_irq0_dispatch(void);
  */
 cnor_bool_t
 cnor_x86_irq0_dispatch_user(void);
-#endif
+
+#endif /* CNOR_X86_IRQ_PIC_H */

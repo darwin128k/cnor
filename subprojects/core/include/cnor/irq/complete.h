@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_IRQ_COMPLETE_H
 #define CNOR_IRQ_COMPLETE_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -14,4 +15,5 @@
  * Only actual controller deliveries may be completed.
  */
 typedef void (*cnor_irq_complete_fn_t)(void *context, cnor_uint32_t source);
-#endif
+
+#endif /* CNOR_IRQ_COMPLETE_H */

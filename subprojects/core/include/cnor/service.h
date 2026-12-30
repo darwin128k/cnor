@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_SERVICE_H
 #define CNOR_SERVICE_H
+
 #include "cnor/service/registry.h"
 #include "cnor/service/status.h"
 #include "cnor/types/numeric.h"
@@ -87,4 +88,5 @@ cnor_service_interface(const cnor_service_lease_t *lease);
  */
 cnor_bool_t
 cnor_service_release(cnor_service_lease_t *lease);
-#endif
+
+#endif /* CNOR_SERVICE_H */

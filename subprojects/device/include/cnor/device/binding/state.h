@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DEVICE_BINDING_STATE_H
 #define CNOR_DEVICE_BINDING_STATE_H
+
 #include "cnor/device/driver.h"
 #include "cnor/types/boolean.h"
 
@@ -34,4 +35,5 @@ struct cnor_device_binding
  * @brief Alias for a device binding.
  */
 typedef struct cnor_device_binding cnor_device_binding_t;
-#endif
+
+#endif /* CNOR_DEVICE_BINDING_STATE_H */

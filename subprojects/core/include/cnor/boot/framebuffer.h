@@ -47,4 +47,4 @@ struct cnor_framebuffer
  */
 typedef struct cnor_framebuffer cnor_framebuffer_t;
 
-#endif
+#endif /* CNOR_BOOT_FRAMEBUFFER_H */

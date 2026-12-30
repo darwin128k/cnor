@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_INPUT_WAIT_STATE_H
 #define CNOR_INPUT_WAIT_STATE_H
+
 #include "cnor/input/notification.h"
 #include "cnor/scheduler.h"
 
@@ -29,4 +30,5 @@ struct cnor_input_wait
  * @brief Alias for a stable optional input wait binding.
  */
 typedef struct cnor_input_wait cnor_input_wait_t;
-#endif
+
+#endif /* CNOR_INPUT_WAIT_STATE_H */

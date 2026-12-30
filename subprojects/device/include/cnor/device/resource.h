@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DEVICE_RESOURCE_H
 #define CNOR_DEVICE_RESOURCE_H
+
 #include "cnor/device/resource/kind.h"
 #include "cnor/device/resource/value.h"
 #include "cnor/types/boolean.h"
@@ -39,4 +40,5 @@ typedef struct cnor_resource cnor_resource_t;
  */
 cnor_bool_t
 cnor_resource_validate(const cnor_resource_t *resource);
-#endif
+
+#endif /* CNOR_DEVICE_RESOURCE_H */

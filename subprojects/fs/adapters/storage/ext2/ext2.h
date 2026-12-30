@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_EXT2_H
 #define CNOR_EXT2_H
+
 #include "adapters/storage/ext2/reader.h"
 #include "adapters/storage/ext2/superblock.h"
 #include "cnor/block.h"
@@ -113,4 +114,5 @@ cnor_ext2_init(cnor_ext2_t *volume, const cnor_block_t *block, cnor_uint64_t bas
  */
 cnor_ext2_slot_t *
 cnor_ext2_open_slot(cnor_ext2_t *volume, cnor_uint32_t cookie);
-#endif
+
+#endif /* CNOR_EXT2_H */

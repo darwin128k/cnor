@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_VIRTUAL_MAPPING_H
 #define CNOR_MEMORY_VIRTUAL_MAPPING_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
 
@@ -33,4 +34,5 @@ struct cnor_virtual_mapping
  * @brief Alias for a virtual translation.
  */
 typedef struct cnor_virtual_mapping cnor_virtual_mapping_t;
-#endif
+
+#endif /* CNOR_MEMORY_VIRTUAL_MAPPING_H */

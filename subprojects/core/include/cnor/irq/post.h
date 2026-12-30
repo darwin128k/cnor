@@ -13,4 +13,5 @@
  * task stack and normal interrupt delivery is masked.
  */
 typedef void (*cnor_irq_post_fn_t)(void *context);
-#endif
+
+#endif /* CNOR_IRQ_POST_H */

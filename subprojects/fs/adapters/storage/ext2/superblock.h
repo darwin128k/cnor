@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_EXT2_SUPERBLOCK_H
 #define CNOR_EXT2_SUPERBLOCK_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -86,4 +87,5 @@ typedef struct cnor_ext2_super cnor_ext2_super_t;
  */
 cnor_bool_t
 cnor_ext2_super_parse(const cnor_uint8_t *data, cnor_ext2_super_t *super);
-#endif
+
+#endif /* CNOR_EXT2_SUPERBLOCK_H */

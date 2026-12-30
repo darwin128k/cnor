@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TASK_RESUME_H
 #define CNOR_TASK_RESUME_H
+
 #include "cnor/task/result.h"
 
 /**
@@ -15,4 +16,5 @@
  * does not assume the callback uses a particular CPU or execution strategy.
  */
 typedef cnor_task_result_t (*cnor_task_resume_fn_t)(void *context);
-#endif
+
+#endif /* CNOR_TASK_RESUME_H */

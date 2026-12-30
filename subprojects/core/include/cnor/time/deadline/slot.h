@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TIME_DEADLINE_SLOT_H
 #define CNOR_TIME_DEADLINE_SLOT_H
+
 #include "cnor/time/deadline/handler.h"
 #include "cnor/types/numeric.h"
 
@@ -29,4 +30,5 @@ struct cnor_deadline_slot
  * @brief Alias for one deadline slot.
  */
 typedef struct cnor_deadline_slot cnor_deadline_slot_t;
-#endif
+
+#endif /* CNOR_TIME_DEADLINE_SLOT_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TEXT_UTF16_H
 #define CNOR_TEXT_UTF16_H
+
 #include "cnor/types/size.h"
 #include "cnor/types/numeric.h"
 
@@ -45,4 +46,5 @@ cnor_text_utf16_encode(cnor_uint32_t scalar, cnor_uint16_t *data, cnor_size_t ca
 cnor_size_t
 cnor_text_utf16_to_utf8(const cnor_uint16_t *units, cnor_size_t count, cnor_uint8_t *data,
                         cnor_size_t capacity);
-#endif
+
+#endif /* CNOR_TEXT_UTF16_H */

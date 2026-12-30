@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_VFS_H
 #define CNOR_VFS_H
+
 #include "cnor/vfs/state.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -133,4 +134,5 @@ cnor_vfs_stat(cnor_vfs_t *vfs, const char *path, cnor_fs_metadata_t *metadata);
  */
 cnor_bool_t
 cnor_vfs_readdir(cnor_vfs_t *vfs, const char *path, cnor_size_t index, cnor_fs_entry_t *entry);
-#endif
+
+#endif /* CNOR_VFS_H */

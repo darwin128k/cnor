@@ -27,4 +27,5 @@ enum cnor_scheduler_wait_result
  * @brief Alias for wait registration outcome.
  */
 typedef enum cnor_scheduler_wait_result cnor_scheduler_wait_result_t;
-#endif
+
+#endif /* CNOR_SCHEDULER_WAIT_H */

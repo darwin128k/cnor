@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_MEMORY_WRITE_H
 #define CNOR_USER_MEMORY_WRITE_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -19,4 +20,5 @@
  */
 typedef cnor_bool_t (*cnor_user_write_fn_t)(void *context, cnor_uint32_t address,
                                             const cnor_uint8_t *source, cnor_size_t size);
-#endif
+
+#endif /* CNOR_USER_MEMORY_WRITE_H */

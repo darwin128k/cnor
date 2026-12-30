@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DEVICE_RESOURCE_RANGE_H
 #define CNOR_DEVICE_RESOURCE_RANGE_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -24,4 +25,5 @@ struct cnor_resource_range
  * @brief Alias for an address range.
  */
 typedef struct cnor_resource_range cnor_resource_range_t;
-#endif
+
+#endif /* CNOR_DEVICE_RESOURCE_RANGE_H */

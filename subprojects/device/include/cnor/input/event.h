@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_INPUT_EVENT_H
 #define CNOR_INPUT_EVENT_H
+
 #include "cnor/input/key.h"
 #include "cnor/input/action.h"
 
@@ -25,4 +26,5 @@ struct cnor_input_event
  * @brief Alias for a normalized input event.
  */
 typedef struct cnor_input_event cnor_input_event_t;
-#endif
+
+#endif /* CNOR_INPUT_EVENT_H */

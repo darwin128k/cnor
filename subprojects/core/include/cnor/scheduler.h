@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_SCHEDULER_H
 #define CNOR_SCHEDULER_H
+
 #include "cnor/scheduler/state.h"
 #include "cnor/scheduler/result.h"
 #include "cnor/scheduler/wait.h"
@@ -104,4 +105,5 @@ cnor_scheduler_wait(cnor_scheduler_t *scheduler, cnor_event_t *event);
  */
 cnor_bool_t
 cnor_scheduler_signal(cnor_scheduler_t *scheduler, cnor_event_t *event);
-#endif
+
+#endif /* CNOR_SCHEDULER_H */

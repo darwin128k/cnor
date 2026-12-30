@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_IMAGE_H
 #define CNOR_MODULE_IMAGE_H
+
 #include "cnor/module/image/backend.h"
 #include "cnor/module/image/format.h"
 #include "cnor/module/runtime.h"
@@ -90,4 +91,5 @@ cnor_module_image_load_bound(cnor_module_image_t *image, cnor_module_runtime_t *
  */
 cnor_status_t
 cnor_module_image_unload(cnor_module_image_t *image);
-#endif
+
+#endif /* CNOR_MODULE_IMAGE_H */

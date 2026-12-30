@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_VFS_STATE_H
 #define CNOR_VFS_STATE_H
+
 #include "cnor/vfs/file.h"
 #include "cnor/types/size.h"
 
@@ -33,4 +34,5 @@ struct cnor_vfs
  * @brief Alias for one VFS namespace.
  */
 typedef struct cnor_vfs cnor_vfs_t;
-#endif
+
+#endif /* CNOR_VFS_STATE_H */

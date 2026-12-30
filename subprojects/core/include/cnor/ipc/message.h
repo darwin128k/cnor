@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_IPC_MESSAGE_H
 #define CNOR_IPC_MESSAGE_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -24,4 +25,5 @@ struct cnor_ipc_message
  * @brief Alias for IPC message.
  */
 typedef struct cnor_ipc_message cnor_ipc_message_t;
-#endif
+
+#endif /* CNOR_IPC_MESSAGE_H */

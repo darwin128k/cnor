@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_MODULE_ENTRY_H
 #define CNOR_QEMU_MODULE_ENTRY_H
+
 #include "cnor/module/descriptor.h"
 
 /**
@@ -21,4 +22,5 @@ cnor_native_module_start(void *context, const cnor_boot_info_t *boot);
  */
 void
 cnor_native_module_stop(void *context);
-#endif
+
+#endif /* CNOR_QEMU_MODULE_ENTRY_H */

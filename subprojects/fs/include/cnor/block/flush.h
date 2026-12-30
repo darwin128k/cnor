@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_BLOCK_FLUSH_H
 #define CNOR_BLOCK_FLUSH_H
+
 #include "cnor/types/boolean.h"
 
 /**
@@ -12,4 +13,5 @@
  * @return true on successful flush.
  */
 typedef cnor_bool_t (*cnor_block_flush_fn_t)(void *context);
-#endif
+
+#endif /* CNOR_BLOCK_FLUSH_H */

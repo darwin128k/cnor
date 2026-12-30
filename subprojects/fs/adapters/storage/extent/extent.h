@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_EXTENT_H
 #define CNOR_EXTENT_H
+
 #include "adapters/storage/extent/entry.h"
 #include "cnor/block.h"
 #include "cnor/fs.h"
@@ -61,4 +62,5 @@ typedef struct cnor_extent cnor_extent_t;
 cnor_bool_t
 cnor_extent_init(cnor_extent_t *volume, const cnor_block_t *block, cnor_extent_entry_t *entries,
                  cnor_size_t count, cnor_uint8_t *scratch, cnor_size_t scratch_size);
-#endif
+
+#endif /* CNOR_EXTENT_H */

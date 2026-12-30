@@ -28,7 +28,8 @@ cnor_display_present(const cnor_display_t *display, const cnor_display_region_t 
     {
         return CNOR_FALSE;
     }
-#endif
+
+#endif /* CNOR_SIZE_MAX < CNOR_UINT32_MAX */
     if (!bytes || !cnor_math_multiply_size((cnor_size_t)region->width, bytes, &row) ||
         image->stride < row ||
         !cnor_math_multiply_size((cnor_size_t)(region->height - 1u), image->stride, &offset) ||

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TASK_SLOT_H
 #define CNOR_TASK_SLOT_H
+
 #include "cnor/task/resume.h"
 #include "cnor/task/status.h"
 #include "cnor/event/state.h"
@@ -36,4 +37,5 @@ struct cnor_task_slot
  * @brief Alias for a registered task slot.
  */
 typedef struct cnor_task_slot cnor_task_slot_t;
-#endif
+
+#endif /* CNOR_TASK_SLOT_H */

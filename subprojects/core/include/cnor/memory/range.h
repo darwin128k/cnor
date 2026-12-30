@@ -35,4 +35,4 @@ struct cnor_memory_range
  */
 typedef struct cnor_memory_range cnor_memory_range_t;
 
-#endif
+#endif /* CNOR_MEMORY_RANGE_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FAT_GEOMETRY_H
 #define CNOR_FAT_GEOMETRY_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -56,4 +57,5 @@ struct cnor_fat_geometry
  * @brief Alias for checked filesystem geometry.
  */
 typedef struct cnor_fat_geometry cnor_fat_geometry_t;
-#endif
+
+#endif /* CNOR_FAT_GEOMETRY_H */

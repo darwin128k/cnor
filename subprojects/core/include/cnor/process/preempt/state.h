@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_PREEMPT_STATE_H
 #define CNOR_PROCESS_PREEMPT_STATE_H
+
 #include "cnor/process/task.h"
 #include "cnor/scheduler/quantum.h"
 #include "cnor/types/size.h"
@@ -34,4 +35,5 @@ struct cnor_process_preempt
  * @brief Alias for a preemptible process task.
  */
 typedef struct cnor_process_preempt cnor_process_preempt_t;
-#endif
+
+#endif /* CNOR_PROCESS_PREEMPT_STATE_H */

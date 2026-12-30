@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_IRQ_HANDLER_H
 #define CNOR_IRQ_HANDLER_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -14,4 +15,5 @@
  * The handler executes in interrupt context. It must not block or allocate.
  */
 typedef void (*cnor_irq_handler_fn_t)(void *context, cnor_uint32_t source);
-#endif
+
+#endif /* CNOR_IRQ_HANDLER_H */

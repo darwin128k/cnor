@@ -22,14 +22,16 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 
 /**
  * @brief Full size of a minimum record.
  */
 #ifndef TEST_RECORD_SIZE
 #    define TEST_RECORD_SIZE (CNOR_MULTIBOOT_ENTRY_PREFIX + CNOR_MULTIBOOT_ENTRY_PAYLOAD_MIN)
-#endif
+
+#endif /* TEST_RECORD_SIZE */
 
 /**
  * @brief Write a little-endian fixture value.

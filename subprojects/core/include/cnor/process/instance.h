@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_INSTANCE_H
 #define CNOR_PROCESS_INSTANCE_H
+
 #include "cnor/process/instance/state.h"
 #include "cnor/types/boolean.h"
 
@@ -83,4 +84,5 @@ cnor_process_instance_reap(cnor_process_instance_t *instance);
  */
 const cnor_process_session_t *
 cnor_process_instance_session(const cnor_process_instance_t *instance);
-#endif
+
+#endif /* CNOR_PROCESS_INSTANCE_H */

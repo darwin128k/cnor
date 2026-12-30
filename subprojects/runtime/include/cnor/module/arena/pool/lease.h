@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_ARENA_POOL_LEASE_H
 #define CNOR_MODULE_ARENA_POOL_LEASE_H
+
 #include "cnor/types/size.h"
 
 struct cnor_module_arena_pool;
@@ -27,4 +28,5 @@ struct cnor_module_arena_pool_lease
  * @brief Alias for one exclusive reservation.
  */
 typedef struct cnor_module_arena_pool_lease cnor_module_arena_pool_lease_t;
-#endif
+
+#endif /* CNOR_MODULE_ARENA_POOL_LEASE_H */

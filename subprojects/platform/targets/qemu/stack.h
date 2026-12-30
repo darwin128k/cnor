@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_STACK_H
 #define CNOR_QEMU_STACK_H
+
 #include "cnor/memory/physical.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -14,7 +15,8 @@
  */
 #ifndef CNOR_QEMU_TASK_GUARD
 #    define CNOR_QEMU_TASK_GUARD 0xC0A57AC5u
-#endif
+
+#endif /* CNOR_QEMU_TASK_GUARD */
 
 /**
  * @brief Stack backed by an allocated identity-addressable physical page.
@@ -56,4 +58,5 @@ cnor_qemu_stack_acquire(cnor_physical_t *physical, cnor_qemu_stack_t *stack);
  */
 cnor_bool_t
 cnor_qemu_stack_release(cnor_physical_t *physical, const cnor_qemu_stack_t *stack);
-#endif
+
+#endif /* CNOR_QEMU_STACK_H */

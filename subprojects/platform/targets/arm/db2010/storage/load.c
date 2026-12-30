@@ -15,7 +15,8 @@
  */
 #ifndef CNOR_DB2010_CARD_ELF_BYTES
 #    define CNOR_DB2010_CARD_ELF_BYTES 131072u
-#endif
+
+#endif /* CNOR_DB2010_CARD_ELF_BYTES */
 /**
  * @brief Independent ELF loader buffer, never part of card backing storage.
  */

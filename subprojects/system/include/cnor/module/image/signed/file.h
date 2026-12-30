@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_IMAGE_SIGNED_FILE_H
 #define CNOR_MODULE_IMAGE_SIGNED_FILE_H
+
 #include "cnor/module/image/signed.h"
 #include "cnor/vfs.h"
 #include "cnor/types/numeric.h"
@@ -30,4 +31,5 @@ cnor_module_image_load_signed_file(cnor_module_image_t *image, cnor_module_runti
                                    cnor_size_t capacity, const cnor_module_image_backend_t *backend,
                                    void *context, const cnor_module_bindings_t *bindings,
                                    const cnor_module_verifier_t *verifier);
-#endif
+
+#endif /* CNOR_MODULE_IMAGE_SIGNED_FILE_H */

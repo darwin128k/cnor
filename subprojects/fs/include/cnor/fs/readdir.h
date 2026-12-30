@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FS_READDIR_H
 #define CNOR_FS_READDIR_H
+
 #include "cnor/fs/entry.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -21,4 +22,5 @@
  */
 typedef cnor_bool_t (*cnor_fs_readdir_fn_t)(void *context, const char *path, cnor_size_t index,
                                             cnor_fs_entry_t *entry);
-#endif
+
+#endif /* CNOR_FS_READDIR_H */

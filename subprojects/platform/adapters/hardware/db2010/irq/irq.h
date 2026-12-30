@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DB2010_IRQ_H
 #define CNOR_DB2010_IRQ_H
+
 #include "cnor/irq.h"
 #include "cnor/irq/post.h"
 #include "cnor/types/numeric.h"
@@ -14,19 +15,22 @@
  */
 #ifndef CNOR_DB2010_IRQ_TIMER
 #    define CNOR_DB2010_IRQ_TIMER 0u
-#endif
+
+#endif /* CNOR_DB2010_IRQ_TIMER */
 /**
  * @brief Normalized local keypad source identifier.
  */
 #ifndef CNOR_DB2010_IRQ_KEYPAD
 #    define CNOR_DB2010_IRQ_KEYPAD 1u
-#endif
+
+#endif /* CNOR_DB2010_IRQ_KEYPAD */
 /**
  * @brief Number of supported normalized sources.
  */
 #ifndef CNOR_DB2010_IRQ_SOURCES
 #    define CNOR_DB2010_IRQ_SOURCES 2u
-#endif
+
+#endif /* CNOR_DB2010_IRQ_SOURCES */
 
 /**
  * @brief Attach dispatcher and unmask only the timer's cascade.
@@ -75,4 +79,5 @@ cnor_db2010_irq_post_attach(cnor_irq_post_fn_t hook, void *context);
  */
 void
 cnor_db2010_irq_post_detach(void);
-#endif
+
+#endif /* CNOR_DB2010_IRQ_H */

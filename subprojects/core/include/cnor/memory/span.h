@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_SPAN_H
 #define CNOR_MEMORY_SPAN_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -24,4 +25,5 @@ struct cnor_memory_span
  * @brief Alias for a physical span.
  */
 typedef struct cnor_memory_span cnor_memory_span_t;
-#endif
+
+#endif /* CNOR_MEMORY_SPAN_H */

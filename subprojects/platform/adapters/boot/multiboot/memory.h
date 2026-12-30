@@ -6,6 +6,7 @@
  */
 #ifndef CNOR_MULTIBOOT_MEMORY_H
 #define CNOR_MULTIBOOT_MEMORY_H
+
 #include "cnor/memory/range.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -34,4 +35,5 @@ cnor_multiboot_read_u32(const cnor_uint8_t *data);
 cnor_bool_t
 cnor_multiboot_memory_decode(const cnor_uint8_t *data, cnor_size_t length,
                              cnor_memory_range_t *ranges, cnor_size_t capacity, cnor_size_t *count);
-#endif
+
+#endif /* CNOR_MULTIBOOT_MEMORY_H */

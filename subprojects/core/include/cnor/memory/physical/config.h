@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_PHYSICAL_CONFIG_H
 #define CNOR_MEMORY_PHYSICAL_CONFIG_H
+
 #include "cnor/memory/range.h"
 #include "cnor/memory/span.h"
 #include "cnor/types/numeric.h"
@@ -43,4 +44,5 @@ struct cnor_physical_config
  * @brief Alias for the allocator configuration.
  */
 typedef struct cnor_physical_config cnor_physical_config_t;
-#endif
+
+#endif /* CNOR_MEMORY_PHYSICAL_CONFIG_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DEVICE_RESOURCE_VALUE_H
 #define CNOR_DEVICE_RESOURCE_VALUE_H
+
 #include "cnor/device/resource/range.h"
 #include "cnor/device/resource/irq.h"
 #include "cnor/types/numeric.h"
@@ -30,4 +31,5 @@ union cnor_resource_value
  * @brief Alias for resource payload.
  */
 typedef union cnor_resource_value cnor_resource_value_t;
-#endif
+
+#endif /* CNOR_DEVICE_RESOURCE_VALUE_H */

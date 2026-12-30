@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_X86_PROCESS_H
 #define CNOR_X86_PROCESS_H
+
 #include "cnor/process.h"
 #include "adapters/hardware/x86/process/context.h"
 #include "cnor/types/numeric.h"
@@ -65,4 +66,5 @@ cnor_x86_process_trap_entry(void);
  */
 void
 cnor_x86_process_return(void);
-#endif
+
+#endif /* CNOR_X86_PROCESS_H */

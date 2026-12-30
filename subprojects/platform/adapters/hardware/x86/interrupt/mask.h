@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_X86_INTERRUPT_MASK_H
 #define CNOR_X86_INTERRUPT_MASK_H
+
 #include "cnor/irq/mask/backend.h"
 #include "cnor/types/boolean.h"
 
@@ -37,4 +38,4 @@ extern const cnor_irq_mask_backend_t cnor_x86_irq_mask_backend;
 void
 cnor_x86_irq_wait(void);
 
-#endif
+#endif /* CNOR_X86_INTERRUPT_MASK_H */

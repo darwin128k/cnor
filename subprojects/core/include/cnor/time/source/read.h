@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TIME_SOURCE_READ_H
 #define CNOR_TIME_SOURCE_READ_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
 
@@ -15,4 +16,5 @@
  * @return true on successful read, false if unavailable.
  */
 typedef cnor_bool_t (*cnor_time_read_fn_t)(void *context, cnor_uint64_t *ticks);
-#endif
+
+#endif /* CNOR_TIME_SOURCE_READ_H */

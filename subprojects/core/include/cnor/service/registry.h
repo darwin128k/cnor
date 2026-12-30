@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_SERVICE_REGISTRY_H
 #define CNOR_SERVICE_REGISTRY_H
+
 #include "cnor/service/descriptor.h"
 #include "cnor/service/lease.h"
 #include "cnor/types/size.h"
@@ -34,4 +35,5 @@ struct cnor_service_registry
  * @brief Alias for the service registry.
  */
 typedef struct cnor_service_registry cnor_service_registry_t;
-#endif
+
+#endif /* CNOR_SERVICE_REGISTRY_H */

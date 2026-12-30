@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DB2010_CARD_VISIT_H
 #define CNOR_DB2010_CARD_VISIT_H
+
 #include "cnor/vfs.h"
 #include "cnor/types/boolean.h"
 
@@ -14,4 +15,5 @@
  * @return true on successful operation.
  */
 typedef cnor_bool_t (*cnor_db2010_card_visit_fn_t)(void *context, cnor_vfs_t *vfs);
-#endif
+
+#endif /* CNOR_DB2010_CARD_VISIT_H */

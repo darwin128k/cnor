@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_EXCEPTION_HANDLER_H
 #define CNOR_EXCEPTION_HANDLER_H
+
 #include "cnor/exception/event.h"
 #include "cnor/exception/action.h"
 
@@ -17,4 +18,5 @@
  */
 typedef cnor_exception_action_t (*cnor_exception_handler_fn_t)(void *context,
                                                                const cnor_exception_event_t *event);
-#endif
+
+#endif /* CNOR_EXCEPTION_HANDLER_H */

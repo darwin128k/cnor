@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_LOAD_CONFIG_H
 #define CNOR_PROCESS_LOAD_CONFIG_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -52,4 +53,5 @@ struct cnor_process_load_config
  * @brief Alias for trusted load policy.
  */
 typedef struct cnor_process_load_config cnor_process_load_config_t;
-#endif
+
+#endif /* CNOR_PROCESS_LOAD_CONFIG_H */

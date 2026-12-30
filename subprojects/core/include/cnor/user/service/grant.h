@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_SERVICE_GRANT_H
 #define CNOR_USER_SERVICE_GRANT_H
+
 #include "cnor/user/service/invoke.h"
 #include "cnor/user/service/wait.h"
 #include "cnor/types/numeric.h"
@@ -47,4 +48,5 @@ struct cnor_user_service_grant
  * @brief Alias for one grant policy.
  */
 typedef struct cnor_user_service_grant cnor_user_service_grant_t;
-#endif
+
+#endif /* CNOR_USER_SERVICE_GRANT_H */

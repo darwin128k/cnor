@@ -32,4 +32,4 @@ enum cnor_memory_kind
  */
 typedef enum cnor_memory_kind cnor_memory_kind_t;
 
-#endif
+#endif /* CNOR_MEMORY_KIND_H */

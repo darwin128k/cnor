@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TYPES_ADDRESS_H
 #define CNOR_TYPES_ADDRESS_H
+
 #include "cnor/types/compiler.h"
 
 /**
@@ -21,21 +22,24 @@ typedef CNOR_ABI_INTPTR_TYPE cnor_intptr_t;
  */
 #ifndef CNOR_UINTPTR_MAX
 #    define CNOR_UINTPTR_MAX CNOR_ABI_UINTPTR_MAX
-#endif
+
+#endif /* CNOR_UINTPTR_MAX */
 
 /**
  * @brief Largest signed pointer-sized integer.
  */
 #ifndef CNOR_INTPTR_MAX
 #    define CNOR_INTPTR_MAX CNOR_ABI_INTPTR_MAX
-#endif
+
+#endif /* CNOR_INTPTR_MAX */
 
 /**
  * @brief Smallest signed pointer-sized integer.
  */
 #ifndef CNOR_INTPTR_MIN
 #    define CNOR_INTPTR_MIN (-CNOR_INTPTR_MAX - 1)
-#endif
+
+#endif /* CNOR_INTPTR_MIN */
 
 /**
  * @brief Compile-time unsigned address width and maximum check.
@@ -56,4 +60,4 @@ typedef char
                                   ? 1
                                   : -1];
 
-#endif
+#endif /* CNOR_TYPES_ADDRESS_H */

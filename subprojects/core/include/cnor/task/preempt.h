@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TASK_PREEMPT_H
 #define CNOR_TASK_PREEMPT_H
+
 #include "cnor/task/preempt/state.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -69,4 +70,5 @@ cnor_preempt_resume(void *context);
  */
 void
 cnor_preempt_tick(void *context);
-#endif
+
+#endif /* CNOR_TASK_PREEMPT_H */

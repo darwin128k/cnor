@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_MEMORY_FAULT_H
 #define CNOR_QEMU_MEMORY_FAULT_H
+
 #include "cnor/memory/virtual.h"
 #include "cnor/exception.h"
 #include "cnor/types/numeric.h"
@@ -37,4 +38,5 @@ cnor_bool_t
 cnor_qemu_fault_probe(cnor_virtual_t *space, cnor_uint64_t frame, cnor_uint64_t alias,
                       cnor_bool_t reports_direction, cnor_qemu_exception_attach_fn_t attach,
                       cnor_qemu_exception_detach_fn_t detach);
-#endif
+
+#endif /* CNOR_QEMU_MEMORY_FAULT_H */

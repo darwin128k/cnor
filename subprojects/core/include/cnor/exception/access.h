@@ -35,4 +35,5 @@ enum cnor_exception_access
  * @brief Alias for normalized exception access.
  */
 typedef enum cnor_exception_access cnor_exception_access_t;
-#endif
+
+#endif /* CNOR_EXCEPTION_ACCESS_H */

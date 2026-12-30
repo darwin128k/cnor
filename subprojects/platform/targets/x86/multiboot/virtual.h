@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_VIRTUAL_H
 #define CNOR_QEMU_VIRTUAL_H
+
 #include "cnor/memory/physical.h"
 #include "cnor/types/boolean.h"
 
@@ -16,4 +17,5 @@
  */
 cnor_bool_t
 cnor_qemu_virtual_test(cnor_physical_t *physical);
-#endif
+
+#endif /* CNOR_QEMU_VIRTUAL_H */

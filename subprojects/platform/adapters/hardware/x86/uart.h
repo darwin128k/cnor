@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_X86_UART_H
 #define CNOR_X86_UART_H
+
 #include "cnor/console/writer.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -40,4 +41,5 @@ cnor_x86_uart_init(cnor_x86_uart_t *uart);
  */
 cnor_bool_t
 cnor_x86_uart_write(void *context, const char *data, cnor_size_t size);
-#endif
+
+#endif /* CNOR_X86_UART_H */

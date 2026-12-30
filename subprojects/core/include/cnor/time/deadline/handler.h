@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TIME_DEADLINE_HANDLER_H
 #define CNOR_TIME_DEADLINE_HANDLER_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -14,4 +15,5 @@
  * The callback must not reenter or mutate its deadline queue.
  */
 typedef void (*cnor_deadline_handler_fn_t)(void *context, cnor_uint64_t now);
-#endif
+
+#endif /* CNOR_TIME_DEADLINE_HANDLER_H */

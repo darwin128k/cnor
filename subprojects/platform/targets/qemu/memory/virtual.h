@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_MEMORY_VIRTUAL_H
 #define CNOR_QEMU_MEMORY_VIRTUAL_H
+
 #include "cnor/memory/virtual.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
@@ -26,4 +27,5 @@ cnor_qemu_virtual_probe(cnor_virtual_t *space, cnor_uint64_t first, cnor_uint64_
  */
 cnor_bool_t
 cnor_qemu_map_image(cnor_virtual_t *space, cnor_uint64_t start, cnor_uint64_t end);
-#endif
+
+#endif /* CNOR_QEMU_MEMORY_VIRTUAL_H */

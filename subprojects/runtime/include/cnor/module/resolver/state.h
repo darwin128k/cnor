@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_RESOLVER_STATE_H
 #define CNOR_MODULE_RESOLVER_STATE_H
+
 #include "cnor/module/resolver/slot.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -47,4 +48,5 @@ struct cnor_module_resolver
  * @brief Alias for one resolution transaction.
  */
 typedef struct cnor_module_resolver cnor_module_resolver_t;
-#endif
+
+#endif /* CNOR_MODULE_RESOLVER_STATE_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_EXCEPTION_RECOVERY_H
 #define CNOR_EXCEPTION_RECOVERY_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/boolean.h"
 
@@ -34,4 +35,5 @@ struct cnor_exception_recovery
  * @brief Alias for one guarded continuation.
  */
 typedef struct cnor_exception_recovery cnor_exception_recovery_t;
-#endif
+
+#endif /* CNOR_EXCEPTION_RECOVERY_H */

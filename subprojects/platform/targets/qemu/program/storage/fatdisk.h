@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_PROGRAM_STORAGE_FATDISK_H
 #define CNOR_QEMU_PROGRAM_STORAGE_FATDISK_H
+
 #include "cnor/block.h"
 #include "cnor/types/boolean.h"
 
@@ -14,4 +15,5 @@
  */
 cnor_bool_t
 cnor_qemu_fatdisk_init(cnor_block_t *disk);
-#endif
+
+#endif /* CNOR_QEMU_PROGRAM_STORAGE_FATDISK_H */

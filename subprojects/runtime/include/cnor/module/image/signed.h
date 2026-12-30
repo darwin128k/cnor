@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_IMAGE_SIGNED_H
 #define CNOR_MODULE_IMAGE_SIGNED_H
+
 #include "cnor/module/image.h"
 #include "cnor/module/image/signed/verifier.h"
 #include "cnor/module/image/signed/view.h"
@@ -45,4 +46,5 @@ cnor_module_image_load_signed(cnor_module_image_t *image, cnor_module_runtime_t 
                               const cnor_module_image_backend_t *backend, void *context,
                               const cnor_module_bindings_t *bindings,
                               const cnor_module_verifier_t *verifier);
-#endif
+
+#endif /* CNOR_MODULE_IMAGE_SIGNED_H */

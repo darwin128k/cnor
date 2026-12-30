@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TIMER_STATE_H
 #define CNOR_TIMER_STATE_H
+
 #include "cnor/timer/backend.h"
 #include "cnor/timer/listener.h"
 #include "cnor/types/boolean.h"
@@ -37,4 +38,5 @@ struct cnor_timer
  * @brief Alias for the named timer structure.
  */
 typedef struct cnor_timer cnor_timer_t;
-#endif
+
+#endif /* CNOR_TIMER_STATE_H */

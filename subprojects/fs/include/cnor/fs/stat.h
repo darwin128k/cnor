@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_FS_STAT_H
 #define CNOR_FS_STAT_H
+
 #include "cnor/fs/metadata.h"
 #include "cnor/types/boolean.h"
 
@@ -16,4 +17,5 @@
  */
 typedef cnor_bool_t (*cnor_fs_stat_fn_t)(void *context, const char *path,
                                          cnor_fs_metadata_t *metadata);
-#endif
+
+#endif /* CNOR_FS_STAT_H */

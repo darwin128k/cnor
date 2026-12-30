@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DEVICE_DRIVER_PROBE_H
 #define CNOR_DEVICE_DRIVER_PROBE_H
+
 #include "cnor/device/descriptor.h"
 #include "cnor/types/boolean.h"
 
@@ -16,4 +17,5 @@
  * @return true on successful activation, false after complete failure cleanup.
  */
 typedef cnor_bool_t (*cnor_driver_probe_fn_t)(void *context, const cnor_device_t *device);
-#endif
+
+#endif /* CNOR_DEVICE_DRIVER_PROBE_H */

@@ -58,8 +58,8 @@ cnor_ext2_inode_read(const cnor_ext2_reader_t *reader, const cnor_ext2_super_t *
     inode.links = cnor_binary_read_le16(bytes + CNOR_EXT2_INODE_LINKS);
     for (cnor_size_t i = 0; i < CNOR_EXT2_INODE_BLOCKS; ++i)
     {
-        cnor_uint32_t block = cnor_binary_read_le32(bytes + CNOR_EXT2_INODE_BLOCK +
-                                                     i * sizeof(cnor_uint32_t));
+        cnor_uint32_t block =
+            cnor_binary_read_le32(bytes + CNOR_EXT2_INODE_BLOCK + i * sizeof(cnor_uint32_t));
         if (block >= super->blocks_count)
         {
             return CNOR_FALSE;

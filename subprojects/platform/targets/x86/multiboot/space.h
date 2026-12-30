@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_X86_TARGET_SPACE_H
 #define CNOR_X86_TARGET_SPACE_H
+
 #include "cnor/memory/physical.h"
 #include "cnor/types/boolean.h"
 
@@ -14,4 +15,5 @@
  */
 cnor_bool_t
 cnor_qemu_space_test(cnor_physical_t *physical);
-#endif
+
+#endif /* CNOR_X86_TARGET_SPACE_H */

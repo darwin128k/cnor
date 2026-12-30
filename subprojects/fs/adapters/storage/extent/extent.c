@@ -252,7 +252,7 @@ repeated(const cnor_extent_entry_t *entries, cnor_size_t index, const char *dire
         cnor_size_t other_length;
         cnor_bool_t other_directory;
         if (!child_of(entries[i].path, directory, directory_length, &other, &other_length,
-                     &other_directory))
+                      &other_directory))
         {
             continue;
         }

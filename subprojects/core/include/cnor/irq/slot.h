@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_IRQ_SLOT_H
 #define CNOR_IRQ_SLOT_H
+
 #include "cnor/irq/handler.h"
 
 /**
@@ -25,4 +26,5 @@ struct cnor_irq_slot
  * @brief Alias for the named registration structure.
  */
 typedef struct cnor_irq_slot cnor_irq_slot_t;
-#endif
+
+#endif /* CNOR_IRQ_SLOT_H */

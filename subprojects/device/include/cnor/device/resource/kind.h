@@ -31,4 +31,5 @@ enum cnor_resource_kind
  * @brief Alias for a resource kind.
  */
 typedef enum cnor_resource_kind cnor_resource_kind_t;
-#endif
+
+#endif /* CNOR_DEVICE_RESOURCE_KIND_H */

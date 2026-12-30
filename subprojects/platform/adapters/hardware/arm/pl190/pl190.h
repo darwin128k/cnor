@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_ARM_PL190_H
 #define CNOR_ARM_PL190_H
+
 #include "cnor/irq.h"
 #include "cnor/irq/post.h"
 #include "cnor/types/numeric.h"
@@ -79,4 +80,5 @@ cnor_pl190_post_attach(cnor_irq_post_fn_t hook, void *context);
  */
 void
 cnor_pl190_post_detach(void);
-#endif
+
+#endif /* CNOR_ARM_PL190_H */

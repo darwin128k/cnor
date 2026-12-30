@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_DEVICE_DISPLAY_H
 #define CNOR_USER_DEVICE_DISPLAY_H
+
 #include "cnor/user/service/invoke.h"
 #include "cnor/user/memory.h"
 #include "cnor/types/numeric.h"
@@ -50,4 +51,5 @@ typedef struct cnor_user_device_display cnor_user_device_display_t;
  */
 cnor_syscall_result_t
 cnor_user_device_fill(void *context, const void *provider, cnor_uint32_t argument);
-#endif
+
+#endif /* CNOR_USER_DEVICE_DISPLAY_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_MEMORY_SPACE_H
 #define CNOR_QEMU_MEMORY_SPACE_H
+
 #include "cnor/memory/physical.h"
 #include "cnor/memory/virtual.h"
 #include "cnor/memory/space.h"
@@ -26,4 +27,5 @@ cnor_bool_t
 cnor_qemu_space_probe(cnor_physical_t *physical, cnor_virtual_t *first_space,
                       cnor_virtual_t *second_space, void *first, void *second,
                       cnor_space_select_fn_t select);
-#endif
+
+#endif /* CNOR_QEMU_MEMORY_SPACE_H */

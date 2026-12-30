@@ -23,7 +23,8 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 
 /**
  * @brief Simulated serialized input provider and its exclusive subscriber.

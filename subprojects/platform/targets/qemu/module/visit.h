@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_MODULE_VISIT_H
 #define CNOR_QEMU_MODULE_VISIT_H
+
 #include "cnor/vfs.h"
 #include "cnor/types/boolean.h"
 
@@ -23,4 +24,5 @@ typedef cnor_bool_t (*cnor_qemu_module_visitor_fn_t)(void *context, cnor_vfs_t *
  */
 typedef cnor_bool_t (*cnor_qemu_module_mount_fn_t)(cnor_qemu_module_visitor_fn_t visitor,
                                                    void *context);
-#endif
+
+#endif /* CNOR_QEMU_MODULE_VISIT_H */

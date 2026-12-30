@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_IMAGE_SIGNED_VERIFIER_H
 #define CNOR_MODULE_IMAGE_SIGNED_VERIFIER_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -46,4 +47,5 @@ struct cnor_module_verifier
  * @brief Alias for one verifier descriptor.
  */
 typedef struct cnor_module_verifier cnor_module_verifier_t;
-#endif
+
+#endif /* CNOR_MODULE_IMAGE_SIGNED_VERIFIER_H */

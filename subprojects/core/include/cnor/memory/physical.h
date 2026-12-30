@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_PHYSICAL_H
 #define CNOR_MEMORY_PHYSICAL_H
+
 #include "cnor/memory/physical/config.h"
 #include "cnor/memory/physical/state.h"
 #include "cnor/types/numeric.h"
@@ -54,4 +55,5 @@ cnor_physical_release(cnor_physical_t *state, cnor_uint64_t address);
  */
 cnor_uint32_t
 cnor_physical_page_size(const cnor_physical_t *state);
-#endif
+
+#endif /* CNOR_MEMORY_PHYSICAL_H */

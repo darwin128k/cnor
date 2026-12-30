@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MEMORY_BYTES_H
 #define CNOR_MEMORY_BYTES_H
+
 #include "cnor/types/boolean.h"
 #include "cnor/types/size.h"
 #include "cnor/types/numeric.h"
@@ -54,4 +55,5 @@ cnor_memory_bytes_is_zero(const void *data, cnor_size_t size);
  */
 cnor_bool_t
 cnor_memory_bytes_equal(const void *left, const void *right, cnor_size_t size);
-#endif
+
+#endif /* CNOR_MEMORY_BYTES_H */

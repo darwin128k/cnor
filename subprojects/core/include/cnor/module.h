@@ -36,4 +36,4 @@ cnor_modules_start(cnor_module_session_t *session, const cnor_module_t *const *m
 void
 cnor_modules_stop(cnor_module_session_t *session);
 
-#endif
+#endif /* CNOR_MODULE_H */

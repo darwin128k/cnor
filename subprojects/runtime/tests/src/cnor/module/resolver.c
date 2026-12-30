@@ -24,19 +24,22 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 /**
  * @brief Test trace capacity.
  */
 #ifndef TRACE_MAX
 #    define TRACE_MAX 32u
-#endif
+
+#endif /* TRACE_MAX */
 /**
  * @brief Maximum test image buffer in bytes.
  */
 #ifndef IMAGE_MAX
 #    define IMAGE_MAX 256u
-#endif
+
+#endif /* IMAGE_MAX */
 
 /**
  * @brief Ordered test callback history.

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_QEMU_TASK_PROBE_H
 #define CNOR_QEMU_TASK_PROBE_H
+
 #include "cnor/memory/physical.h"
 #include "cnor/task/stack/backend.h"
 #include "cnor/types/boolean.h"
@@ -13,21 +14,24 @@
  */
 #ifndef CNOR_QEMU_TASK_COUNT
 #    define CNOR_QEMU_TASK_COUNT 2u
-#endif
+
+#endif /* CNOR_QEMU_TASK_COUNT */
 
 /**
  * @brief Number of intervals executed by each demonstration task.
  */
 #ifndef CNOR_QEMU_TASK_INTERVALS
 #    define CNOR_QEMU_TASK_INTERVALS 3u
-#endif
+
+#endif /* CNOR_QEMU_TASK_INTERVALS */
 
 /**
  * @brief Total expected scheduling intervals.
  */
 #ifndef CNOR_QEMU_TASK_EVENTS
 #    define CNOR_QEMU_TASK_EVENTS (CNOR_QEMU_TASK_COUNT * CNOR_QEMU_TASK_INTERVALS)
-#endif
+
+#endif /* CNOR_QEMU_TASK_EVENTS */
 
 /**
  * @brief Run the same round-robin task proof using caller-selected native contexts.
@@ -43,4 +47,5 @@
 cnor_bool_t
 cnor_qemu_task_probe(cnor_physical_t *physical, const cnor_stack_backend_t *backend,
                      void *const *task_contexts, void *const *host_contexts);
-#endif
+
+#endif /* CNOR_QEMU_TASK_PROBE_H */

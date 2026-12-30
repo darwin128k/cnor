@@ -13,18 +13,22 @@
             "CNOR DB2010: signed driver catalog binding OK\n"                                      \
             "CNOR DB2010: runtime dependency resolution OK\n"                                      \
             "CNOR DB2010: simultaneous signed modules OK\n"
-#    endif
+
+#    endif /* CNOR_SIGNED_MODULE_MESSAGE */
 #else
 /**
  * @brief No authentication marker in the explicitly unsigned smoke composition.
  */
 #    ifndef CNOR_SIGNED_MODULE_MESSAGE
 #        define CNOR_SIGNED_MODULE_MESSAGE ""
-#    endif
-#endif
+
+#    endif /* CNOR_SIGNED_MODULE_MESSAGE */
+
+#endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
 #if defined(CNOR_DB2010_USE_DYNAMIC_MODULE)
 #    include "targets/arm/db2010/module/probe.h"
-#endif
+
+#endif /* defined(CNOR_DB2010_USE_DYNAMIC_MODULE) */
 #include "targets/arm/db2010/layout.h"
 #include "targets/arm/db2010/memory.h"
 #include "targets/arm/db2010/clock.h"
@@ -46,13 +50,16 @@
 #include "cnor/types/null.h"
 #if defined(CNOR_DB2010_USE_USER_SERVICES)
 #    include "targets/arm/db2010/user/probe.h"
-#endif
+
+#endif /* defined(CNOR_DB2010_USE_USER_SERVICES) */
 #if defined(CNOR_DB2010_USE_KEYPAD)
 #    include "targets/arm/db2010/keypad/probe.h"
-#endif
+
+#endif /* defined(CNOR_DB2010_USE_KEYPAD) */
 #if defined(CNOR_DB2010_USE_LCD)
 #    include "targets/arm/db2010/lcd/probe.h"
-#endif
+
+#endif /* defined(CNOR_DB2010_USE_LCD) */
 
 /**
  * @brief End of the linked external RAM image.
@@ -146,11 +153,13 @@ cnor_db2010_entry(void)
                      "CNOR DB2010: FAT32 LFN ELF file load OK\n"
 #elif defined(CNOR_QEMU_USE_FAT16)
                      "CNOR DB2010: FAT16 ELF file load OK\n"
-#endif
+
+#endif /* defined(CNOR_DB2010_USE_MSTICK) */
 #if defined(CNOR_QEMU_USE_VFS)
                      "CNOR DB2010: VFS ELF file load OK\n"
                      "CNOR DB2010: VFS user file ABI OK\n"
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_VFS) */
                      ) &&
              checked(cnor_qemu_task_probe(&physical, runtime.stack, runtime.tasks, runtime.hosts),
                      "CNOR DB2010: tasks OK\n") &&
@@ -168,14 +177,16 @@ cnor_db2010_entry(void)
                      CNOR_SIGNED_MODULE_MESSAGE "CNOR DB2010: module code write protection OK\n"
                                                 "CNOR DB2010: dynamic module load and unload OK\n");
     }
-#endif
+
+#endif /* defined(CNOR_DB2010_USE_DYNAMIC_MODULE) */
     cnor_modules_stop(&session);
 #if defined(CNOR_DB2010_USE_LCD)
     if (ok)
     {
         ok = checked(cnor_db2010_lcd_probe(), "CNOR DB2010: LCD service OK\n");
     }
-#endif
+
+#endif /* defined(CNOR_DB2010_USE_LCD) */
 #if defined(CNOR_DB2010_USE_USER_SERVICES)
     if (ok)
     {
@@ -186,7 +197,8 @@ cnor_db2010_entry(void)
     {
         ok = checked(cnor_db2010_keypad_probe(), "CNOR DB2010: keypad service OK\n");
     }
-#endif
+
+#endif /* defined(CNOR_DB2010_USE_USER_SERVICES) */
     if (ok)
     {
         cnor_arm_semihost_write("CNOR DB2010: smoke OK\n");
@@ -197,7 +209,8 @@ cnor_db2010_entry(void)
         {
             cnor_arm_irq_wait();
         }
-#endif
+
+#endif /* DB2010 LCD, keypad or Memory Stick */
     }
     cnor_arm_semihost_exit(ok ? 0u : 1u);
 }

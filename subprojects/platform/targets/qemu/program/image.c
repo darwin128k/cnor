@@ -13,7 +13,8 @@
 #    include "targets/qemu/program/storage/fatload.h"
 #elif defined(CNOR_QEMU_USE_VFS)
 #    include "targets/qemu/program/storage/load.h"
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_FAT16) || defined(CNOR_QEMU_USE_FAT32) */
 
 /**
  * @brief Complete independently linked ELF byte range.
@@ -76,7 +77,8 @@ cnor_qemu_program_load(cnor_process_pages_t *pages, const cnor_process_image_t *
                                    (cnor_uintptr_t)cnor_qemu_program_elf_end -
                                        (cnor_uintptr_t)cnor_qemu_program_elf,
                                    &config, image);
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_FAT16) || defined(CNOR_QEMU_USE_FAT32) */
 }
 
 cnor_bool_t

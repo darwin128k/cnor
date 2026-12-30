@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DEVICE_CATALOG_STATE_H
 #define CNOR_DEVICE_CATALOG_STATE_H
+
 #include "cnor/device/binding/state.h"
 #include "cnor/module/image.h"
 #include "cnor/module/resolver/state.h"
@@ -44,4 +45,5 @@ struct cnor_device_catalog_binding
  * @brief Alias for one catalog activation instance.
  */
 typedef struct cnor_device_catalog_binding cnor_device_catalog_binding_t;
-#endif
+
+#endif /* CNOR_DEVICE_CATALOG_STATE_H */

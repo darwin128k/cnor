@@ -35,4 +35,4 @@ struct cnor_module_session
  */
 typedef struct cnor_module_session cnor_module_session_t;
 
-#endif
+#endif /* CNOR_MODULE_SESSION_H */

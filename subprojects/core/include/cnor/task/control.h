@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TASK_CONTROL_H
 #define CNOR_TASK_CONTROL_H
+
 #include "cnor/task/yield.h"
 #include "cnor/task/wait.h"
 #include "cnor/task/signal.h"
@@ -34,4 +35,5 @@ struct cnor_task_control
  * @brief Alias for task controls.
  */
 typedef struct cnor_task_control cnor_task_control_t;
-#endif
+
+#endif /* CNOR_TASK_CONTROL_H */

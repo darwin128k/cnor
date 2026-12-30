@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_BLOCK_GEOMETRY_H
 #define CNOR_BLOCK_GEOMETRY_H
+
 #include "cnor/types/numeric.h"
 
 /**
@@ -24,4 +25,5 @@ struct cnor_block_geometry
  * @brief Alias for block geometry.
  */
 typedef struct cnor_block_geometry cnor_block_geometry_t;
-#endif
+
+#endif /* CNOR_BLOCK_GEOMETRY_H */

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_ARM_PAGING_STATE_H
 #define CNOR_ARM_PAGING_STATE_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -40,4 +41,5 @@ struct cnor_arm_paging
  * @brief Alias for native paging state.
  */
 typedef struct cnor_arm_paging cnor_arm_paging_t;
-#endif
+
+#endif /* CNOR_ARM_PAGING_STATE_H */

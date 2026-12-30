@@ -12,18 +12,22 @@
             "CNOR ARM: signed driver catalog binding OK\n"                                         \
             "CNOR ARM: runtime dependency resolution OK\n"                                         \
             "CNOR ARM: simultaneous signed modules OK\n"
-#    endif
+
+#    endif /* CNOR_SIGNED_MODULE_MESSAGE */
 #else
 /**
  * @brief No authentication marker in the explicitly unsigned smoke composition.
  */
 #    ifndef CNOR_SIGNED_MODULE_MESSAGE
 #        define CNOR_SIGNED_MODULE_MESSAGE ""
-#    endif
-#endif
+
+#    endif /* CNOR_SIGNED_MODULE_MESSAGE */
+
+#endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
 #if defined(CNOR_QEMU_USE_DYNAMIC_MODULE)
 #    include "targets/arm/versatile/module.h"
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_DYNAMIC_MODULE) */
 #include "targets/arm/versatile/start.h"
 #include "targets/arm/versatile/layout.h"
 #include "targets/arm/versatile/clock.h"
@@ -119,7 +123,8 @@ cnor_arm_versatile_entry(void)
 #if defined(CNOR_VERSATILE_USE_DTB)
         writer.write(writer.context, CNOR_VERSATILE_DTB_MESSAGE,
                      sizeof(CNOR_VERSATILE_DTB_MESSAGE) - 1) &&
-#endif
+
+#endif /* defined(CNOR_VERSATILE_USE_DTB) */
         cnor_versatile_service_probe(&clock) &&
         writer.write(writer.context, CNOR_VERSATILE_SERVICE_MESSAGE,
                      sizeof(CNOR_VERSATILE_SERVICE_MESSAGE) - 1) &&
@@ -146,7 +151,8 @@ cnor_arm_versatile_entry(void)
                              "CNOR ARM: module code write protection OK\nCNOR ARM: dynamic module "
                              "load and unload OK\n") -
                           1u);
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_DYNAMIC_MODULE) */
     cnor_modules_stop(&session);
     if (ok && clock.binding.driver)
     {

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_BLOCK_STATE_H
 #define CNOR_BLOCK_STATE_H
+
 #include "cnor/block/geometry.h"
 #include "cnor/block/read.h"
 #include "cnor/block/write.h"
@@ -40,4 +41,5 @@ struct cnor_block
  * @brief Alias for one block device interface.
  */
 typedef struct cnor_block cnor_block_t;
-#endif
+
+#endif /* CNOR_BLOCK_STATE_H */

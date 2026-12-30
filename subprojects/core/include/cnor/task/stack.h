@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_TASK_STACK_H
 #define CNOR_TASK_STACK_H
+
 #include "cnor/task/stack/state.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -46,4 +47,5 @@ cnor_stack_task_resume(void *context);
  */
 cnor_bool_t
 cnor_stack_task_suspend(cnor_stack_task_t *task, cnor_task_result_t result);
-#endif
+
+#endif /* CNOR_TASK_STACK_H */

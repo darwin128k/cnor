@@ -24,7 +24,8 @@
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 /**
  * @brief Test media byte storage, independent of logical sector size.
  */

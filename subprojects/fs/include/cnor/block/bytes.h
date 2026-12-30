@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_BLOCK_BYTES_H
 #define CNOR_BLOCK_BYTES_H
+
 #include "cnor/block.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -37,4 +38,5 @@ cnor_block_bytes_read(const cnor_block_t *block, cnor_uint64_t offset, cnor_uint
 cnor_bool_t
 cnor_block_bytes_write(const cnor_block_t *block, cnor_uint64_t offset, const cnor_uint8_t *data,
                        cnor_size_t size, cnor_uint8_t *scratch, cnor_size_t scratch_size);
-#endif
+
+#endif /* CNOR_BLOCK_BYTES_H */

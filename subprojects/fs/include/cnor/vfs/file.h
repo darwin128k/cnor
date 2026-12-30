@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_VFS_FILE_H
 #define CNOR_VFS_FILE_H
+
 #include "cnor/vfs/mount.h"
 #include "cnor/types/numeric.h"
 
@@ -37,4 +38,5 @@ struct cnor_vfs_file
  * @brief Alias for one tracked open file.
  */
 typedef struct cnor_vfs_file cnor_vfs_file_t;
-#endif
+
+#endif /* CNOR_VFS_FILE_H */

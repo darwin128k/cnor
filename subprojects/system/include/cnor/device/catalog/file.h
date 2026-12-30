@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_DEVICE_CATALOG_FILE_H
 #define CNOR_DEVICE_CATALOG_FILE_H
+
 #include "cnor/device/catalog/source.h"
 #include "cnor/vfs.h"
 #include "cnor/types/numeric.h"
@@ -50,4 +51,5 @@ cnor_device_catalog_file_read(void *context, const char *locator, cnor_uint8_t *
  */
 cnor_bool_t
 cnor_device_catalog_file_close(cnor_device_catalog_file_t *source);
-#endif
+
+#endif /* CNOR_DEVICE_CATALOG_FILE_H */

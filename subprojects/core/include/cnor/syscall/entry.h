@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_SYSCALL_ENTRY_H
 #define CNOR_SYSCALL_ENTRY_H
+
 #include "cnor/syscall/handler.h"
 #include "cnor/types/numeric.h"
 
@@ -25,4 +26,5 @@ struct cnor_syscall_entry
  * @brief Alias for a system call table entry.
  */
 typedef struct cnor_syscall_entry cnor_syscall_entry_t;
-#endif
+
+#endif /* CNOR_SYSCALL_ENTRY_H */

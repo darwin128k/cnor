@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_EXT2_GROUP_H
 #define CNOR_EXT2_GROUP_H
+
 #include "adapters/storage/ext2/reader.h"
 #include "adapters/storage/ext2/superblock.h"
 #include "cnor/types/numeric.h"
@@ -43,4 +44,5 @@ typedef struct cnor_ext2_group cnor_ext2_group_t;
 cnor_bool_t
 cnor_ext2_group_read(const cnor_ext2_reader_t *reader, const cnor_ext2_super_t *super,
                      cnor_uint32_t group, cnor_ext2_group_t *result);
-#endif
+
+#endif /* CNOR_EXT2_GROUP_H */

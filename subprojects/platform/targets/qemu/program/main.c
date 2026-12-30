@@ -11,7 +11,8 @@
 #include "cnor/types/boolean.h"
 #if defined(CNOR_QEMU_USE_VFS)
 #    include "targets/qemu/program/file/app.h"
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_VFS) */
 
 /**
  * @brief Initialized writable ELF data, private to each loaded process.
@@ -83,7 +84,8 @@ cnor_qemu_program_main(void)
         finish(cnor_qemu_program_file_app() ? CNOR_QEMU_PROGRAM_SUCCESS
                                             : CNOR_QEMU_PROGRAM_FAILURE);
     }
-#endif
+
+#endif /* defined(CNOR_QEMU_USE_VFS) */
     if (role == CNOR_QEMU_PROGRAM_SERVICES)
     {
         finish(cnor_qemu_program_services() ? CNOR_QEMU_PROGRAM_SUCCESS

@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_DEVICE_INPUT_H
 #define CNOR_USER_DEVICE_INPUT_H
+
 #include "cnor/user/service/invoke.h"
 #include "cnor/types/numeric.h"
 
@@ -16,4 +17,5 @@
  */
 cnor_syscall_result_t
 cnor_user_device_input(void *context, const void *provider, cnor_uint32_t argument);
-#endif
+
+#endif /* CNOR_USER_DEVICE_INPUT_H */

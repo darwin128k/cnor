@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_MODULE_IMAGE_VIEW_H
 #define CNOR_MODULE_IMAGE_VIEW_H
+
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 
@@ -62,4 +63,5 @@ struct cnor_module_image_view
  * @brief Alias for a checked native module image.
  */
 typedef struct cnor_module_image_view cnor_module_image_view_t;
-#endif
+
+#endif /* CNOR_MODULE_IMAGE_VIEW_H */

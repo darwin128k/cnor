@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_USER_SERVICE_STATE_H
 #define CNOR_USER_SERVICE_STATE_H
+
 #include "cnor/user/service/slot.h"
 #include "cnor/service/registry.h"
 #include "cnor/types/numeric.h"
@@ -49,4 +50,5 @@ struct cnor_user_service
  * @brief Alias for a per-process service descriptor namespace.
  */
 typedef struct cnor_user_service cnor_user_service_t;
-#endif
+
+#endif /* CNOR_USER_SERVICE_STATE_H */

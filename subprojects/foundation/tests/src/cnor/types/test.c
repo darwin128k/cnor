@@ -72,7 +72,8 @@ cnor_types_native_identity(cnor_int8_t *i8, cnor_uint8_t *u8, cnor_int16_t *i16,
                 return 1;                                                                          \
             }                                                                                      \
         } while (0)
-#endif
+
+#endif /* CHECK */
 
 /**
  * @brief Verify the requested group of independent primitives.

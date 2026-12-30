@@ -14,14 +14,16 @@
  */
 #ifndef CNOR_FAT_NAME_DEL
 #    define CNOR_FAT_NAME_DEL 0x7fu
-#endif
+
+#endif /* CNOR_FAT_NAME_DEL */
 
 /**
  * @brief Upper byte bound for one UTF-8 component before unit conversion.
  */
 #ifndef CNOR_FAT_NAME_UTF8_MAX
 #    define CNOR_FAT_NAME_UTF8_MAX (CNOR_FAT_LFN_MAX * CNOR_TEXT_UTF8_MAX_BYTES)
-#endif
+
+#endif /* CNOR_FAT_NAME_UTF8_MAX */
 
 cnor_uint16_t
 cnor_fat_fold(cnor_uint16_t unit)

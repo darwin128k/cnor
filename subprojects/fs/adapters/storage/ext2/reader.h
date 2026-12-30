@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_EXT2_READER_H
 #define CNOR_EXT2_READER_H
+
 #include "cnor/block.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
@@ -51,4 +52,5 @@ typedef struct cnor_ext2_reader cnor_ext2_reader_t;
 cnor_bool_t
 cnor_ext2_read(const cnor_ext2_reader_t *reader, cnor_uint64_t offset, cnor_uint8_t *data,
                cnor_size_t size);
-#endif
+
+#endif /* CNOR_EXT2_READER_H */

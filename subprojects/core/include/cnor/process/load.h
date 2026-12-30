@@ -4,6 +4,7 @@
  */
 #ifndef CNOR_PROCESS_LOAD_H
 #define CNOR_PROCESS_LOAD_H
+
 #include "cnor/process/load/config.h"
 #include "cnor/process/pages.h"
 #include "cnor/process/image.h"
@@ -29,4 +30,5 @@
 cnor_bool_t
 cnor_process_load_elf32(cnor_process_pages_t *pages, const cnor_uint8_t *bytes, cnor_size_t size,
                         const cnor_process_load_config_t *config, cnor_process_image_t *image);
-#endif
+
+#endif /* CNOR_PROCESS_LOAD_H */

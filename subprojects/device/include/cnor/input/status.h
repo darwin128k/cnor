@@ -31,4 +31,5 @@ enum cnor_input_status
  * @brief Alias for a polling outcome.
  */
 typedef enum cnor_input_status cnor_input_status_t;
-#endif
+
+#endif /* CNOR_INPUT_STATUS_H */
