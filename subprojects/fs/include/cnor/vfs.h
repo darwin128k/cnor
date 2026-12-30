@@ -106,4 +106,31 @@ cnor_vfs_tell(const cnor_vfs_file_t *file, cnor_uint64_t *offset);
  */
 cnor_bool_t
 cnor_vfs_size(const cnor_vfs_file_t *file, cnor_uint64_t *bytes);
+
+/**
+ * @brief Query metadata of an existing path through the mounted provider.
+ * @param[in] vfs Initialized serialized namespace.
+ * @param[in] path Readable terminated absolute path.
+ * @param[out] metadata Writable metadata, unchanged on failure.
+ * @return true when the provider reported metadata for the path.
+ *
+ * The provider must support metadata queries. A mount without that
+ * operation reports no metadata.
+ */
+cnor_bool_t
+cnor_vfs_stat(cnor_vfs_t *vfs, const char *path, cnor_fs_metadata_t *metadata);
+
+/**
+ * @brief Read one entry of a directory through the mounted provider.
+ * @param[in] vfs Initialized serialized namespace.
+ * @param[in] path Readable terminated absolute directory path.
+ * @param[in] index Zero-based position of the entry within the directory.
+ * @param[out] entry Writable entry, unchanged on failure.
+ * @return true when the provider reported the entry.
+ *
+ * The provider must support directory listings. A position beyond the last
+ * entry reports no entry, which ends the listing.
+ */
+cnor_bool_t
+cnor_vfs_readdir(cnor_vfs_t *vfs, const char *path, cnor_size_t index, cnor_fs_entry_t *entry);
 #endif

@@ -147,6 +147,231 @@ close_file(void *context, cnor_uint32_t file)
     return entry(context, file) != CNOR_NULL;
 }
 
+/**
+ * @brief Measure the length of one terminated path.
+ * @param[in] text Readable terminated path.
+ * @return Number of bytes before the terminator.
+ */
+static cnor_size_t
+text_length(const char *text)
+{
+    cnor_size_t count = 0;
+    while (text[count])
+    {
+        ++count;
+    }
+    return count;
+}
+
+/**
+ * @brief Compare two bounded path components.
+ * @param[in] left First component.
+ * @param[in] left_length Length of the first component.
+ * @param[in] right Second component.
+ * @param[in] right_length Length of the second component.
+ * @return true for identical components.
+ */
+static cnor_bool_t
+same(const char *left, cnor_size_t left_length, const char *right, cnor_size_t right_length)
+{
+    if (left_length != right_length)
+    {
+        return CNOR_FALSE;
+    }
+    for (cnor_size_t i = 0; i < left_length; ++i)
+    {
+        if (left[i] != right[i])
+        {
+            return CNOR_FALSE;
+        }
+    }
+    return CNOR_TRUE;
+}
+
+/**
+ * @brief Resolve one entry path against a directory path.
+ * @param[in] path Path of the pre-provisioned entry.
+ * @param[in] directory Directory path, empty for the volume root.
+ * @param[in] directory_length Length of the directory path.
+ * @param[out] name First component of the entry below the directory.
+ * @param[out] length Length of the resolved component.
+ * @param[out] child_directory Whether the component names a directory.
+ * @return true when the entry lies directly in the directory.
+ */
+static cnor_bool_t
+child_of(const char *path, const char *directory, cnor_size_t directory_length, const char **name,
+         cnor_size_t *length, cnor_bool_t *child_directory)
+{
+    if (directory_length)
+    {
+        for (cnor_size_t i = 0; i < directory_length; ++i)
+        {
+            if (path[i] != directory[i])
+            {
+                return CNOR_FALSE;
+            }
+        }
+        if (path[directory_length] != '/')
+        {
+            return CNOR_FALSE;
+        }
+        path += directory_length + 1u;
+    }
+    cnor_size_t count = 0;
+    while (path[count] && path[count] != '/')
+    {
+        ++count;
+    }
+    if (!count)
+    {
+        return CNOR_FALSE;
+    }
+    *name = path;
+    *length = count;
+    *child_directory = path[count] == '/';
+    return CNOR_TRUE;
+}
+
+/**
+ * @brief Report whether an earlier entry already names the same child.
+ * @param[in] entries Pre-provisioned entries.
+ * @param[in] index Index of the current entry.
+ * @param[in] directory Directory path, empty for the volume root.
+ * @param[in] directory_length Length of the directory path.
+ * @param[in] name Component of the current entry.
+ * @param[in] length Length of the component.
+ * @return true when the component was already reported.
+ */
+static cnor_bool_t
+repeated(const cnor_extent_entry_t *entries, cnor_size_t index, const char *directory,
+         cnor_size_t directory_length, const char *name, cnor_size_t length)
+{
+    for (cnor_size_t i = 0; i < index; ++i)
+    {
+        const char *other;
+        cnor_size_t other_length;
+        cnor_bool_t other_directory;
+        if (!child_of(entries[i].path, directory, directory_length, &other, &other_length,
+                     &other_directory))
+        {
+            continue;
+        }
+        if (same(other, other_length, name, length))
+        {
+            return CNOR_TRUE;
+        }
+    }
+    return CNOR_FALSE;
+}
+
+/**
+ * @brief Report the metadata of one path without opening it.
+ * @param[in,out] context Live volume.
+ * @param[in] path Canonical relative path; an empty path names the volume root.
+ * @param[out] metadata Writable metadata, unchanged on failure.
+ * @return true when the path exists and its metadata was reported.
+ */
+static cnor_bool_t
+stat_path(void *context, const char *path, cnor_fs_metadata_t *metadata)
+{
+    cnor_extent_t *volume = context;
+    if (!volume || !metadata || !path)
+    {
+        return CNOR_FALSE;
+    }
+    if (!*path)
+    {
+        metadata->kind = CNOR_FS_KIND_DIRECTORY;
+        metadata->size = 0;
+        return CNOR_TRUE;
+    }
+    for (cnor_size_t i = 0; i < volume->count; ++i)
+    {
+        const cnor_extent_entry_t *e = &volume->entries[i];
+        if (cnor_text_equal(e->path, path))
+        {
+            metadata->kind = CNOR_FS_KIND_FILE;
+            metadata->size = e->size;
+            return CNOR_TRUE;
+        }
+    }
+    cnor_size_t directory_length = text_length(path);
+    for (cnor_size_t i = 0; i < volume->count; ++i)
+    {
+        const char *name;
+        cnor_size_t length;
+        cnor_bool_t child_directory;
+        if (child_of(volume->entries[i].path, path, directory_length, &name, &length,
+                     &child_directory))
+        {
+            metadata->kind = CNOR_FS_KIND_DIRECTORY;
+            metadata->size = 0;
+            return CNOR_TRUE;
+        }
+    }
+    return CNOR_FALSE;
+}
+
+/**
+ * @brief Report one entry of a directory by its position.
+ * @param[in,out] context Live volume.
+ * @param[in] path Canonical relative path of a directory; empty names the root.
+ * @param[in] index Zero-based position of the entry within the directory.
+ * @param[out] entry Writable entry, unchanged on failure.
+ * @return true when the entry exists and was reported.
+ */
+static cnor_bool_t
+readdir_path(void *context, const char *path, cnor_size_t index, cnor_fs_entry_t *entry)
+{
+    cnor_extent_t *volume = context;
+    cnor_size_t directory_length;
+    cnor_size_t position = 0;
+    if (!volume || !entry || !path)
+    {
+        return CNOR_FALSE;
+    }
+    directory_length = text_length(path);
+    for (cnor_size_t i = 0; i < volume->count; ++i)
+    {
+        const cnor_extent_entry_t *e = &volume->entries[i];
+        const char *name;
+        cnor_size_t length;
+        cnor_bool_t child_directory;
+        if (!child_of(e->path, path, directory_length, &name, &length, &child_directory) ||
+            repeated(volume->entries, i, path, directory_length, name, length))
+        {
+            continue;
+        }
+        if (position < index)
+        {
+            ++position;
+            continue;
+        }
+        if (length + 1u > CNOR_FS_NAME_BYTES)
+        {
+            return CNOR_FALSE;
+        }
+        for (cnor_size_t k = 0; k < length; ++k)
+        {
+            entry->name[k] = name[k];
+        }
+        entry->name[length] = '\0';
+        entry->length = length;
+        if (child_directory)
+        {
+            entry->metadata.kind = CNOR_FS_KIND_DIRECTORY;
+            entry->metadata.size = 0;
+        }
+        else
+        {
+            entry->metadata.kind = CNOR_FS_KIND_FILE;
+            entry->metadata.size = e->size;
+        }
+        return CNOR_TRUE;
+    }
+    return CNOR_FALSE;
+}
+
 cnor_bool_t
 cnor_extent_init(cnor_extent_t *volume, const cnor_block_t *block, cnor_extent_entry_t *entries,
                  cnor_size_t count, cnor_uint8_t *scratch, cnor_size_t scratch_size)
@@ -187,6 +412,8 @@ cnor_extent_init(cnor_extent_t *volume, const cnor_block_t *block, cnor_extent_e
     volume->fs.write = block->write ? write_file : CNOR_NULL;
     volume->fs.size = file_size;
     volume->fs.close = close_file;
+    volume->fs.stat = stat_path;
+    volume->fs.readdir = readdir_path;
     volume->fs.context = volume;
     return CNOR_TRUE;
 }

@@ -9,6 +9,8 @@
 #include "cnor/fs/write.h"
 #include "cnor/fs/size.h"
 #include "cnor/fs/close.h"
+#include "cnor/fs/stat.h"
+#include "cnor/fs/readdir.h"
 
 /**
  * @brief Native filesystem operations on existing regular files.
@@ -36,6 +38,14 @@ struct cnor_fs
      * @brief Required retry-safe close callback.
      */
     cnor_fs_close_fn_t close;
+    /**
+     * @brief Optional metadata query; null means no metadata is available.
+     */
+    cnor_fs_stat_fn_t stat;
+    /**
+     * @brief Optional directory listing; null means no listing is available.
+     */
+    cnor_fs_readdir_fn_t readdir;
     /**
      * @brief Borrowed provider state.
      */

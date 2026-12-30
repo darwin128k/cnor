@@ -175,6 +175,30 @@ main(int argc, char **argv)
         invalid[1].size = 21;
         CHECK(!cnor_extent_init(&other_volume, &disk.block, invalid, 2, scratch, sizeof(scratch)));
     }
+    else if (!strcmp(argv[1], "listing"))
+    {
+        cnor_fs_metadata_t metadata;
+        cnor_fs_entry_t entry;
+        CHECK(cnor_vfs_stat(&vfs, "/ram", &metadata) &&
+              metadata.kind == CNOR_FS_KIND_DIRECTORY && metadata.size == 0);
+        CHECK(cnor_vfs_stat(&vfs, "/ram/bin", &metadata) &&
+              metadata.kind == CNOR_FS_KIND_DIRECTORY && metadata.size == 0);
+        CHECK(cnor_vfs_stat(&vfs, "/ram/bin/test", &metadata) &&
+              metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 0);
+        CHECK(cnor_vfs_stat(&vfs, "/ram/readme", &metadata) &&
+              metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 5);
+        CHECK(!cnor_vfs_stat(&vfs, "/ram/missing", &metadata));
+        CHECK(cnor_vfs_readdir(&vfs, "/ram", 0, &entry) && !strcmp(entry.name, "bin") &&
+              entry.length == 3 && entry.metadata.kind == CNOR_FS_KIND_DIRECTORY);
+        CHECK(cnor_vfs_readdir(&vfs, "/ram", 1, &entry) && !strcmp(entry.name, "readme") &&
+              entry.length == 6 && entry.metadata.kind == CNOR_FS_KIND_FILE &&
+              entry.metadata.size == 5);
+        CHECK(!cnor_vfs_readdir(&vfs, "/ram", 2, &entry));
+        CHECK(cnor_vfs_readdir(&vfs, "/ram/bin", 0, &entry) && !strcmp(entry.name, "test") &&
+              entry.length == 4 && entry.metadata.kind == CNOR_FS_KIND_FILE);
+        CHECK(!cnor_vfs_readdir(&vfs, "/ram/bin", 1, &entry));
+        CHECK(!cnor_vfs_readdir(&vfs, "/ram/readme", 0, &entry));
+    }
     else
     {
         return 2;

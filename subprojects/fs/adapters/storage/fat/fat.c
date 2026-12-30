@@ -8,6 +8,7 @@
 #include "adapters/storage/fat/chain.h"
 #include "adapters/storage/fat/directory.h"
 #include "cnor/fs/path.h"
+#include "cnor/text/utf16.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -189,6 +190,211 @@ close_file(void *context, cnor_uint32_t file)
     return CNOR_TRUE;
 }
 
+/**
+ * @brief Read the first cluster of one directory record.
+ * @param[in] volume Live volume.
+ * @param[in] record Complete directory record.
+ * @param[out] cluster Writable first cluster of the record.
+ * @return true for a supported cluster identifier.
+ */
+static cnor_bool_t
+first_cluster(const cnor_fat_t *volume, const cnor_uint8_t *record, cnor_uint32_t *cluster)
+{
+    cnor_uint16_t high = cnor_fat_word(record + CNOR_FAT_HIGH_OFFSET);
+    if ((volume->kind == CNOR_FAT_KIND_16 && high) || (high & CNOR_FAT_HIGH_RESERVED))
+    {
+        return CNOR_FALSE;
+    }
+    cnor_uint32_t first = cnor_fat_word(record + CNOR_FAT_LOW_OFFSET);
+    first |= (cnor_uint32_t)high << (CNOR_FAT_BYTE_SHIFT * sizeof(cnor_uint16_t));
+    *cluster = first;
+    return CNOR_TRUE;
+}
+
+/**
+ * @brief Resolve the last component of a relative path to its directory record.
+ * @param[in] context Live volume.
+ * @param[in] path Canonical relative path with at least one component.
+ * @param[out] record Complete directory record of the last component.
+ * @param[out] cluster Writable first cluster of the record.
+ * @return true when the path exists and every parent component is a directory.
+ */
+static cnor_bool_t
+resolve(void *context, const char *path, cnor_uint8_t *record, cnor_uint32_t *cluster)
+{
+    cnor_fat_t *volume = context;
+    const char *cursor = path;
+    cnor_uint32_t directory = volume->geometry.root_cluster;
+    for (;;)
+    {
+        cnor_fat_name_t name;
+        if (!cnor_fat_name_parse(&cursor, &name) ||
+            !cnor_fat_lookup(volume, directory, &name, record))
+        {
+            return CNOR_FALSE;
+        }
+        if (!*cursor)
+        {
+            break;
+        }
+        cnor_uint32_t next;
+        if (!(record[CNOR_FAT_ATTR_OFFSET] & CNOR_FAT_ATTR_DIRECTORY) ||
+            !first_cluster(volume, record, &next) || !cnor_fat_valid_cluster(volume, next))
+        {
+            return CNOR_FALSE;
+        }
+        directory = next;
+    }
+    return first_cluster(volume, record, cluster);
+}
+
+/**
+ * @brief Write the name of one listed record into a filesystem directory entry.
+ * @param[in] listing Listed directory record.
+ * @param[out] entry Writable filesystem entry.
+ * @return true when the name was written.
+ */
+static cnor_bool_t
+listing_name(const cnor_fat_listing_t *listing, cnor_fs_entry_t *entry)
+{
+    cnor_size_t length = 0;
+    if (listing->long_name)
+    {
+        cnor_size_t written = cnor_text_utf16_to_utf8(listing->units, listing->count,
+                                                      (cnor_uint8_t *)entry->name,
+                                                      CNOR_FS_NAME_BYTES - 1u);
+        if (!written)
+        {
+            return CNOR_FALSE;
+        }
+        entry->name[written] = '\0';
+        length = written;
+    }
+    else
+    {
+        cnor_size_t stem = 0;
+        while (stem < CNOR_FAT_BASE_BYTES && listing->entry[stem] != ' ')
+        {
+            ++stem;
+        }
+        cnor_size_t extension = 0;
+        while (extension < CNOR_FAT_EXT_BYTES &&
+               listing->entry[CNOR_FAT_BASE_BYTES + extension] != ' ')
+        {
+            ++extension;
+        }
+        if (!stem || stem + extension + 2u > CNOR_FS_NAME_BYTES)
+        {
+            return CNOR_FALSE;
+        }
+        for (cnor_size_t i = 0; i < stem; ++i)
+        {
+            entry->name[i] = (char)listing->entry[i];
+        }
+        length = stem;
+        if (extension)
+        {
+            entry->name[length++] = '.';
+            for (cnor_size_t i = 0; i < extension; ++i)
+            {
+                entry->name[length++] = (char)listing->entry[CNOR_FAT_BASE_BYTES + i];
+            }
+        }
+        entry->name[length] = '\0';
+    }
+    entry->length = length;
+    return CNOR_TRUE;
+}
+
+/**
+ * @brief Report the metadata of one path without opening it.
+ * @param[in,out] context Live volume.
+ * @param[in] path Canonical relative path; an empty path names the volume root.
+ * @param[out] metadata Writable metadata, unchanged on failure.
+ * @return true when the path exists and its metadata was reported.
+ */
+static cnor_bool_t
+stat_path(void *context, const char *path, cnor_fs_metadata_t *metadata)
+{
+    cnor_fat_t *volume = context;
+    cnor_uint8_t record[CNOR_FAT_ENTRY_BYTES];
+    cnor_uint32_t cluster;
+    if (!volume || !metadata || !path)
+    {
+        return CNOR_FALSE;
+    }
+    if (!*path)
+    {
+        metadata->kind = CNOR_FS_KIND_DIRECTORY;
+        metadata->size = 0;
+        return CNOR_TRUE;
+    }
+    if (!resolve(volume, path, record, &cluster))
+    {
+        return CNOR_FALSE;
+    }
+    if (record[CNOR_FAT_ATTR_OFFSET] & CNOR_FAT_ATTR_DIRECTORY)
+    {
+        metadata->kind = CNOR_FS_KIND_DIRECTORY;
+        metadata->size = 0;
+    }
+    else
+    {
+        metadata->kind = CNOR_FS_KIND_FILE;
+        metadata->size = cnor_fat_dword(record + CNOR_FAT_SIZE_OFFSET);
+    }
+    return CNOR_TRUE;
+}
+
+/**
+ * @brief Report one entry of a directory by its position.
+ * @param[in,out] context Live volume.
+ * @param[in] path Canonical relative path of a directory; empty names the root.
+ * @param[in] index Zero-based position of the entry within the directory.
+ * @param[out] entry Writable entry, unchanged on failure.
+ * @return true when the entry exists and was reported.
+ */
+static cnor_bool_t
+readdir_path(void *context, const char *path, cnor_size_t index, cnor_fs_entry_t *entry)
+{
+    cnor_fat_t *volume = context;
+    cnor_uint8_t record[CNOR_FAT_ENTRY_BYTES];
+    cnor_uint32_t cluster = 0;
+    cnor_fat_listing_t listing;
+    if (!volume || !entry || !path)
+    {
+        return CNOR_FALSE;
+    }
+    if (*path)
+    {
+        if (!resolve(volume, path, record, &cluster) ||
+            !(record[CNOR_FAT_ATTR_OFFSET] & CNOR_FAT_ATTR_DIRECTORY) ||
+            !cnor_fat_valid_cluster(volume, cluster))
+        {
+            return CNOR_FALSE;
+        }
+    }
+    else
+    {
+        cluster = volume->geometry.root_cluster;
+    }
+    if (!cnor_fat_list(volume, cluster, index, &listing) || !listing_name(&listing, entry))
+    {
+        return CNOR_FALSE;
+    }
+    if (listing.entry[CNOR_FAT_ATTR_OFFSET] & CNOR_FAT_ATTR_DIRECTORY)
+    {
+        entry->metadata.kind = CNOR_FS_KIND_DIRECTORY;
+        entry->metadata.size = 0;
+    }
+    else
+    {
+        entry->metadata.kind = CNOR_FS_KIND_FILE;
+        entry->metadata.size = cnor_fat_dword(listing.entry + CNOR_FAT_SIZE_OFFSET);
+    }
+    return CNOR_TRUE;
+}
+
 cnor_bool_t
 cnor_fat_init(cnor_fat_t *volume, cnor_fat_kind_t kind, const cnor_block_t *block,
               cnor_uint64_t base, cnor_uint64_t length, cnor_fat_slot_t *slots, cnor_size_t count,
@@ -226,6 +432,8 @@ cnor_fat_init(cnor_fat_t *volume, cnor_fat_kind_t kind, const cnor_block_t *bloc
     volume->fs.write = CNOR_NULL;
     volume->fs.size = file_size;
     volume->fs.close = close_file;
+    volume->fs.stat = stat_path;
+    volume->fs.readdir = readdir_path;
     volume->fs.context = volume;
     return CNOR_TRUE;
 }

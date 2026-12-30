@@ -77,6 +77,7 @@ int main(void) { return 0; }
             add_test(NAME text_${encoding}.${case} COMMAND cnor_text_${encoding}_tests ${case})
         endforeach()
     endforeach()
+    add_test(NAME text_utf16.transcode COMMAND cnor_text_utf16_tests transcode)
     add_executable(cnor_math_tests tests/src/cnor/math/test.c)
     target_link_libraries(cnor_math_tests PRIVATE cnor_math)
     foreach(case range_size range_u64 add multiply multiply_u64 align align_u64 shift)

@@ -90,6 +90,24 @@ main(int argc, char **argv)
             }
         }
     }
+    else if (!strcmp(argv[1], "transcode"))
+    {
+        uint16_t text[] = {'A', 0x00e9, 0x0422, 0xd83d, 0xde00};
+        uint16_t broken[] = {0xd83d, 'x'};
+        uint16_t pair[] = {0xd83d, 0xde00};
+        uint8_t output[16];
+        memset(output, 0x5a, sizeof(output));
+        CHECK(cnor_text_utf16_to_utf8(text, 5, output, sizeof(output)) == 9);
+        CHECK(!memcmp(output, "A\xc3\xa9\xd0\xa2\xf0\x9f\x98\x80", 9));
+        memset(output, 0x5a, sizeof(output));
+        CHECK(!cnor_text_utf16_to_utf8(broken, 2, output, sizeof(output)) && output[0] == 0x5a);
+        memset(output, 0x5a, sizeof(output));
+        CHECK(!cnor_text_utf16_to_utf8(pair, 2, output, 3) && output[0] == 0x5a);
+        CHECK(!cnor_text_utf16_to_utf8(NULL, 1, output, sizeof(output)));
+        CHECK(!cnor_text_utf16_to_utf8(text, 5, NULL, sizeof(output)));
+        CHECK(!cnor_text_utf16_to_utf8(text, 5, output, 0));
+        CHECK(!cnor_text_utf16_to_utf8(text, 0, output, sizeof(output)));
+    }
     else
     {
         return 1;

@@ -370,6 +370,32 @@ main(int argc, char **argv)
         CHECK(!cnor_vfs_write(&file, data, 1, &actual) && actual == 999);
         CHECK(cnor_vfs_close(&file));
     }
+    else if (!strcmp(argv[1], "listing"))
+    {
+        cnor_fs_metadata_t metadata;
+        cnor_fs_entry_t entry;
+        CHECK(cnor_vfs_stat(&vfs, "/fat", &metadata) &&
+              metadata.kind == CNOR_FS_KIND_DIRECTORY && metadata.size == 0);
+        CHECK(cnor_vfs_stat(&vfs, "/fat/bin", &metadata) &&
+              metadata.kind == CNOR_FS_KIND_DIRECTORY && metadata.size == 0);
+        CHECK(cnor_vfs_stat(&vfs, "/fat/root.txt", &metadata) &&
+              metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 700);
+        CHECK(cnor_vfs_stat(&vfs, "/fat/empty.txt", &metadata) &&
+              metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 0);
+        CHECK(!cnor_vfs_stat(&vfs, "/fat/missing.txt", &metadata));
+        CHECK(cnor_vfs_readdir(&vfs, "/fat", 0, &entry) && !strcmp(entry.name, "BIN") &&
+              entry.length == 3 && entry.metadata.kind == CNOR_FS_KIND_DIRECTORY);
+        CHECK(cnor_vfs_readdir(&vfs, "/fat", 1, &entry) && !strcmp(entry.name, "EMPTY.TXT") &&
+              entry.length == 9 && entry.metadata.kind == CNOR_FS_KIND_FILE &&
+              entry.metadata.size == 0);
+        CHECK(cnor_vfs_readdir(&vfs, "/fat", 2, &entry) && !strcmp(entry.name, "ROOT.TXT") &&
+              entry.metadata.kind == CNOR_FS_KIND_FILE && entry.metadata.size == 700);
+        CHECK(!cnor_vfs_readdir(&vfs, "/fat", 3, &entry));
+        CHECK(cnor_vfs_readdir(&vfs, "/fat/bin", 0, &entry) && !strcmp(entry.name, "FRAG.TXT") &&
+              entry.metadata.kind == CNOR_FS_KIND_FILE && entry.metadata.size == 700);
+        CHECK(!cnor_vfs_readdir(&vfs, "/fat/bin", 1, &entry));
+        CHECK(!cnor_vfs_readdir(&vfs, "/fat/root.txt", 0, &entry));
+    }
     else
     {
         CHECK(!cnor_vfs_open(&vfs, "/fat/bin/frag.txt", CNOR_FS_READ, &file));

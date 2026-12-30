@@ -92,6 +92,8 @@ cnor_vfs_unmount(cnor_vfs_mount_t *mount)
  * @param[in] name Borrowed nonempty mount name.
  * @param[in] path Canonical path without its leading slash.
  * @return Relative file path on exact first-component match, null otherwise.
+ *
+ * The volume root is reported as an empty relative path.
  */
 static const char *
 relative(const char *name, const char *path)
@@ -101,7 +103,15 @@ relative(const char *name, const char *path)
         ++name;
         ++path;
     }
-    return !*name && *path == '/' && path[1] ? path + 1 : CNOR_NULL;
+    if (*name)
+    {
+        return CNOR_NULL;
+    }
+    if (!*path)
+    {
+        return path;
+    }
+    return path[0] == '/' ? path + 1 : CNOR_NULL;
 }
 
 /**
@@ -263,4 +273,45 @@ cnor_vfs_size(const cnor_vfs_file_t *file, cnor_uint64_t *bytes)
     }
     *bytes = current;
     return CNOR_TRUE;
+}
+
+cnor_bool_t
+cnor_vfs_stat(cnor_vfs_t *vfs, const char *path, cnor_fs_metadata_t *metadata)
+{
+    if (!vfs || !vfs->mounts || !metadata || !path || *path != '/' ||
+        !cnor_fs_path_valid(path + 1))
+    {
+        return CNOR_FALSE;
+    }
+    for (cnor_size_t i = 0; i < vfs->count; ++i)
+    {
+        cnor_vfs_mount_t *mount = vfs->mounts[i];
+        const char *name = relative(mount->name, path + 1);
+        if (name)
+        {
+            const cnor_fs_t *fs = mount->fs;
+            return fs->stat && fs->stat(fs->context, name, metadata);
+        }
+    }
+    return CNOR_FALSE;
+}
+
+cnor_bool_t
+cnor_vfs_readdir(cnor_vfs_t *vfs, const char *path, cnor_size_t index, cnor_fs_entry_t *entry)
+{
+    if (!vfs || !vfs->mounts || !entry || !path || *path != '/' || !cnor_fs_path_valid(path + 1))
+    {
+        return CNOR_FALSE;
+    }
+    for (cnor_size_t i = 0; i < vfs->count; ++i)
+    {
+        cnor_vfs_mount_t *mount = vfs->mounts[i];
+        const char *name = relative(mount->name, path + 1);
+        if (name)
+        {
+            const cnor_fs_t *fs = mount->fs;
+            return fs->readdir && fs->readdir(fs->context, name, index, entry);
+        }
+    }
+    return CNOR_FALSE;
 }

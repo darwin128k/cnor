@@ -454,6 +454,33 @@ main(int argc, char **argv)
         CHECK(!cnor_vfs_open(&vfs, "/fat/long folder/\xed\xa0\x80", CNOR_FS_READ, &file));
         CHECK(!cnor_vfs_open(&vfs, "/fat/long folder/\xf0", CNOR_FS_READ, &file));
     }
+    else if (!strcmp(argv[1], "listing"))
+    {
+        cnor_fs_metadata_t metadata;
+        cnor_fs_entry_t entry;
+        CHECK(cnor_vfs_stat(&vfs, "/fat", &metadata) &&
+              metadata.kind == CNOR_FS_KIND_DIRECTORY && metadata.size == 0);
+        CHECK(cnor_vfs_stat(&vfs, "/fat/Long Folder", &metadata) &&
+              metadata.kind == CNOR_FS_KIND_DIRECTORY);
+        CHECK(cnor_vfs_stat(&vfs, "/fat/high.txt", &metadata) &&
+              metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 3);
+        CHECK(!cnor_vfs_stat(&vfs, "/fat/missing.txt", &metadata));
+        cnor_bool_t got = cnor_vfs_readdir(&vfs, "/fat", 0, &entry);
+        CHECK(got && !strcmp(entry.name, "Long name across cluster.txt") && entry.length == 28 &&
+              entry.metadata.kind == CNOR_FS_KIND_FILE && entry.metadata.size == 700);
+        CHECK(cnor_vfs_readdir(&vfs, "/fat", 1, &entry) && !strcmp(entry.name, "Long Folder") &&
+              entry.length == 11 && entry.metadata.kind == CNOR_FS_KIND_DIRECTORY);
+        CHECK(cnor_vfs_readdir(&vfs, "/fat", 2, &entry) && !strcmp(entry.name, "EMPTY.TXT") &&
+              entry.metadata.kind == CNOR_FS_KIND_FILE && entry.metadata.size == 0);
+        CHECK(cnor_vfs_readdir(&vfs, "/fat", 3, &entry) && !strcmp(entry.name, "HIGH.TXT") &&
+              entry.metadata.kind == CNOR_FS_KIND_FILE && entry.metadata.size == 3);
+        CHECK(!cnor_vfs_readdir(&vfs, "/fat", 4, &entry));
+        const char *unicode = "\xd0\xa2\xd0\xb5\xd1\x81\xd1\x82 \xf0\x9f\x98\x80.txt";
+        CHECK(cnor_vfs_readdir(&vfs, "/fat/Long Folder", 0, &entry) &&
+              !strcmp(entry.name, unicode) && entry.length == 17 &&
+              entry.metadata.kind == CNOR_FS_KIND_FILE);
+        CHECK(!cnor_vfs_readdir(&vfs, "/fat/Long Folder", 1, &entry));
+    }
     else
     {
         CHECK(!cnor_vfs_open(&vfs, long_path, CNOR_FS_READ, &file));

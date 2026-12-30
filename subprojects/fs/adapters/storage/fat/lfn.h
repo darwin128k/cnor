@@ -11,6 +11,8 @@
 
 /**
  * @brief Pending long-name sequence carried across directory sectors and clusters.
+ * The units are kept in logical name order: the first units hold the beginning
+ * of the name and the last record holds its end, terminator and padding.
  */
 struct cnor_fat_lfn
 {
@@ -56,11 +58,47 @@ void
 cnor_fat_lfn_add(cnor_fat_lfn_t *state, const cnor_uint8_t *entry);
 
 /**
- * @brief Match a complete valid long name attached to its short alias.
- * @param[in] state Pending long-name sequence.
+ * @brief Compute the alias checksum of one short directory record.
+ * @param[in] entry Readable complete short directory record.
+ * @return Eight-bit checksum over the eleven alias bytes.
+ */
+cnor_uint8_t
+cnor_fat_lfn_checksum(const cnor_uint8_t *entry);
+
+/**
+ * @brief Measure the validated long name of one complete sequence.
+ * @param[in] state Complete long-name sequence.
  * @param[in] entry Following live short directory record.
- * @param[in] name Validated requested component.
- * @return true only on exact folded name, ordinal, checksum and padding agreement.
+ * @param[out] length Writable name length in UTF-16 units, unchanged on failure.
+ * @return true for a complete sequence with an agreeing checksum and valid padding.
+ *
+ * The name must reach into the last record of the sequence and end with a NUL
+ * unit followed by padding. A sequence without a terminator fills its whole
+ * capacity and is accepted only when that capacity stays within the maximum
+ * name length.
+ */
+cnor_bool_t
+cnor_fat_lfn_length(const cnor_fat_lfn_t *state, const cnor_uint8_t *entry, cnor_size_t *length);
+
+/**
+ * @brief Copy the validated long name of one complete sequence.
+ * @param[in] state Complete long-name sequence.
+ * @param[in] entry Following live short directory record.
+ * @param[out] units Writable destination for the name units.
+ * @param[in] capacity Available units in units.
+ * @param[out] count Writable number of name units, unchanged on failure.
+ * @return true for a complete sequence with an agreeing checksum and valid padding.
+ */
+cnor_bool_t
+cnor_fat_lfn_extract(const cnor_fat_lfn_t *state, const cnor_uint8_t *entry, cnor_uint16_t *units,
+                     cnor_size_t capacity, cnor_size_t *count);
+
+/**
+ * @brief Match a complete long name against a requested component.
+ * @param[in] state Complete long-name sequence.
+ * @param[in] entry Following live short directory record.
+ * @param[in] name Validated requested component with folded units.
+ * @return true only on an exact folded name of the same length.
  */
 cnor_bool_t
 cnor_fat_lfn_matches(const cnor_fat_lfn_t *state, const cnor_uint8_t *entry,

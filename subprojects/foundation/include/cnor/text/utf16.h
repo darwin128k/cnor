@@ -30,4 +30,19 @@ cnor_text_utf16_decode(const cnor_uint16_t *data, cnor_size_t size, cnor_uint32_
  */
 cnor_size_t
 cnor_text_utf16_encode(cnor_uint32_t scalar, cnor_uint16_t *data, cnor_size_t capacity);
+
+/**
+ * @brief Transcode UTF-16 code units into UTF-8 bytes.
+ * @param[in] units Readable code units, or null only for a zero count.
+ * @param[in] count Number of code units.
+ * @param[out] data Writable bytes, in native unit order.
+ * @param[in] capacity Available bytes.
+ * @return Number of written bytes, or zero for invalid input or insufficient room.
+ *
+ * The whole range is validated before any byte is written. The result has no
+ * terminator and is not normalized.
+ */
+cnor_size_t
+cnor_text_utf16_to_utf8(const cnor_uint16_t *units, cnor_size_t count, cnor_uint8_t *data,
+                        cnor_size_t capacity);
 #endif
