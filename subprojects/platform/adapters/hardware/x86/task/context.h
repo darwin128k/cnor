@@ -4,8 +4,8 @@
  */
 #ifndef CNOR_X86_TASK_CONTEXT_H
 #define CNOR_X86_TASK_CONTEXT_H
-#include <stdint.h>
 #include "cnor/task/stack/backend.h"
+#include "cnor/types/address.h"
 
 /**
  * @brief Saved stack pointer for one i386 C calling context.
@@ -17,7 +17,7 @@ struct cnor_x86_context
     /**
      * @brief Saved ESP; zero before first save for the host context.
      */
-    uintptr_t stack;
+    cnor_uintptr_t stack;
 };
 /**
  * @brief Alias for native context.
@@ -47,6 +47,6 @@ extern const cnor_stack_backend_t cnor_x86_stack_backend;
  * @param[in,out] argument Borrowed continuation context.
  */
 void
-cnor_x86_task_seed(void *context, uintptr_t stack_top, cnor_stack_bootstrap_fn_t bootstrap,
+cnor_x86_task_seed(void *context, cnor_uintptr_t stack_top, cnor_stack_bootstrap_fn_t bootstrap,
                    void *argument);
 #endif

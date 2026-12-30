@@ -5,6 +5,9 @@
 #include "adapters/hardware/arm/pl011/pl011.h"
 #include "adapters/hardware/arm/pl011/register.h"
 #include "adapters/hardware/mmio.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 void
 cnor_pl011_init(cnor_pl011_t *uart, cnor_uint32_t integer, cnor_uint32_t fraction)

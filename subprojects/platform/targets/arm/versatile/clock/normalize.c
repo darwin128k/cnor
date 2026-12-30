@@ -8,6 +8,9 @@
 #include "adapters/description/fdt/format.h"
 #include "cnor/device.h"
 #include "cnor/text.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Read an exact single-cell property.

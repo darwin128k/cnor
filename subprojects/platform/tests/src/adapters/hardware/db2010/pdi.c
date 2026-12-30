@@ -5,6 +5,7 @@
 #include "adapters/hardware/db2010/pdi/packet.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
 
 /**
  * @brief Fail the current test if a condition is false.

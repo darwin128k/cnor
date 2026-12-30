@@ -7,6 +7,8 @@
 #include "cnor/console/writer.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/address.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief One memory-mapped serial instance.

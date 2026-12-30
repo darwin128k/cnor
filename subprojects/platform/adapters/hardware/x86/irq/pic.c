@@ -6,9 +6,9 @@
 #include "adapters/hardware/x86/interrupt/table.h"
 #include "adapters/hardware/x86/irq/register.h"
 #include "adapters/hardware/x86/port.h"
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
+#include "cnor/types/null.h"
 
 /**
  * @brief Active dispatcher for this single-CPU interrupt bridge.
@@ -25,7 +25,7 @@ static cnor_irq_post_fn_t post_hook;
  */
 static void *post_context;
 
-bool
+cnor_bool_t
 cnor_x86_irq0_prepare(void)
 {
     return cnor_x86_interrupt_gate(CNOR_X86_PIC_MASTER_VECTOR, cnor_x86_irq0_entry);
@@ -50,7 +50,7 @@ cnor_x86_pic_prepare(cnor_irq_dispatcher_t *dispatcher)
 }
 
 void
-cnor_x86_pic_complete(void *context, uint32_t source)
+cnor_x86_pic_complete(void *context, cnor_uint32_t source)
 {
     (void)context;
     if (source == CNOR_X86_PIT_IRQ)
@@ -64,39 +64,39 @@ cnor_x86_pic_detach(void)
 {
     cnor_x86_port_write8(CNOR_X86_PIC_MASTER_DATA, CNOR_X86_PIC_MASK_ALL);
     cnor_x86_port_write8(CNOR_X86_PIC_SLAVE_DATA, CNOR_X86_PIC_MASK_ALL);
-    current_dispatcher = NULL;
+    current_dispatcher = CNOR_NULL;
     cnor_x86_pic_post_detach();
 }
 
-bool
+cnor_bool_t
 cnor_x86_pic_post_attach(cnor_irq_post_fn_t hook, void *context)
 {
     if (!current_dispatcher || !hook || post_hook)
     {
-        return false;
+        return CNOR_FALSE;
     }
     post_hook = hook;
     post_context = context;
-    return true;
+    return CNOR_TRUE;
 }
 
 void
 cnor_x86_pic_post_detach(void)
 {
-    post_hook = NULL;
-    post_context = NULL;
+    post_hook = CNOR_NULL;
+    post_context = CNOR_NULL;
 }
 
-bool
+cnor_bool_t
 cnor_x86_irq0_dispatch_user(void)
 {
     return current_dispatcher && cnor_irq_dispatch(current_dispatcher, CNOR_X86_PIT_IRQ);
 }
 
-bool
+cnor_bool_t
 cnor_x86_irq0_dispatch(void)
 {
-    bool delivered = cnor_x86_irq0_dispatch_user();
+    cnor_bool_t delivered = cnor_x86_irq0_dispatch_user();
     if (delivered && post_hook)
     {
         post_hook(post_context);

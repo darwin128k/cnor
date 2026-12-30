@@ -4,9 +4,9 @@
  */
 #ifndef CNOR_ARM_PAGING_STATE_H
 #define CNOR_ARM_PAGING_STATE_H
-#include <stdbool.h>
-#include <stddef.h>
-#include <stdint.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief One ARMv5 coarse-table, address space.
@@ -18,23 +18,23 @@ struct cnor_arm_paging
     /**
      * @brief Borrowed aligned directory of 4096 entries.
      */
-    volatile uint32_t *directory;
+    volatile cnor_uint32_t *directory;
     /**
      * @brief Borrowed contiguous pool of aligned page tables.
      */
-    volatile uint32_t *tables;
+    volatile cnor_uint32_t *tables;
     /**
      * @brief Number of coarse tables in the pool.
      */
-    size_t capacity;
+    cnor_size_t capacity;
     /**
      * @brief Number of committed coarse tables; tables are not reclaimed individually.
      */
-    size_t used;
+    cnor_size_t used;
     /**
      * @brief Whether this directory is currently installed on the CPU.
      */
-    bool active;
+    cnor_bool_t active;
 };
 /**
  * @brief Alias for native paging state.

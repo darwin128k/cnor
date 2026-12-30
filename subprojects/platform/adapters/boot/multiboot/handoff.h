@@ -6,9 +6,9 @@
 #define CNOR_MULTIBOOT_HANDOFF_H
 #include "cnor/boot/info.h"
 #include "adapters/boot/multiboot/storage.h"
-#include <stdbool.h>
-#include <stdint.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Translate the trusted i386 loader handoff into the portable contract.
@@ -24,7 +24,8 @@
  * The caller owns the normalized range storage and keeps it alive until shutdown.
  * Loader modules are not supported; no unused loader data pointers are retained.
  */
-bool
-cnor_multiboot_handoff(uint32_t magic, uint32_t information, cnor_memory_range_t *ranges,
-                       size_t capacity, cnor_boot_info_t *boot, cnor_multiboot_storage_t *storage);
+cnor_bool_t
+cnor_multiboot_handoff(cnor_uint32_t magic, cnor_uint32_t information, cnor_memory_range_t *ranges,
+                       cnor_size_t capacity, cnor_boot_info_t *boot,
+                       cnor_multiboot_storage_t *storage);
 #endif

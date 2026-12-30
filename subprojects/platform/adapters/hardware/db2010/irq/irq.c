@@ -6,9 +6,9 @@
 #include "adapters/hardware/db2010/irq/register.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
 #include "adapters/hardware/mmio.h"
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
+#include "cnor/types/null.h"
 
 /**
  * @brief Borrowed active single-CPU interrupt dispatcher.
@@ -17,7 +17,7 @@ static cnor_irq_dispatcher_t *current;
 /**
  * @brief Whether the optional keypad route is currently enabled.
  */
-static bool keypad_routed;
+static cnor_bool_t keypad_routed;
 /**
  * @brief Optional completed supervisor timer IRQ hook.
  */
@@ -27,30 +27,30 @@ static cnor_irq_post_fn_t post_hook;
  */
 static void *post_context;
 
-bool
+cnor_bool_t
 cnor_db2010_irq_attach(cnor_irq_dispatcher_t *dispatcher)
 {
     if (!dispatcher || current)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    cnor_mmio_write32(CNOR_DB2010_IRQ_PRIMARY_MASK, UINT32_MAX);
-    cnor_mmio_write32(CNOR_DB2010_IRQ_SECONDARY_MASK, UINT32_MAX);
+    cnor_mmio_write32(CNOR_DB2010_IRQ_PRIMARY_MASK, CNOR_UINT32_MAX);
+    cnor_mmio_write32(CNOR_DB2010_IRQ_SECONDARY_MASK, CNOR_UINT32_MAX);
     current = dispatcher;
-    keypad_routed = false;
+    keypad_routed = CNOR_FALSE;
     cnor_mmio_write32(CNOR_DB2010_IRQ_SECONDARY_MASK, ~(1u << CNOR_DB2010_IRQ_TIMER_LINE));
     cnor_mmio_write32(CNOR_DB2010_IRQ_PRIMARY_MASK, ~(1u << CNOR_DB2010_IRQ_CASCADE));
-    return true;
+    return CNOR_TRUE;
 }
 
-bool
-cnor_db2010_irq_keypad_route(cnor_irq_dispatcher_t *dispatcher, bool enabled)
+cnor_bool_t
+cnor_db2010_irq_keypad_route(cnor_irq_dispatcher_t *dispatcher, cnor_bool_t enabled)
 {
     if (!current || dispatcher != current || cnor_arm_irq_enabled() || enabled == keypad_routed)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    uint32_t timer_only = ~(1u << CNOR_DB2010_IRQ_CASCADE);
+    cnor_uint32_t timer_only = ~(1u << CNOR_DB2010_IRQ_CASCADE);
     if (enabled)
     {
         cnor_mmio_write32(CNOR_DB2010_IRQ_TERTIARY_MASK, ~(1u << CNOR_DB2010_IRQ_KEYPAD_LINE));
@@ -60,28 +60,28 @@ cnor_db2010_irq_keypad_route(cnor_irq_dispatcher_t *dispatcher, bool enabled)
     else
     {
         cnor_mmio_write32(CNOR_DB2010_IRQ_PRIMARY_MASK, timer_only);
-        cnor_mmio_write32(CNOR_DB2010_IRQ_TERTIARY_MASK, UINT32_MAX);
+        cnor_mmio_write32(CNOR_DB2010_IRQ_TERTIARY_MASK, CNOR_UINT32_MAX);
     }
     keypad_routed = enabled;
-    return true;
+    return CNOR_TRUE;
 }
 
 void
 cnor_db2010_irq_detach(void)
 {
-    cnor_mmio_write32(CNOR_DB2010_IRQ_PRIMARY_MASK, UINT32_MAX);
-    cnor_mmio_write32(CNOR_DB2010_IRQ_SECONDARY_MASK, UINT32_MAX);
+    cnor_mmio_write32(CNOR_DB2010_IRQ_PRIMARY_MASK, CNOR_UINT32_MAX);
+    cnor_mmio_write32(CNOR_DB2010_IRQ_SECONDARY_MASK, CNOR_UINT32_MAX);
     if (keypad_routed)
     {
-        cnor_mmio_write32(CNOR_DB2010_IRQ_TERTIARY_MASK, UINT32_MAX);
-        keypad_routed = false;
+        cnor_mmio_write32(CNOR_DB2010_IRQ_TERTIARY_MASK, CNOR_UINT32_MAX);
+        keypad_routed = CNOR_FALSE;
     }
-    current = NULL;
+    current = CNOR_NULL;
     cnor_db2010_irq_post_detach();
 }
 
 void
-cnor_db2010_irq_complete(void *context, uint32_t source)
+cnor_db2010_irq_complete(void *context, cnor_uint32_t source)
 {
     (void)context;
     if (source == CNOR_DB2010_IRQ_TIMER)
@@ -96,38 +96,38 @@ cnor_db2010_irq_complete(void *context, uint32_t source)
     }
 }
 
-bool
+cnor_bool_t
 cnor_db2010_irq_post_attach(cnor_irq_post_fn_t hook, void *context)
 {
     if (!current || !hook || post_hook)
     {
-        return false;
+        return CNOR_FALSE;
     }
     post_hook = hook;
     post_context = context;
-    return true;
+    return CNOR_TRUE;
 }
 
 void
 cnor_db2010_irq_post_detach(void)
 {
-    post_hook = NULL;
-    post_context = NULL;
+    post_hook = CNOR_NULL;
+    post_context = CNOR_NULL;
 }
 
 /**
  * @brief Select the primary IRQ once and read only its matching child bank.
  * @return The handled normalized source, or CNOR_DB2010_IRQ_SOURCES for none.
  */
-static uint32_t
+static cnor_uint32_t
 dispatch(void)
 {
     if (!current)
     {
         return CNOR_DB2010_IRQ_SOURCES;
     }
-    uint32_t primary = cnor_mmio_read32(CNOR_DB2010_IRQ_PRIMARY_SELECT);
-    uint32_t source = CNOR_DB2010_IRQ_SOURCES;
+    cnor_uint32_t primary = cnor_mmio_read32(CNOR_DB2010_IRQ_PRIMARY_SELECT);
+    cnor_uint32_t source = CNOR_DB2010_IRQ_SOURCES;
     if (primary == CNOR_DB2010_IRQ_CASCADE &&
         cnor_mmio_read32(CNOR_DB2010_IRQ_SECONDARY_SELECT) == CNOR_DB2010_IRQ_TIMER_LINE)
     {
@@ -143,17 +143,17 @@ dispatch(void)
                : CNOR_DB2010_IRQ_SOURCES;
 }
 
-bool
+cnor_bool_t
 cnor_arm_irq_dispatch_user(void)
 {
     /* Device IRQs are delivered, but only TIMER1 consumes a scheduling quantum. */
     return dispatch() == CNOR_DB2010_IRQ_TIMER;
 }
 
-bool
+cnor_bool_t
 cnor_arm_irq_dispatch(void)
 {
-    uint32_t source = dispatch();
+    cnor_uint32_t source = dispatch();
     if (source == CNOR_DB2010_IRQ_TIMER && post_hook)
     {
         post_hook(post_context);

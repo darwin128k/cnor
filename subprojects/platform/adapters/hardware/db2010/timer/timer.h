@@ -5,8 +5,8 @@
 #ifndef CNOR_DB2010_TIMER_H
 #define CNOR_DB2010_TIMER_H
 #include "cnor/timer/backend.h"
-#include <stdint.h>
-#include <stdbool.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Program periodic TIMER1 using an exact divisor of model clock.
@@ -14,8 +14,8 @@
  * @param[in] frequency_hz Requested frequency in hertz.
  * @return true for nonzero exact divisors only.
  */
-bool
-cnor_db2010_timer_program(void *context, uint32_t frequency_hz);
+cnor_bool_t
+cnor_db2010_timer_program(void *context, cnor_uint32_t frequency_hz);
 
 /**
  * @brief Stop TIMER1 with IRQ delivery already masked.

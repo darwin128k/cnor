@@ -4,8 +4,8 @@
  */
 #ifndef CNOR_ARM_TASK_CONTEXT_H
 #define CNOR_ARM_TASK_CONTEXT_H
-#include <stdint.h>
 #include "cnor/task/stack/backend.h"
+#include "cnor/types/address.h"
 
 /**
  * @brief Saved native stack pointer containing r4-r11 and LR.
@@ -15,7 +15,7 @@ struct cnor_arm_context
     /**
      * @brief Saved SP.
      */
-    uintptr_t stack;
+    cnor_uintptr_t stack;
 };
 /**
  * @brief Alias for ARM native context.
@@ -45,6 +45,6 @@ cnor_arm_context_switch(void *from, const void *to);
  * @param[in,out] argument Borrowed continuation context.
  */
 void
-cnor_arm_task_seed(void *context, uintptr_t stack_top, cnor_stack_bootstrap_fn_t bootstrap,
+cnor_arm_task_seed(void *context, cnor_uintptr_t stack_top, cnor_stack_bootstrap_fn_t bootstrap,
                    void *argument);
 #endif

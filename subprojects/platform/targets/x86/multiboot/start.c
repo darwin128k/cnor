@@ -42,6 +42,8 @@
 #include "adapters/hardware/x86/interrupt/table.h"
 #include "adapters/hardware/x86/uart.h"
 #include "cnor/kernel.h"
+#include <stdint.h>
+#include <stddef.h>
 
 /**
  * @brief Emit a diagnostic only after the portable lifecycle starts the module.

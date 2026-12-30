@@ -5,6 +5,9 @@
 #include "adapters/hardware/x86/uart.h"
 #include "adapters/hardware/x86/uart/register.h"
 #include "adapters/hardware/x86/port.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 void
 cnor_x86_uart_init(cnor_x86_uart_t *uart)

@@ -6,8 +6,8 @@
 #define CNOR_DB2010_LCD_H
 #include "cnor/device/driver.h"
 #include "cnor/display.h"
-#include <stdint.h>
-#include <stdbool.h>
+#include "cnor/types/address.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Caller-owned LCD instance; hardware access stays in the driver.
@@ -17,7 +17,7 @@ struct cnor_db2010_lcd
     /**
      * @brief Mapped PDI register bank base.
      */
-    uintptr_t base;
+    cnor_uintptr_t base;
     /**
      * @brief Display interface advertised while the device is active.
      */
@@ -25,7 +25,7 @@ struct cnor_db2010_lcd
     /**
      * @brief Whether the backend is active and transfer-ready.
      */
-    bool active;
+    cnor_bool_t active;
 };
 /**
  * @brief Alias for LCD driver instance.

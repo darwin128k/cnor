@@ -35,6 +35,8 @@ jobs:
           cmake --build build-system-no-std
           cmake -S . -B build-portable-no-std -DBUILD_TESTING=OFF -DCNOR_PROJECTS="foundation;core;fs;device;runtime;system" -DCMAKE_C_FLAGS=-nostdinc
           cmake --build build-portable-no-std
+          cmake -S subprojects/platform -B build-platform-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+          cmake --build build-platform-no-std
           cmake -S . -B build-fs-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=fs
           cmake --build build-fs-only
           cmake -S . -B build-core-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=core

@@ -6,8 +6,8 @@
 #define CNOR_X86_IRQ_PIC_H
 #include "cnor/irq.h"
 #include "cnor/irq/post.h"
-#include <stdint.h>
-#include <stdbool.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Install the IRQ0 gate in the prepared shared descriptor table.
@@ -15,7 +15,7 @@
  * @return true when the gate is installed.
  * The caller enters with interrupts disabled. Only IRQ0 may be unmasked.
  */
-bool
+cnor_bool_t
 cnor_x86_irq0_prepare(void);
 
 /**
@@ -37,7 +37,7 @@ cnor_x86_pic_prepare(cnor_irq_dispatcher_t *dispatcher);
  * @param[in] source Controller-local source; only IRQ0 is supported.
  */
 void
-cnor_x86_pic_complete(void *context, uint32_t source);
+cnor_x86_pic_complete(void *context, cnor_uint32_t source);
 
 /**
  * @brief Release the dispatcher reference with IRQ0 masked.
@@ -51,7 +51,7 @@ cnor_x86_pic_detach(void);
  * @param[in,out] context Borrowed hook state.
  * @return true when attached, false when the PIC is inactive or hook occupied.
  */
-bool
+cnor_bool_t
 cnor_x86_pic_post_attach(cnor_irq_post_fn_t hook, void *context);
 
 /**
@@ -66,13 +66,13 @@ cnor_x86_pic_post_detach(void);
  * @brief Bridge the actual IRQ0 assembly entry to the portable dispatcher.
  * @return true when the source was delivered and acknowledged.
  */
-bool
+cnor_bool_t
 cnor_x86_irq0_dispatch(void);
 
 /**
  * @brief Deliver and acknowledge a user-origin IRQ without a supervisor switch hook.
  * @return true when the source was delivered and acknowledged.
  */
-bool
+cnor_bool_t
 cnor_x86_irq0_dispatch_user(void);
 #endif

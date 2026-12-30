@@ -5,8 +5,8 @@
 #ifndef CNOR_X86_EXCEPTION_H
 #define CNOR_X86_EXCEPTION_H
 #include "cnor/exception.h"
-#include <stdint.h>
-#include <stdbool.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Attach a policy and install supported native gates.
@@ -15,7 +15,7 @@
  *
  * Requires initialized descriptor tables and masked interrupts on one CPU.
  */
-bool
+cnor_bool_t
 cnor_x86_exception_attach(cnor_exception_dispatcher_t *dispatcher);
 
 /**
@@ -31,8 +31,8 @@ cnor_x86_exception_detach(void);
  * @param[in] error Native error code.
  * @return Permitted nonzero native continuation, or zero to stop.
  */
-uint32_t
-cnor_x86_page_fault_resume(uint32_t address, uint32_t instruction, uint32_t error);
+cnor_uint32_t
+cnor_x86_page_fault_resume(cnor_uint32_t address, cnor_uint32_t instruction, cnor_uint32_t error);
 
 /**
  * @brief Dispatch the native breakpoint trap.
@@ -40,8 +40,8 @@ cnor_x86_page_fault_resume(uint32_t address, uint32_t instruction, uint32_t erro
  * @param[in] selector Saved CS selector.
  * @return true only if the policy permits continuation.
  */
-bool
-cnor_x86_breakpoint_dispatch(uint32_t instruction, uint32_t selector);
+cnor_bool_t
+cnor_x86_breakpoint_dispatch(cnor_uint32_t instruction, cnor_uint32_t selector);
 
 /**
  * @brief Native page-fault gate entry; never call as an ordinary function.

@@ -4,6 +4,8 @@
  * The normal hosted build does not depend on dtc.
  */
 #include "tests/src/adapters/description/fdt/fixture.h"
+#include <stdint.h>
+#include <stddef.h>
 
 /**
  * @brief Exact generated fixture bytes.

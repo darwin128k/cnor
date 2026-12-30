@@ -105,16 +105,26 @@ cmake -S . -B build-portable-no-std -DBUILD_TESTING=OFF -DCNOR_PROJECTS="foundat
 cmake --build build-portable-no-std
 ```
 
-This command uses GCC or Clang. Platform adapters may still use the standard
-type headers during migration; the matching underlying types keep their ABI
+These commands use GCC or Clang. Platform target compositions may still use
+standard type headers during migration; the matching underlying types keep their ABI
 compatible. See [Decision 0056](docs/decisions/0056-native-primitives.md),
 [Decision 0057](docs/decisions/0057-core-primitives.md),
 [Decision 0058](docs/decisions/0058-fs-primitives.md),
 [Decision 0059](docs/decisions/0059-device-primitives.md),
-[Decision 0060](docs/decisions/0060-runtime-primitives.md) and
-[Decision 0061](docs/decisions/0061-system-primitives.md).
+[Decision 0060](docs/decisions/0060-runtime-primitives.md),
+[Decision 0061](docs/decisions/0061-system-primitives.md) and
+[Decision 0062](docs/decisions/0062-platform-adapter-primitives.md).
 The optional Monocypher implementation still uses its own standard headers;
 CNOR exposes only its native types at the verifier boundary.
+All C platform adapters now use CNOR types. Their seven independently
+selectable normalization and device libraries can be built without standard
+include paths, leaving the native target compositions and hosted tools
+separate:
+
+```sh
+cmake -S subprojects/platform -B build-platform-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+cmake --build build-platform-no-std
+```
 
 The independently buildable foundation now provides explicit endian integer
 encoding (`cnor_binary`), disjoint byte copy/fill and zero checks

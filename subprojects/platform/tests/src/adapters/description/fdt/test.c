@@ -8,6 +8,7 @@
 #include "targets/arm/versatile/clock/normalize.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
 
 /**
  * @brief Fail the current test if a condition is false.

@@ -5,36 +5,36 @@
 #include "adapters/hardware/x86/exception/exception.h"
 #include "adapters/hardware/x86/exception/layout.h"
 #include "adapters/hardware/x86/interrupt/table.h"
-#include <stddef.h>
-#include <stdint.h>
-#include <stdbool.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
+#include "cnor/types/null.h"
 
 /**
  * @brief Policy attached to the supported native gates on the current CPU.
  */
 static cnor_exception_dispatcher_t *current;
 
-bool
+cnor_bool_t
 cnor_x86_exception_attach(cnor_exception_dispatcher_t *dispatcher)
 {
     if (!dispatcher || !dispatcher->handler || current ||
         !cnor_x86_interrupt_gate(CNOR_X86_PAGE_FAULT_VECTOR, cnor_x86_page_fault_entry) ||
         !cnor_x86_interrupt_gate(CNOR_X86_BREAKPOINT_VECTOR, cnor_x86_breakpoint_entry))
     {
-        return false;
+        return CNOR_FALSE;
     }
     current = dispatcher;
-    return true;
+    return CNOR_TRUE;
 }
 
 void
 cnor_x86_exception_detach(void)
 {
-    current = NULL;
+    current = CNOR_NULL;
 }
 
-uint32_t
-cnor_x86_page_fault_resume(uint32_t address, uint32_t instruction, uint32_t error)
+cnor_uint32_t
+cnor_x86_page_fault_resume(cnor_uint32_t address, cnor_uint32_t instruction, cnor_uint32_t error)
 {
     cnor_exception_event_t event = {CNOR_EXCEPTION_PAGE_FAULT,
                                     (error & CNOR_X86_FAULT_RESERVED)
@@ -47,12 +47,12 @@ cnor_x86_page_fault_resume(uint32_t address, uint32_t instruction, uint32_t erro
                                     instruction,
                                     address,
                                     (error & CNOR_X86_FAULT_USER) != 0};
-    uint64_t resume = cnor_exception_resume_address(current, &event);
-    return resume <= UINT32_MAX ? (uint32_t)resume : 0;
+    cnor_uint64_t resume = cnor_exception_resume_address(current, &event);
+    return resume <= CNOR_UINT32_MAX ? (cnor_uint32_t)resume : 0;
 }
 
-bool
-cnor_x86_breakpoint_dispatch(uint32_t instruction, uint32_t selector)
+cnor_bool_t
+cnor_x86_breakpoint_dispatch(cnor_uint32_t instruction, cnor_uint32_t selector)
 {
     cnor_exception_event_t event = {CNOR_EXCEPTION_BREAKPOINT,
                                     CNOR_EXCEPTION_REASON_NONE,

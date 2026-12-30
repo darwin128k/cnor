@@ -4,9 +4,9 @@
  */
 #ifndef CNOR_ARM_INTERRUPT_ENTRY_H
 #define CNOR_ARM_INTERRUPT_ENTRY_H
-#include <stdint.h>
 #include "cnor/irq/mask/backend.h"
-#include <stdbool.h>
+#include "cnor/types/address.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Install low vectors and the supplied IRQ and abort mode stacks.
@@ -15,7 +15,7 @@
  * Requires supervisor mode, MMU disabled and IRQ/FIQ masked.
  */
 void
-cnor_arm_vectors_install(uintptr_t irq_stack_top, uintptr_t abort_stack_top);
+cnor_arm_vectors_install(cnor_uintptr_t irq_stack_top, cnor_uintptr_t abort_stack_top);
 
 /**
  * @brief Enable normal IRQ delivery while leaving FIQ masked.
@@ -43,7 +43,7 @@ cnor_arm_irq_wait(void);
  * @brief Inspect normal IRQ enable state.
  * @return true when normal IRQ delivery is enabled.
  */
-bool
+cnor_bool_t
 cnor_arm_irq_enabled(void);
 
 /**
@@ -56,7 +56,7 @@ extern const cnor_irq_mask_backend_t cnor_arm_irq_mask_backend;
  * The continuation is on a trusted stack; normal IRQ delivery is masked.
  * @return true when a source was delivered and acknowledged.
  */
-bool
+cnor_bool_t
 cnor_arm_irq_dispatch(void);
 
 /**
@@ -64,6 +64,6 @@ cnor_arm_irq_dispatch(void);
  * @return true for a delivered scheduling-timer IRQ; other sources are acknowledged
  * without consuming a scheduling quantum.
  */
-bool
+cnor_bool_t
 cnor_arm_irq_dispatch_user(void);
 #endif

@@ -6,6 +6,8 @@
 #define CNOR_X86_UART_H
 #include "cnor/console/writer.h"
 #include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief State of one UART instance.

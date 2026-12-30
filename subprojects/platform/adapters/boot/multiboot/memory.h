@@ -7,17 +7,17 @@
 #ifndef CNOR_MULTIBOOT_MEMORY_H
 #define CNOR_MULTIBOOT_MEMORY_H
 #include "cnor/memory/range.h"
-#include <stdbool.h>
-#include <stddef.h>
-#include <stdint.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Read an unaligned 32-bit little-endian value.
  * @param[in] data Four readable bytes.
  * @return Decoded unsigned value.
  */
-uint32_t
-cnor_multiboot_read_u32(const uint8_t *data);
+cnor_uint32_t
+cnor_multiboot_read_u32(const cnor_uint8_t *data);
 
 /**
  * @brief Translate memory map records into normalized CNOR ranges.
@@ -31,7 +31,7 @@ cnor_multiboot_read_u32(const uint8_t *data);
  * Records are sorted before returning. Unknown classifications are reserved.
  * This is a physical map, not an allocator's free-list.
  */
-bool
-cnor_multiboot_memory_decode(const uint8_t *data, size_t length, cnor_memory_range_t *ranges,
-                             size_t capacity, size_t *count);
+cnor_bool_t
+cnor_multiboot_memory_decode(const cnor_uint8_t *data, cnor_size_t length,
+                             cnor_memory_range_t *ranges, cnor_size_t capacity, cnor_size_t *count);
 #endif

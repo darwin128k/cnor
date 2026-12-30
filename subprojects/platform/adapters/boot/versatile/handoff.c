@@ -4,17 +4,17 @@
  */
 #include "adapters/boot/versatile/handoff.h"
 #include "cnor/boot.h"
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
+#include "cnor/types/null.h"
 
-bool
-cnor_versatile_handoff(uint64_t ram_size, uint64_t image_end, cnor_memory_range_t *ranges,
+cnor_bool_t
+cnor_versatile_handoff(cnor_uint64_t ram_size, cnor_uint64_t image_end, cnor_memory_range_t *ranges,
                        cnor_boot_info_t *boot)
 {
     if (!ranges || !boot || !image_end || image_end >= ram_size)
     {
-        return false;
+        return CNOR_FALSE;
     }
     ranges[0].base = 0;
     ranges[0].size = image_end;
@@ -25,6 +25,6 @@ cnor_versatile_handoff(uint64_t ram_size, uint64_t image_end, cnor_memory_range_
     boot->version = CNOR_BOOT_VERSION;
     boot->memory = ranges;
     boot->memory_count = CNOR_VERSATILE_BOOT_RANGES;
-    boot->framebuffer = NULL;
+    boot->framebuffer = CNOR_NULL;
     return cnor_boot_validate(boot);
 }

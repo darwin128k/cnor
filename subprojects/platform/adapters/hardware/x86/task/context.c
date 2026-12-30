@@ -4,9 +4,9 @@
  */
 #include "adapters/hardware/x86/task/context.h"
 #include "adapters/hardware/x86/task/layout.h"
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
+#include "cnor/types/size.h"
+#include "cnor/types/address.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Validate and seed a native initial stack.
@@ -17,23 +17,23 @@
  * @param[in,out] argument Borrowed continuation context.
  * @return true on success, false for invalid storage.
  */
-static bool
-prepare(void *context, void *stack, size_t size, cnor_stack_bootstrap_fn_t bootstrap,
+static cnor_bool_t
+prepare(void *context, void *stack, cnor_size_t size, cnor_stack_bootstrap_fn_t bootstrap,
         void *argument)
 {
-    uintptr_t base = (uintptr_t)stack;
+    cnor_uintptr_t base = (cnor_uintptr_t)stack;
     if (!context || !stack || !bootstrap || size < CNOR_X86_TASK_STACK_MIN ||
-        size > UINTPTR_MAX - base)
+        size > CNOR_UINTPTR_MAX - base)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    uintptr_t top = (base + size) & ~(uintptr_t)(CNOR_X86_TASK_ALIGNMENT - 1u);
+    cnor_uintptr_t top = (base + size) & ~(cnor_uintptr_t)(CNOR_X86_TASK_ALIGNMENT - 1u);
     if (top < base || top - base < CNOR_X86_TASK_STACK_MIN)
     {
-        return false;
+        return CNOR_FALSE;
     }
     cnor_x86_task_seed(context, top, bootstrap, argument);
-    return true;
+    return CNOR_TRUE;
 }
 
 const cnor_stack_backend_t cnor_x86_stack_backend = {prepare, cnor_x86_context_switch};

@@ -6,6 +6,9 @@
 #define CNOR_ARM_PAGING_H
 #include "adapters/hardware/arm/paging/state.h"
 #include "cnor/memory/virtual/backend.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Initialize one inactive native address space.
@@ -19,9 +22,10 @@
  * The storage must remain reserved for the lifetime of the space.
  * Caller must serialize and not initialize a currently active directory.
  */
-bool
+cnor_bool_t
 cnor_arm_paging_init(cnor_arm_paging_t *state, cnor_virtual_backend_t *backend,
-                     volatile uint32_t *directory, volatile uint32_t *tables, size_t capacity);
+                     volatile cnor_uint32_t *directory, volatile cnor_uint32_t *tables,
+                     cnor_size_t capacity);
 
 /**
  * @brief Activate the prepared space on this CPU.
@@ -33,7 +37,7 @@ cnor_arm_paging_init(cnor_arm_paging_t *state, cnor_virtual_backend_t *backend,
  * MMU controls, uses domain zero and uncached, unbuffered descriptors.
  * Both caches must be disabled, and any TCM regions must be inactive.
  */
-bool
+cnor_bool_t
 cnor_arm_paging_activate(cnor_arm_paging_t *state);
 
 /**
@@ -53,7 +57,7 @@ cnor_arm_paging_deactivate(cnor_arm_paging_t *state);
  * Requires masked interrupts and the executing supervisor environment
  * identity mapped in both spaces.
  */
-bool
+cnor_bool_t
 cnor_arm_paging_select(void *previous, void *next);
 /**
  * @brief Update write permission of an active supervisor identity page in place.
@@ -64,6 +68,7 @@ cnor_arm_paging_select(void *previous, void *next);
  * @param[in] writable Desired supervisor write permission.
  * @return true on success, false without changing the mapping otherwise.
  */
-bool
-cnor_arm_paging_protect_identity(cnor_arm_paging_t *state, uint32_t address, bool writable);
+cnor_bool_t
+cnor_arm_paging_protect_identity(cnor_arm_paging_t *state, cnor_uint32_t address,
+                                 cnor_bool_t writable);
 #endif
