@@ -8,8 +8,8 @@
 #ifndef CNOR_MEMORY_RANGE_H
 #define CNOR_MEMORY_RANGE_H
 
-#include <stdint.h>
 #include "cnor/memory/kind.h"
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Description of one physical memory interval.
@@ -20,11 +20,11 @@ struct cnor_memory_range
     /**
      * @brief Starting physical address in bytes.
      */
-    uint64_t base;
+    cnor_uint64_t base;
     /**
      * @brief Nonzero length in bytes.
      */
-    uint64_t size;
+    cnor_uint64_t size;
     /**
      * @brief Memory classification.
      */

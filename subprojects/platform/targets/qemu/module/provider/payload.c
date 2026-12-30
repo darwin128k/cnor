@@ -3,6 +3,9 @@
  * @brief Independently compiled native service provider, never linked to the kernel.
  */
 #include "targets/qemu/module/provider/fixture.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Native service implementation, callable only while leased.

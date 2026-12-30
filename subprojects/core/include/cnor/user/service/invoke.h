@@ -5,6 +5,7 @@
 #ifndef CNOR_USER_SERVICE_INVOKE_H
 #define CNOR_USER_SERVICE_INVOKE_H
 #include "cnor/syscall/result.h"
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Invoke one kernel-selected operation on a leased provider.
@@ -15,5 +16,5 @@
  * @return Scalar status and result with a return disposition.
  */
 typedef cnor_syscall_result_t (*cnor_user_service_invoke_fn_t)(void *context, const void *provider,
-                                                               uint32_t argument);
+                                                               cnor_uint32_t argument);
 #endif

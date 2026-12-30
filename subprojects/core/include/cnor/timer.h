@@ -5,6 +5,8 @@
 #ifndef CNOR_TIMER_H
 #define CNOR_TIMER_H
 #include "cnor/timer/state.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Initialize an inactive timer.
@@ -12,7 +14,7 @@
  * @param[in] backend Borrowed backend with both required callbacks.
  * @return true for valid input, false otherwise.
  */
-bool
+cnor_bool_t
 cnor_timer_init(cnor_timer_t *timer, const cnor_timer_backend_t *backend);
 
 /**
@@ -25,8 +27,8 @@ cnor_timer_init(cnor_timer_t *timer, const cnor_timer_backend_t *backend);
  *
  * Deliveries must remain masked until initialization finishes.
  */
-bool
-cnor_timer_start(cnor_timer_t *timer, uint32_t frequency_hz, cnor_timer_listener_fn_t listener,
+cnor_bool_t
+cnor_timer_start(cnor_timer_t *timer, cnor_uint32_t frequency_hz, cnor_timer_listener_fn_t listener,
                  void *context);
 
 /**
@@ -43,6 +45,6 @@ cnor_timer_stop(cnor_timer_t *timer);
  * @param[in,out] timer Initialized timer.
  * @return true if an active listener ran, false otherwise.
  */
-bool
+cnor_bool_t
 cnor_timer_notify(cnor_timer_t *timer);
 #endif

@@ -1,2 +1,2 @@
 cnor_part(cnor_exception exception.c)
-target_link_libraries(cnor_exception PUBLIC cnor_foundation)
+target_link_libraries(cnor_exception PUBLIC cnor_foundation cnor_types)

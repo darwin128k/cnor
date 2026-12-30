@@ -6,6 +6,9 @@
 #include "targets/qemu/stack.h"
 #include "cnor/task/stack.h"
 #include "cnor/scheduler.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Shared observation buffer for both task entries.

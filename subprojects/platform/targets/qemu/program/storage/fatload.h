@@ -5,6 +5,9 @@
 #ifndef CNOR_QEMU_PROGRAM_STORAGE_FATLOAD_H
 #define CNOR_QEMU_PROGRAM_STORAGE_FATLOAD_H
 #include "cnor/process/load.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Load the separate ELF fixture from an independently prepared read-only FAT image.

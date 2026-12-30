@@ -6,6 +6,9 @@
 #define CNOR_MODULE_RUNTIME_H
 #include "cnor/module/runtime/entry.h"
 #include "cnor/service/status.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Identity of the private active-module capability.

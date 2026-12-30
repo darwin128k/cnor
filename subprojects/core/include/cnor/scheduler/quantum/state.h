@@ -4,7 +4,7 @@
  */
 #ifndef CNOR_SCHEDULER_QUANTUM_STATE_H
 #define CNOR_SCHEDULER_QUANTUM_STATE_H
-#include <stdint.h>
+#include "cnor/types/numeric.h"
 
 /**
  * @brief One discrete budget measured in delivered timer events.
@@ -14,11 +14,11 @@ struct cnor_quantum
     /**
      * @brief Configured nonzero budget in timer events.
      */
-    uint32_t ticks;
+    cnor_uint32_t ticks;
     /**
      * @brief Events remaining before the next expiration.
      */
-    uint32_t remaining;
+    cnor_uint32_t remaining;
 };
 /**
  * @brief Alias for time-slice state.

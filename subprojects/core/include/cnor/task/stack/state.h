@@ -7,6 +7,7 @@
 #include "cnor/task/stack/backend.h"
 #include "cnor/task/entry.h"
 #include "cnor/task/result.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief One task and its borrowed native execution contexts.
@@ -44,7 +45,7 @@ struct cnor_stack_task
     /**
      * @brief Whether the task is currently resumed by the caller.
      */
-    bool active;
+    cnor_bool_t active;
 };
 /**
  * @brief Alias for portable stackful execution state.

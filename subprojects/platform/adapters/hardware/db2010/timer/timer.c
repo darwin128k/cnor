@@ -5,6 +5,8 @@
 #include "adapters/hardware/db2010/timer/timer.h"
 #include "adapters/hardware/db2010/timer/register.h"
 #include "adapters/hardware/mmio.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 bool
 cnor_db2010_timer_program(void *context, uint32_t frequency_hz)

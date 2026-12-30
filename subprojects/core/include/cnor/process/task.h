@@ -6,6 +6,7 @@
 #define CNOR_PROCESS_TASK_H
 #include "cnor/process/task/state.h"
 #include "cnor/task/result.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Initialize a caller-owned process task before registration.
@@ -19,7 +20,7 @@
  * The borrowed objects must remain live until the task terminates.
  * Register this task only once, and do not reinitialize a registered task.
  */
-bool
+cnor_bool_t
 cnor_process_task_init(cnor_process_task_t *task, cnor_space_t *cpu,
                        const cnor_process_image_t *image, cnor_syscall_t *calls,
                        cnor_process_enter_fn_t enter);

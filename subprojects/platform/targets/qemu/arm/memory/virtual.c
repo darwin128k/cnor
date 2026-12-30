@@ -9,6 +9,8 @@
 #include "targets/qemu/memory/layout.h"
 #include "adapters/hardware/arm/paging/paging.h"
 #include "adapters/hardware/arm/paging/layout.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 bool
 cnor_qemu_arm_virtual_test(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout)

@@ -6,6 +6,7 @@
 #define CNOR_ARM_INTERRUPT_ENTRY_H
 #include <stdint.h>
 #include "cnor/irq/mask/backend.h"
+#include <stdbool.h>
 
 /**
  * @brief Install low vectors and the supplied IRQ and abort mode stacks.

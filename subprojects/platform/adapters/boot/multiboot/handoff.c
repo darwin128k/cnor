@@ -5,6 +5,9 @@
 #include "adapters/boot/multiboot/handoff.h"
 #include "adapters/boot/multiboot/layout.h"
 #include "adapters/boot/multiboot/memory.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 bool
 cnor_multiboot_handoff(uint32_t magic, uint32_t information, cnor_memory_range_t *ranges,

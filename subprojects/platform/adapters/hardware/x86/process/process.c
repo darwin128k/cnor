@@ -7,6 +7,8 @@
 #include "adapters/hardware/x86/exception/layout.h"
 #include "adapters/hardware/x86/interrupt/table.h"
 #include <stddef.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Borrowed running user session on the single CPU.

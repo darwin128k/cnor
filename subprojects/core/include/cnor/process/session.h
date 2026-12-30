@@ -8,6 +8,7 @@
 #include "cnor/process/image.h"
 #include "cnor/syscall.h"
 #include "cnor/exception/reason.h"
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Kernel-owned user session; native entries forward traps to it.
@@ -29,11 +30,11 @@ struct cnor_process_session
     /**
      * @brief Explicit user exit code.
      */
-    uint32_t exit_code;
+    cnor_uint32_t exit_code;
     /**
      * @brief Faulting address if a user access terminated the session.
      */
-    uint64_t fault_address;
+    cnor_uint64_t fault_address;
     /**
      * @brief Reported fault reason.
      */

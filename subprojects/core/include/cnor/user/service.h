@@ -6,6 +6,8 @@
 #define CNOR_USER_SERVICE_H
 #include "cnor/user/service/state.h"
 #include "cnor/syscall/request.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Initialize fresh stable descriptor storage with trusted grants.
@@ -18,10 +20,10 @@
  * @param[in] capacity Nonzero bounded slot count.
  * @return true on valid initialization, false without changing storage.
  */
-bool
+cnor_bool_t
 cnor_user_service_init(cnor_user_service_t *table, cnor_service_registry_t *registry,
-                       const cnor_user_service_grant_t *grants, size_t count,
-                       cnor_user_service_slot_t *slots, size_t capacity);
+                       const cnor_user_service_grant_t *grants, cnor_size_t count,
+                       cnor_user_service_slot_t *slots, cnor_size_t capacity);
 
 /**
  * @brief Process one user open, invoke, wait or close syscall in its trusted namespace.
@@ -40,6 +42,6 @@ cnor_user_service_call(void *context, const cnor_syscall_request_t *request);
  * @param[in,out] table Initialized caller-owned table.
  * @return true once all descriptors are released.
  */
-bool
+cnor_bool_t
 cnor_user_service_close_all(cnor_user_service_t *table);
 #endif

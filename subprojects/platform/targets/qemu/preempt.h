@@ -7,6 +7,7 @@
 #include "cnor/memory/physical.h"
 #include "cnor/task/preempt.h"
 #include "cnor/irq/post.h"
+#include <stdbool.h>
 
 /**
  * @brief Number of real timer notifications per preemptive execution interval.

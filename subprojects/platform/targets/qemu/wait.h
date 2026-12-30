@@ -5,6 +5,7 @@
 #ifndef CNOR_QEMU_WAIT_PROBE_H
 #define CNOR_QEMU_WAIT_PROBE_H
 #include "targets/qemu/runtime.h"
+#include <stdbool.h>
 
 /**
  * @brief First task stack-local verification pattern.

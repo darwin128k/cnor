@@ -6,6 +6,8 @@
 #include "targets/qemu/memory/fault.h"
 #include "targets/qemu/memory/layout.h"
 #include "adapters/hardware/x86/exception/exception.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Accept only the expected supervisor breakpoint.

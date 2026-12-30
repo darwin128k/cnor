@@ -7,6 +7,8 @@
 #include "cnor/boot/info.h"
 #include "adapters/boot/multiboot/storage.h"
 #include <stdbool.h>
+#include <stdint.h>
+#include <stddef.h>
 
 /**
  * @brief Translate the trusted i386 loader handoff into the portable contract.

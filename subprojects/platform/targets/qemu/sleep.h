@@ -5,6 +5,7 @@
 #ifndef CNOR_QEMU_SLEEP_PROBE_H
 #define CNOR_QEMU_SLEEP_PROBE_H
 #include "targets/qemu/runtime.h"
+#include <stdbool.h>
 
 /**
  * @brief Short task sleep measured in actual timer notifications.

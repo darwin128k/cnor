@@ -15,6 +15,9 @@
 #include "targets/qemu/memory/virtual.h"
 #include "adapters/hardware/arm/paging/paging.h"
 #include "adapters/hardware/arm/paging/layout.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Beginning of the native position-independent user fixture.

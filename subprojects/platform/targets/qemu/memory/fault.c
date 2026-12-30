@@ -4,6 +4,8 @@
  */
 #include "targets/qemu/memory/fault.h"
 #include "targets/qemu/memory/layout.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Exact expected order of the two synchronous events.

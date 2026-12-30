@@ -9,6 +9,7 @@
 #include "cnor/boot.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
 
 /**
  * @brief Return a failing test result when an assertion is false.

@@ -8,10 +8,11 @@
 #ifndef CNOR_BOOT_INFO_H
 #define CNOR_BOOT_INFO_H
 
-#include <stddef.h>
 #include "cnor/config.h"
 #include "cnor/memory/range.h"
 #include "cnor/boot/framebuffer.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
 
 /**
  * @brief Version accepted by this boot contract.
@@ -29,7 +30,7 @@ struct cnor_boot_info
     /**
      * @brief Boot contract version identifier.
      */
-    uint32_t version;
+    cnor_uint32_t version;
     /**
      * @brief Borrowed array of sorted, disjoint ranges.
      */
@@ -37,7 +38,7 @@ struct cnor_boot_info
     /**
      * @brief Number of ranges; must be nonzero.
      */
-    size_t memory_count;
+    cnor_size_t memory_count;
     /**
      * @brief Borrowed optional descriptor; NULL means no display.
      */

@@ -6,6 +6,8 @@
 #define CNOR_DB2010_IRQ_H
 #include "cnor/irq.h"
 #include "cnor/irq/post.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Normalized local TIMER1 source identifier.

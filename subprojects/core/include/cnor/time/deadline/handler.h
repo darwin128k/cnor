@@ -4,7 +4,7 @@
  */
 #ifndef CNOR_TIME_DEADLINE_HANDLER_H
 #define CNOR_TIME_DEADLINE_HANDLER_H
-#include <stdint.h>
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Notify one expired deadline.
@@ -13,5 +13,5 @@
  *
  * The callback must not reenter or mutate its deadline queue.
  */
-typedef void (*cnor_deadline_handler_fn_t)(void *context, uint64_t now);
+typedef void (*cnor_deadline_handler_fn_t)(void *context, cnor_uint64_t now);
 #endif

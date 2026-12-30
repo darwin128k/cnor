@@ -5,6 +5,8 @@
 #include "cnor/user/device/display.h"
 #include "cnor/user/device/abi.h"
 #include "cnor/display.h"
+#include <stdint.h>
+#include <stddef.h>
 
 /**
  * @brief Decode one little-endian 32-bit wire word.

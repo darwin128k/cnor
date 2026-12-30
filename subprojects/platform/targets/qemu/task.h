@@ -6,6 +6,7 @@
 #define CNOR_QEMU_TASK_PROBE_H
 #include "cnor/memory/physical.h"
 #include "cnor/task/stack/backend.h"
+#include <stdbool.h>
 
 /**
  * @brief Number of tasks in the cooperative demonstration.

@@ -6,6 +6,9 @@
 #include "cnor/service.h"
 #include "cnor/boot.h"
 #include "cnor/text.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Normalize registry outcomes into ordinary module lifecycle statuses.

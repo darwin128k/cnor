@@ -9,6 +9,7 @@
 #define CNOR_MODULE_SESSION_H
 
 #include "cnor/module/descriptor.h"
+#include "cnor/types/size.h"
 
 /**
  * @brief Caller-owned module lifecycle session.
@@ -23,11 +24,11 @@ struct cnor_module_session
     /**
      * @brief Number of writable descriptor slots.
      */
-    size_t capacity;
+    cnor_size_t capacity;
     /**
      * @brief Current number of active modules, initially zero.
      */
-    size_t count;
+    cnor_size_t count;
 };
 /**
  * @brief Alias for the named structure.

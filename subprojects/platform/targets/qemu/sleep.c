@@ -7,6 +7,9 @@
 #include "cnor/scheduler.h"
 #include "cnor/time/deadline.h"
 #include "cnor/task/sleep.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Shared logical deadline clock and completion observations.

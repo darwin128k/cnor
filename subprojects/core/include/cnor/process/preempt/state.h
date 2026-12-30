@@ -6,6 +6,7 @@
 #define CNOR_PROCESS_PREEMPT_STATE_H
 #include "cnor/process/task.h"
 #include "cnor/scheduler/quantum.h"
+#include "cnor/types/size.h"
 
 /**
  * @brief Process task composed with the independent timer-budget mechanism.
@@ -27,7 +28,7 @@ struct cnor_process_preempt
     /**
      * @brief Saturating count of hardware preemption decisions.
      */
-    size_t preemptions;
+    cnor_size_t preemptions;
 };
 /**
  * @brief Alias for a preemptible process task.

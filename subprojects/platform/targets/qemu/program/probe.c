@@ -9,6 +9,9 @@
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
 #include "cnor/elf32/layout.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Maximum scheduler intervals for the rendezvous.

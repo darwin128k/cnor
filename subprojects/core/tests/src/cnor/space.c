@@ -4,6 +4,7 @@
  */
 #include "cnor/memory/space.h"
 #include <stddef.h>
+#include <stdbool.h>
 
 /**
  * @brief Test-only selected native address space.

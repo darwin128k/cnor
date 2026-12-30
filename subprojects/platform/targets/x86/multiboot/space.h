@@ -5,6 +5,7 @@
 #ifndef CNOR_X86_TARGET_SPACE_H
 #define CNOR_X86_TARGET_SPACE_H
 #include "cnor/memory/physical.h"
+#include <stdbool.h>
 
 /**
  * @brief Test independent page-table roots, user execution and scalar IPC.

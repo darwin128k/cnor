@@ -4,6 +4,9 @@
  */
 #include "adapters/boot/db2010/handoff.h"
 #include "cnor/boot.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 bool
 cnor_db2010_handoff(uint64_t image_end, cnor_memory_range_t *ranges, cnor_boot_info_t *boot)

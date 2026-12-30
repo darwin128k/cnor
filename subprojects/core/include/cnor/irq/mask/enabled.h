@@ -4,11 +4,11 @@
  */
 #ifndef CNOR_IRQ_MASK_ENABLED_H
 #define CNOR_IRQ_MASK_ENABLED_H
-#include <stdbool.h>
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Query whether normal maskable interrupt delivery is enabled.
  * @return true when enabled.
  */
-typedef bool (*cnor_irq_enabled_fn_t)(void);
+typedef cnor_bool_t (*cnor_irq_enabled_fn_t)(void);
 #endif

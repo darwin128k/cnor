@@ -5,6 +5,9 @@
 #ifndef CNOR_QEMU_STACK_H
 #define CNOR_QEMU_STACK_H
 #include "cnor/memory/physical.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Pattern placed at each task stack's low boundary.

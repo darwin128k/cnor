@@ -6,6 +6,8 @@
 #define CNOR_QEMU_PROGRAM_PROBE_H
 #include "cnor/process.h"
 #include "cnor/memory/physical.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Load the separately linked executable twice and schedule both private processes.

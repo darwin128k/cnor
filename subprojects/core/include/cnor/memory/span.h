@@ -4,7 +4,7 @@
  */
 #ifndef CNOR_MEMORY_SPAN_H
 #define CNOR_MEMORY_SPAN_H
-#include <stdint.h>
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Half-open physical byte interval.
@@ -14,11 +14,11 @@ struct cnor_memory_span
     /**
      * @brief Inclusive starting physical address in bytes.
      */
-    uint64_t base;
+    cnor_uint64_t base;
     /**
      * @brief Nonzero extent in bytes, excluding the end address.
      */
-    uint64_t size;
+    cnor_uint64_t size;
 };
 /**
  * @brief Alias for a physical span.

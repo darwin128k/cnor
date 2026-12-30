@@ -6,6 +6,7 @@
 #define CNOR_DB2010_TARGET_MEMORY_H
 #include "cnor/boot/info.h"
 #include "cnor/memory/physical.h"
+#include <stdbool.h>
 
 /**
  * @brief Initialize the full external RAM allocator and verify physical reads and writes.

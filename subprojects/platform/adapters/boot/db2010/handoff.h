@@ -7,6 +7,7 @@
 #include "adapters/boot/db2010/layout.h"
 #include "cnor/boot/info.h"
 #include <stdbool.h>
+#include <stdint.h>
 
 /**
  * @brief Normalize the declared board RAM and low vector reservation.

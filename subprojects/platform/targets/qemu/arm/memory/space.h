@@ -6,6 +6,7 @@
 #define CNOR_QEMU_ARM_MEMORY_SPACE_H
 #include "cnor/memory/physical.h"
 #include "targets/qemu/arm/memory/layout.h"
+#include <stdbool.h>
 
 /**
  * @brief Test independent page-table roots, user execution and scalar IPC.

@@ -5,6 +5,8 @@
 #include "adapters/hardware/x86/pit/pit.h"
 #include "adapters/hardware/x86/irq/register.h"
 #include "adapters/hardware/x86/port.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 bool
 cnor_x86_pit_program(void *context, uint32_t frequency_hz)

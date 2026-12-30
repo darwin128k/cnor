@@ -9,6 +9,9 @@
 #include "cnor/ipc/channel.h"
 #include "cnor/task/sleep.h"
 #include "cnor/time/deadline.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Trusted notification owner of one test process.

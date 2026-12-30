@@ -6,6 +6,9 @@
 #include "targets/qemu/stack.h"
 #include "targets/qemu/task.h"
 #include "cnor/scheduler.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Single-CPU shared rendezvous observations.

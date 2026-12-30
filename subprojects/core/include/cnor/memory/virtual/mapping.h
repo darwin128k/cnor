@@ -4,8 +4,8 @@
  */
 #ifndef CNOR_MEMORY_VIRTUAL_MAPPING_H
 #define CNOR_MEMORY_VIRTUAL_MAPPING_H
-#include <stdbool.h>
-#include <stdint.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Physical address and permissions for a readable mapping.
@@ -19,15 +19,15 @@ struct cnor_virtual_mapping
     /**
      * @brief Physical byte address, including any requested page offset.
      */
-    uint64_t physical;
+    cnor_uint64_t physical;
     /**
      * @brief Whether writes through the mapping are permitted.
      */
-    bool writable;
+    cnor_bool_t writable;
     /**
      * @brief Whether user-mode reads are permitted.
      */
-    bool user;
+    cnor_bool_t user;
 };
 /**
  * @brief Alias for a virtual translation.

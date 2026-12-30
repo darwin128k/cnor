@@ -5,7 +5,9 @@
 #ifndef CNOR_IRQ_H
 #define CNOR_IRQ_H
 #include "cnor/irq/dispatcher.h"
-#include <stdbool.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Initialize an empty interrupt dispatcher.
@@ -18,8 +20,8 @@
  *
  * Call before interrupts can be delivered.
  */
-bool
-cnor_irq_init(cnor_irq_dispatcher_t *dispatcher, cnor_irq_slot_t *slots, size_t count,
+cnor_bool_t
+cnor_irq_init(cnor_irq_dispatcher_t *dispatcher, cnor_irq_slot_t *slots, cnor_size_t count,
               cnor_irq_complete_fn_t complete, void *context);
 
 /**
@@ -32,9 +34,9 @@ cnor_irq_init(cnor_irq_dispatcher_t *dispatcher, cnor_irq_slot_t *slots, size_t 
  *
  * Deliveries must be masked while changing a registration.
  */
-bool
-cnor_irq_bind(cnor_irq_dispatcher_t *dispatcher, uint32_t source, cnor_irq_handler_fn_t handler,
-              void *context);
+cnor_bool_t
+cnor_irq_bind(cnor_irq_dispatcher_t *dispatcher, cnor_uint32_t source,
+              cnor_irq_handler_fn_t handler, void *context);
 
 /**
  * @brief Remove an interrupt registration.
@@ -44,8 +46,8 @@ cnor_irq_bind(cnor_irq_dispatcher_t *dispatcher, uint32_t source, cnor_irq_handl
  *
  * Deliveries must be masked while changing a registration.
  */
-bool
-cnor_irq_unbind(cnor_irq_dispatcher_t *dispatcher, uint32_t source);
+cnor_bool_t
+cnor_irq_unbind(cnor_irq_dispatcher_t *dispatcher, cnor_uint32_t source);
 
 /**
  * @brief Dispatch one actual controller delivery and complete it afterward.
@@ -56,6 +58,6 @@ cnor_irq_unbind(cnor_irq_dispatcher_t *dispatcher, uint32_t source);
  * Valid unbound deliveries are still completed; out-of-range sources are not.
  * Controller-specific spurious interrupts must be filtered by the adapter.
  */
-bool
-cnor_irq_dispatch(cnor_irq_dispatcher_t *dispatcher, uint32_t source);
+cnor_bool_t
+cnor_irq_dispatch(cnor_irq_dispatcher_t *dispatcher, cnor_uint32_t source);
 #endif

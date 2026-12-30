@@ -5,6 +5,8 @@
 #ifndef CNOR_X86_PIT_H
 #define CNOR_X86_PIT_H
 #include "cnor/timer/backend.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Program PIT channel zero and unmask IRQ0.

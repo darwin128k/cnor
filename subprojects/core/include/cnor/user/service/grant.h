@@ -6,6 +6,7 @@
 #define CNOR_USER_SERVICE_GRANT_H
 #include "cnor/user/service/invoke.h"
 #include "cnor/user/service/wait.h"
+#include "cnor/types/numeric.h"
 
 /**
  * @brief One allowed operation on one versioned native service.
@@ -16,11 +17,11 @@ struct cnor_user_service_grant
     /**
      * @brief Nonzero process-local grant ID.
      */
-    uint32_t id;
+    cnor_uint32_t id;
     /**
      * @brief Published service identity.
      */
-    uint32_t service;
+    cnor_uint32_t service;
     /**
      * @brief Exact native capability name.
      */
@@ -28,7 +29,7 @@ struct cnor_user_service_grant
     /**
      * @brief Exact capability version.
      */
-    uint32_t version;
+    cnor_uint32_t version;
     /**
      * @brief Only operation callable through the resulting handle.
      */

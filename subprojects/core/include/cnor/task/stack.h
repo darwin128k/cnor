@@ -5,6 +5,8 @@
 #ifndef CNOR_TASK_STACK_H
 #define CNOR_TASK_STACK_H
 #include "cnor/task/stack/state.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Initialize a task on caller-owned stack and native context storage.
@@ -21,9 +23,9 @@
  * All storage is caller-owned, disjoint, and live until the task terminates.
  * Native storage size, alignment and CPU constraints belong to the backend.
  */
-bool
+cnor_bool_t
 cnor_stack_task_init(cnor_stack_task_t *task, const cnor_stack_backend_t *backend,
-                     void *task_context, void *host_context, void *stack, size_t size,
+                     void *task_context, void *host_context, void *stack, cnor_size_t size,
                      cnor_task_entry_fn_t entry, void *argument);
 
 /**
@@ -42,6 +44,6 @@ cnor_stack_task_resume(void *context);
  * @param[in] result YIELDED or BLOCKED.
  * @return true on later resumption, false on invalid state.
  */
-bool
+cnor_bool_t
 cnor_stack_task_suspend(cnor_stack_task_t *task, cnor_task_result_t result);
 #endif

@@ -9,6 +9,7 @@
 #include "cnor/memory/range.h"
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 /**
  * @brief Read an unaligned 32-bit little-endian value.

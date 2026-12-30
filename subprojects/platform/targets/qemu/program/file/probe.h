@@ -8,6 +8,8 @@
 #include "cnor/process/image.h"
 #include "cnor/process/enter.h"
 #include "cnor/memory/space/select.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Load and execute the real file fixture using trusted native root operations.

@@ -6,6 +6,9 @@
 #include "targets/arm/db2010/layout.h"
 #include "adapters/hardware/db2010/timer/timer.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Count an actual timer notification.

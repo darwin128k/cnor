@@ -5,7 +5,7 @@ cnor_project_tests()
 cnor_require(foundation cnor_foundation)
 add_library(cnor_core_headers INTERFACE)
 target_include_directories(cnor_core_headers INTERFACE "${PROJECT_SOURCE_DIR}/include")
-target_link_libraries(cnor_core_headers INTERFACE cnor_foundation)
+target_link_libraries(cnor_core_headers INTERFACE cnor_foundation cnor_types)
 
 add_subdirectory(src/cnor/service ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/memory/map ${CNOR_PART_EXCLUDE})

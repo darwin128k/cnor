@@ -5,6 +5,7 @@
 #ifndef CNOR_PROCESS_INSTANCE_DETACH_H
 #define CNOR_PROCESS_INSTANCE_DETACH_H
 #include "cnor/process/image.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Detach process-owned notifications before any private memory is released.
@@ -16,5 +17,5 @@
  * references as applicable. It must be retry-safe, and runs before frame and
  * native-storage reclamation. It may not resume or register this process.
  */
-typedef bool (*cnor_process_detach_fn_t)(void *context, const cnor_process_image_t *image);
+typedef cnor_bool_t (*cnor_process_detach_fn_t)(void *context, const cnor_process_image_t *image);
 #endif

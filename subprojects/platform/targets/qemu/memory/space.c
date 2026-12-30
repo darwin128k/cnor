@@ -5,6 +5,8 @@
 #include "targets/qemu/memory/space.h"
 #include "targets/qemu/memory/layout.h"
 #include <stddef.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 bool
 cnor_qemu_space_probe(cnor_physical_t *physical, cnor_virtual_t *first_space,

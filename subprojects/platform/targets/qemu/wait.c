@@ -6,6 +6,9 @@
 #include "targets/qemu/stack.h"
 #include "cnor/scheduler.h"
 #include "cnor/event.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Shared wait demonstration state.

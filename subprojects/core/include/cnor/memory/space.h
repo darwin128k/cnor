@@ -5,6 +5,7 @@
 #ifndef CNOR_MEMORY_SPACE_H
 #define CNOR_MEMORY_SPACE_H
 #include "cnor/memory/space/state.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Initialize a selector while the CPU uses flat addressing.
@@ -12,7 +13,7 @@
  * @param[in] select Native transition operation.
  * @return true on valid input, false otherwise.
  */
-bool
+cnor_bool_t
 cnor_space_init(cnor_space_t *space, cnor_space_select_fn_t select);
 
 /**
@@ -24,6 +25,6 @@ cnor_space_init(cnor_space_t *space, cnor_space_select_fn_t select);
  * Caller must keep both contexts and supervisor mappings live, and mask
  * interrupts throughout the transition. A repeated selection is a no-op.
  */
-bool
+cnor_bool_t
 cnor_space_select(cnor_space_t *space, void *next);
 #endif

@@ -3,6 +3,9 @@
  * @brief Shared physical stack allocation for the target task tests.
  */
 #include "targets/qemu/stack.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 bool
 cnor_qemu_stack_acquire(cnor_physical_t *physical, cnor_qemu_stack_t *stack)

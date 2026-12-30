@@ -4,6 +4,8 @@
  */
 #include "targets/qemu/memory/virtual.h"
 #include "targets/qemu/memory/layout.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 bool
 cnor_qemu_virtual_probe(cnor_virtual_t *space, uint64_t first, uint64_t second)

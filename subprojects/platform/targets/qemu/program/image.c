@@ -5,6 +5,9 @@
 #include "targets/qemu/program/image.h"
 #include "targets/qemu/program/layout.h"
 #include "cnor/process/load.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 #if defined(CNOR_QEMU_USE_FAT16) || defined(CNOR_QEMU_USE_FAT32)
 #    include "targets/qemu/program/storage/fatload.h"
 #elif defined(CNOR_QEMU_USE_VFS)

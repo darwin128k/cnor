@@ -5,6 +5,8 @@
 #ifndef CNOR_QEMU_MEMORY_VIRTUAL_H
 #define CNOR_QEMU_MEMORY_VIRTUAL_H
 #include "cnor/memory/virtual.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Verify translations and hardware alias reads and writes while paging is active.

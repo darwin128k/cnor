@@ -5,6 +5,7 @@
 #ifndef CNOR_SYSCALL_ENTRY_H
 #define CNOR_SYSCALL_ENTRY_H
 #include "cnor/syscall/handler.h"
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Immutable mapping from a system call number to a kernel handler.
@@ -14,7 +15,7 @@ struct cnor_syscall_entry
     /**
      * @brief Numeric operation identifier.
      */
-    uint32_t number;
+    cnor_uint32_t number;
     /**
      * @brief Required kernel operation.
      */

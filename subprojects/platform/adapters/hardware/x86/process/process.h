@@ -6,6 +6,8 @@
 #define CNOR_X86_PROCESS_H
 #include "cnor/process.h"
 #include "adapters/hardware/x86/process/context.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Enter one prepared user continuation with masked interrupts.

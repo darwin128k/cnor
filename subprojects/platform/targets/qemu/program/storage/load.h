@@ -5,6 +5,9 @@
 #ifndef CNOR_QEMU_PROGRAM_STORAGE_LOAD_H
 #define CNOR_QEMU_PROGRAM_STORAGE_LOAD_H
 #include "cnor/process/load.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Load the separately linked ELF through the selected optional filesystem.

@@ -5,6 +5,7 @@
 #ifndef CNOR_USER_DEVICE_INPUT_H
 #define CNOR_USER_DEVICE_INPUT_H
 #include "cnor/user/service/invoke.h"
+#include <stdint.h>
 
 /**
  * @brief Consume one normalized key event, without exposing native pointers.

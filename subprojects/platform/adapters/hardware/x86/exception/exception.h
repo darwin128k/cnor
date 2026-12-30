@@ -5,6 +5,8 @@
 #ifndef CNOR_X86_EXCEPTION_H
 #define CNOR_X86_EXCEPTION_H
 #include "cnor/exception.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Attach a policy and install supported native gates.

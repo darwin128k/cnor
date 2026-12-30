@@ -4,7 +4,7 @@
  */
 #ifndef CNOR_IPC_MESSAGE_H
 #define CNOR_IPC_MESSAGE_H
-#include <stdint.h>
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Kernel-authenticated sender and scalar payload.
@@ -14,11 +14,11 @@ struct cnor_ipc_message
     /**
      * @brief Trusted nonzero sender identifier.
      */
-    uint32_t sender;
+    cnor_uint32_t sender;
     /**
      * @brief Scalar payload.
      */
-    uint32_t value;
+    cnor_uint32_t value;
 };
 /**
  * @brief Alias for IPC message.

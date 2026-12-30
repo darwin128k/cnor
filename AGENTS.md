@@ -35,8 +35,8 @@ Read before changing the project. These are design constraints, not just style.
 - Keep platform calls out of portable mechanisms. Use C99; architecture-specific
   assembly belongs at a hardware boundary. No hosted libc requirement in the
   portable core.
-- Foundation owns the CNOR primitive types. Its production code must not
-  include standard library headers. Use individual `cnor/types/` headers, not
+- Foundation owns the CNOR primitive types. Foundation and core production
+  code must not include standard library headers. Use individual `cnor/types/` headers, not
   a types umbrella. Keep compiler ABI mapping in its dedicated adapter; do not
   redefine standard C names. Migrate other projects separately, preserving
   source and binary calling contracts. Hosted tests may use standard headers
@@ -104,7 +104,8 @@ Read before changing the project. These are design constraints, not just style.
 ## C99 and named constants
 
 - The portable core uses strict ISO C99. No GNU-only extensions, compiler
-  pragmas, or `#pragma once`. Standard freestanding C99 headers are allowed.
+  pragmas, or `#pragma once`. Outside foundation and core, freestanding C99
+  headers are temporarily allowed until that project's primitive migration.
   Platform-specific extensions belong exclusively in an adapter.
 - Use traditional `#ifndef` / `#define` / `#endif` header guards.
 - No unexplained numeric literals. Scalar domain constants are named

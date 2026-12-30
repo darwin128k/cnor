@@ -4,8 +4,8 @@
  */
 #ifndef CNOR_TIME_SOURCE_READ_H
 #define CNOR_TIME_SOURCE_READ_H
-#include <stdbool.h>
-#include <stdint.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Read delivered logical ticks from a live source.
@@ -14,5 +14,5 @@
  * @param[out] ticks Writable count, unchanged on failure.
  * @return true on successful read, false if unavailable.
  */
-typedef bool (*cnor_time_read_fn_t)(void *context, uint64_t *ticks);
+typedef cnor_bool_t (*cnor_time_read_fn_t)(void *context, cnor_uint64_t *ticks);
 #endif

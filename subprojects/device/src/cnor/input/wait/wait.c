@@ -4,6 +4,8 @@
  */
 #include "cnor/input/wait.h"
 #include "cnor/event.h"
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Wake one waiting task if data or an explicit loss is readable.

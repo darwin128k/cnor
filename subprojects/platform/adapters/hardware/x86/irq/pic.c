@@ -6,6 +6,9 @@
 #include "adapters/hardware/x86/interrupt/table.h"
 #include "adapters/hardware/x86/irq/register.h"
 #include "adapters/hardware/x86/port.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Active dispatcher for this single-CPU interrupt bridge.

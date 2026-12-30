@@ -4,6 +4,9 @@
  */
 #include "adapters/hardware/arm/task/context.h"
 #include "adapters/hardware/arm/task/layout.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Validate and seed an initial AAPCS stack.

@@ -6,6 +6,9 @@
 #include "adapters/hardware/db2010/irq/register.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
 #include "adapters/hardware/mmio.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Borrowed active single-CPU interrupt dispatcher.

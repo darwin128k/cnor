@@ -6,6 +6,7 @@
 #define CNOR_QEMU_ARM_MEMORY_VIRTUAL_H
 #include "cnor/memory/physical.h"
 #include "targets/qemu/arm/memory/layout.h"
+#include <stdbool.h>
 
 /**
  * @brief Verify real ARM926 page mappings and shared alias and fault probes.

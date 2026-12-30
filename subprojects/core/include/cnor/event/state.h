@@ -4,7 +4,7 @@
  */
 #ifndef CNOR_EVENT_STATE_H
 #define CNOR_EVENT_STATE_H
-#include <stdbool.h>
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Caller-owned binary event; pending notifications coalesce.
@@ -16,7 +16,7 @@ struct cnor_event
     /**
      * @brief Whether one unconsumed notification is pending.
      */
-    bool pending;
+    cnor_bool_t pending;
 };
 /**
  * @brief Alias for binary event state.

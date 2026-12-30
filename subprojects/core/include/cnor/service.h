@@ -6,7 +6,9 @@
 #define CNOR_SERVICE_H
 #include "cnor/service/registry.h"
 #include "cnor/service/status.h"
-#include <stdbool.h>
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Initialize an empty registry with caller-owned storage.
@@ -15,8 +17,9 @@
  * @param[in] capacity Nonzero number of available slots.
  * @return true on valid initialization, false without changing registry otherwise.
  */
-bool
-cnor_service_init(cnor_service_registry_t *registry, const cnor_service_t **slots, size_t capacity);
+cnor_bool_t
+cnor_service_init(cnor_service_registry_t *registry, const cnor_service_t **slots,
+                  cnor_size_t capacity);
 
 /**
  * @brief Publish a fully initialized service whose dependencies are present.
@@ -37,7 +40,7 @@ cnor_service_publish(cnor_service_registry_t *registry, const cnor_service_t *se
  * @return Withdrawal status, preserving publication on failure.
  */
 cnor_service_status_t
-cnor_service_withdraw(cnor_service_registry_t *registry, uint32_t id);
+cnor_service_withdraw(cnor_service_registry_t *registry, cnor_uint32_t id);
 
 /**
  * @brief Enumerate child identities in increasing ID order, without exposing pointers.
@@ -49,9 +52,9 @@ cnor_service_withdraw(cnor_service_registry_t *registry, uint32_t id);
  * @param[out] id Writable result, unchanged if no child is found.
  * @return true if another child exists, false otherwise.
  */
-bool
-cnor_service_child(const cnor_service_registry_t *registry, uint32_t parent, uint32_t after,
-                   uint32_t *id);
+cnor_bool_t
+cnor_service_child(const cnor_service_registry_t *registry, cnor_uint32_t parent,
+                   cnor_uint32_t after, cnor_uint32_t *id);
 
 /**
  * @brief Acquire an exact named and versioned capability from a published service.
@@ -64,8 +67,8 @@ cnor_service_child(const cnor_service_registry_t *registry, uint32_t parent, uin
  * @return Acquisition status; no existing lease is modified on failure.
  */
 cnor_service_status_t
-cnor_service_acquire(cnor_service_registry_t *registry, uint32_t id, const char *contract,
-                     uint32_t version, cnor_service_lease_t *lease);
+cnor_service_acquire(cnor_service_registry_t *registry, cnor_uint32_t id, const char *contract,
+                     cnor_uint32_t version, cnor_service_lease_t *lease);
 
 /**
  * @brief Access a capability's typed interface through its live lease.
@@ -82,6 +85,6 @@ cnor_service_interface(const cnor_service_lease_t *lease);
  * @param[in,out] lease Stable initialized lease, serialized by caller.
  * @return true if released or already empty, false for null or untracked lease.
  */
-bool
+cnor_bool_t
 cnor_service_release(cnor_service_lease_t *lease);
 #endif

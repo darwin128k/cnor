@@ -6,6 +6,7 @@
 #define CNOR_VERSATILE_HANDOFF_H
 #include "cnor/boot/info.h"
 #include <stdbool.h>
+#include <stdint.h>
 
 /**
  * @brief Required number of normalized direct-load memory ranges.

@@ -6,6 +6,8 @@
 #define CNOR_QEMU_PROGRAM_CANCEL_H
 #include "cnor/process.h"
 #include "cnor/memory/physical.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Cancel two loaded processes blocked on different notification producers.

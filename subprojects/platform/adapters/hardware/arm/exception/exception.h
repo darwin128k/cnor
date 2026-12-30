@@ -5,6 +5,8 @@
 #ifndef CNOR_ARM_EXCEPTION_H
 #define CNOR_ARM_EXCEPTION_H
 #include "cnor/exception.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Attach a policy to native data aborts on this processor.

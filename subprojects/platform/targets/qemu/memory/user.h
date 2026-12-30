@@ -6,6 +6,9 @@
 #define CNOR_QEMU_MEMORY_USER_H
 #include "cnor/memory/physical.h"
 #include "cnor/process.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Run two private user images, messages, and deliberate access faults.

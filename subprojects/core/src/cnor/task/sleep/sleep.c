@@ -6,6 +6,8 @@
 #include "cnor/event.h"
 #include "cnor/scheduler.h"
 #include "cnor/time/deadline.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Publish the elapsed sleep notification, without directly dispatching the task.
@@ -13,75 +15,75 @@
  * @param[in] now Logical expiration-delivery time.
  */
 static void
-expired(void *context, uint64_t now)
+expired(void *context, cnor_uint64_t now)
 {
     cnor_sleep_t *sleep = context;
     sleep->fired = now;
-    sleep->armed = false;
+    sleep->armed = CNOR_FALSE;
     sleep->delivered = cnor_scheduler_signal(sleep->scheduler, &sleep->event);
 }
 
-bool
+cnor_bool_t
 cnor_sleep_init(cnor_sleep_t *sleep, cnor_deadline_queue_t *queue, cnor_scheduler_t *scheduler)
 {
     if (!sleep || !queue || !scheduler || !cnor_event_init(&sleep->event))
     {
-        return false;
+        return CNOR_FALSE;
     }
     sleep->queue = queue;
     sleep->scheduler = scheduler;
-    sleep->armed = false;
-    sleep->outstanding = false;
-    sleep->delivered = false;
+    sleep->armed = CNOR_FALSE;
+    sleep->outstanding = CNOR_FALSE;
+    sleep->delivered = CNOR_FALSE;
     sleep->started = 0;
     sleep->fired = 0;
-    return true;
+    return CNOR_TRUE;
 }
 
-bool
-cnor_sleep_arm(cnor_sleep_t *sleep, uint64_t delay)
+cnor_bool_t
+cnor_sleep_arm(cnor_sleep_t *sleep, cnor_uint64_t delay)
 {
     if (!sleep || sleep->outstanding ||
         !cnor_deadline_schedule(sleep->queue, delay, expired, sleep))
     {
-        return false;
+        return CNOR_FALSE;
     }
     sleep->started = sleep->queue->now;
     sleep->fired = 0;
-    sleep->armed = true;
-    sleep->outstanding = true;
-    sleep->delivered = false;
-    return true;
+    sleep->armed = CNOR_TRUE;
+    sleep->outstanding = CNOR_TRUE;
+    sleep->delivered = CNOR_FALSE;
+    return CNOR_TRUE;
 }
 
-bool
+cnor_bool_t
 cnor_sleep_finish(cnor_sleep_t *sleep)
 {
     if (!sleep || !sleep->outstanding || sleep->armed || !sleep->delivered || sleep->event.pending)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    sleep->outstanding = false;
-    return true;
+    sleep->outstanding = CNOR_FALSE;
+    return CNOR_TRUE;
 }
 
-bool
+cnor_bool_t
 cnor_sleep_cancel(cnor_sleep_t *sleep)
 {
     if (!sleep || !sleep->queue || !sleep->scheduler || sleep->queue->dispatching ||
         cnor_scheduler_has_waiter(sleep->scheduler, &sleep->event))
     {
-        return false;
+        return CNOR_FALSE;
     }
     if (sleep->armed && !cnor_deadline_cancel(sleep->queue, expired, sleep))
     {
-        return false;
+        return CNOR_FALSE;
     }
     (void)cnor_event_take(&sleep->event);
-    sleep->armed = false;
-    sleep->outstanding = false;
-    sleep->delivered = false;
+    sleep->armed = CNOR_FALSE;
+    sleep->outstanding = CNOR_FALSE;
+    sleep->delivered = CNOR_FALSE;
     sleep->started = 0;
     sleep->fired = 0;
-    return true;
+    return CNOR_TRUE;
 }

@@ -7,6 +7,9 @@
 #include "cnor/user/memory/read.h"
 #include "cnor/user/memory/write.h"
 #include "cnor/process/pages.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Preflight every page of a nonempty private user range.
@@ -17,9 +20,9 @@
  * @param[in] writable Whether user write permission is required.
  * @return true only when every byte belongs to a live owned permitted mapping.
  */
-bool
-cnor_user_memory_validate(const cnor_process_pages_t *pages, uint32_t address, size_t size,
-                          bool writable);
+cnor_bool_t
+cnor_user_memory_validate(const cnor_process_pages_t *pages, cnor_uint32_t address,
+                          cnor_size_t size, cnor_bool_t writable);
 
 /**
  * @brief Copy readable bytes only from the caller's owned user mappings.
@@ -33,9 +36,9 @@ cnor_user_memory_validate(const cnor_process_pages_t *pages, uint32_t address, s
  * @param[in] size Nonzero bounded byte count chosen by the kernel.
  * @return true after successful copy; invalid ranges never call the backend.
  */
-bool
+cnor_bool_t
 cnor_user_memory_read(const cnor_process_pages_t *pages, cnor_user_read_fn_t read, void *context,
-                      uint32_t address, uint8_t *destination, size_t size);
+                      cnor_uint32_t address, cnor_uint8_t *destination, cnor_size_t size);
 /**
  * @brief Copy kernel bytes only into the caller's owned writable user mappings.
  * Caller keeps the active root stable and serializes against teardown.
@@ -47,7 +50,7 @@ cnor_user_memory_read(const cnor_process_pages_t *pages, cnor_user_read_fn_t rea
  * @param[in] size Nonzero bounded byte count chosen by the kernel.
  * @return true on successful copy; invalid ranges never call the backend.
  */
-bool
+cnor_bool_t
 cnor_user_memory_write(const cnor_process_pages_t *pages, cnor_user_write_fn_t write, void *context,
-                       uint32_t address, const uint8_t *source, size_t size);
+                       cnor_uint32_t address, const cnor_uint8_t *source, cnor_size_t size);
 #endif

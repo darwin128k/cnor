@@ -6,6 +6,8 @@
 #define CNOR_QEMU_ARM_MEMORY_LAYOUT_H
 #include "targets/qemu/arm/memory/root.h"
 #include "cnor/memory/virtual.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Prepared board-specific identity regions and native root storage.

@@ -6,6 +6,9 @@
 #include "adapters/boot/multiboot/layout.h"
 #include "cnor/boot.h"
 #include "cnor/binary.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 uint32_t
 cnor_multiboot_read_u32(const uint8_t *data)

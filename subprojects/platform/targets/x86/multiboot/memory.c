@@ -5,6 +5,9 @@
 #include "targets/x86/multiboot/memory.h"
 #include "targets/x86/multiboot/layout.h"
 #include "cnor/memory/physical.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Linker-defined inclusive base of the live kernel image.

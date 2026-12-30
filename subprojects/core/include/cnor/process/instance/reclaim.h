@@ -5,6 +5,7 @@
 #ifndef CNOR_PROCESS_INSTANCE_RECLAIM_H
 #define CNOR_PROCESS_INSTANCE_RECLAIM_H
 #include "cnor/process/image.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Return exclusive native root and continuation storage after page release.
@@ -15,5 +16,5 @@
  * A failed operation must be safe to retry. Once successful it will not be
  * called again for this process instance.
  */
-typedef bool (*cnor_process_reclaim_fn_t)(void *context, const cnor_process_image_t *image);
+typedef cnor_bool_t (*cnor_process_reclaim_fn_t)(void *context, const cnor_process_image_t *image);
 #endif

@@ -3,17 +3,20 @@
  * @brief Track allocated frames before any fallible initialization or mapping.
  */
 #include "cnor/process/pages.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/size.h"
+#include "cnor/types/boolean.h"
 
-bool
+cnor_bool_t
 cnor_process_pages_init(cnor_process_pages_t *pages, cnor_physical_t *physical,
-                        cnor_virtual_t *space, cnor_process_page_t *slots, size_t capacity,
+                        cnor_virtual_t *space, cnor_process_page_t *slots, cnor_size_t capacity,
                         cnor_process_fill_fn_t fill, void *context)
 {
-    uint32_t size = cnor_physical_page_size(physical);
+    cnor_uint32_t size = cnor_physical_page_size(physical);
     if (!pages || !size || size != cnor_virtual_page_size(space) || !slots || !capacity || !fill ||
-        (uint32_t)(size_t)size != size)
+        (cnor_uint32_t)(cnor_size_t)size != size)
     {
-        return false;
+        return CNOR_FALSE;
     }
     pages->physical = physical;
     pages->space = space;
@@ -23,12 +26,12 @@ cnor_process_pages_init(cnor_process_pages_t *pages, cnor_physical_t *physical,
     pages->page_bytes = size;
     pages->fill = fill;
     pages->context = context;
-    return true;
+    return CNOR_TRUE;
 }
 
-bool
-cnor_process_pages_add(cnor_process_pages_t *pages, uint64_t address, bool writable, size_t offset,
-                       const uint8_t *source, size_t count)
+cnor_bool_t
+cnor_process_pages_add(cnor_process_pages_t *pages, cnor_uint64_t address, cnor_bool_t writable,
+                       cnor_size_t offset, const cnor_uint8_t *source, cnor_size_t count)
 {
     cnor_virtual_mapping_t old;
     if (!pages || pages->count == pages->capacity || !pages->page_bytes ||
@@ -36,42 +39,42 @@ cnor_process_pages_add(cnor_process_pages_t *pages, uint64_t address, bool writa
         count > pages->page_bytes - offset || (count && !source) ||
         cnor_virtual_lookup(pages->space, address, &old))
     {
-        return false;
+        return CNOR_FALSE;
     }
-    for (size_t i = 0; i < pages->count; ++i)
+    for (cnor_size_t i = 0; i < pages->count; ++i)
     {
         if (pages->slots[i].address == address)
         {
-            return false;
+            return CNOR_FALSE;
         }
     }
-    uint64_t frame;
+    cnor_uint64_t frame;
     if (!cnor_physical_allocate(pages->physical, &frame))
     {
-        return false;
+        return CNOR_FALSE;
     }
     cnor_process_page_t *slot = &pages->slots[pages->count++];
     slot->address = address;
     slot->physical = frame;
-    slot->mapped = false;
+    slot->mapped = CNOR_FALSE;
     if (!pages->fill(pages->context, frame, pages->page_bytes, offset, source, count) ||
         !cnor_virtual_map_user(pages->space, address, frame, writable))
     {
-        return false;
+        return CNOR_FALSE;
     }
-    slot->mapped = true;
-    return true;
+    slot->mapped = CNOR_TRUE;
+    return CNOR_TRUE;
 }
 
-bool
-cnor_process_pages_owns(const cnor_process_pages_t *pages, uint64_t address)
+cnor_bool_t
+cnor_process_pages_owns(const cnor_process_pages_t *pages, cnor_uint64_t address)
 {
     if (!pages || !pages->page_bytes)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    uint64_t base = address & ~((uint64_t)pages->page_bytes - 1u);
-    for (size_t i = 0; i < pages->count; ++i)
+    cnor_uint64_t base = address & ~((cnor_uint64_t)pages->page_bytes - 1u);
+    for (cnor_size_t i = 0; i < pages->count; ++i)
     {
         const cnor_process_page_t *slot = &pages->slots[i];
         if (slot->mapped && slot->address == base)
@@ -81,24 +84,24 @@ cnor_process_pages_owns(const cnor_process_pages_t *pages, uint64_t address)
                    mapping.physical == slot->physical;
         }
     }
-    return false;
+    return CNOR_FALSE;
 }
 
-bool
+cnor_bool_t
 cnor_process_pages_release(cnor_process_pages_t *pages)
 {
     if (!pages)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    size_t retained = 0;
-    for (size_t i = 0; i < pages->count; ++i)
+    cnor_size_t retained = 0;
+    for (cnor_size_t i = 0; i < pages->count; ++i)
     {
         cnor_process_page_t slot = pages->slots[i];
         if (slot.mapped && cnor_process_pages_owns(pages, slot.address) &&
             cnor_virtual_unmap(pages->space, slot.address))
         {
-            slot.mapped = false;
+            slot.mapped = CNOR_FALSE;
         }
         if (slot.mapped || !cnor_physical_release(pages->physical, slot.physical))
         {

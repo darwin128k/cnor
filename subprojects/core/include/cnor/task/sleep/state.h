@@ -7,6 +7,8 @@
 #include "cnor/event/state.h"
 #include "cnor/scheduler/state.h"
 #include "cnor/time/deadline/queue.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief One outstanding sleep backed by a deadline and a sticky event.
@@ -28,23 +30,23 @@ struct cnor_sleep
     /**
      * @brief Whether an alarm is still registered in the deadline queue.
      */
-    bool armed;
+    cnor_bool_t armed;
     /**
      * @brief Whether a sleep has not yet been consumed and finished.
      */
-    bool outstanding;
+    cnor_bool_t outstanding;
     /**
      * @brief Whether expiration successfully signaled the scheduler.
      */
-    bool delivered;
+    cnor_bool_t delivered;
     /**
      * @brief Logical time at registration.
      */
-    uint64_t started;
+    cnor_uint64_t started;
     /**
      * @brief Logical time when the notification was delivered.
      */
-    uint64_t fired;
+    cnor_uint64_t fired;
 };
 /**
  * @brief Alias for task-owned sleep state.

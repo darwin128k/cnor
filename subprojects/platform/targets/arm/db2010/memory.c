@@ -4,6 +4,9 @@
  */
 #include "targets/arm/db2010/memory.h"
 #include "targets/arm/db2010/layout.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Exclusive end of reserved linked image.

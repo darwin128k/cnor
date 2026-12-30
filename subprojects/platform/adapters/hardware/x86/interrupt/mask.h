@@ -5,6 +5,7 @@
 #ifndef CNOR_X86_INTERRUPT_MASK_H
 #define CNOR_X86_INTERRUPT_MASK_H
 #include "cnor/irq/mask/backend.h"
+#include <stdbool.h>
 
 /**
  * @brief Enable maskable interrupts on the current CPU.

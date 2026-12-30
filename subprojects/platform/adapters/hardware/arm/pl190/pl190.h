@@ -7,6 +7,7 @@
 #include "cnor/irq.h"
 #include "cnor/irq/post.h"
 #include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief One native controller with one enabled source for the smoke target.

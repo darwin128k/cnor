@@ -4,7 +4,7 @@
  */
 #ifndef CNOR_IRQ_HANDLER_H
 #define CNOR_IRQ_HANDLER_H
-#include <stdint.h>
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Deliver a hardware interrupt source to a registered handler.
@@ -13,5 +13,5 @@
  *
  * The handler executes in interrupt context. It must not block or allocate.
  */
-typedef void (*cnor_irq_handler_fn_t)(void *context, uint32_t source);
+typedef void (*cnor_irq_handler_fn_t)(void *context, cnor_uint32_t source);
 #endif

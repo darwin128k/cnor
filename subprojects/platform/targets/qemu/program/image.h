@@ -6,6 +6,9 @@
 #define CNOR_QEMU_PROGRAM_IMAGE_H
 #include "cnor/process/pages.h"
 #include "cnor/process/image.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Maximum private frames per test process.

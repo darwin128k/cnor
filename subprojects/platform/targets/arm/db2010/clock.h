@@ -6,6 +6,8 @@
 #define CNOR_DB2010_TARGET_CLOCK_H
 #include "adapters/hardware/db2010/irq/irq.h"
 #include "cnor/timer.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Board-owned timer and dispatcher storage.

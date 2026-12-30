@@ -6,6 +6,9 @@
 #include "adapters/hardware/arm/pl190/register.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
 #include "adapters/hardware/mmio.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Controller attached to the native IRQ entry on this CPU.

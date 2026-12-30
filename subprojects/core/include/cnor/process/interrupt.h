@@ -4,7 +4,7 @@
  */
 #ifndef CNOR_PROCESS_INTERRUPT_H
 #define CNOR_PROCESS_INTERRUPT_H
-#include <stdbool.h>
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Decide whether to suspend the interrupted user continuation.
@@ -13,5 +13,5 @@
  *
  * Called after native acknowledged timer delivery with IRQs masked.
  */
-typedef bool (*cnor_process_interrupt_fn_t)(void *context);
+typedef cnor_bool_t (*cnor_process_interrupt_fn_t)(void *context);
 #endif

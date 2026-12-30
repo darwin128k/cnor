@@ -5,6 +5,8 @@
 #include "adapters/hardware/arm/exception/exception.h"
 #include "adapters/hardware/arm/exception/layout.h"
 #include <stddef.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Borrowed synchronous exception policy on the current CPU.

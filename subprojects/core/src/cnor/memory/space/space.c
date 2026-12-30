@@ -3,35 +3,36 @@
  * @brief Serialize selection through a native address-space operation.
  */
 #include "cnor/memory/space.h"
-#include <stddef.h>
+#include "cnor/types/boolean.h"
+#include "cnor/types/null.h"
 
-bool
+cnor_bool_t
 cnor_space_init(cnor_space_t *space, cnor_space_select_fn_t select)
 {
     if (!space || !select)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    space->active = NULL;
+    space->active = CNOR_NULL;
     space->select = select;
-    return true;
+    return CNOR_TRUE;
 }
 
-bool
+cnor_bool_t
 cnor_space_select(cnor_space_t *space, void *next)
 {
     if (!space || !space->select)
     {
-        return false;
+        return CNOR_FALSE;
     }
     if (space->active == next)
     {
-        return true;
+        return CNOR_TRUE;
     }
     if (!space->select(space->active, next))
     {
-        return false;
+        return CNOR_FALSE;
     }
     space->active = next;
-    return true;
+    return CNOR_TRUE;
 }

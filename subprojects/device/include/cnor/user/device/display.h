@@ -6,6 +6,8 @@
 #define CNOR_USER_DEVICE_DISPLAY_H
 #include "cnor/user/service/invoke.h"
 #include "cnor/user/memory.h"
+#include <stdint.h>
+#include <stddef.h>
 
 /**
  * @brief Trusted per-process copy and scratch binding for one display grant.

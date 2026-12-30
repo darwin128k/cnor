@@ -5,6 +5,9 @@
 #include "targets/arm/versatile/memory.h"
 #include "targets/arm/versatile/layout.h"
 #include "cnor/memory/physical.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Exclusive end of reserved low memory and linked image.

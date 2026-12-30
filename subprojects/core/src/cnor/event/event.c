@@ -3,36 +3,37 @@
  * @brief Coalescing binary event implementation.
  */
 #include "cnor/event.h"
+#include "cnor/types/boolean.h"
 
-bool
+cnor_bool_t
 cnor_event_init(cnor_event_t *event)
 {
     if (!event)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    event->pending = false;
-    return true;
+    event->pending = CNOR_FALSE;
+    return CNOR_TRUE;
 }
 
-bool
+cnor_bool_t
 cnor_event_post(cnor_event_t *event)
 {
     if (!event)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    event->pending = true;
-    return true;
+    event->pending = CNOR_TRUE;
+    return CNOR_TRUE;
 }
 
-bool
+cnor_bool_t
 cnor_event_take(cnor_event_t *event)
 {
     if (!event || !event->pending)
     {
-        return false;
+        return CNOR_FALSE;
     }
-    event->pending = false;
-    return true;
+    event->pending = CNOR_FALSE;
+    return CNOR_TRUE;
 }

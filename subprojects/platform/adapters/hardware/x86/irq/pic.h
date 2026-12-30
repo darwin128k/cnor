@@ -6,6 +6,8 @@
 #define CNOR_X86_IRQ_PIC_H
 #include "cnor/irq.h"
 #include "cnor/irq/post.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Install the IRQ0 gate in the prepared shared descriptor table.

@@ -1,3 +1,3 @@
 cnor_part(cnor_user_memory memory.c)
 target_link_libraries(cnor_user_memory PUBLIC cnor_process_pages)
-target_link_libraries(cnor_user_memory PUBLIC cnor_foundation)
+target_link_libraries(cnor_user_memory PUBLIC cnor_foundation cnor_types)

@@ -5,6 +5,7 @@
 #include "targets/x86/multiboot/runtime.h"
 #include "adapters/hardware/x86/irq/pic.h"
 #include "adapters/hardware/x86/interrupt/mask.h"
+#include <stddef.h>
 
 void
 cnor_qemu_x86_runtime_init(cnor_qemu_x86_runtime_t *state)

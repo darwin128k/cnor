@@ -5,6 +5,8 @@
 #ifndef CNOR_DB2010_TIMER_H
 #define CNOR_DB2010_TIMER_H
 #include "cnor/timer/backend.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Program periodic TIMER1 using an exact divisor of model clock.

@@ -8,6 +8,9 @@
 #include "cnor/ipc/channel.h"
 #include "cnor/process/task.h"
 #include "cnor/process/preempt.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief One shared code page, two private data pages and one rendezvous page.

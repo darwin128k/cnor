@@ -8,6 +8,8 @@
 #include "adapters/hardware/x86/interrupt/mask.h"
 #include "adapters/hardware/x86/irq/register.h"
 #include "adapters/hardware/x86/pit/pit.h"
+#include <stdint.h>
+#include <stddef.h>
 
 /**
  * @brief Count one delivered timer event.

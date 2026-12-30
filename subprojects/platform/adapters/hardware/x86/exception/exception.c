@@ -6,6 +6,8 @@
 #include "adapters/hardware/x86/exception/layout.h"
 #include "adapters/hardware/x86/interrupt/table.h"
 #include <stddef.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Policy attached to the supported native gates on the current CPU.

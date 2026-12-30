@@ -5,6 +5,8 @@
 #ifndef CNOR_EXCEPTION_H
 #define CNOR_EXCEPTION_H
 #include "cnor/exception/dispatcher.h"
+#include "cnor/types/numeric.h"
+#include "cnor/types/boolean.h"
 
 /**
  * @brief Initialize one inactive, serialized exception policy.
@@ -13,7 +15,7 @@
  * @param[in,out] context Borrowed policy state.
  * @return true for valid input, false otherwise.
  */
-bool
+cnor_bool_t
 cnor_exception_init(cnor_exception_dispatcher_t *dispatcher, cnor_exception_handler_fn_t handler,
                     void *context);
 
@@ -37,9 +39,9 @@ cnor_exception_dispatch(cnor_exception_dispatcher_t *dispatcher,
  * @param[in] continuation Trusted native continuation after the rejected access.
  * @return true after arming a fresh recovery.
  */
-bool
-cnor_exception_arm_recovery(cnor_exception_dispatcher_t *dispatcher, uint64_t address,
-                            uint64_t instruction, uint64_t continuation);
+cnor_bool_t
+cnor_exception_arm_recovery(cnor_exception_dispatcher_t *dispatcher, cnor_uint64_t address,
+                            cnor_uint64_t instruction, cnor_uint64_t continuation);
 
 /**
  * @brief Dispatch a synchronous fault and return the permitted continuation.
@@ -49,7 +51,7 @@ cnor_exception_arm_recovery(cnor_exception_dispatcher_t *dispatcher, uint64_t ad
  * @param[in] event Valid normalized fault event.
  * @return Nonzero resume address, or zero to stop execution.
  */
-uint64_t
+cnor_uint64_t
 cnor_exception_resume_address(cnor_exception_dispatcher_t *dispatcher,
                               const cnor_exception_event_t *event);
 #endif

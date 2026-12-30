@@ -4,6 +4,9 @@
  */
 #include "adapters/hardware/x86/task/context.h"
 #include "adapters/hardware/x86/task/layout.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Validate and seed a native initial stack.

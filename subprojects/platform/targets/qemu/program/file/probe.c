@@ -12,6 +12,9 @@
 #include "cnor/user/file/abi.h"
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Three separate 32-byte file regions in a small test disk.

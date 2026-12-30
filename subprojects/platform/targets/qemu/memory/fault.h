@@ -6,6 +6,8 @@
 #define CNOR_QEMU_MEMORY_FAULT_H
 #include "cnor/memory/virtual.h"
 #include "cnor/exception.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Attach a native exception policy for the lifetime of the probe.

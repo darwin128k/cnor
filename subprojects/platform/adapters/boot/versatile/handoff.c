@@ -4,6 +4,9 @@
  */
 #include "adapters/boot/versatile/handoff.h"
 #include "cnor/boot.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 bool
 cnor_versatile_handoff(uint64_t ram_size, uint64_t image_end, cnor_memory_range_t *ranges,

@@ -5,6 +5,8 @@
 #ifndef CNOR_QEMU_EXCEPTION_H
 #define CNOR_QEMU_EXCEPTION_H
 #include "cnor/memory/virtual.h"
+#include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Trigger and recover from actual missing-page and write-protection faults and a breakpoint.

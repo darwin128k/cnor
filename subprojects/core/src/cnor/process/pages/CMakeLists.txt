@@ -1,3 +1,3 @@
 cnor_part(cnor_process_pages pages.c)
 target_link_libraries(cnor_process_pages PUBLIC cnor_memory_physical cnor_memory_virtual)
-target_link_libraries(cnor_process_pages PUBLIC cnor_foundation)
+target_link_libraries(cnor_process_pages PUBLIC cnor_foundation cnor_types)

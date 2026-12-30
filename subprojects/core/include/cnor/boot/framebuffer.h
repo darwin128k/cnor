@@ -8,8 +8,8 @@
 #ifndef CNOR_BOOT_FRAMEBUFFER_H
 #define CNOR_BOOT_FRAMEBUFFER_H
 
-#include <stdint.h>
 #include "cnor/pixel/format.h"
+#include "cnor/types/numeric.h"
 
 /**
  * @brief Optional physical framebuffer description.
@@ -20,23 +20,23 @@ struct cnor_framebuffer
     /**
      * @brief Physical starting address.
      */
-    uint64_t base;
+    cnor_uint64_t base;
     /**
      * @brief Accessible extent in bytes.
      */
-    uint64_t size;
+    cnor_uint64_t size;
     /**
      * @brief Visible width in pixels.
      */
-    uint32_t width;
+    cnor_uint32_t width;
     /**
      * @brief Visible height in pixels.
      */
-    uint32_t height;
+    cnor_uint32_t height;
     /**
      * @brief Distance between rows in bytes.
      */
-    uint32_t stride;
+    cnor_uint32_t stride;
     /**
      * @brief Pixel encoding.
      */

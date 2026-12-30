@@ -7,6 +7,7 @@
 #include "cnor/service.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
 
 /**
  * @brief Fail at the assertion site.

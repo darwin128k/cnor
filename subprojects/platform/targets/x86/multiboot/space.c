@@ -15,6 +15,9 @@
 #include "targets/qemu/memory/virtual.h"
 #include "adapters/hardware/x86/paging/paging.h"
 #include "adapters/hardware/x86/paging/layout.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /**
  * @brief Inclusive kernel image base.

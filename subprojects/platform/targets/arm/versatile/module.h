@@ -6,6 +6,7 @@
 #define CNOR_ARM_VERSATILE_MODULE_H
 #include "cnor/boot/info.h"
 #include "targets/qemu/arm/memory/layout.h"
+#include <stdbool.h>
 
 /**
  * @brief Stage and execute a module under supervisor write protection.
