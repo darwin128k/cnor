@@ -6,6 +6,7 @@
 #include "adapters/storage/fat/chain.h"
 #include "adapters/storage/fat/layout.h"
 #include "adapters/storage/fat/lfn.h"
+#include "cnor/memory/bytes.h"
 #include "cnor/types/numeric.h"
 #include "cnor/types/size.h"
 #include "cnor/types/boolean.h"
@@ -154,7 +155,14 @@ next_live(const cnor_fat_t *volume, struct cnor_fat_cursor *cursor, cnor_uint8_t
             cnor_fat_lfn_add(&cursor->pending, entry);
             continue;
         }
-        cnor_fat_lfn_t collected = cursor->pending;
+        /*
+         * A whole-structure assignment of this size becomes a call to the C
+         * library memcpy on some freestanding targets, and the native
+         * compositions link no C library. The shared byte mechanism copies the
+         * sequence instead, and it keeps the pending state independent.
+         */
+        cnor_fat_lfn_t collected;
+        cnor_memory_bytes_copy(&collected, &cursor->pending, sizeof(collected));
         cnor_fat_lfn_reset(&cursor->pending);
         if (attr & (CNOR_FAT_ATTR_VOLUME | CNOR_FAT_ATTR_RESERVED))
         {
@@ -168,7 +176,7 @@ next_live(const cnor_fat_t *volume, struct cnor_fat_cursor *cursor, cnor_uint8_t
         {
             record[i] = entry[i];
         }
-        *long_name = collected;
+        cnor_memory_bytes_copy(long_name, &collected, sizeof(*long_name));
         return CNOR_TRUE;
     }
     return CNOR_FALSE;

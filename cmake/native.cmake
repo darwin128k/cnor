@@ -4,9 +4,12 @@ if(CNOR_BUILD_X86_MULTIBOOT)
     if(NOT CMAKE_C_COMPILER_ID STREQUAL "GNU" OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
         message(FATAL_ERROR "The first x86 smoke target requires GNU C on Linux")
     endif()
+    # The freestanding compositions link no C library, so the optimizer must
+    # not turn a copy or clear loop into a call to memcpy or memset.
     set(CNOR_X86_C_FLAGS -m32 -ffreestanding -fno-pie -fno-pic -fno-stack-protector
         -fno-unwind-tables -fno-asynchronous-unwind-tables
-        -mno-sse -mno-sse2 -mno-mmx -msoft-float)
+        -mno-sse -mno-sse2 -mno-mmx -msoft-float
+        -fno-tree-loop-distribute-patterns)
 endif()
 
 option(CNOR_BUILD_ARM_VERSATILE "Build the freestanding ARM926 Versatile/PB smoke target" OFF)
@@ -21,8 +24,11 @@ if(CNOR_BUILD_ARM_VERSATILE OR CNOR_BUILD_ARM_DB2010)
     if(NOT CMAKE_C_COMPILER_ID STREQUAL "GNU" OR NOT CMAKE_SYSTEM_PROCESSOR STREQUAL "arm")
         message(FATAL_ERROR "ARM smoke targets require the ARM926 GNU cross toolchain")
     endif()
+    # The freestanding compositions link no C library, so the optimizer must
+    # not turn a copy or clear loop into a call to memcpy or memset.
     set(CNOR_ARM_C_FLAGS -ffreestanding -fno-pic -fno-stack-protector
-        -fno-unwind-tables -fno-asynchronous-unwind-tables)
+        -fno-unwind-tables -fno-asynchronous-unwind-tables
+        -fno-tree-loop-distribute-patterns)
 endif()
 
 option(CNOR_QEMU_USE_SIGNED_MODULE "Sign the native module smoke with an ephemeral Ed25519 key" OFF)
