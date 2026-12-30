@@ -24,10 +24,8 @@ function(cnor_qemu_module_build kernel arch embed)
     set(link "${CMAKE_CURRENT_BINARY_DIR}/module-link.ld")
     configure_file("${root}/link.ld.in" "${link}" @ONLY)
     add_executable(${program} "${root}/payload.c" "${root}/manifest.S" "${root}/callback/${arch}.S")
-    target_include_directories(${program} PRIVATE "${PROJECT_SOURCE_DIR}"
-        "${CNOR_SUBPROJECTS}/foundation/include" "${CNOR_SUBPROJECTS}/core/include"
-        "${CNOR_SUBPROJECTS}/device/include"
-        "${CNOR_SUBPROJECTS}/runtime/include")
+    target_include_directories(${program} PRIVATE "${PROJECT_SOURCE_DIR}")
+    target_link_libraries(${program} PRIVATE cnor_core_headers cnor_device_headers)
     target_compile_options(${program} PRIVATE ${flags} -fPIC ${debug_option} -Wall -Wextra -Wpedantic -Werror)
     set_target_properties(${program} PROPERTIES SUFFIX ".elf"
         LINK_FLAGS "${link_flags} -nostdlib -Wl,-T,${link} -Wl,--build-id=none -Wl,--no-undefined"
@@ -76,7 +74,9 @@ function(cnor_qemu_module_build kernel arch embed)
     endif()
     set(CNOR_QEMU_MODULE_IMAGE "${image}" PARENT_SCOPE)
     target_sources(${kernel} PRIVATE "${root}/probe.c" "${root}/native.c" "${root}/${arch}.S")
-    target_link_libraries(${kernel} PRIVATE cnor_module_image_file cnor_module_arena)
+    # Both signed and unsigned probes share the fixture's driver descriptor.
+    target_link_libraries(${kernel} PRIVATE cnor_module_image_file cnor_module_arena
+        cnor_device_headers)
     if(embed)
         if(arch STREQUAL "x86")
             target_sources(${kernel} PRIVATE "${PROJECT_SOURCE_DIR}/targets/x86/multiboot/module.c")
