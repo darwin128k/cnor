@@ -93,10 +93,16 @@ cnor_text_utf16_to_utf8(const cnor_uint16_t *units, cnor_size_t count, cnor_uint
     }
     cnor_size_t position = 0;
     index = 0;
+    /* The measuring pass already rejected every bad unit. The second pass
+     * still checks the decoder, so it never encodes an unset scalar. */
     while (index < count)
     {
-        cnor_uint32_t scalar;
+        cnor_uint32_t scalar = 0;
         cnor_size_t used = cnor_text_utf16_decode(units + index, count - index, &scalar);
+        if (!used)
+        {
+            return 0;
+        }
         cnor_size_t written = cnor_text_utf8_encode(scalar, data + position, capacity - position);
         if (!written)
         {
