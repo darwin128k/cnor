@@ -15,7 +15,7 @@ SECTIONS
         LONG(cnor_native_module_start - payload_begin)
         LONG(cnor_native_module_stop - payload_begin)
         LONG(1)          /* import count */
-        LONG(1)          /* export count */
+        LONG(2)          /* export count */
         KEEP(*(.cnor.contracts))
         payload_begin = .;
         *(.text*) *(.rodata*)

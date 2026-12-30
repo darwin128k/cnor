@@ -4,13 +4,16 @@
  */
 #ifndef CNOR_QEMU_MODULE_SIGN_LOAD_H
 #define CNOR_QEMU_MODULE_SIGN_LOAD_H
-#include "cnor/module/image/signed/file.h"
+#include "cnor/device/catalog/file.h"
+#include "cnor/device/catalog.h"
+#include "targets/qemu/module/fixture.h"
 
 /**
  * @brief Reject tampered and unsigned images, then load the genuine signed file.
- * @param[in,out] image Stable detached loaded module state.
+ * @param[in,out] catalog Stable detached catalog state.
  * @param[in,out] runtime Initialized module namespace.
- * @param[in,out] file Live readable source file.
+ * @param[in,out] vfs Live source namespace.
+ * @param[in] path Trusted module path.
  * @param[out] scratch Exclusive image buffer.
  * @param[in] capacity Buffer size.
  * @param[in] backend Trusted native executable backend.
@@ -19,8 +22,9 @@
  * @return true only after authentication rejection tests and successful genuine load.
  */
 bool
-cnor_qemu_module_signed_load(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
-                             cnor_vfs_file_t *file, uint8_t *scratch, size_t capacity,
-                             const cnor_module_image_backend_t *backend, void *context,
+cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module_runtime_t *runtime,
+                             cnor_vfs_t *vfs, const char *path, uint8_t *scratch, size_t capacity,
+                             const cnor_module_image_backend_t *backend,
+                             cnor_qemu_module_fixture_t *context,
                              const cnor_module_bindings_t *bindings);
 #endif

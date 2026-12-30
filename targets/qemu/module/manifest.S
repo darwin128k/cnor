@@ -13,4 +13,10 @@ result_name:
 .asciz CNOR_QEMU_MODULE_RESULT
 .zero CNOR_QEMU_MODULE_NAME_BYTES - (. - result_name)
 
+.long CNOR_QEMU_MODULE_DYNAMIC_ID
+.long CNOR_QEMU_MODULE_SERVICE_VERSION
+driver_name:
+.asciz CNOR_QEMU_MODULE_DRIVER
+.zero CNOR_QEMU_MODULE_NAME_BYTES - (. - driver_name)
+
 .section .note.GNU-stack,""

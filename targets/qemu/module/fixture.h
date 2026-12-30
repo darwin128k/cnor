@@ -5,6 +5,7 @@
 #ifndef CNOR_QEMU_MODULE_FIXTURE_H
 #define CNOR_QEMU_MODULE_FIXTURE_H
 #include "cnor/module/descriptor.h"
+#include "cnor/device/driver.h"
 #include "targets/qemu/module/contracts.h"
 
 /**
@@ -91,6 +92,18 @@ struct cnor_qemu_module_fixture
      * @brief Exported interface object, initialized by module start.
      */
     cnor_qemu_module_result_t result;
+    /**
+     * @brief Driver capability populated by the independently compiled module.
+     */
+    cnor_driver_t driver;
+    /**
+     * @brief Number of successful native device probes.
+     */
+    unsigned probes;
+    /**
+     * @brief Number of successful native device removals.
+     */
+    unsigned removes;
 };
 /**
  * @brief Alias for the test module's C99 calling contract.

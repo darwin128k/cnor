@@ -419,3 +419,12 @@ The base kernel has no cryptographic dependency. Enable
 `CNOR_QEMU_USE_SIGNED_MODULE=ON` together with the existing native
 dynamic module profile for the OpenSSL-signed ephemeral test fixture.
 See [Decision 0047](docs/decisions/0047-signed-modules.md).
+
+The optional `cnor_device_catalog` selects a runtime driver from trusted
+entries by the device's ordered `compatible` strings. Each rule owns the
+allowed module identity, signing key and native binding plan. It authenticates
+the complete image before staging and leases the exact `cnor.device.driver`
+capability through device removal. The source interface is independent
+of VFS; `cnor_device_catalog_file` is an optional complete-file adapter.
+Built-in drivers and the core do not require a catalog, filesystem or
+cryptographic implementation. See [Decision 0048](docs/decisions/0048-driver-catalog.md).

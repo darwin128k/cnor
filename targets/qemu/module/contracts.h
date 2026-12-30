@@ -40,4 +40,16 @@
 #ifndef CNOR_QEMU_MODULE_NAME_BYTES
 #    define CNOR_QEMU_MODULE_NAME_BYTES 32
 #endif
+/**
+ * @brief Runtime driver capability identity shared by the manifest and fixture.
+ */
+#ifndef CNOR_QEMU_MODULE_DRIVER
+#    define CNOR_QEMU_MODULE_DRIVER "cnor.device.driver"
+#endif
+/**
+ * @brief Synthetic device compatibility for the independent module fixture.
+ */
+#ifndef CNOR_QEMU_MODULE_COMPATIBLE
+#    define CNOR_QEMU_MODULE_COMPATIBLE "cnor,test-device"
+#endif
 #endif

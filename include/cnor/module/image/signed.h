@@ -6,6 +6,20 @@
 #define CNOR_MODULE_IMAGE_SIGNED_H
 #include "cnor/module/image.h"
 #include "cnor/module/image/signed/verifier.h"
+#include "cnor/module/image/signed/view.h"
+
+/**
+ * @brief Authenticate an envelope without staging or invoking module code.
+ * @param[in] bytes Exclusive immutable complete envelope.
+ * @param[in] size Exact envelope length in bytes.
+ * @param[in] verifier Trusted signature verifier and key policy.
+ * @param[out] view Borrowed authenticated result, unchanged on failure.
+ * @return CNOR_OK on valid authentication; otherwise an explicit error.
+ */
+cnor_status_t
+cnor_module_image_authenticate(const uint8_t *bytes, size_t size,
+                               const cnor_module_verifier_t *verifier,
+                               cnor_module_signed_view_t *view);
 
 /**
  * @brief Check envelope authenticity before staging any executable bytes.

@@ -9,7 +9,9 @@
  * @brief Required diagnostic after authenticated native module proof.
  */
 #    ifndef CNOR_SIGNED_MODULE_MESSAGE
-#        define CNOR_SIGNED_MODULE_MESSAGE "CNOR: signed module authentication OK\n"
+#        define CNOR_SIGNED_MODULE_MESSAGE                                                         \
+            "CNOR: signed module authentication OK\n"                                              \
+            "CNOR: signed driver catalog binding OK\n"
 #    endif
 #else
 /**
