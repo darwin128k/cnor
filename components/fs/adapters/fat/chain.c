@@ -38,7 +38,7 @@ allocation_value(const cnor_fs_fat_t *volume, const lh_u8_t *bytes)
 }
 
 lh_bool_t
-cnor_fs_fat_next_cluster(const cnor_fs_fat_t *volume, lh_u32_t cluster, lh_u32_t *next)
+cnor_fs_fat_allocation(const cnor_fs_fat_t *volume, lh_u32_t cluster, lh_u32_t *value)
 {
     lh_u8_t bytes[CNOR_FS_FAT_FAT32_ENTRY_BYTES];
     if (!cnor_fs_fat_valid_cluster(volume, cluster))
@@ -47,21 +47,34 @@ cnor_fs_fat_next_cluster(const cnor_fs_fat_t *volume, lh_u32_t cluster, lh_u32_t
     }
     lh_bool_t wide = volume->kind == CNOR_FS_FAT_KIND_32;
     lh_u32_t width = wide ? CNOR_FS_FAT_FAT32_ENTRY_BYTES : CNOR_FS_FAT_FAT_ENTRY_BYTES;
-    lh_u32_t end = wide ? CNOR_FS_FAT_FAT32_END_CLUSTER : CNOR_FS_FAT_END_CLUSTER;
     lh_u64_t offset = volume->geometry.fat + (lh_u64_t)cluster * width;
     if (!cnor_fs_fat_read_bytes(volume, offset, bytes, width))
     {
         return lh_bool_false;
     }
-    lh_u32_t value = allocation_value(volume, bytes);
+    lh_u32_t first = allocation_value(volume, bytes);
     for (lh_u32_t copy = 1u; copy < volume->geometry.copies; ++copy)
     {
         offset += volume->geometry.fat_bytes;
         if (!cnor_fs_fat_read_bytes(volume, offset, bytes, width) ||
-            allocation_value(volume, bytes) != value)
+            allocation_value(volume, bytes) != first)
         {
             return lh_bool_false;
         }
+    }
+    *value = first;
+    return lh_bool_true;
+}
+
+lh_bool_t
+cnor_fs_fat_next_cluster(const cnor_fs_fat_t *volume, lh_u32_t cluster, lh_u32_t *next)
+{
+    lh_u32_t end = volume->kind == CNOR_FS_FAT_KIND_32 ? CNOR_FS_FAT_FAT32_END_CLUSTER
+                                                       : CNOR_FS_FAT_END_CLUSTER;
+    lh_u32_t value;
+    if (!cnor_fs_fat_allocation(volume, cluster, &value))
+    {
+        return lh_bool_false;
     }
     if (value >= end)
     {

@@ -2,6 +2,8 @@
  * @file
  * @brief Interoperability test with an independently formatted FAT16 or FAT32 disk image.
  */
+#include "cnor/fs/fat/create.h"
+#include "cnor/fs/fat/resize.h"
 #include "cnor/fs/fat/write.h"
 #include "cnor/fs/fat16.h"
 #include "cnor/fs/fat32.h"
@@ -35,6 +37,30 @@
 #ifndef IMAGE_SECTOR
 #    define IMAGE_SECTOR 4096u
 #endif /* IMAGE_SECTOR */
+/**
+ * @brief Files added to one directory, more than one cluster of records.
+ */
+#ifndef GROWN_FILES
+#    define GROWN_FILES 80u
+#endif /* GROWN_FILES */
+/**
+ * @brief Bytes appended at once.
+ */
+#ifndef GROWN_LINE
+#    define GROWN_LINE 300u
+#endif /* GROWN_LINE */
+/**
+ * @brief Number of appended pieces.
+ */
+#ifndef GROWN_LINES
+#    define GROWN_LINES 40u
+#endif /* GROWN_LINES */
+/**
+ * @brief Final length of the grown file, as expected by the driver script.
+ */
+#ifndef GROWN_BYTES
+#    define GROWN_BYTES 9000u
+#endif /* GROWN_BYTES */
 /**
  * @brief Read an ordinary host file into test-only allocated storage.
  * @param[in] path Host filename.
@@ -91,6 +117,41 @@ save_image(const char *path, const uint8_t *data, size_t size)
 }
 
 /**
+ * @brief Create files on a mounted volume, extend one of them and shorten it again.
+ * @param[in,out] vfs Namespace with the volume mounted at /disk.
+ * @return Zero when every step succeeds.
+ */
+static int
+grow(cnor_fs_vfs_t *vfs)
+{
+    char path[] = "/disk/long folder/many00";
+    cnor_fs_vfs_file_t file = {0};
+    uint8_t line[GROWN_LINE];
+    size_t actual;
+    memset(line, 'G', sizeof(line));
+    for (unsigned i = 0; i < GROWN_FILES; ++i)
+    {
+        path[sizeof(path) - 3u] = (char)('0' + i / 10u);
+        path[sizeof(path) - 2u] = (char)('0' + i % 10u);
+        CHECK(cnor_fs_vfs_create(vfs, path));
+    }
+    CHECK(cnor_fs_vfs_create(vfs, "/disk/grown.txt"));
+    CHECK(cnor_fs_vfs_open(vfs, "/disk/grown.txt", CNOR_FS_WRITE, &file));
+    for (unsigned i = 1; i <= GROWN_LINES; ++i)
+    {
+        CHECK(cnor_fs_vfs_resize(&file, i * sizeof(line)));
+        CHECK(cnor_fs_vfs_write(&file, line, sizeof(line), &actual) && actual == sizeof(line));
+    }
+    CHECK(cnor_fs_vfs_resize(&file, GROWN_BYTES));
+    CHECK(cnor_fs_vfs_close(&file));
+    /* An emptied file must not keep a cluster. */
+    CHECK(cnor_fs_vfs_open(vfs, path, CNOR_FS_WRITE, &file));
+    CHECK(cnor_fs_vfs_resize(&file, GROWN_BYTES) && cnor_fs_vfs_resize(&file, 0u));
+    CHECK(cnor_fs_vfs_close(&file));
+    return 0;
+}
+
+/**
  * @brief Compare every file byte read through the VFS against the original host file.
  * @param[in] argc Argument count.
  * @param[in] argv Image and reference file paths, FAT variant, optional block size and output path.
@@ -144,7 +205,9 @@ main(int argc, char **argv)
         CHECK(cnor_fs_fat_write_init(&volume, wide ? CNOR_FS_FAT_KIND_32 : CNOR_FS_FAT_KIND_16,
                                      &disk.block, 0, image_size, slots, 2, scratch,
                                      sizeof(scratch)));
+        CHECK(cnor_fs_fat_create_enable(&volume) && cnor_fs_fat_resize_enable(&volume));
         CHECK(cnor_fs_vfs_mount(&vfs, &mount, "disk", &volume.fs));
+        CHECK(!grow(&vfs));
         CHECK(cnor_fs_vfs_open(&vfs, path, CNOR_FS_READ_WRITE, &file));
         CHECK(expected_size > 500u + sizeof(buffer));
         memset(buffer, 'X', sizeof(buffer));

@@ -32,6 +32,48 @@ cnor_fs_fat_read_bytes(const cnor_fs_fat_t *volume, lh_u64_t offset, lh_u8_t *da
 }
 
 lh_bool_t
+cnor_fs_fat_write_bytes(const cnor_fs_fat_t *volume, lh_u64_t offset, const lh_u8_t *data,
+                        lh_usize_t size)
+{
+    return lh_interval_ropen_contains_range_by_size(0u, volume->length, offset, size) &&
+           cnor_fs_block_bytes_write(volume->block, volume->base + offset, data, size,
+                                     volume->scratch, volume->scratch_size);
+}
+
+lh_bool_t
+cnor_fs_fat_zero_bytes(const cnor_fs_fat_t *volume, lh_u64_t offset, lh_u32_t size)
+{
+    return lh_interval_ropen_contains_range_by_size(0u, volume->length, offset, size) &&
+           cnor_fs_block_bytes_zero(volume->block, volume->base + offset, size, volume->scratch,
+                                    volume->scratch_size);
+}
+
+/**
+ * @brief Locate the free-cluster count of a FAT32 volume.
+ * @param[in] volume Volume with a checked extent.
+ * @param[in] sector Number of the information sector from the boot record.
+ * @param[in] reserved Number of reserved sectors.
+ * @param[in] sector_shift Base-two logarithm of the sector size.
+ * @return Volume offset of the count, zero if there is no valid information sector.
+ */
+static lh_u64_t
+free_count(const cnor_fs_fat_t *volume, lh_u32_t sector, lh_u32_t reserved, lh_u32_t sector_shift)
+{
+    lh_u8_t bytes[sizeof(lh_u32_t)];
+    lh_u64_t offset = (lh_u64_t)sector << sector_shift;
+    if (!sector || sector >= reserved ||
+        !cnor_fs_fat_read_bytes(volume, offset, bytes, sizeof(bytes)) ||
+        cnor_fs_fat_dword(bytes) != CNOR_FS_FAT_INFORMATION_LEAD ||
+        !cnor_fs_fat_read_bytes(volume, offset + CNOR_FS_FAT_INFORMATION_STRUCT_OFFSET, bytes,
+                                sizeof(bytes)) ||
+        cnor_fs_fat_dword(bytes) != CNOR_FS_FAT_INFORMATION_STRUCT)
+    {
+        return 0;
+    }
+    return offset + CNOR_FS_FAT_INFORMATION_FREE_OFFSET;
+}
+
+lh_bool_t
 cnor_fs_fat_geometry(cnor_fs_fat_t *volume)
 {
     lh_u8_t boot[CNOR_FS_FAT_BOOT_BYTES];
@@ -123,5 +165,9 @@ cnor_fs_fat_geometry(cnor_fs_fat_t *volume)
     volume->geometry.clusters = clusters;
     volume->geometry.cluster_shift = sector_shift + cluster_shift;
     volume->geometry.cluster_bytes = sector << cluster_shift;
+    volume->geometry.free_count =
+        wide ? free_count(volume, cnor_fs_fat_word(boot + CNOR_FS_FAT_INFORMATION_OFFSET), reserved,
+                          sector_shift)
+             : 0u;
     return lh_bool_true;
 }

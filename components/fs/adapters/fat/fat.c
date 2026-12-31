@@ -54,51 +54,36 @@ open_file(void *context, const char *path, cnor_fs_mode_t mode, lh_u32_t *file)
         return lh_bool_false;
     }
     lh_u8_t entry[CNOR_FS_FAT_ENTRY_BYTES];
-    lh_u32_t directory = volume->geometry.root_cluster;
-    for (;;)
+    lh_u32_t directory;
+    lh_u32_t first;
+    lh_u64_t address;
+    cnor_fs_fat_name_t name;
+    if (!cnor_fs_fat_parent(volume, path, &directory, &name, lh_null) ||
+        !cnor_fs_fat_lookup(volume, directory, &name, entry, &address) ||
+        !cnor_fs_fat_first_cluster(volume, entry, &first))
     {
-        cnor_fs_fat_name_t name;
-        if (!cnor_fs_fat_name_parse(&path, &name) ||
-            !cnor_fs_fat_lookup(volume, directory, &name, entry))
-        {
-            return lh_bool_false;
-        }
-        lh_u16_t high = cnor_fs_fat_word(entry + CNOR_FS_FAT_HIGH_OFFSET);
-        if ((volume->kind == CNOR_FS_FAT_KIND_16 && high) || (high & CNOR_FS_FAT_HIGH_RESERVED))
-        {
-            return lh_bool_false;
-        }
-        lh_u32_t first = cnor_fs_fat_word(entry + CNOR_FS_FAT_LOW_OFFSET);
-        first |= (lh_u32_t)high << (CNOR_FS_FAT_BYTE_SHIFT * sizeof(lh_u16_t));
-        lh_bool_t is_directory = (entry[CNOR_FS_FAT_ATTR_OFFSET] & CNOR_FS_FAT_ATTR_DIRECTORY) != 0;
-        if (!*path)
-        {
-            if (is_directory || (mode != CNOR_FS_READ &&
-                                 (entry[CNOR_FS_FAT_ATTR_OFFSET] & CNOR_FS_FAT_ATTR_READ_ONLY)))
-            {
-                return lh_bool_false;
-            }
-            lh_u32_t size = cnor_fs_fat_dword(entry + CNOR_FS_FAT_SIZE_OFFSET);
-            lh_u32_t expected = size ? ((size - 1u) >> volume->geometry.cluster_shift) + 1u : 0;
-            lh_u32_t count;
-            if ((size && !cnor_fs_fat_chain_length(volume, first, expected, &count)) ||
-                (!size && first))
-            {
-                return lh_bool_false;
-            }
-            volume->slots[index].first = first;
-            volume->slots[index].size = size;
-            volume->slots[index].mode = mode;
-            volume->slots[index].open = lh_bool_true;
-            *file = (lh_u32_t)(index + 1u);
-            return lh_bool_true;
-        }
-        if (!is_directory || !cnor_fs_fat_valid_cluster(volume, first))
-        {
-            return lh_bool_false;
-        }
-        directory = first;
+        return lh_bool_false;
     }
+    lh_u8_t attributes = entry[CNOR_FS_FAT_ATTR_OFFSET];
+    if ((attributes & CNOR_FS_FAT_ATTR_DIRECTORY) ||
+        (mode != CNOR_FS_READ && (attributes & CNOR_FS_FAT_ATTR_READ_ONLY)))
+    {
+        return lh_bool_false;
+    }
+    lh_u32_t size = cnor_fs_fat_dword(entry + CNOR_FS_FAT_SIZE_OFFSET);
+    lh_u32_t expected = size ? ((size - 1u) >> volume->geometry.cluster_shift) + 1u : 0;
+    lh_u32_t count;
+    if ((size && !cnor_fs_fat_chain_length(volume, first, expected, &count)) || (!size && first))
+    {
+        return lh_bool_false;
+    }
+    volume->slots[index].first = first;
+    volume->slots[index].size = size;
+    volume->slots[index].record = address;
+    volume->slots[index].mode = mode;
+    volume->slots[index].open = lh_bool_true;
+    *file = (lh_u32_t)(index + 1u);
+    return lh_bool_true;
 }
 
 /**
@@ -195,27 +180,6 @@ close_file(void *context, lh_u32_t file)
 }
 
 /**
- * @brief Read the first cluster of one directory record.
- * @param[in] volume Live volume.
- * @param[in] record Complete directory record.
- * @param[out] cluster Writable first cluster of the record.
- * @return true for a supported cluster identifier.
- */
-static lh_bool_t
-first_cluster(const cnor_fs_fat_t *volume, const lh_u8_t *record, lh_u32_t *cluster)
-{
-    lh_u16_t high = cnor_fs_fat_word(record + CNOR_FS_FAT_HIGH_OFFSET);
-    if ((volume->kind == CNOR_FS_FAT_KIND_16 && high) || (high & CNOR_FS_FAT_HIGH_RESERVED))
-    {
-        return lh_bool_false;
-    }
-    lh_u32_t first = cnor_fs_fat_word(record + CNOR_FS_FAT_LOW_OFFSET);
-    first |= (lh_u32_t)high << (CNOR_FS_FAT_BYTE_SHIFT * sizeof(lh_u16_t));
-    *cluster = first;
-    return lh_bool_true;
-}
-
-/**
  * @brief Resolve the last component of a relative path to its directory record.
  * @param[in] context Live volume.
  * @param[in] path Canonical relative path with at least one component.
@@ -227,29 +191,23 @@ static lh_bool_t
 resolve(void *context, const char *path, lh_u8_t *record, lh_u32_t *cluster)
 {
     cnor_fs_fat_t *volume = context;
-    const char *cursor = path;
-    lh_u32_t directory = volume->geometry.root_cluster;
-    for (;;)
-    {
-        cnor_fs_fat_name_t name;
-        if (!cnor_fs_fat_name_parse(&cursor, &name) ||
-            !cnor_fs_fat_lookup(volume, directory, &name, record))
-        {
-            return lh_bool_false;
-        }
-        if (!*cursor)
-        {
-            break;
-        }
-        lh_u32_t next;
-        if (!(record[CNOR_FS_FAT_ATTR_OFFSET] & CNOR_FS_FAT_ATTR_DIRECTORY) ||
-            !first_cluster(volume, record, &next) || !cnor_fs_fat_valid_cluster(volume, next))
-        {
-            return lh_bool_false;
-        }
-        directory = next;
-    }
-    return first_cluster(volume, record, cluster);
+    lh_u32_t directory;
+    cnor_fs_fat_name_t name;
+    return cnor_fs_fat_parent(volume, path, &directory, &name, lh_null) &&
+           cnor_fs_fat_lookup(volume, directory, &name, record, lh_null) &&
+           cnor_fs_fat_first_cluster(volume, record, cluster);
+}
+
+/**
+ * @brief Show one short-name character in the case that its record asks for.
+ * @param[in] value Stored character.
+ * @param[in] lower Whether letters are in lower case.
+ * @return Character to show.
+ */
+static char
+shown(lh_u8_t value, lh_bool_t lower)
+{
+    return (char)(lower && value >= 'A' && value <= 'Z' ? value - 'A' + 'a' : value);
 }
 
 /**
@@ -275,6 +233,7 @@ listing_name(const cnor_fs_fat_listing_t *listing, cnor_fs_entry_t *entry)
     }
     else
     {
+        lh_u8_t flags = listing->entry[CNOR_FS_FAT_CASE_OFFSET];
         lh_usize_t stem = 0;
         while (stem < CNOR_FS_FAT_BASE_BYTES && listing->entry[stem] != ' ')
         {
@@ -292,7 +251,7 @@ listing_name(const cnor_fs_fat_listing_t *listing, cnor_fs_entry_t *entry)
         }
         for (lh_usize_t i = 0; i < stem; ++i)
         {
-            entry->name[i] = (char)listing->entry[i];
+            entry->name[i] = shown(listing->entry[i], (flags & CNOR_FS_FAT_CASE_BASE) != 0);
         }
         length = stem;
         if (extension)
@@ -300,7 +259,8 @@ listing_name(const cnor_fs_fat_listing_t *listing, cnor_fs_entry_t *entry)
             entry->name[length++] = '.';
             for (lh_usize_t i = 0; i < extension; ++i)
             {
-                entry->name[length++] = (char)listing->entry[CNOR_FS_FAT_BASE_BYTES + i];
+                entry->name[length++] = shown(listing->entry[CNOR_FS_FAT_BASE_BYTES + i],
+                                              (flags & CNOR_FS_FAT_CASE_EXT) != 0);
             }
         }
         entry->name[length] = '\0';
@@ -429,6 +389,7 @@ cnor_fs_fat_init(cnor_fs_fat_t *volume, cnor_fs_fat_kind_t kind, const cnor_fs_b
         slots[i].mode = CNOR_FS_READ;
         slots[i].first = 0;
         slots[i].size = 0;
+        slots[i].record = 0;
     }
     volume->fs.open = open_file;
     volume->fs.read = read_file;
@@ -437,6 +398,8 @@ cnor_fs_fat_init(cnor_fs_fat_t *volume, cnor_fs_fat_kind_t kind, const cnor_fs_b
     volume->fs.close = close_file;
     volume->fs.stat = stat_path;
     volume->fs.readdir = readdir_path;
+    volume->fs.create = lh_null;
+    volume->fs.resize = lh_null;
     volume->fs.context = volume;
     return lh_bool_true;
 }

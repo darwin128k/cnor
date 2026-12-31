@@ -39,6 +39,28 @@ cnor_fs_fat_read_bytes(const cnor_fs_fat_t *volume, lh_u64_t offset, lh_u8_t *da
                        lh_usize_t size);
 
 /**
+ * @brief Write bytes strictly within the volume extent, preserving their neighbors.
+ * @param[in] volume Live serialized volume.
+ * @param[in] offset Relative byte offset.
+ * @param[in] data Readable source, disjoint from the scratch.
+ * @param[in] size Requested bytes.
+ * @return true on complete in-range transfer; false also for a read-only provider.
+ */
+lh_bool_t
+cnor_fs_fat_write_bytes(const cnor_fs_fat_t *volume, lh_u64_t offset, const lh_u8_t *data,
+                        lh_usize_t size);
+
+/**
+ * @brief Write zeros strictly within the volume extent, preserving their neighbors.
+ * @param[in] volume Live serialized volume.
+ * @param[in] offset Relative byte offset.
+ * @param[in] size Requested bytes.
+ * @return true on complete in-range transfer; false also for a read-only provider.
+ */
+lh_bool_t
+cnor_fs_fat_zero_bytes(const cnor_fs_fat_t *volume, lh_u64_t offset, lh_u32_t size);
+
+/**
  * @brief Parse and validate FAT BPB geometry before any directory access.
  * @param[in,out] volume Candidate volume with checked provider extent.
  * @return true for a supported FAT layout with sufficient allocation entries.

@@ -28,6 +28,16 @@ lh_u64_t
 cnor_fs_fat_cluster_offset(const cnor_fs_fat_t *volume, lh_u32_t cluster);
 
 /**
+ * @brief Read a raw allocation entry and require agreement between its copies.
+ * @param[in] volume Live volume.
+ * @param[in] cluster Valid data cluster.
+ * @param[out] value Defined bits of the entry, zero for a free cluster.
+ * @return true for readable matching entries.
+ */
+lh_bool_t
+cnor_fs_fat_allocation(const cnor_fs_fat_t *volume, lh_u32_t cluster, lh_u32_t *value);
+
+/**
  * @brief Read an allocation entry and require agreement between its copies.
  * @param[in] volume Live volume.
  * @param[in] cluster Valid data cluster.

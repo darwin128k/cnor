@@ -39,4 +39,17 @@ lh_bool_t
 cnor_fs_block_bytes_write(const cnor_fs_block_t *block, lh_u64_t offset, const lh_u8_t *data,
                           lh_usize_t size, lh_u8_t *scratch, lh_usize_t scratch_size);
 
+/**
+ * @brief Write zeros to an exact byte range, preserving its neighbors.
+ * @param[in] block Writable serialized device.
+ * @param[in] offset Byte offset.
+ * @param[in] size Requested bytes, zero accepted without I/O.
+ * @param[out] scratch At least one logical block, disjoint from the backing.
+ * @param[in] scratch_size Accessible scratch bytes.
+ * @return true on complete transfer; writes may be partial on I/O failure.
+ */
+lh_bool_t
+cnor_fs_block_bytes_zero(const cnor_fs_block_t *block, lh_u64_t offset, lh_u64_t size,
+                         lh_u8_t *scratch, lh_usize_t scratch_size);
+
 #endif /* CNOR_FS_BLOCK_BYTES_H */

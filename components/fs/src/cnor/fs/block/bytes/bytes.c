@@ -124,3 +124,40 @@ cnor_fs_block_bytes_write(const cnor_fs_block_t *block, lh_u64_t offset, const l
     }
     return lh_bool_true;
 }
+
+lh_bool_t
+cnor_fs_block_bytes_zero(const cnor_fs_block_t *block, lh_u64_t offset, lh_u64_t size,
+                         lh_u8_t *scratch, lh_usize_t scratch_size)
+{
+    lh_u64_t capacity;
+    lh_u32_t shift;
+    if (!cnor_fs_block_capacity(block, &capacity) || !block->write || offset > capacity ||
+        size > capacity - offset || !scratch || scratch_size < block->geometry.bytes ||
+        !cnor_fs_block_shift(block->geometry.bytes, &shift))
+    {
+        return lh_bool_false;
+    }
+    lh_usize_t unit = block->geometry.bytes;
+    while (size)
+    {
+        lh_u64_t first = offset >> shift;
+        lh_usize_t inside = (lh_usize_t)lh_addr_align_by_offset(offset, unit);
+        lh_usize_t take = unit - inside;
+        if (take > size)
+        {
+            take = (lh_usize_t)size;
+        }
+        if (take != unit && !cnor_fs_block_read(block, first, 1, scratch, scratch_size))
+        {
+            return lh_bool_false;
+        }
+        lh_memory_std_set(scratch + inside, 0u, take);
+        if (!cnor_fs_block_write(block, first, 1, scratch, scratch_size))
+        {
+            return lh_bool_false;
+        }
+        offset += take;
+        size -= take;
+    }
+    return lh_bool_true;
+}

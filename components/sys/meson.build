@@ -201,6 +201,7 @@ test('sys.module_runtime.signed_lifecycle', cnor_sys_module_runtime_tests_exe, a
 test('sys.module_runtime.signed_file', cnor_sys_module_runtime_tests_exe, args: ['signed_file'])
 test('sys.user_file.grant', cnor_sys_user_file_tests_exe, args: ['grant'])
 test('sys.user_file.path', cnor_sys_user_file_tests_exe, args: ['path'])
+test('sys.user_file.change', cnor_sys_user_file_tests_exe, args: ['change'])
 test('sys.user_file.stale', cnor_sys_user_file_tests_exe, args: ['stale'])
 test('sys.user_file.cleanup', cnor_sys_user_file_tests_exe, args: ['cleanup'])
 test('sys.user_file.cleanup_retry', cnor_sys_user_file_tests_exe, args: ['cleanup_retry'])

@@ -402,5 +402,95 @@
 #ifndef CNOR_FS_FAT_LFN_NAME3_UNITS
 #    define CNOR_FS_FAT_LFN_NAME3_UNITS 2u
 #endif /* CNOR_FS_FAT_LFN_NAME3_UNITS */
+/**
+ * @brief FAT32 BPB offset of the information sector number.
+ */
+#ifndef CNOR_FS_FAT_INFORMATION_OFFSET
+#    define CNOR_FS_FAT_INFORMATION_OFFSET 48u
+#endif /* CNOR_FS_FAT_INFORMATION_OFFSET */
+/**
+ * @brief Signature at the start of the information sector.
+ */
+#ifndef CNOR_FS_FAT_INFORMATION_LEAD
+#    define CNOR_FS_FAT_INFORMATION_LEAD 0x41615252u
+#endif /* CNOR_FS_FAT_INFORMATION_LEAD */
+/**
+ * @brief Signature in front of the free-cluster count.
+ */
+#ifndef CNOR_FS_FAT_INFORMATION_STRUCT
+#    define CNOR_FS_FAT_INFORMATION_STRUCT 0x61417272u
+#endif /* CNOR_FS_FAT_INFORMATION_STRUCT */
+/**
+ * @brief Offset of the second signature in the information sector.
+ */
+#ifndef CNOR_FS_FAT_INFORMATION_STRUCT_OFFSET
+#    define CNOR_FS_FAT_INFORMATION_STRUCT_OFFSET 484u
+#endif /* CNOR_FS_FAT_INFORMATION_STRUCT_OFFSET */
+/**
+ * @brief Offset of the free-cluster count in the information sector.
+ */
+#ifndef CNOR_FS_FAT_INFORMATION_FREE_OFFSET
+#    define CNOR_FS_FAT_INFORMATION_FREE_OFFSET 488u
+#endif /* CNOR_FS_FAT_INFORMATION_FREE_OFFSET */
+/**
+ * @brief Free-cluster count that promises nothing.
+ */
+#ifndef CNOR_FS_FAT_FREE_UNKNOWN
+#    define CNOR_FS_FAT_FREE_UNKNOWN 0xffffffffu
+#endif /* CNOR_FS_FAT_FREE_UNKNOWN */
+/**
+ * @brief Attribute of a file that no backup has seen yet.
+ */
+#ifndef CNOR_FS_FAT_ATTR_ARCHIVE
+#    define CNOR_FS_FAT_ATTR_ARCHIVE 0x20u
+#endif /* CNOR_FS_FAT_ATTR_ARCHIVE */
+/**
+ * @brief Directory record offset of the case flags of a short name.
+ */
+#ifndef CNOR_FS_FAT_CASE_OFFSET
+#    define CNOR_FS_FAT_CASE_OFFSET 12u
+#endif /* CNOR_FS_FAT_CASE_OFFSET */
+/**
+ * @brief Case flag of a base in lower case.
+ */
+#ifndef CNOR_FS_FAT_CASE_BASE
+#    define CNOR_FS_FAT_CASE_BASE 0x08u
+#endif /* CNOR_FS_FAT_CASE_BASE */
+/**
+ * @brief Case flag of an extension in lower case.
+ */
+#ifndef CNOR_FS_FAT_CASE_EXT
+#    define CNOR_FS_FAT_CASE_EXT 0x10u
+#endif /* CNOR_FS_FAT_CASE_EXT */
+/**
+ * @brief Directory record offset of the creation date.
+ */
+#ifndef CNOR_FS_FAT_CREATED_OFFSET
+#    define CNOR_FS_FAT_CREATED_OFFSET 16u
+#endif /* CNOR_FS_FAT_CREATED_OFFSET */
+/**
+ * @brief Directory record offset of the last access date.
+ */
+#ifndef CNOR_FS_FAT_ACCESSED_OFFSET
+#    define CNOR_FS_FAT_ACCESSED_OFFSET 18u
+#endif /* CNOR_FS_FAT_ACCESSED_OFFSET */
+/**
+ * @brief Directory record offset of the last write date.
+ */
+#ifndef CNOR_FS_FAT_WRITTEN_OFFSET
+#    define CNOR_FS_FAT_WRITTEN_OFFSET 24u
+#endif /* CNOR_FS_FAT_WRITTEN_OFFSET */
+/**
+ * @brief First representable date, 1 January 1980.
+ */
+#ifndef CNOR_FS_FAT_DATE_FIRST
+#    define CNOR_FS_FAT_DATE_FIRST 0x0021u
+#endif /* CNOR_FS_FAT_DATE_FIRST */
+/**
+ * @brief Largest directory in bytes, 65536 records.
+ */
+#ifndef CNOR_FS_FAT_DIRECTORY_BYTES_MAX
+#    define CNOR_FS_FAT_DIRECTORY_BYTES_MAX 0x200000u
+#endif /* CNOR_FS_FAT_DIRECTORY_BYTES_MAX */
 
 #endif /* CNOR_FS_FAT_FORMAT_H */

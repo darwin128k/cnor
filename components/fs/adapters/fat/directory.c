@@ -10,6 +10,7 @@
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Position of a bounded scan over one directory.
@@ -32,6 +33,10 @@ struct cnor_fs_fat_cursor
      * @brief Byte offset of the current region.
      */
     lh_u64_t offset;
+    /**
+     * @brief Volume offset of the last reported record.
+     */
+    lh_u64_t reported;
     /**
      * @brief Number of further clusters the scan may enter.
      */
@@ -175,6 +180,7 @@ next_live(const cnor_fs_fat_t *volume, struct cnor_fs_fat_cursor *cursor, lh_u8_
         {
             record[i] = entry[i];
         }
+        cursor->reported = address;
         lh_memory_std_copy(long_name, &collected, sizeof(*long_name));
         return lh_bool_true;
     }
@@ -183,7 +189,7 @@ next_live(const cnor_fs_fat_t *volume, struct cnor_fs_fat_cursor *cursor, lh_u8_
 
 lh_bool_t
 cnor_fs_fat_lookup(const cnor_fs_fat_t *volume, lh_u32_t directory, const cnor_fs_fat_name_t *name,
-                   lh_u8_t *result)
+                   lh_u8_t *result, lh_u64_t *address)
 {
     lh_u32_t clusters = 1u;
     struct cnor_fs_fat_cursor cursor;
@@ -216,9 +222,109 @@ cnor_fs_fat_lookup(const cnor_fs_fat_t *volume, lh_u32_t directory, const cnor_f
         {
             result[i] = record[i];
         }
+        if (address)
+        {
+            *address = cursor.reported;
+        }
         found = lh_bool_true;
     }
     return cursor.failed ? lh_bool_false : found;
+}
+
+lh_bool_t
+cnor_fs_fat_first_cluster(const cnor_fs_fat_t *volume, const lh_u8_t *record, lh_u32_t *cluster)
+{
+    lh_u16_t high = cnor_fs_fat_word(record + CNOR_FS_FAT_HIGH_OFFSET);
+    if ((volume->kind == CNOR_FS_FAT_KIND_16 && high) || (high & CNOR_FS_FAT_HIGH_RESERVED))
+    {
+        return lh_bool_false;
+    }
+    *cluster = ((lh_u32_t)high << (CNOR_FS_FAT_BYTE_SHIFT * sizeof(lh_u16_t))) |
+               cnor_fs_fat_word(record + CNOR_FS_FAT_LOW_OFFSET);
+    return lh_bool_true;
+}
+
+lh_bool_t
+cnor_fs_fat_parent(const cnor_fs_fat_t *volume, const char *path, lh_u32_t *directory,
+                   cnor_fs_fat_name_t *name, const char **last)
+{
+    lh_u32_t current = volume->geometry.root_cluster;
+    for (;;)
+    {
+        const char *component = path;
+        lh_u8_t record[CNOR_FS_FAT_ENTRY_BYTES];
+        if (!cnor_fs_fat_name_parse(&path, name))
+        {
+            return lh_bool_false;
+        }
+        if (!*path)
+        {
+            *directory = current;
+            if (last)
+            {
+                *last = component;
+            }
+            return lh_bool_true;
+        }
+        if (!cnor_fs_fat_lookup(volume, current, name, record, lh_null) ||
+            !(record[CNOR_FS_FAT_ATTR_OFFSET] & CNOR_FS_FAT_ATTR_DIRECTORY) ||
+            !cnor_fs_fat_first_cluster(volume, record, &current) ||
+            !cnor_fs_fat_valid_cluster(volume, current))
+        {
+            return lh_bool_false;
+        }
+    }
+}
+
+lh_bool_t
+cnor_fs_fat_directory_vacancy(const cnor_fs_fat_t *volume, lh_u32_t directory,
+                              const cnor_fs_fat_name_t *name, cnor_fs_fat_vacancy_t *vacancy)
+{
+    lh_u32_t clusters = 1u;
+    struct cnor_fs_fat_cursor cursor;
+    lh_u8_t record[CNOR_FS_FAT_ENTRY_BYTES];
+    cnor_fs_fat_lfn_t long_name;
+    if (directory && !cnor_fs_fat_chain_length(volume, directory, 0u, &clusters))
+    {
+        return lh_bool_false;
+    }
+    begin(volume, directory, clusters, &cursor);
+    while (next_live(volume, &cursor, record, &long_name))
+    {
+        if (cnor_fs_fat_short_matches(record, name) ||
+            cnor_fs_fat_lfn_matches(&long_name, record, name))
+        {
+            return lh_bool_false;
+        }
+    }
+    if (cursor.failed)
+    {
+        return lh_bool_false;
+    }
+    vacancy->record = 0;
+    vacancy->follower = 0;
+    begin(volume, directory, clusters, &cursor);
+    while (!cursor.finished)
+    {
+        lh_u8_t mark;
+        lh_u64_t address = cursor.offset + (lh_u64_t)cursor.index * CNOR_FS_FAT_ENTRY_BYTES;
+        if (!cnor_fs_fat_read_bytes(volume, address, &mark, sizeof(mark)))
+        {
+            return lh_bool_false;
+        }
+        lh_bool_t more = advance(volume, &cursor);
+        if (!mark || mark == CNOR_FS_FAT_DELETED)
+        {
+            vacancy->record = address;
+            if (!mark && more)
+            {
+                vacancy->follower =
+                    cursor.offset + (lh_u64_t)cursor.index * CNOR_FS_FAT_ENTRY_BYTES;
+            }
+            break;
+        }
+    }
+    return lh_bool_true;
 }
 
 lh_bool_t

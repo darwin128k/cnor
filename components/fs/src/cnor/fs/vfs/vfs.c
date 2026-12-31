@@ -318,3 +318,33 @@ cnor_fs_vfs_readdir(cnor_fs_vfs_t *vfs, const char *path, lh_usize_t index, cnor
     }
     return lh_bool_false;
 }
+
+lh_bool_t
+cnor_fs_vfs_create(cnor_fs_vfs_t *vfs, const char *path)
+{
+    if (!vfs || !vfs->mounts || !path || *path != '/' || !cnor_fs_path_valid(path + 1))
+    {
+        return lh_bool_false;
+    }
+    for (lh_usize_t i = 0; i < vfs->count; ++i)
+    {
+        const char *name = relative(vfs->mounts[i]->name, path + 1);
+        if (name)
+        {
+            const cnor_fs_t *fs = vfs->mounts[i]->fs;
+            return *name && fs->create && fs->create(fs->context, name);
+        }
+    }
+    return lh_bool_false;
+}
+
+lh_bool_t
+cnor_fs_vfs_resize(cnor_fs_vfs_file_t *file, lh_u64_t size)
+{
+    if (!tracked(file) || file->mode == CNOR_FS_READ)
+    {
+        return lh_bool_false;
+    }
+    const cnor_fs_t *fs = file->mount->fs;
+    return fs->resize && fs->resize(fs->context, file->cookie, size);
+}

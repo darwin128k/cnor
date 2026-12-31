@@ -180,8 +180,9 @@ run(cnor_physical_t *physical, const cnor_process_image_t *native, cnor_space_se
     caller.native = native->native;
     cnor_sys_user_file_access_t access = {&pages,  read_user, write_user,
                                           &caller, scratch,   sizeof(scratch)};
-    static const cnor_sys_user_file_grant_t grants[] = {{CNOR_QEMU_FILE_PATH, CNOR_FS_READ_WRITE},
-                                                        {CNOR_QEMU_FILE_READONLY, CNOR_FS_READ}};
+    static const cnor_sys_user_file_grant_t grants[] = {
+        {CNOR_QEMU_FILE_PATH, CNOR_FS_READ_WRITE, lh_bool_false},
+        {CNOR_QEMU_FILE_READONLY, CNOR_FS_READ, lh_bool_false}};
     cnor_sys_user_file_slot_t handles[CNOR_QEMU_FILE_SLOTS];
     cnor_syscall_t calls;
     static const cnor_syscall_entry_t entries[] = {

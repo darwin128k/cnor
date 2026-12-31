@@ -31,6 +31,10 @@ struct cnor_fs_fat_slot
      * @brief Directory entry file length in bytes.
      */
     lh_u32_t size;
+    /**
+     * @brief Volume offset of the directory record.
+     */
+    lh_u64_t record;
 };
 /**
  * @brief Alias for one open-file slot.

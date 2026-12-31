@@ -137,4 +137,24 @@ cnor_fs_vfs_stat(cnor_fs_vfs_t *vfs, const char *path, cnor_fs_metadata_t *metad
 lh_bool_t
 cnor_fs_vfs_readdir(cnor_fs_vfs_t *vfs, const char *path, lh_usize_t index, cnor_fs_entry_t *entry);
 
+/**
+ * @brief Create one empty regular file in an existing directory.
+ * @param[in] vfs Initialized serialized namespace.
+ * @param[in] path Readable terminated absolute path that does not exist yet.
+ * @return true once the file exists; false also if the provider cannot create files.
+ */
+lh_bool_t
+cnor_fs_vfs_create(cnor_fs_vfs_t *vfs, const char *path);
+
+/**
+ * @brief Set the length of a tracked writable file.
+ * @param[in,out] file Live tracked file with write access.
+ * @param[in] size New length in bytes; added bytes read as zero.
+ * @return true once the length is stored; false also if the provider keeps lengths fixed.
+ *
+ * The cursor does not move, even if it is beyond the new end afterwards.
+ */
+lh_bool_t
+cnor_fs_vfs_resize(cnor_fs_vfs_file_t *file, lh_u64_t size);
+
 #endif /* CNOR_FS_VFS_H */

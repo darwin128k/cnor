@@ -42,6 +42,24 @@
 #    define CNOR_SYS_USER_FILE_SIZE 0x115u
 #endif /* CNOR_SYS_USER_FILE_SIZE */
 /**
+ * @brief Create an empty file from a user pathname; the second argument must be zero.
+ */
+#ifndef CNOR_SYS_USER_FILE_CREATE
+#    define CNOR_SYS_USER_FILE_CREATE 0x116u
+#endif /* CNOR_SYS_USER_FILE_CREATE */
+/**
+ * @brief Set the length of a file token to an unsigned 32-bit byte count.
+ */
+#ifndef CNOR_SYS_USER_FILE_RESIZE
+#    define CNOR_SYS_USER_FILE_RESIZE 0x117u
+#endif /* CNOR_SYS_USER_FILE_RESIZE */
+/**
+ * @brief Largest extension by one call in bytes, because the kernel fills it with zeros.
+ */
+#ifndef CNOR_SYS_USER_FILE_GROWTH_BYTES
+#    define CNOR_SYS_USER_FILE_GROWTH_BYTES 0x10000u
+#endif /* CNOR_SYS_USER_FILE_GROWTH_BYTES */
+/**
  * @brief Maximum pathname byte count including its terminating zero.
  */
 #ifndef CNOR_SYS_USER_FILE_PATH_BYTES
@@ -56,7 +74,9 @@
 #if CNOR_SYS_USER_FILE_OPEN != 0x110u || CNOR_SYS_USER_FILE_READ != 0x111u ||                      \
     CNOR_SYS_USER_FILE_WRITE != 0x112u || CNOR_SYS_USER_FILE_SEEK != 0x113u ||                     \
     CNOR_SYS_USER_FILE_CLOSE != 0x114u || CNOR_SYS_USER_FILE_SIZE != 0x115u ||                     \
-    CNOR_SYS_USER_FILE_IO_BYTES != 8u || CNOR_SYS_USER_FILE_PATH_BYTES != 128u
+    CNOR_SYS_USER_FILE_CREATE != 0x116u || CNOR_SYS_USER_FILE_RESIZE != 0x117u ||                  \
+    CNOR_SYS_USER_FILE_GROWTH_BYTES != 0x10000u || CNOR_SYS_USER_FILE_IO_BYTES != 8u ||            \
+    CNOR_SYS_USER_FILE_PATH_BYTES != 128u
 #    error "Incompatible version-one user file ABI"
 
 #endif /* CNOR user file ABI constants */

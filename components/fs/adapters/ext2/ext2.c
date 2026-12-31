@@ -412,6 +412,8 @@ cnor_fs_ext2_init(cnor_fs_ext2_t *volume, const cnor_fs_block_t *block, lh_u64_t
     volume->fs.close = close_file;
     volume->fs.stat = stat_path;
     volume->fs.readdir = readdir_path;
+    volume->fs.create = lh_null;
+    volume->fs.resize = lh_null;
     volume->fs.context = volume;
     return lh_bool_true;
 }

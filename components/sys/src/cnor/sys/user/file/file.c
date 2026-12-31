@@ -95,7 +95,29 @@ slot_of(cnor_sys_user_file_t *table, lh_u32_t token)
 }
 
 /**
- * @brief Check an exact pathname against the trusted maximum access policy.
+ * @brief Check whether a grant covers a pathname.
+ * @param[in] grant Trusted grant.
+ * @param[in] path Copied file path.
+ * @return true for the granted file or for a path below the granted directory.
+ */
+static lh_bool_t
+covers(const cnor_sys_user_file_grant_t *grant, const char *path)
+{
+    if (!grant->below)
+    {
+        return lh_str_ptr_equals(grant->path, path, lh_bool_false);
+    }
+    const char *prefix = grant->path;
+    while (*prefix && *prefix == *path)
+    {
+        ++prefix;
+        ++path;
+    }
+    return !*prefix && *path == '/';
+}
+
+/**
+ * @brief Check a pathname against the trusted access policy.
  * @param[in] table Initialized file table.
  * @param[in] path Copied canonical file path.
  * @param[in] mode Valid requested access.
@@ -107,9 +129,9 @@ granted(const cnor_sys_user_file_t *table, const char *path, cnor_fs_mode_t mode
     for (lh_usize_t i = 0; i < table->grant_count; ++i)
     {
         const cnor_sys_user_file_grant_t *grant = &table->grants[i];
-        if (lh_str_ptr_equals(grant->path, path, lh_bool_false))
+        if ((grant->mode == CNOR_FS_READ_WRITE || grant->mode == mode) && covers(grant, path))
         {
-            return grant->mode == CNOR_FS_READ_WRITE || grant->mode == mode;
+            return lh_bool_true;
         }
     }
     return lh_bool_false;
@@ -153,6 +175,47 @@ open_file(cnor_sys_user_file_t *table, lh_u32_t address, lh_u32_t mode)
             break;
         }
     }
+    return result;
+}
+
+/**
+ * @brief Create one explicitly granted file without opening it.
+ * @param[in,out] table Initialized file table.
+ * @param[in] address Untrusted pathname pointer.
+ * @return Scalar status.
+ */
+static cnor_syscall_result_t
+create_file(cnor_sys_user_file_t *table, lh_u32_t address)
+{
+    cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
+    char path[CNOR_SYS_USER_FILE_PATH_BYTES];
+    if (cnor_user_memory_string(table->access->pages, table->access->read, table->access->context,
+                                address, path, sizeof(path)) &&
+        granted(table, path, CNOR_FS_WRITE))
+    {
+        result.status =
+            cnor_fs_vfs_create(table->vfs, path) ? CNOR_SYSCALL_OK : CNOR_SYSCALL_UNAVAILABLE;
+    }
+    return result;
+}
+
+/**
+ * @brief Change the length of an open file by a bounded amount of kernel work.
+ * @param[in,out] file Live VFS file.
+ * @param[in] size Untrusted new length.
+ * @return Scalar status.
+ */
+static cnor_syscall_result_t
+resize_file(cnor_fs_vfs_file_t *file, lh_u32_t size)
+{
+    cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
+    lh_u64_t current;
+    if (file->mode == CNOR_FS_READ || !cnor_fs_vfs_size(file, &current) ||
+        (size > current && size - current > CNOR_SYS_USER_FILE_GROWTH_BYTES))
+    {
+        return result;
+    }
+    result.status = cnor_fs_vfs_resize(file, size) ? CNOR_SYSCALL_OK : CNOR_SYSCALL_UNAVAILABLE;
     return result;
 }
 
@@ -242,7 +305,11 @@ cnor_sys_user_file_call(void *context, const cnor_syscall_request_t *request)
     {
         return open_file(table, request->first, request->second);
     }
-    if (request->number < CNOR_SYS_USER_FILE_READ || request->number > CNOR_SYS_USER_FILE_SIZE)
+    if (request->number == CNOR_SYS_USER_FILE_CREATE)
+    {
+        return request->second ? result : create_file(table, request->first);
+    }
+    if (request->number < CNOR_SYS_USER_FILE_READ || request->number > CNOR_SYS_USER_FILE_RESIZE)
     {
         result.status = CNOR_SYSCALL_UNSUPPORTED;
         return result;
@@ -270,6 +337,8 @@ cnor_sys_user_file_call(void *context, const cnor_syscall_request_t *request)
             result.status = close_slot(slot) ? CNOR_SYSCALL_OK : CNOR_SYSCALL_UNAVAILABLE;
         }
         break;
+    case CNOR_SYS_USER_FILE_RESIZE:
+        return resize_file(&slot->file, request->second);
     case CNOR_SYS_USER_FILE_SIZE:
         if (!request->second)
         {

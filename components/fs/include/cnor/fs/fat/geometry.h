@@ -52,6 +52,10 @@ struct cnor_fs_fat_geometry
      * @brief Base-two logarithm of the cluster size in bytes.
      */
     lh_u32_t cluster_shift;
+    /**
+     * @brief Offset of the FAT32 free-cluster count, zero if the volume keeps none.
+     */
+    lh_u64_t free_count;
 };
 /**
  * @brief Alias for checked filesystem geometry.

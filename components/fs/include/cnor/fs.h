@@ -9,12 +9,14 @@
 #include "cnor/fs/read.h"
 #include "cnor/fs/write.h"
 #include "cnor/fs/size.h"
+#include "cnor/fs/create.h"
+#include "cnor/fs/resize.h"
 #include "cnor/fs/close.h"
 #include "cnor/fs/stat.h"
 #include "cnor/fs/readdir.h"
 
 /**
- * @brief Native filesystem operations on existing regular files.
+ * @brief Native filesystem operations on regular files.
  * A filesystem may be memory-backed, block-backed or remote.
  */
 struct cnor_fs
@@ -47,6 +49,14 @@ struct cnor_fs
      * @brief Optional directory listing; null means no listing is available.
      */
     cnor_fs_readdir_fn_t readdir;
+    /**
+     * @brief Optional file creation; null means the set of files is fixed.
+     */
+    cnor_fs_create_fn_t create;
+    /**
+     * @brief Optional length change; null means every file keeps its length.
+     */
+    cnor_fs_resize_fn_t resize;
     /**
      * @brief Borrowed provider state.
      */

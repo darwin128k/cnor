@@ -12,7 +12,7 @@
 #include "lh/core/bool.h"
 
 /**
- * @brief Initialize fresh stable descriptor slots and immutable exact-path policy.
+ * @brief Initialize fresh stable descriptor slots and immutable path policy.
  * All operations are serialized with the caller's active root and VFS teardown.
  * @param[out] table Fresh table; never overwrite a live one.
  * @param[in,out] vfs Live VFS namespace.
@@ -31,6 +31,8 @@ cnor_sys_user_file_init(cnor_sys_user_file_t *table, cnor_fs_vfs_t *vfs,
 
 /**
  * @brief Execute an untrusted file syscall in the trusted caller namespace.
+ * A path is accessible as soon as one grant allows the requested access to it.
+ * CREATE and RESIZE need write access and a provider with these operations.
  * @param[in,out] context Initialized caller-owned file table.
  * @param[in] request Normalized scalar arguments.
  * @return Common status and scalar token, size or transfer count.

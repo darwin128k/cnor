@@ -4,7 +4,7 @@
  */
 #include "cnor/fs/fat/write.h"
 #include "cnor/fs/fat/chain.h"
-#include "cnor/fs/block/bytes.h"
+#include "cnor/fs/fat/layout.h"
 #include "lh/core/util/interval.h"
 #include "lh/core/util/addr.h"
 #include "lh/core/bit/ops.h"
@@ -55,9 +55,7 @@ write_file(void *context, lh_u32_t file, lh_u64_t offset, const lh_u8_t *data, l
         lh_u32_t room = volume->geometry.cluster_bytes - within;
         lh_usize_t chunk = room < size - done ? (lh_usize_t)room : size - done;
         lh_u64_t address = cnor_fs_fat_cluster_offset(volume, cluster) + within;
-        if (!lh_interval_ropen_contains_range_by_size(0u, volume->length, address, chunk) ||
-            !cnor_fs_block_bytes_write(volume->block, volume->base + address, data + done, chunk,
-                                       volume->scratch, volume->scratch_size))
+        if (!cnor_fs_fat_write_bytes(volume, address, data + done, chunk))
         {
             return lh_bool_false;
         }

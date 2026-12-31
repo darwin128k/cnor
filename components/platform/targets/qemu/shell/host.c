@@ -341,7 +341,7 @@ cnor_qemu_shell(cnor_physical_t *physical, const cnor_qemu_program_native_t *nat
     static cnor_qemu_shell_owner_t owner;
     static const char *const directories[] = {CNOR_QEMU_SHELL_ROOT, CNOR_QEMU_SHELL_ROOT "/bin"};
     static const cnor_sys_user_file_grant_t files[] = {
-        {CNOR_QEMU_SHELL_ROOT "/readme.txt", CNOR_FS_READ}};
+        {CNOR_QEMU_SHELL_ROOT "/readme.txt", CNOR_FS_READ, lh_bool_false}};
     /* A program that only prints: no file, no directory, no program, no input. */
     static const cnor_qemu_shell_rights_t plain = {lh_null, 0, lh_null,      0,
                                                    lh_null, 0, lh_bool_false};

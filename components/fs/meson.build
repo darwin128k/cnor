@@ -153,6 +153,42 @@ cnor_fs_fat_write_dep = declare_dependency(
     ],
 )
 
+cnor_fs_fat_allocation_lib = static_library('cnor_fs_fat_allocation',
+    'adapters/fat/allocation/allocation.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_fs_fat_dep],
+)
+cnor_fs_fat_allocation_dep = declare_dependency(
+    link_with: cnor_fs_fat_allocation_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_fs_fat_dep],
+)
+
+cnor_fs_fat_resize_lib = static_library('cnor_fs_fat_resize',
+    'adapters/fat/resize/resize.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_allocation_dep],
+)
+cnor_fs_fat_resize_dep = declare_dependency(
+    link_with: cnor_fs_fat_resize_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_allocation_dep],
+)
+
+cnor_fs_fat_create_lib = static_library('cnor_fs_fat_create',
+    'adapters/fat/create/create.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_allocation_dep],
+)
+cnor_fs_fat_create_dep = declare_dependency(
+    link_with: cnor_fs_fat_create_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_allocation_dep],
+)
+
 cnor_fs_fat16_lib = static_library('cnor_fs_fat16',
     'adapters/fat16/fat16.c',
     c_args: cnor_part_args,
@@ -257,6 +293,11 @@ cnor_fs_fat32_tests_exe = executable('cnor_fs_fat32_tests',
 cnor_fs_fat_write_tests_exe = executable('cnor_fs_fat_write_tests',
     'tests/src/adapters/fat/write/test.c',
     dependencies: [cnor_fs_fat_write_dep, cnor_fs_vfs_dep, cnor_fs_ramdisk_dep],
+)
+
+cnor_fs_fat_grow_tests_exe = executable('cnor_fs_fat_grow_tests',
+    'tests/src/adapters/fat/grow.c',
+    dependencies: [cnor_fs_fat_resize_dep, cnor_fs_fat_create_dep, cnor_fs_fat_write_dep, cnor_fs_vfs_dep, cnor_fs_ramdisk_dep],
 )
 
 cnor_fs_vfs_tests_exe = executable('cnor_fs_vfs_tests',
@@ -367,6 +408,22 @@ test('fs.fat32.write_large', cnor_fs_fat_write_tests_exe, args: ['32', 'large'])
 test('fs.fat32.write_corruption', cnor_fs_fat_write_tests_exe, args: ['32', 'corruption'])
 test('fs.fat32.write_write_failure', cnor_fs_fat_write_tests_exe, args: ['32', 'write_failure'])
 test('fs.fat32.write_flush_failure', cnor_fs_fat_write_tests_exe, args: ['32', 'flush_failure'])
+test('fs.fat16.grow_create', cnor_fs_fat_grow_tests_exe, args: ['16', 'create'])
+test('fs.fat16.grow_grow', cnor_fs_fat_grow_tests_exe, args: ['16', 'grow'])
+test('fs.fat16.grow_shrink', cnor_fs_fat_grow_tests_exe, args: ['16', 'shrink'])
+test('fs.fat16.grow_refuse', cnor_fs_fat_grow_tests_exe, args: ['16', 'refuse'])
+test('fs.fat16.grow_directory', cnor_fs_fat_grow_tests_exe, args: ['16', 'directory'])
+test('fs.fat16.grow_space', cnor_fs_fat_grow_tests_exe, args: ['16', 'space'])
+test('fs.fat16.grow_failure', cnor_fs_fat_grow_tests_exe, args: ['16', 'failure'])
+test('fs.fat16.grow_interruption', cnor_fs_fat_grow_tests_exe, args: ['16', 'interruption'])
+test('fs.fat32.grow_create', cnor_fs_fat_grow_tests_exe, args: ['32', 'create'])
+test('fs.fat32.grow_grow', cnor_fs_fat_grow_tests_exe, args: ['32', 'grow'])
+test('fs.fat32.grow_shrink', cnor_fs_fat_grow_tests_exe, args: ['32', 'shrink'])
+test('fs.fat32.grow_refuse', cnor_fs_fat_grow_tests_exe, args: ['32', 'refuse'])
+test('fs.fat32.grow_directory', cnor_fs_fat_grow_tests_exe, args: ['32', 'directory'])
+test('fs.fat32.grow_space', cnor_fs_fat_grow_tests_exe, args: ['32', 'space'])
+test('fs.fat32.grow_failure', cnor_fs_fat_grow_tests_exe, args: ['32', 'failure'])
+test('fs.fat32.grow_interruption', cnor_fs_fat_grow_tests_exe, args: ['32', 'interruption'])
 test('fs.vfs.read_write', cnor_fs_vfs_tests_exe, args: ['read_write'])
 test('fs.vfs.mounts', cnor_fs_vfs_tests_exe, args: ['mounts'])
 test('fs.vfs.paths', cnor_fs_vfs_tests_exe, args: ['paths'])
