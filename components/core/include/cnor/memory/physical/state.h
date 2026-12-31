@@ -7,7 +7,7 @@
 
 #include "cnor/memory/physical/page.h"
 #include "cnor/memory/span.h"
-#include "lh/size/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief Live state of one bounded page allocator.
@@ -31,7 +31,7 @@ struct cnor_physical
     /**
      * @brief Number of slots actually used.
      */
-    lh_size_t page_count;
+    lh_usize_t page_count;
 };
 /**
  * @brief Alias for physical allocator state.

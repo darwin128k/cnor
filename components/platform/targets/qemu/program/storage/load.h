@@ -6,9 +6,9 @@
 #define CNOR_QEMU_PROGRAM_STORAGE_LOAD_H
 
 #include "cnor/process/load.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Load the separately linked ELF through the selected optional filesystem.
@@ -20,7 +20,7 @@
  * @return true after successful file loading and teardown.
  */
 lh_bool_t
-cnor_qemu_program_storage_load(cnor_process_pages_t *pages, const lh_uint8_t *bytes, lh_size_t size,
+cnor_qemu_program_storage_load(cnor_process_pages_t *pages, const lh_u8_t *bytes, lh_usize_t size,
                                const cnor_process_load_config_t *config,
                                cnor_process_image_t *image);
 

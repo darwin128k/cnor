@@ -6,7 +6,7 @@
 #define CNOR_FS_STAT_H
 
 #include "cnor/fs/metadata.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Read metadata of one path without opening it.

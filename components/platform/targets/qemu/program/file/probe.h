@@ -9,8 +9,8 @@
 #include "cnor/process/image.h"
 #include "cnor/process/enter.h"
 #include "cnor/memory/space/select.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Load and execute the real file fixture using trusted native root operations.
@@ -25,6 +25,6 @@
 lh_bool_t
 cnor_qemu_program_file_probe(cnor_physical_t *physical, const cnor_process_image_t *native,
                              cnor_space_select_fn_t select, cnor_process_enter_fn_t enter,
-                             lh_uint16_t machine, lh_uint32_t alignment);
+                             lh_u16_t machine, lh_u32_t alignment);
 
 #endif /* CNOR_QEMU_PROGRAM_FILE_PROBE_H */

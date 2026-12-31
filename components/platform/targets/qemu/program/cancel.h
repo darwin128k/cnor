@@ -7,8 +7,8 @@
 
 #include "cnor/process.h"
 #include "cnor/memory/physical.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Cancel two loaded processes blocked on different notification producers.
@@ -24,7 +24,6 @@
 lh_bool_t
 cnor_qemu_program_cancel_probe(cnor_physical_t *physical, const cnor_process_image_t *first,
                                const cnor_process_image_t *second, cnor_space_select_fn_t select,
-                               cnor_process_enter_fn_t enter, lh_uint16_t machine,
-                               lh_uint32_t alignment);
+                               cnor_process_enter_fn_t enter, lh_u16_t machine, lh_u32_t alignment);
 
 #endif /* CNOR_QEMU_PROGRAM_CANCEL_H */

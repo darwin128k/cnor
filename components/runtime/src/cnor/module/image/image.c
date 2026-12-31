@@ -4,10 +4,10 @@
  */
 #include "cnor/module/image.h"
 #include "cnor/module/image/parse.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Release the staged image without invalidating retry state on failure.
@@ -21,25 +21,25 @@ release(cnor_module_image_t *image)
     {
         return CNOR_RELEASE_FAILED;
     }
-    image->prepared = LH_FALSE;
-    image->self = LH_NULL;
-    image->backend = LH_NULL;
-    image->module.start = LH_NULL;
-    image->module.stop = LH_NULL;
+    image->prepared = lh_bool_false;
+    image->self = lh_null;
+    image->backend = lh_null;
+    image->module.start = lh_null;
+    image->module.stop = lh_null;
     return CNOR_OK;
 }
 
 cnor_status_t
 cnor_module_image_load(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
-                       const lh_uint8_t *bytes, lh_size_t size,
+                       const lh_u8_t *bytes, lh_usize_t size,
                        const cnor_module_image_backend_t *backend, void *context)
 {
-    return cnor_module_image_load_bound(image, runtime, bytes, size, backend, context, LH_NULL);
+    return cnor_module_image_load_bound(image, runtime, bytes, size, backend, context, lh_null);
 }
 
 cnor_status_t
 cnor_module_image_load_bound(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
-                             const lh_uint8_t *bytes, lh_size_t size,
+                             const lh_u8_t *bytes, lh_usize_t size,
                              const cnor_module_image_backend_t *backend, void *context,
                              const cnor_module_bindings_t *bindings)
 {
@@ -51,20 +51,20 @@ cnor_module_image_load_bound(cnor_module_image_t *image, cnor_module_runtime_t *
     {
         return CNOR_INVALID;
     }
-    cnor_module_start_fn_t start = LH_NULL;
-    cnor_module_stop_fn_t stop = LH_NULL;
+    cnor_module_start_fn_t start = lh_null;
+    cnor_module_stop_fn_t stop = lh_null;
     if (!backend->stage(backend->context, &view, &start, &stop))
     {
         return CNOR_LOAD_FAILED;
     }
     image->backend = backend;
-    image->prepared = LH_TRUE;
+    image->prepared = lh_bool_true;
     image->self = image;
-    if (!start || ((view.stop == CNOR_MODULE_IMAGE_NO_STOP) != (stop == LH_NULL)))
+    if (!start || ((view.stop == CNOR_MODULE_IMAGE_NO_STOP) != (stop == lh_null)))
     {
         return release(image) == CNOR_OK ? CNOR_LOAD_FAILED : CNOR_RELEASE_FAILED;
     }
-    for (lh_size_t i = 0; i < view.requires_count; ++i)
+    for (lh_usize_t i = 0; i < view.requires_count; ++i)
     {
         image->
             requires[

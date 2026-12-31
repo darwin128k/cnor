@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.13)
 
 if(NOT DEFINED CNOR_ELF OR NOT EXISTS "${CNOR_ELF}")
     message(FATAL_ERROR "Specify an existing smoke-test ELF with CNOR_ELF")

@@ -42,11 +42,11 @@
 #include "targets/qemu/wait.h"
 #include "targets/qemu/sleep.h"
 #include "cnor/kernel.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 #if defined(CNOR_DB2010_USE_USER_SERVICES)
 #    include "targets/arm/db2010/user/probe.h"
 
@@ -63,7 +63,7 @@
 /**
  * @brief End of the linked external RAM image.
  */
-extern lh_uint8_t cnor_db2010_image_end[];
+extern lh_u8_t cnor_db2010_image_end[];
 
 /**
  * @brief Report entry from inside the normal module lifecycle.
@@ -104,13 +104,13 @@ cnor_db2010_entry(void)
 {
     cnor_memory_range_t ranges[CNOR_DB2010_BOOT_RANGES];
     cnor_boot_info_t boot;
-    if (!cnor_db2010_handoff((lh_uintptr_t)cnor_db2010_image_end, ranges, &boot))
+    if (!cnor_db2010_handoff((lh_uaddr_t)cnor_db2010_image_end, ranges, &boot))
     {
         cnor_arm_semihost_exit(1);
         return;
     }
     cnor_module_t module = {
-        CNOR_MODULE_VERSION, CNOR_DB2010_MODULE, LH_NULL, 0, report, LH_NULL, LH_NULL};
+        CNOR_MODULE_VERSION, CNOR_DB2010_MODULE, lh_null, 0, report, lh_null, lh_null};
     const cnor_module_t *modules[] = {&module};
     const cnor_module_t *started[sizeof(modules) / sizeof(modules[0])];
     cnor_module_session_t session = {started, sizeof(started) / sizeof(started[0]), 0};
@@ -125,7 +125,7 @@ cnor_db2010_entry(void)
     runtime.attach = cnor_db2010_irq_post_attach;
     runtime.detach = cnor_db2010_irq_post_detach;
     runtime.idle = cnor_arm_irq_wait;
-    for (lh_size_t i = 0; i < CNOR_QEMU_TASK_COUNT; ++i)
+    for (lh_usize_t i = 0; i < CNOR_QEMU_TASK_COUNT; ++i)
     {
         runtime.tasks[i] = &tasks[i];
         runtime.hosts[i] = &hosts[i];

@@ -7,11 +7,11 @@
 #include "adapters/hardware/db2010/irq/irq.h"
 #include "adapters/hardware/db2010/irq/register.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Scan all supported rows using native 16-bit register accesses.
@@ -20,15 +20,14 @@
 static void
 scan(cnor_db2010_keypad_t *keypad)
 {
-    volatile lh_uint16_t *matrix =
-        (volatile lh_uint16_t *)(keypad->base + CNOR_DB2010_KEYPAD_MATRIX);
-    lh_uint8_t rows[CNOR_DB2010_KEYPAD_ROW_COUNT];
+    volatile lh_u16_t *matrix = (volatile lh_u16_t *)(keypad->base + CNOR_DB2010_KEYPAD_MATRIX);
+    lh_u8_t rows[CNOR_DB2010_KEYPAD_ROW_COUNT];
     *matrix = CNOR_DB2010_KEYPAD_ALL_ROWS;
-    lh_uint8_t grounded = (lh_uint8_t)(*matrix >> CNOR_DB2010_KEYPAD_COLUMN_SHIFT);
-    for (lh_size_t row = 0; row < CNOR_DB2010_KEYPAD_ROW_COUNT; ++row)
+    lh_u8_t grounded = (lh_u8_t)(*matrix >> CNOR_DB2010_KEYPAD_COLUMN_SHIFT);
+    for (lh_usize_t row = 0; row < CNOR_DB2010_KEYPAD_ROW_COUNT; ++row)
     {
-        *matrix = (lh_uint16_t)(CNOR_DB2010_KEYPAD_ALL_ROWS & ~(1u << row));
-        rows[row] = (lh_uint8_t)(*matrix >> CNOR_DB2010_KEYPAD_COLUMN_SHIFT);
+        *matrix = (lh_u16_t)(CNOR_DB2010_KEYPAD_ALL_ROWS & ~(1u << row));
+        rows[row] = (lh_u8_t)(*matrix >> CNOR_DB2010_KEYPAD_COLUMN_SHIFT);
     }
     *matrix = CNOR_DB2010_KEYPAD_ALL_ROWS;
     cnor_db2010_keypad_update(&keypad->queue, keypad->previous, rows, grounded);
@@ -41,12 +40,12 @@ scan(cnor_db2010_keypad_t *keypad)
  * @param[in] source Normalized delivered IRQ.
  */
 static void
-keypad_irq(void *context, lh_uint32_t source)
+keypad_irq(void *context, lh_u32_t source)
 {
     cnor_db2010_keypad_t *keypad = context;
     if (source == CNOR_DB2010_IRQ_KEYPAD && keypad->active)
     {
-        *(volatile lh_uint16_t *)(keypad->base + CNOR_DB2010_KEYPAD_CONTROL) =
+        *(volatile lh_u16_t *)(keypad->base + CNOR_DB2010_KEYPAD_CONTROL) =
             CNOR_DB2010_KEYPAD_IRQ_ACK;
         scan(keypad);
         ++keypad->deliveries;
@@ -107,11 +106,11 @@ attach(void *context, cnor_dev_input_notify_fn_t notify, void *subscriber)
     cnor_db2010_keypad_t *keypad = context;
     if (!keypad || !keypad->active || cnor_arm_irq_enabled() || !notify || keypad->notify)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     keypad->notify = notify;
     keypad->subscriber = subscriber;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -128,11 +127,11 @@ detach(void *context, cnor_dev_input_notify_fn_t notify, void *subscriber)
     if (!keypad || !keypad->active || cnor_arm_irq_enabled() || !notify ||
         keypad->notify != notify || keypad->subscriber != subscriber)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    keypad->notify = LH_NULL;
-    keypad->subscriber = LH_NULL;
-    return LH_TRUE;
+    keypad->notify = lh_null;
+    keypad->subscriber = lh_null;
+    return lh_bool_true;
 }
 
 /**
@@ -156,42 +155,39 @@ probe(void *context, const cnor_dev_t *device)
         reg->value.range.size < CNOR_DB2010_KEYPAD_EXTENT ||
         !cnor_dev_input_init(&keypad->queue, keypad->slots, CNOR_DB2010_KEYPAD_EVENT_CAPACITY))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    keypad->base = (lh_uintptr_t)reg->value.range.base;
-    for (lh_size_t row = 0; row < CNOR_DB2010_KEYPAD_ROW_COUNT; ++row)
+    keypad->base = (lh_uaddr_t)reg->value.range.base;
+    for (lh_usize_t row = 0; row < CNOR_DB2010_KEYPAD_ROW_COUNT; ++row)
     {
         keypad->previous[row] = CNOR_DB2010_KEYPAD_COLUMN_MASK;
     }
-    *(volatile lh_uint16_t *)(keypad->base + CNOR_DB2010_KEYPAD_CONTROL) =
-        CNOR_DB2010_KEYPAD_ENABLE;
-    *(volatile lh_uint16_t *)(keypad->base + CNOR_DB2010_KEYPAD_MATRIX) =
-        CNOR_DB2010_KEYPAD_ALL_ROWS;
+    *(volatile lh_u16_t *)(keypad->base + CNOR_DB2010_KEYPAD_CONTROL) = CNOR_DB2010_KEYPAD_ENABLE;
+    *(volatile lh_u16_t *)(keypad->base + CNOR_DB2010_KEYPAD_MATRIX) = CNOR_DB2010_KEYPAD_ALL_ROWS;
     keypad->source = (cnor_dev_input_source_t){poll, keypad};
     keypad->notification =
         (cnor_dev_input_notification_t){&keypad->source, ready, attach, detach, keypad};
-    keypad->notify = LH_NULL;
-    keypad->subscriber = LH_NULL;
+    keypad->notify = lh_null;
+    keypad->subscriber = lh_null;
     keypad->deliveries = 0;
     if (!cnor_irq_bind(keypad->dispatcher, CNOR_DB2010_IRQ_KEYPAD, keypad_irq, keypad))
     {
-        *(volatile lh_uint16_t *)(keypad->base + CNOR_DB2010_KEYPAD_CONTROL) =
+        *(volatile lh_u16_t *)(keypad->base + CNOR_DB2010_KEYPAD_CONTROL) =
             CNOR_DB2010_KEYPAD_DISABLE;
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    if (!cnor_db2010_irq_keypad_route(keypad->dispatcher, LH_TRUE))
+    if (!cnor_db2010_irq_keypad_route(keypad->dispatcher, lh_bool_true))
     {
         (void)cnor_irq_unbind(keypad->dispatcher, CNOR_DB2010_IRQ_KEYPAD);
-        *(volatile lh_uint16_t *)(keypad->base + CNOR_DB2010_KEYPAD_CONTROL) =
+        *(volatile lh_u16_t *)(keypad->base + CNOR_DB2010_KEYPAD_CONTROL) =
             CNOR_DB2010_KEYPAD_DISABLE;
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    keypad->active = LH_TRUE;
-    *(volatile lh_uint16_t *)(keypad->base + CNOR_DB2010_KEYPAD_CONTROL) =
-        CNOR_DB2010_KEYPAD_IRQ_ACK;
+    keypad->active = lh_bool_true;
+    *(volatile lh_u16_t *)(keypad->base + CNOR_DB2010_KEYPAD_CONTROL) = CNOR_DB2010_KEYPAD_IRQ_ACK;
     /* Capture initial held keys once; subsequent reads never scan. */
     scan(keypad);
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -204,15 +200,13 @@ remove_keypad(void *context)
 {
     cnor_db2010_keypad_t *keypad = context;
     if (!keypad || !keypad->active || keypad->notify || cnor_arm_irq_enabled() ||
-        !cnor_db2010_irq_keypad_route(keypad->dispatcher, LH_FALSE))
+        !cnor_db2010_irq_keypad_route(keypad->dispatcher, lh_bool_false))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    *(volatile lh_uint16_t *)(keypad->base + CNOR_DB2010_KEYPAD_MATRIX) =
-        CNOR_DB2010_KEYPAD_ALL_ROWS;
-    *(volatile lh_uint16_t *)(keypad->base + CNOR_DB2010_KEYPAD_CONTROL) =
-        CNOR_DB2010_KEYPAD_DISABLE;
-    keypad->active = LH_FALSE;
+    *(volatile lh_u16_t *)(keypad->base + CNOR_DB2010_KEYPAD_MATRIX) = CNOR_DB2010_KEYPAD_ALL_ROWS;
+    *(volatile lh_u16_t *)(keypad->base + CNOR_DB2010_KEYPAD_CONTROL) = CNOR_DB2010_KEYPAD_DISABLE;
+    keypad->active = lh_bool_false;
     return cnor_irq_unbind(keypad->dispatcher, CNOR_DB2010_IRQ_KEYPAD);
 }
 

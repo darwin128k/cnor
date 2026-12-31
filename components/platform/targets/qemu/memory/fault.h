@@ -7,8 +7,8 @@
 
 #include "cnor/memory/virtual.h"
 #include "cnor/exception.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Attach a native exception policy for the lifetime of the probe.
@@ -35,7 +35,7 @@ typedef void (*cnor_qemu_exception_detach_fn_t)(void);
  * Requires native exception vectors, masked IRQs and one CPU.
  */
 lh_bool_t
-cnor_qemu_fault_probe(cnor_virtual_t *space, lh_uint64_t frame, lh_uint64_t alias,
+cnor_qemu_fault_probe(cnor_virtual_t *space, lh_u64_t frame, lh_u64_t alias,
                       lh_bool_t reports_direction, cnor_qemu_exception_attach_fn_t attach,
                       cnor_qemu_exception_detach_fn_t detach);
 

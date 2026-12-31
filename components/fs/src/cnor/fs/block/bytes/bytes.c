@@ -3,12 +3,13 @@
  * @brief Bounded arbitrary byte ranges over exact logical block operations.
  */
 #include "cnor/fs/block/bytes.h"
-#include "lh/math/range.h"
-#include "lh/math/align.h"
-#include "lh/memory/bytes.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "cnor/math/range.h"
+#include "lh/core/util/addr.h"
+#include "lh/core/bit/ops.h"
+#include "lh/core/memory/std.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Validate the entire byte request and sector scratch.
@@ -21,33 +22,34 @@
  * @return true for an in-range request.
  */
 static lh_bool_t
-valid(const cnor_fs_block_t *block, lh_uint64_t offset, const void *data, lh_size_t size,
-      const lh_uint8_t *scratch, lh_size_t scratch_size)
+valid(const cnor_fs_block_t *block, lh_u64_t offset, const void *data, lh_usize_t size,
+      const lh_u8_t *scratch, lh_usize_t scratch_size)
 {
-    lh_uint64_t capacity;
-    return cnor_fs_block_capacity(block, &capacity) && lh_math_range_u64(capacity, offset, size) &&
+    lh_u64_t capacity;
+    return cnor_fs_block_capacity(block, &capacity) &&
+           cnor_math_range_u64(capacity, offset, size) &&
            (!size || (data && scratch && scratch_size >= block->geometry.bytes));
 }
 
 lh_bool_t
-cnor_fs_block_bytes_read(const cnor_fs_block_t *block, lh_uint64_t offset, lh_uint8_t *data,
-                         lh_size_t size, lh_uint8_t *scratch, lh_size_t scratch_size)
+cnor_fs_block_bytes_read(const cnor_fs_block_t *block, lh_u64_t offset, lh_u8_t *data,
+                         lh_usize_t size, lh_u8_t *scratch, lh_usize_t scratch_size)
 {
     if (!valid(block, offset, data, size, scratch, scratch_size))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_size_t unit = block->geometry.bytes;
-    lh_uint32_t shift;
+    lh_usize_t unit = block->geometry.bytes;
+    lh_u32_t shift;
     if (!cnor_fs_block_shift(block->geometry.bytes, &shift))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     while (size)
     {
-        lh_uint64_t first = offset >> shift;
-        lh_size_t inside = (lh_size_t)lh_math_align_offset_u64(offset, unit);
-        lh_size_t take = unit - inside;
+        lh_u64_t first = offset >> shift;
+        lh_usize_t inside = (lh_usize_t)lh_addr_align_by_offset(offset, unit);
+        lh_usize_t take = unit - inside;
         if (take > size)
         {
             take = size;
@@ -56,43 +58,43 @@ cnor_fs_block_bytes_read(const cnor_fs_block_t *block, lh_uint64_t offset, lh_ui
         {
             if (!cnor_fs_block_read(block, first, 1, data, take))
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
         }
         else
         {
             if (!cnor_fs_block_read(block, first, 1, scratch, scratch_size))
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
-            lh_memory_bytes_copy(data, scratch + inside, take);
+            lh_memory_std_copy(data, scratch + inside, take);
         }
         offset += take;
         data += take;
         size -= take;
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
-cnor_fs_block_bytes_write(const cnor_fs_block_t *block, lh_uint64_t offset, const lh_uint8_t *data,
-                          lh_size_t size, lh_uint8_t *scratch, lh_size_t scratch_size)
+cnor_fs_block_bytes_write(const cnor_fs_block_t *block, lh_u64_t offset, const lh_u8_t *data,
+                          lh_usize_t size, lh_u8_t *scratch, lh_usize_t scratch_size)
 {
     if (!valid(block, offset, data, size, scratch, scratch_size) || !block->write)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_size_t unit = block->geometry.bytes;
-    lh_uint32_t shift;
+    lh_usize_t unit = block->geometry.bytes;
+    lh_u32_t shift;
     if (!cnor_fs_block_shift(block->geometry.bytes, &shift))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     while (size)
     {
-        lh_uint64_t first = offset >> shift;
-        lh_size_t inside = (lh_size_t)lh_math_align_offset_u64(offset, unit);
-        lh_size_t take = unit - inside;
+        lh_u64_t first = offset >> shift;
+        lh_usize_t inside = (lh_usize_t)lh_addr_align_by_offset(offset, unit);
+        lh_usize_t take = unit - inside;
         if (take > size)
         {
             take = size;
@@ -101,24 +103,24 @@ cnor_fs_block_bytes_write(const cnor_fs_block_t *block, lh_uint64_t offset, cons
         {
             if (!cnor_fs_block_write(block, first, 1, data, take))
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
         }
         else
         {
             if (!cnor_fs_block_read(block, first, 1, scratch, scratch_size))
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
-            lh_memory_bytes_copy(scratch + inside, data, take);
+            lh_memory_std_copy(scratch + inside, data, take);
             if (!cnor_fs_block_write(block, first, 1, scratch, scratch_size))
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
         }
         offset += take;
         data += take;
         size -= take;
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }

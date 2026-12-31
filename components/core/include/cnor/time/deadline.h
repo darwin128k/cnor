@@ -6,9 +6,9 @@
 #define CNOR_TIME_DEADLINE_H
 
 #include "cnor/time/deadline/queue.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize an empty monotonic deadline queue.
@@ -19,8 +19,8 @@
  * @return true on valid input, false otherwise.
  */
 lh_bool_t
-cnor_deadline_init(cnor_deadline_queue_t *queue, cnor_deadline_slot_t *slots, lh_size_t capacity,
-                   lh_uint64_t now);
+cnor_deadline_init(cnor_deadline_queue_t *queue, cnor_deadline_slot_t *slots, lh_usize_t capacity,
+                   lh_u64_t now);
 
 /**
  * @brief Register a one-shot callback after a positive logical delay.
@@ -33,7 +33,7 @@ cnor_deadline_init(cnor_deadline_queue_t *queue, cnor_deadline_slot_t *slots, lh
  * Callback and context together identify an active registration.
  */
 lh_bool_t
-cnor_deadline_schedule(cnor_deadline_queue_t *queue, lh_uint64_t delay,
+cnor_deadline_schedule(cnor_deadline_queue_t *queue, lh_u64_t delay,
                        cnor_deadline_handler_fn_t handler, void *context);
 
 /**
@@ -57,6 +57,6 @@ cnor_deadline_cancel(cnor_deadline_queue_t *queue, cnor_deadline_handler_fn_t ha
  * from a callback is rejected. No hardware timer or IRQ is required here.
  */
 lh_bool_t
-cnor_deadline_advance(cnor_deadline_queue_t *queue, lh_uint64_t elapsed);
+cnor_deadline_advance(cnor_deadline_queue_t *queue, lh_u64_t elapsed);
 
 #endif /* CNOR_TIME_DEADLINE_H */

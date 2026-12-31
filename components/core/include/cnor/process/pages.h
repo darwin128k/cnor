@@ -6,9 +6,9 @@
 #define CNOR_PROCESS_PAGES_H
 
 #include "cnor/process/pages/state.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize an empty page set with no allocation.
@@ -26,7 +26,7 @@
  */
 lh_bool_t
 cnor_process_pages_init(cnor_process_pages_t *pages, cnor_physical_t *physical,
-                        cnor_virtual_t *space, cnor_process_page_t *slots, lh_size_t capacity,
+                        cnor_virtual_t *space, cnor_process_page_t *slots, lh_usize_t capacity,
                         cnor_process_fill_fn_t fill, void *context);
 
 /**
@@ -43,8 +43,8 @@ cnor_process_pages_init(cnor_process_pages_t *pages, cnor_physical_t *physical,
  * release. Call release to roll back the transaction; no mapped frame is freed.
  */
 lh_bool_t
-cnor_process_pages_add(cnor_process_pages_t *pages, lh_uint64_t address, lh_bool_t writable,
-                       lh_size_t offset, const lh_uint8_t *source, lh_size_t count);
+cnor_process_pages_add(cnor_process_pages_t *pages, lh_u64_t address, lh_bool_t writable,
+                       lh_usize_t offset, const lh_u8_t *source, lh_usize_t count);
 
 /**
  * @brief Check that one virtual byte belongs to a tracked live private mapping.
@@ -53,7 +53,7 @@ cnor_process_pages_add(cnor_process_pages_t *pages, lh_uint64_t address, lh_bool
  * @return true only when the actual user mapping matches the owned frame.
  */
 lh_bool_t
-cnor_process_pages_owns(const cnor_process_pages_t *pages, lh_uint64_t address);
+cnor_process_pages_owns(const cnor_process_pages_t *pages, lh_u64_t address);
 
 /**
  * @brief Remove private user mappings and return their physical frames.

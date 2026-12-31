@@ -5,9 +5,9 @@
 #include "adapters/hardware/x86/uart.h"
 #include "adapters/hardware/x86/uart/register.h"
 #include "adapters/hardware/x86/port.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 void
 cnor_x86_uart_init(cnor_x86_uart_t *uart)
@@ -22,14 +22,14 @@ cnor_x86_uart_init(cnor_x86_uart_t *uart)
 }
 
 lh_bool_t
-cnor_x86_uart_write(void *context, const char *data, lh_size_t size)
+cnor_x86_uart_write(void *context, const char *data, lh_usize_t size)
 {
     cnor_x86_uart_t *uart = context;
     if (!uart || (!data && size))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < size; ++i)
+    for (lh_usize_t i = 0; i < size; ++i)
     {
         unsigned polls = CNOR_X86_UART_POLL_LIMIT;
         while (!(cnor_x86_port_read8(uart->base + CNOR_X86_UART_LSR) &
@@ -37,10 +37,10 @@ cnor_x86_uart_write(void *context, const char *data, lh_size_t size)
         {
             if (!polls--)
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
         }
-        cnor_x86_port_write8(uart->base + CNOR_X86_UART_DATA, (lh_uint8_t)data[i]);
+        cnor_x86_port_write8(uart->base + CNOR_X86_UART_DATA, (lh_u8_t)data[i]);
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }

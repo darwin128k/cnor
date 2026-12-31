@@ -5,11 +5,11 @@
 #include "cnor/task/preempt.h"
 #include "cnor/scheduler.h"
 #include "cnor/task/stack.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/size/limits.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/size/limits.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Voluntarily suspend a preemptible task with a masked transition.
@@ -22,7 +22,7 @@ voluntary_yield(void *context)
     cnor_preempt_task_t *task = context;
     if (!task->session->mask->enabled())
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     task->session->mask->disable();
     lh_bool_t ok = task->execution.control.yield(task->execution.control.context);
@@ -42,7 +42,7 @@ wait_event(void *context, cnor_event_t *event)
     cnor_preempt_task_t *task = context;
     if (!task->scheduler || !task->session->mask->enabled())
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     task->session->mask->disable();
     cnor_scheduler_wait_result_t result = cnor_scheduler_wait(task->scheduler, event);
@@ -65,7 +65,7 @@ signal_event(void *context, cnor_event_t *event)
     cnor_preempt_task_t *task = context;
     if (!task->scheduler || !task->session->mask->enabled())
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     task->session->mask->disable();
     lh_bool_t ok = cnor_scheduler_signal(task->scheduler, event);
@@ -85,8 +85,8 @@ run_entry(void *context, const cnor_task_control_t *control)
     (void)control;
     cnor_preempt_task_t *task = context;
     cnor_task_control_t safe_control = {voluntary_yield, task,
-                                        task->scheduler ? wait_event : LH_NULL,
-                                        task->scheduler ? signal_event : LH_NULL};
+                                        task->scheduler ? wait_event : lh_null,
+                                        task->scheduler ? signal_event : lh_null};
     task->session->mask->enable();
     lh_bool_t ok = task->entry(task->argument, &safe_control);
     task->session->mask->disable();
@@ -95,37 +95,37 @@ run_entry(void *context, const cnor_task_control_t *control)
 
 lh_bool_t
 cnor_preempt_init(cnor_preempt_session_t *session, const cnor_irq_mask_backend_t *mask,
-                  lh_uint32_t ticks)
+                  lh_u32_t ticks)
 {
     if (!session || !mask || !mask->enable || !mask->disable || !mask->enabled ||
         !cnor_quantum_init(&session->quantum, ticks))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     session->mask = mask;
-    session->current = LH_NULL;
-    session->failed = LH_FALSE;
-    return LH_TRUE;
+    session->current = lh_null;
+    session->failed = lh_bool_false;
+    return lh_bool_true;
 }
 
 lh_bool_t
 cnor_preempt_task_init(cnor_preempt_task_t *task, cnor_preempt_session_t *session,
                        const cnor_stack_backend_t *backend, void *task_context, void *host_context,
-                       void *stack, lh_size_t size, cnor_task_entry_fn_t entry, void *argument)
+                       void *stack, lh_usize_t size, cnor_task_entry_fn_t entry, void *argument)
 {
     if (!task || !session || !entry || session->current ||
         !cnor_stack_task_init(&task->execution, backend, task_context, host_context, stack, size,
                               run_entry, task))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     task->session = session;
     task->entry = entry;
     task->argument = argument;
     task->preemptions = 0;
-    task->scheduler = LH_NULL;
-    task->started = LH_FALSE;
-    return LH_TRUE;
+    task->scheduler = lh_null;
+    task->started = lh_bool_false;
+    return lh_bool_true;
 }
 
 lh_bool_t
@@ -134,10 +134,10 @@ cnor_preempt_bind_wait(cnor_preempt_task_t *task, cnor_scheduler_t *scheduler)
     if (!task || !scheduler || task->scheduler || task->execution.active ||
         task->execution.result != CNOR_TASK_YIELDED || task->started)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     task->scheduler = scheduler;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 cnor_task_result_t
@@ -149,11 +149,11 @@ cnor_preempt_resume(void *context)
         return CNOR_TASK_ERROR;
     }
     cnor_preempt_session_t *session = task->session;
-    task->started = LH_TRUE;
+    task->started = lh_bool_true;
     session->current = task;
     cnor_quantum_reset(&session->quantum);
     cnor_task_result_t result = cnor_stack_task_resume(&task->execution);
-    session->current = LH_NULL;
+    session->current = lh_null;
     return session->failed ? CNOR_TASK_ERROR : result;
 }
 
@@ -167,7 +167,7 @@ cnor_preempt_tick(void *context)
     }
     if (session->mask->enabled())
     {
-        session->failed = LH_TRUE;
+        session->failed = lh_bool_true;
         return;
     }
     if (!cnor_quantum_tick(&session->quantum))
@@ -175,12 +175,12 @@ cnor_preempt_tick(void *context)
         return;
     }
     cnor_preempt_task_t *task = session->current;
-    if (task->preemptions < LH_SIZE_MAX)
+    if (task->preemptions < LH_USIZE_T_MAX)
     {
         ++task->preemptions;
     }
     if (!task->execution.control.yield(task->execution.control.context))
     {
-        session->failed = LH_TRUE;
+        session->failed = lh_bool_true;
     }
 }

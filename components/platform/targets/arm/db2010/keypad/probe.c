@@ -10,10 +10,10 @@
 #include "targets/arm/db2010/clock.h"
 #include "adapters/hardware/db2010/irq/register.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Ordered transitions expected from the external contact-injection fixture.
@@ -37,7 +37,7 @@ static const cnor_dev_input_event_t expected[] = {
 static void
 timer_hook(void *context)
 {
-    volatile lh_uint32_t *ticks = context;
+    volatile lh_u32_t *ticks = context;
     ++*ticks;
 }
 
@@ -51,10 +51,10 @@ consume(const cnor_dev_input_source_t *source)
 {
     if (!source || !source->poll)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     cnor_arm_semihost_write("CNOR DB2010: keypad ready\n");
-    for (lh_size_t i = 0; i < sizeof(expected) / sizeof(expected[0]);)
+    for (lh_usize_t i = 0; i < sizeof(expected) / sizeof(expected[0]);)
     {
         cnor_dev_input_event_t event;
         cnor_dev_input_status_t status = source->poll(source->context, &event);
@@ -66,11 +66,11 @@ consume(const cnor_dev_input_source_t *source)
         if (status != CNOR_DEV_INPUT_EVENT || event.key != expected[i].key ||
             event.action != expected[i].action)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
         ++i;
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
@@ -91,34 +91,34 @@ cnor_db2010_keypad_probe(void)
     cnor_db2010_clock_t clock;
     if (!cnor_db2010_clock_start(&clock))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     keypad.dispatcher = &clock.dispatcher;
     if (cnor_dev_bind(&binding, &device, drivers, 1, &keypad) != CNOR_DEV_BINDING_OK)
     {
         cnor_db2010_clock_stop(&clock);
-        return LH_FALSE;
+        return lh_bool_false;
     }
     cnor_service_registry_t registry;
     const cnor_service_t *slots[1];
     cnor_service_capability_t capability = {CNOR_DEV_INPUT_SOURCE_CONTRACT,
                                             CNOR_DEV_INPUT_SOURCE_VERSION, &keypad.source};
-    cnor_service_t service = {1, 0, LH_NULL, 0, &capability, 1};
+    cnor_service_t service = {1, 0, lh_null, 0, &capability, 1};
     cnor_service_lease_t lease = {0};
     if (!cnor_service_init(&registry, slots, sizeof(slots) / sizeof(slots[0])) ||
         cnor_service_publish(&registry, &service) != CNOR_SERVICE_OK)
     {
         (void)cnor_dev_unbind(&binding);
         cnor_db2010_clock_stop(&clock);
-        return LH_FALSE;
+        return lh_bool_false;
     }
     lh_bool_t ok = cnor_service_acquire(&registry, service.id, CNOR_DEV_INPUT_SOURCE_CONTRACT,
                                         CNOR_DEV_INPUT_SOURCE_VERSION, &lease) == CNOR_SERVICE_OK;
     if (ok)
     {
         const cnor_dev_input_source_t *source = cnor_service_interface(&lease);
-        lh_uint32_t start = clock.ticks;
-        lh_uint32_t hook_ticks = 0;
+        lh_u32_t start = clock.ticks;
+        lh_u32_t hook_ticks = 0;
         ok = cnor_db2010_irq_post_attach(timer_hook, &hook_ticks);
         if (ok)
         {
@@ -132,7 +132,7 @@ cnor_db2010_keypad_probe(void)
     ok = cnor_service_withdraw(&registry, service.id) == CNOR_SERVICE_OK && ok;
     lh_bool_t stopped = cnor_dev_unbind(&binding) == CNOR_DEV_BINDING_OK;
     /* Check that disabling keypad did not disable TIMER1. */
-    lh_uint32_t before = clock.ticks;
+    lh_u32_t before = clock.ticks;
     cnor_arm_irq_wait();
     lh_bool_t timer_alive = clock.ticks > before;
     cnor_db2010_clock_stop(&clock);

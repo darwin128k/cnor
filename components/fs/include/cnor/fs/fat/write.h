@@ -6,9 +6,9 @@
 #define CNOR_FS_FAT_WRITE_H
 
 #include "cnor/fs/fat.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize an existing, exclusively owned FAT volume for bounded overwrite.
@@ -34,7 +34,7 @@
  */
 lh_bool_t
 cnor_fs_fat_write_init(cnor_fs_fat_t *volume, cnor_fs_fat_kind_t kind, const cnor_fs_block_t *block,
-                       lh_uint64_t base, lh_uint64_t length, cnor_fs_fat_slot_t *slots,
-                       lh_size_t count, lh_uint8_t *scratch, lh_size_t scratch_size);
+                       lh_u64_t base, lh_u64_t length, cnor_fs_fat_slot_t *slots, lh_usize_t count,
+                       lh_u8_t *scratch, lh_usize_t scratch_size);
 
 #endif /* CNOR_FS_FAT_WRITE_H */

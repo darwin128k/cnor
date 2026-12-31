@@ -7,8 +7,8 @@
 
 #include "cnor/irq.h"
 #include "cnor/irq/post.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Normalized local TIMER1 source identifier.
@@ -60,7 +60,7 @@ cnor_db2010_irq_detach(void);
  * @param[in] source Delivered normalized source.
  */
 void
-cnor_db2010_irq_complete(void *context, lh_uint32_t source);
+cnor_db2010_irq_complete(void *context, lh_u32_t source);
 
 /**
  * @brief Attach a post-acknowledgment supervisor timer scheduling hook.

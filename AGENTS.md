@@ -8,23 +8,15 @@ Read before changing the project. These are design constraints, not just style.
 - First isolate complete CMake projects under `components/`. Each project owns
   its CMake entry point, public headers, implementation and focused tests.
   It can be configured directly and may import only declared dependencies.
-- Independent libraries live under `libs/`. The current `libs/lh/` is
-  derived from CNOR’s former foundation and is a standalone project with
-  its own build files, source, headers and tests. It must not depend on CNOR
-  files, targets, options, or headers; a consumer may pass compiler options
-  through its own documented build input.
-- The `external/lh` submodule pins the original C11 LH. It will replace
-  `libs/lh/`, which stays strict C99 and receives no new mechanisms.
-  Never edit the submodule from CNOR; change LH in its own repository and move
-  the pinned commit. `CNOR_BUILD_LH_SUBMODULE` builds it without its OS layer.
-  Until the migration, no CNOR project may include its headers: both libraries
-  define names such as `lh_bool_t` differently.
-- LH composes its own components under `libs/lh/components/`. Each has
-  an independent CMake entry point, its own `include/lh/` tree and only
-  the required source and test directories. Public paths and symbols are
-  independent of the packaging path before the logical `lh` namespace.
-  Link the exact target that owns an API; never export the entire LH
-  include tree. Header-only contracts do not create empty libraries.
+- LH is the original C11 library, pinned as the `external/lh` submodule. Never
+  edit it from CNOR: change LH in its own repository, then move the pinned
+  commit. LH knows nothing about CNOR. `cnor_require_lh` builds it without its
+  operating-system layer, tests and optional web, script and compression
+  parts. Every consumer links the single `lh` target.
+- Use an LH mechanism where one exists. The small mechanisms LH lacks are owned
+  by CNOR: checked ranges, addition and multiplication, zero checks and
+  contract-name comparison in `components/common`, UTF-16 in `fs`, and
+  framebuffer pixel sizes in `core`.
 - Within each project, a folder is an isolation boundary and a namespace.
   Preserve small independently selectable library targets.
 - Keep build and test orchestration in CMake. Do not introduce Python scripts
@@ -34,10 +26,10 @@ Read before changing the project. These are design constraints, not just style.
   definition next to its implementation. Do not add blanket include paths
   from other projects or link unrelated libraries to obtain headers.
 - Keep alternative build entry points and their global options at the root.
-  Meson composes the same internal projects under `components/` and uses
-  its real standalone library subproject under `libs/`. Keep its use optional.
-- Dependency direction: LH knows no other project; core and fs use
-  LH independently. Dev may use core, runtime may use dev and
+  Meson composes the same internal projects under `components/` and builds
+  LH through its CMake files. Keep its use optional.
+- Dependency direction: LH knows no other project; common uses LH; core and fs
+  use LH and common independently. Dev may use core, runtime may use dev and
   core. Sys owns optional bridges between fs and the kernel or runtime.
   Platform is the external hardware and boot composition, not a dependency
   of any portable project. Keep the public `cnor/...` include names stable.
@@ -46,80 +38,38 @@ Read before changing the project. These are design constraints, not just style.
   board, bootloader or operating system.
 - There is no mandatory FS, UI, network or graphics subsystem. Modules must
   remain replaceable; an absent optional module is a normal situation.
-- Extract genuinely shared byte, string and arithmetic mechanisms into
-  LH. Link only the needed targets. Preserve caller-side extent,
-  ownership and protocol checks; do not use ordinary memory helpers for
-  volatile device access or cryptographic erasure.
-- Native bitwise arithmetic belongs to the standalone header-only
-  `lh_math_bit` component, with the exact `lh/math/bit.h` contract.
-  It preserves C99 promotions and evaluates each operand once.
-  Extended word-width-aware operations belong to `lh_bit` and consume
-  those primitives privately; math/bit must not depend on bit or type.
-  Unaligned integer encoding in explicit byte order is the separate
-  `lh_bit_endian` under `components/core/bit/endian`; it does not use `lh_bit`.
-  Keep hardware register masks and protocol meanings in their own contracts.
-  The independent `lh_math_pow2` predicate owns positive power-of-two checks
-  for native size and fixed-width words; consumers declare it privately.
-  It also owns their exact binary shifts. The independent `lh_math_align`
-  owns alignment tests, offsets and rounding in both directions. Interval
-  validation, checked addition and checked multiplication are the separate
-  `lh_math_range`, `lh_math_add` and `lh_math_multiply`. There is no
-  combined math library or header; link each needed component.
-- Terminated byte strings belong to `lh_str` under `components/str`. The UTF
-  codecs and scalar limits are the separate `lh_str_utf8`, `lh_str_utf16` and
-  `lh_str_unicode` components below it. Link only those that are used.
-- Pixel encodings belong to the LH drawing namespace: `lh_draw_pixel` and
-  `lh_draw_pixel_format` under `components/draw/pixel`. Link only these
-  components for framebuffers and displays; there is no combined draw target.
-- LH holds data and arithmetic mechanisms only. Executable formats, output
-  providers and other operating-system concerns belong to CNOR: core owns
+- Preserve caller-side extent, ownership and protocol checks around LH calls;
+  do not use ordinary memory helpers for volatile device access or
+  cryptographic erasure. LH asserts reject null pointers in Debug builds, so
+  check them before the call.
+- `lh_addr_align_down` and `lh_addr_align_up` build their mask in the type of
+  the alignment. Cast it to the type of the address when that is wider.
+- `lh_bool_t` is a byte, not `_Bool`: a conversion keeps the low eight bits.
+  Store only comparisons, logical expressions, `lh_bool_true` or
+  `lh_bool_false` in it, never a masked wider value.
+- Executable formats and output providers belong to CNOR: core owns
   the ELF32 reader (`cnor/elf32.h`) and the diagnostic writer contract
-  (`cnor/console/writer.h`). Do not move them back to LH.
+  (`cnor/console/writer.h`).
 - Keep UTF encodings independent of filesystem names and UI policy. Bounded
   views borrow caller-owned storage; they cannot validate arbitrary addresses.
 - Keep platform calls out of portable mechanisms. Use C11; architecture-specific
   assembly belongs at a hardware boundary. No hosted libc requirement in the
   portable core.
-- LH owns the shared primitive types. Production code in LH,
-  core, fs, dev, runtime, sys and native platform code must not include
+- LH owns the shared primitive types. Production code in CNOR must not include
   standard library headers. Only hosted tests/tools and the optional external
-  cryptography implementation may retain their standard-header dependency;
-  the CNOR-facing verifier contract uses LH types. Include the individual
-  `lh/numeric/fixed/types.h`, `lh/size/types.h`, `lh/addr/types.h` or
-  other required type headers, not a types umbrella. Each primitive family
-  owns a separate `limits.h`; include it directly when using its constants.
-  A type header validates its own ABI with the corresponding limits. A
-  limits header must not import type declarations. Keep compiler ABI
-  mapping in its dedicated `lh/compiler.h` and `lh/compiler/` adapter.
-  The independent header-only `lh_compiler` under `components/core/compiler`
-  owns the ABI adapter and `lh/compiler/attribute/`; sized primitives
-  declare it as a dependency.
-  Every primitive is its own component under the transparent
-  `components/core` folder: `lh_bool`, `lh_null`, `lh_config`, `lh_type`,
-  `lh_size`, `lh_numeric_fixed`, `lh_addr`, `lh_bit` and
-  `lh_bit_endian`. All but the two bit components
-  are header-only. Link those whose headers are used; there is no combined
-  primitive target. The independent `lh_type` owns `lh/type.h` and generic
-  type properties. It consumes only compiler facts, never primitive typedefs,
-  math or bit algorithms; sized primitives depend on it.
-  This layer describes compiler syntax without imposing project policy or
-  assuming a hosted runtime. Any future project attribute layer may choose
-  guarded defaults from those native contracts; the compiler layer must
-  never depend on that policy.
-  Keep the simple `lh/bool.h` and `lh/null.h` contracts at the LH root; do not
-  redefine standard C names. Migrate other projects separately, preserving
-  source and binary calling contracts. Hosted tests may use standard headers
-  as independent ABI references.
-- Pass native object-pointer width through the LH build option
-  `LH_POINTER_BITS` (0 is automatic). `lh_addr` checks the requested width
-  against `sizeof(void *)` in the actual target compilation; it never
-  fabricates a pointer type. Core receives the validated interface.
-  Native 32-bit profiles must set 32 and reject conflicting values.
+  cryptography implementation may use them; the CNOR-facing verifier contract
+  uses LH types. LH itself needs the freestanding compiler headers, such as
+  `limits.h`. With GCC and Clang every CNOR part is therefore compiled with
+  `-nostdinc` and only those compiler directories.
+- Include the individual LH headers, such as `lh/core/numeric/fixed/types.h`,
+  `lh/core/size.h`, `lh/core/addr.h`, `lh/core/bool.h` and `lh/core/null.h`.
+  Limits have separate headers and must not be used in `#if` expressions,
+  because they contain casts.
 
 ## Names and files
 
 - Use lowercase snake_case for C variables, functions, struct and enum tags,
-  and typedefs. Public symbols start with `cnor_` inside CNOR and `lh_` inside LH; names follow the part's
+  and typedefs. Public symbols start with `cnor_`; names follow the part's
   path, not an arbitrary global namespace. Macro constants use uppercase
   snake_case; type aliases end in `_t`.
 - Use lowercase, preferably single-word directory names. Represent hierarchy
@@ -132,8 +82,7 @@ Read before changing the project. These are design constraints, not just style.
   has been agreed.
 - Every semantic directory below a project contributes an ordered namespace
   segment to the public C symbol prefix and the module/library name. The
-  logical root namespace is `cnor` for CNOR, including adapters, and `lh`
-  for LH. The independently owned library root must not be excluded. Do not duplicate
+  logical root namespace is `cnor`, including adapters. Do not duplicate
   a final source/header stem if it already names the containing mechanism.
   For example, `src/cnor/dev/flash/nor/nor.c` owns `cnor_dev_flash_nor_*` symbols.
 - A CNOR component identity is a semantic namespace segment. The migrated
@@ -158,12 +107,7 @@ Read before changing the project. These are design constraints, not just style.
   A marker never changes includes, targets, dependencies or symbol names;
   it is a visible architectural convention. Keep corresponding markers in
   mirrored include/source/test paths where that organizational directory exists.
-  An unmarked directory always contributes its name. In LH the unmarked
-  component path must equal the namespace below `include/lh`, `src/lh` and
-  `tests/src/lh`: `components/core/bit` owns `lh/bit.h` and `lh_bit_*`.
-  Only `components/core` is transparent: `components/core/bool` owns
-  `lh/bool.h`, and the word core never appears in an LH name.
-  The namespace check enforces this correspondence.
+  An unmarked directory always contributes its name.
 - Do not mark a semantic or mixed-use directory merely to hide an existing
   naming mismatch. Preserve established public contracts and record such
   exceptions for a separate, explicit compatibility migration.
@@ -176,8 +120,7 @@ Read before changing the project. These are design constraints, not just style.
   Include exactly the headers needed; no global types umbrella or all-in-one
   include.
 - Keep implementation paths aligned with their public headers under
-  each CNOR project’s `src/cnor/` and `include/cnor/`, or each LH component’s
-  `src/lh/` and `include/lh/`. A root API header may compose only the
+  each CNOR project’s `src/cnor/` and `include/cnor/`. A root API header may compose only the
   entities required by its own contract.
 - Reuse small mechanisms rather than duplicating their implementation.
   Do not introduce needless wrappers, macros that generate functions, or
@@ -193,8 +136,6 @@ Read before changing the project. These are design constraints, not just style.
   compositions too; do not describe host tests as hardware boot tests.
 - Work in small reviewable commits in the agreed branch. No AI attribution.
   Do not mix unrelated UI or other experimental work into the main kernel.
-- The independent library `libs/lh/` is the portable slice developed within
-  CNOR. Its interfaces and sources are owned by that library, not the kernel.
 
 ## API documentation
 
@@ -258,8 +199,6 @@ Read before changing the project. These are design constraints, not just style.
 
 ## Configuration and fallbacks
 
-- `libs/lh/components/core/config/include/lh/config.h` contains only truly shared compile-time settings,
-  their named defaults and compatibility checks. It is not a broad include.
 - Defaults are guarded with `#ifndef`; explicit build settings take precedence.
   Validate incompatible values where the full configuration is visible. A
   fallback must specify what it guarantees; unknown is not supported.

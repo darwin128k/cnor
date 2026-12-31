@@ -7,8 +7,8 @@
 
 #include "cnor/module/image.h"
 #include "cnor/module/resolver/spec.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief One stable graph node, initially zero and never moved while owned.
@@ -18,7 +18,7 @@ struct cnor_module_resolver_slot
     /**
      * @brief Graph node identity.
      */
-    lh_uint32_t id;
+    lh_u32_t id;
     /**
      * @brief Trusted specification for newly activated node, null for borrowed node.
      */
@@ -26,7 +26,7 @@ struct cnor_module_resolver_slot
     /**
      * @brief Nonzero topological activation sequence, zero before ordering.
      */
-    lh_size_t sequence;
+    lh_usize_t sequence;
     /**
      * @brief Lease of a preexisting active module, never stopped by this resolver.
      */

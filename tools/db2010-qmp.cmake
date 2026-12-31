@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.13)
 # QMP commands are emitted via CMake itself, with no shell or Python dependency.
 execute_process(COMMAND "${CMAKE_COMMAND}" -E echo "{\"execute\":\"qmp_capabilities\"}")
 execute_process(COMMAND "${CMAKE_COMMAND}" -E echo "{\"execute\":\"cont\"}")

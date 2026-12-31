@@ -9,7 +9,7 @@
 #include "cnor/process/image.h"
 #include "cnor/syscall.h"
 #include "cnor/exception/reason.h"
-#include "lh/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/types.h"
 
 /**
  * @brief Kernel-owned user session; native entries forward traps to it.
@@ -31,11 +31,11 @@ struct cnor_process_session
     /**
      * @brief Explicit user exit code.
      */
-    lh_uint32_t exit_code;
+    lh_u32_t exit_code;
     /**
      * @brief Faulting address if a user access terminated the session.
      */
-    lh_uint64_t fault_address;
+    lh_u64_t fault_address;
     /**
      * @brief Reported fault reason.
      */

@@ -6,8 +6,8 @@
 #define CNOR_TASK_STACK_H
 
 #include "cnor/task/stack/state.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize a task on caller-owned stack and native context storage.
@@ -26,7 +26,7 @@
  */
 lh_bool_t
 cnor_stack_task_init(cnor_stack_task_t *task, const cnor_stack_backend_t *backend,
-                     void *task_context, void *host_context, void *stack, lh_size_t size,
+                     void *task_context, void *host_context, void *stack, lh_usize_t size,
                      cnor_task_entry_fn_t entry, void *argument);
 
 /**

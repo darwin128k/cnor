@@ -6,8 +6,8 @@
 #define CNOR_DB2010_TIMER_H
 
 #include "cnor/timer/backend.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Program periodic TIMER1 using an exact divisor of model clock.
@@ -16,7 +16,7 @@
  * @return true for nonzero exact divisors only.
  */
 lh_bool_t
-cnor_db2010_timer_program(void *context, lh_uint32_t frequency_hz);
+cnor_db2010_timer_program(void *context, lh_u32_t frequency_hz);
 
 /**
  * @brief Stop TIMER1 with IRQ delivery already masked.

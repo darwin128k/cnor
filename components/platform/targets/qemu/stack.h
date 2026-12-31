@@ -6,9 +6,9 @@
 #define CNOR_QEMU_STACK_H
 
 #include "cnor/memory/physical.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Pattern placed at each task stack's low boundary.
@@ -25,7 +25,7 @@ struct cnor_qemu_stack
     /**
      * @brief Owned page base.
      */
-    lh_uint64_t frame;
+    lh_u64_t frame;
     /**
      * @brief Usable stack storage, excluding the low-boundary canary word.
      */
@@ -33,7 +33,7 @@ struct cnor_qemu_stack
     /**
      * @brief Usable extent in bytes.
      */
-    lh_size_t size;
+    lh_usize_t size;
 };
 /**
  * @brief Alias for a guarded target stack.

@@ -1,3 +1,3 @@
 cnor_part(cnor_module_arena_pool pool.c)
-target_link_libraries(cnor_module_arena_pool PUBLIC lh_bool lh_null lh_size lh_numeric_fixed lh_addr)
+target_link_libraries(cnor_module_arena_pool PUBLIC lh)
 target_link_libraries(cnor_module_arena_pool PUBLIC cnor_module_arena)

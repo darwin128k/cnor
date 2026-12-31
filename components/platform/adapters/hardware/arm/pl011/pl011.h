@@ -6,10 +6,10 @@
 #define CNOR_ARM_PL011_H
 
 #include "cnor/console/writer.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/addr/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/addr.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief One memory-mapped serial instance.
@@ -19,7 +19,7 @@ struct cnor_pl011
     /**
      * @brief Native register base address.
      */
-    lh_uintptr_t base;
+    lh_uaddr_t base;
 };
 /**
  * @brief Alias for PL011 state.
@@ -33,7 +33,7 @@ typedef struct cnor_pl011 cnor_pl011_t;
  * @param[in] fraction Fractional divisor in 1/64 units.
  */
 void
-cnor_pl011_init(cnor_pl011_t *uart, lh_uint32_t integer, lh_uint32_t fraction);
+cnor_pl011_init(cnor_pl011_t *uart, lh_u32_t integer, lh_u32_t fraction);
 
 /**
  * @brief Write serial bytes using bounded transmit polling.
@@ -43,6 +43,6 @@ cnor_pl011_init(cnor_pl011_t *uart, lh_uint32_t integer, lh_uint32_t fraction);
  * @return true on success, false for invalid input or timeout.
  */
 lh_bool_t
-cnor_pl011_write(void *context, const char *data, lh_size_t size);
+cnor_pl011_write(void *context, const char *data, lh_usize_t size);
 
 #endif /* CNOR_ARM_PL011_H */

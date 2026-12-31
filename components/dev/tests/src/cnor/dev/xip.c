@@ -34,7 +34,7 @@ int
 main(int argc, char **argv)
 {
     cnor_dev_xip_t map = {0x34000000u, 32, 4};
-    lh_uintptr_t result = 0xa5;
+    lh_uaddr_t result = 0xa5;
     CHECK(argc == 2);
     if (!strcmp(argv[1], "valid"))
     {

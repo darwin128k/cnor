@@ -3,8 +3,8 @@
  * @brief Validate synchronous exception events and guard policy dispatch.
  */
 #include "cnor/exception.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Validate the normalized event shape.
@@ -16,7 +16,7 @@ valid_event(const cnor_exception_event_t *event)
 {
     if (!event)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     switch (event->kind)
     {
@@ -29,7 +29,7 @@ valid_event(const cnor_exception_event_t *event)
         return event->reason == CNOR_EXCEPTION_REASON_NONE &&
                event->access == CNOR_EXCEPTION_ACCESS_NONE && !event->address;
     default:
-        return LH_FALSE;
+        return lh_bool_false;
     }
 }
 
@@ -39,13 +39,13 @@ cnor_exception_init(cnor_exception_dispatcher_t *dispatcher, cnor_exception_hand
 {
     if (!dispatcher || !handler)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     dispatcher->handler = handler;
     dispatcher->context = context;
-    dispatcher->dispatching = LH_FALSE;
-    dispatcher->recovery.armed = LH_FALSE;
-    return LH_TRUE;
+    dispatcher->dispatching = lh_bool_false;
+    dispatcher->recovery.armed = lh_bool_false;
+    return lh_bool_true;
 }
 
 cnor_exception_action_t
@@ -56,29 +56,29 @@ cnor_exception_dispatch(cnor_exception_dispatcher_t *dispatcher,
     {
         return CNOR_EXCEPTION_STOP;
     }
-    dispatcher->dispatching = LH_TRUE;
+    dispatcher->dispatching = lh_bool_true;
     cnor_exception_action_t action = dispatcher->handler(dispatcher->context, event);
-    dispatcher->dispatching = LH_FALSE;
+    dispatcher->dispatching = lh_bool_false;
     return action == CNOR_EXCEPTION_RESUME ? CNOR_EXCEPTION_RESUME : CNOR_EXCEPTION_STOP;
 }
 
 lh_bool_t
-cnor_exception_arm_recovery(cnor_exception_dispatcher_t *dispatcher, lh_uint64_t address,
-                            lh_uint64_t instruction, lh_uint64_t continuation)
+cnor_exception_arm_recovery(cnor_exception_dispatcher_t *dispatcher, lh_u64_t address,
+                            lh_u64_t instruction, lh_u64_t continuation)
 {
     if (!dispatcher || !dispatcher->handler || dispatcher->dispatching ||
         dispatcher->recovery.armed || !instruction || !continuation || instruction == continuation)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     dispatcher->recovery.address = address;
     dispatcher->recovery.instruction = instruction;
     dispatcher->recovery.continuation = continuation;
-    dispatcher->recovery.armed = LH_TRUE;
-    return LH_TRUE;
+    dispatcher->recovery.armed = lh_bool_true;
+    return lh_bool_true;
 }
 
-lh_uint64_t
+lh_u64_t
 cnor_exception_resume_address(cnor_exception_dispatcher_t *dispatcher,
                               const cnor_exception_event_t *event)
 {
@@ -86,7 +86,7 @@ cnor_exception_resume_address(cnor_exception_dispatcher_t *dispatcher,
     {
         return 0;
     }
-    lh_uint64_t continuation = event->instruction;
+    lh_u64_t continuation = event->instruction;
     if (dispatcher->recovery.armed)
     {
         if (event->kind != CNOR_EXCEPTION_PAGE_FAULT || event->user_mode ||
@@ -99,7 +99,7 @@ cnor_exception_resume_address(cnor_exception_dispatcher_t *dispatcher,
             return 0;
         }
         continuation = dispatcher->recovery.continuation;
-        dispatcher->recovery.armed = LH_FALSE;
+        dispatcher->recovery.armed = lh_bool_false;
     }
     return cnor_exception_dispatch(dispatcher, event) == CNOR_EXCEPTION_RESUME ? continuation : 0;
 }

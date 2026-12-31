@@ -28,11 +28,11 @@
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
 #include "cnor/elf32/layout.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Two granted device operations and two live handle slots.
@@ -89,8 +89,8 @@ typedef struct cnor_db2010_user_caller cnor_db2010_user_caller_t;
 /**
  * @brief Pixel scratch belongs to the kernel and never to the user process.
  */
-static lh_uint8_t
-    scratch[CNOR_QEMU_SERVICE_WIDTH * CNOR_QEMU_SERVICE_HEIGHT * LH_DRAW_PIXEL_RGB565_BYTES];
+static lh_u8_t
+    scratch[CNOR_QEMU_SERVICE_WIDTH * CNOR_QEMU_SERVICE_HEIGHT * CNOR_PIXEL_RGB565_BYTES];
 
 /**
  * @brief Copy previously checked user virtual bytes from the active native root.
@@ -101,19 +101,19 @@ static lh_uint8_t
  * @return true only when the expected address space remains active.
  */
 static lh_bool_t
-read_user(void *context, lh_uint32_t address, lh_uint8_t *destination, lh_size_t size)
+read_user(void *context, lh_u32_t address, lh_u8_t *destination, lh_usize_t size)
 {
     cnor_db2010_user_caller_t *caller = context;
     if (caller->cpu->active != caller->native || cnor_arm_irq_enabled())
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    const volatile lh_uint8_t *source = (const volatile lh_uint8_t *)(lh_uintptr_t)address;
-    for (lh_size_t i = 0; i < size; ++i)
+    const volatile lh_u8_t *source = (const volatile lh_u8_t *)(lh_uaddr_t)address;
+    for (lh_usize_t i = 0; i < size; ++i)
     {
         destination[i] = source[i];
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -164,15 +164,16 @@ static lh_bool_t
 map_root(cnor_arm_paging_t *root, cnor_virtual_backend_t *backend, cnor_virtual_t *space,
          const cnor_qemu_arm_memory_t *layout)
 {
-    lh_uintptr_t panel = CNOR_DB2010_PDI_BASE & ~(lh_uintptr_t)(CNOR_ARM_PAGE_SIZE - 1u);
+    lh_uaddr_t panel = CNOR_DB2010_PDI_BASE & ~(lh_uaddr_t)(CNOR_ARM_PAGE_SIZE - 1u);
     return cnor_arm_paging_init(root, backend, layout->first.directory, layout->first.tables,
                                 layout->first.count) &&
            cnor_virtual_init(space, CNOR_ARM_PAGE_SIZE, backend) &&
            cnor_qemu_arm_map_kernel(space, layout) &&
-           cnor_virtual_map(space, layout->irq, layout->irq, LH_TRUE) &&
-           cnor_virtual_map(space, layout->timer, layout->timer, LH_TRUE) &&
-           cnor_virtual_map(space, CNOR_DB2010_KEYPAD_BASE, CNOR_DB2010_KEYPAD_BASE, LH_TRUE) &&
-           cnor_virtual_map(space, panel, panel, LH_TRUE);
+           cnor_virtual_map(space, layout->irq, layout->irq, lh_bool_true) &&
+           cnor_virtual_map(space, layout->timer, layout->timer, lh_bool_true) &&
+           cnor_virtual_map(space, CNOR_DB2010_KEYPAD_BASE, CNOR_DB2010_KEYPAD_BASE,
+                            lh_bool_true) &&
+           cnor_virtual_map(space, panel, panel, lh_bool_true);
 }
 
 /**
@@ -194,10 +195,10 @@ run_app(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout,
     cnor_virtual_t space;
     if (!map_root(&root, &backend, &space, layout))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     cnor_arm_process_context_t native_context;
-    cnor_process_image_t native = {&space, &root, 0, 0, LH_NULL, &native_context, LH_NULL, LH_NULL},
+    cnor_process_image_t native = {&space, &root, 0, 0, lh_null, &native_context, lh_null, lh_null},
                          image;
     cnor_process_page_t records[CNOR_QEMU_PROGRAM_PAGES];
     cnor_process_pages_t pages;
@@ -211,7 +212,7 @@ run_app(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout,
          CNOR_DEV_INPUT_SOURCE_VERSION, cnor_dev_user_input, &caller.input_wait,
          cnor_dev_user_input_wait},
         {CNOR_QEMU_SERVICE_DISPLAY, CNOR_DB2010_USER_DISPLAY_ID, CNOR_DEV_DISPLAY_CONTRACT,
-         CNOR_DEV_DISPLAY_VERSION, cnor_dev_user_fill, &display, LH_NULL}};
+         CNOR_DEV_DISPLAY_VERSION, cnor_dev_user_fill, &display, lh_null}};
     cnor_user_service_slot_t handles[CNOR_DB2010_USER_GRANTS];
     cnor_syscall_t calls;
     static const cnor_syscall_entry_t entries[] = {
@@ -224,17 +225,17 @@ run_app(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout,
                                 sizeof(handles) / sizeof(handles[0])) ||
         !cnor_syscall_init(&calls, entries, sizeof(entries) / sizeof(entries[0])) ||
         !cnor_process_pages_init(&pages, physical, &space, records, CNOR_QEMU_PROGRAM_PAGES,
-                                 cnor_qemu_program_fill, LH_NULL))
+                                 cnor_qemu_program_fill, lh_null))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (!cnor_qemu_program_load(&pages, &native, CNOR_ELF32_MACHINE_ARM, 4u, &caller, &image))
     {
         (void)cnor_process_pages_release(&pages);
-        return LH_FALSE;
+        return lh_bool_false;
     }
     cnor_process_instance_t process;
-    cnor_process_instance_config_t config = {&cpu,    &calls, cnor_arm_process_enter, 2u, LH_NULL,
+    cnor_process_instance_config_t config = {&cpu,    &calls, cnor_arm_process_enter, 2u, lh_null,
                                              &caller, detach};
     cnor_scheduler_t scheduler;
     cnor_task_slot_t slot;
@@ -243,21 +244,21 @@ run_app(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout,
         !cnor_dev_input_wait_init(&caller.input_wait, notification, &scheduler))
     {
         (void)cnor_process_pages_release(&pages);
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (!cnor_process_instance_register(&process, &scheduler))
     {
         (void)cnor_dev_input_wait_close(&caller.input_wait);
         (void)cnor_process_pages_release(&pages);
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (!cancel)
     {
         cnor_arm_semihost_write("CNOR DB2010: user device ready\n");
     }
     cnor_scheduler_result_t result;
-    lh_uint32_t blocked = 0;
-    lh_bool_t waiting = LH_FALSE;
+    lh_u32_t blocked = 0;
+    lh_bool_t waiting = lh_bool_false;
     do
     {
         result = cnor_scheduler_step(&scheduler);
@@ -281,12 +282,12 @@ run_app(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout,
                 ++blocked;
                 cnor_arm_semihost_write("CNOR DB2010: user input blocked\n");
             }
-            waiting = LH_TRUE;
+            waiting = lh_bool_true;
             cnor_arm_irq_wait();
         }
         else
         {
-            waiting = LH_FALSE;
+            waiting = lh_bool_false;
         }
     } while (result == CNOR_SCHEDULER_PROGRESS || result == CNOR_SCHEDULER_WAITING);
     const cnor_process_session_t *session = cnor_process_instance_session(&process);
@@ -312,7 +313,7 @@ cnor_db2010_user_service_probe(cnor_physical_t *physical, const cnor_qemu_arm_me
     cnor_db2010_clock_t clock;
     if (!cnor_db2010_clock_start(&clock))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     static cnor_db2010_keypad_t keypad;
     static cnor_db2010_lcd_t lcd;
@@ -341,7 +342,7 @@ cnor_db2010_user_service_probe(cnor_physical_t *physical, const cnor_qemu_arm_me
         cnor_dev_bind(&key_binding, &key_device, key_drivers, 1, &keypad) == CNOR_DEV_BINDING_OK;
     lh_bool_t lcd_bound = key_bound && cnor_dev_bind(&lcd_binding, &lcd_device, lcd_drivers, 1,
                                                      &lcd) == CNOR_DEV_BINDING_OK;
-    lh_bool_t ok = LH_FALSE;
+    lh_bool_t ok = lh_bool_false;
     if (lcd_bound)
     {
         cnor_service_registry_t registry;
@@ -352,14 +353,14 @@ cnor_db2010_user_service_probe(cnor_physical_t *physical, const cnor_qemu_arm_me
              &keypad.notification}};
         cnor_service_capability_t screen = {CNOR_DEV_DISPLAY_CONTRACT, CNOR_DEV_DISPLAY_VERSION,
                                             &lcd.display};
-        cnor_service_t key_service = {CNOR_DB2010_USER_INPUT_ID,       0, LH_NULL, 0, input,
+        cnor_service_t key_service = {CNOR_DB2010_USER_INPUT_ID,       0, lh_null, 0, input,
                                       sizeof(input) / sizeof(input[0])};
-        cnor_service_t lcd_service = {CNOR_DB2010_USER_DISPLAY_ID, 0, LH_NULL, 0, &screen, 1};
+        cnor_service_t lcd_service = {CNOR_DB2010_USER_DISPLAY_ID, 0, lh_null, 0, &screen, 1};
         ok = cnor_service_init(&registry, slots, CNOR_DB2010_USER_GRANTS) &&
              cnor_service_publish(&registry, &key_service) == CNOR_SERVICE_OK &&
              cnor_service_publish(&registry, &lcd_service) == CNOR_SERVICE_OK &&
-             run_app(physical, layout, &registry, &keypad.notification, LH_TRUE) &&
-             run_app(physical, layout, &registry, &keypad.notification, LH_FALSE) &&
+             run_app(physical, layout, &registry, &keypad.notification, lh_bool_true) &&
+             run_app(physical, layout, &registry, &keypad.notification, lh_bool_false) &&
              keypad.deliveries == CNOR_DB2010_USER_KEY_IRQS;
         ok = cnor_service_withdraw(&registry, lcd_service.id) == CNOR_SERVICE_OK && ok;
         ok = cnor_service_withdraw(&registry, key_service.id) == CNOR_SERVICE_OK && ok;

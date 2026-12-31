@@ -7,8 +7,8 @@
 
 #include "cnor/dev/input/state.h"
 #include "cnor/dev/input/status.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Bind caller-owned storage to a fresh input queue.
@@ -18,7 +18,7 @@
  * @return true on valid initialization, false without modifying the queue otherwise.
  */
 lh_bool_t
-cnor_dev_input_init(cnor_dev_input_t *input, cnor_dev_input_event_t *slots, lh_size_t capacity);
+cnor_dev_input_init(cnor_dev_input_t *input, cnor_dev_input_event_t *slots, lh_usize_t capacity);
 
 /**
  * @brief Submit one normalized transition from a trusted backend.

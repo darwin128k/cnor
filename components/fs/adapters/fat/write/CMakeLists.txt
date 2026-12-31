@@ -1,3 +1,3 @@
 cnor_part(cnor_fs_fat_write write.c)
-target_link_libraries(cnor_fs_fat_write PUBLIC cnor_fs_fat PRIVATE lh_math_range lh_math_align)
-target_link_libraries(cnor_fs_fat_write PUBLIC lh_bool lh_size lh_numeric_fixed)
+target_link_libraries(cnor_fs_fat_write PUBLIC cnor_fs_fat PRIVATE cnor_math_range)
+target_link_libraries(cnor_fs_fat_write PUBLIC lh)

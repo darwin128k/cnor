@@ -38,7 +38,7 @@ main(int argc, char **argv)
     uint8_t output[] = {0xa5, 0xa5, 0xa5, 0xa5};
     cnor_flash_nor_mapped_t mapped;
     CHECK(argc == 2);
-    CHECK(cnor_flash_nor_mapped_init(&mapped, (uintptr_t)array, sizeof(array)));
+    CHECK(cnor_flash_nor_mapped_init(&mapped, (lh_uaddr_t)array, sizeof(array)));
     if (!strcmp(argv[1], "read"))
     {
         CHECK(cnor_dev_flash_nor_read(&mapped.nor, 1, output + 1, 2));
@@ -49,11 +49,11 @@ main(int argc, char **argv)
     }
     else if (!strcmp(argv[1], "invalid"))
     {
-        CHECK(!cnor_flash_nor_mapped_init(NULL, (uintptr_t)array, sizeof(array)));
+        CHECK(!cnor_flash_nor_mapped_init(NULL, (lh_uaddr_t)array, sizeof(array)));
         CHECK(!cnor_flash_nor_mapped_init(&mapped, 0, sizeof(array)));
-        CHECK(!cnor_flash_nor_mapped_init(&mapped, (uintptr_t)array, 0));
+        CHECK(!cnor_flash_nor_mapped_init(&mapped, (lh_uaddr_t)array, 0));
         CHECK(!cnor_flash_nor_mapped_init(&mapped, UINTPTR_MAX, 2));
-        CHECK(mapped.base == (uintptr_t)array && mapped.nor.context == &mapped);
+        CHECK(mapped.base == (lh_uaddr_t)array && mapped.nor.context == &mapped);
         CHECK(!mapped.nor.read(mapped.nor.context, UINT64_MAX, output, 1));
         CHECK(output[0] == 0xa5);
     }

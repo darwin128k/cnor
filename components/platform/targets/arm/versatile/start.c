@@ -44,15 +44,15 @@
 #include "adapters/hardware/arm/pl011/pl011.h"
 #include "adapters/boot/versatile/handoff.h"
 #include "cnor/kernel.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Exclusive end of reserved low memory and the linked image.
  */
-extern lh_uint8_t cnor_arm_image_end[];
+extern lh_u8_t cnor_arm_image_end[];
 
 /**
  * @brief Report entry only through the portable module lifecycle.
@@ -78,7 +78,7 @@ cnor_arm_versatile_entry(void)
     cnor_console_writer_t writer = {cnor_pl011_write, &uart};
     cnor_memory_range_t ranges[CNOR_VERSATILE_BOOT_RANGES];
     cnor_boot_info_t boot;
-    if (!cnor_versatile_handoff(CNOR_VERSATILE_RAM_SIZE, (lh_uintptr_t)cnor_arm_image_end, ranges,
+    if (!cnor_versatile_handoff(CNOR_VERSATILE_RAM_SIZE, (lh_uaddr_t)cnor_arm_image_end, ranges,
                                 &boot))
     {
         cnor_arm_semihost_exit(1u);
@@ -86,13 +86,13 @@ cnor_arm_versatile_entry(void)
     }
     cnor_module_t report = {CNOR_MODULE_VERSION,
                             CNOR_VERSATILE_REPORT_MODULE,
-                            LH_NULL,
+                            lh_null,
                             0,
                             report_start,
-                            LH_NULL,
+                            lh_null,
                             &writer};
     cnor_versatile_clock_t clock;
-    cnor_module_t timer = {CNOR_MODULE_VERSION,        CNOR_VERSATILE_CLOCK_MODULE, LH_NULL, 0,
+    cnor_module_t timer = {CNOR_MODULE_VERSION,        CNOR_VERSATILE_CLOCK_MODULE, lh_null, 0,
                            cnor_versatile_clock_start, cnor_versatile_clock_stop,   &clock};
     const cnor_module_t *modules[] = {&report, &timer};
     const cnor_module_t *started[sizeof(modules) / sizeof(modules[0])];
@@ -155,7 +155,7 @@ cnor_arm_versatile_entry(void)
     cnor_modules_stop(&session);
     if (ok && clock.binding.driver)
     {
-        ok = LH_FALSE;
+        ok = lh_bool_false;
     }
     if (ok)
     {

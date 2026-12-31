@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.13)
 project(cnor VERSION 0.1.0 LANGUAGES C)
 
 option(CNOR_BUILD_DOCS "Enable the optional API documentation target" OFF)
@@ -9,13 +9,12 @@ endif()
 include(cmake/parts.cmake)
 include(CTest)
 include(cmake/native.cmake)
-include(cmake/submodule.cmake)
 set(CNOR_AGGREGATE_TESTS ${BUILD_TESTING})
 
 # Canonical dependency order also covers a selected subset.
-set(CNOR_PROJECTS "lh;core;fs;dev;runtime;sys;platform"
+set(CNOR_PROJECTS "common;core;fs;dev;runtime;sys;platform"
     CACHE STRING "CNOR projects to configure (semicolon-separated)")
-set(known lh core fs dev runtime sys platform)
+set(known common core fs dev runtime sys platform)
 foreach(part IN LISTS CNOR_PROJECTS)
     if(NOT part IN_LIST known)
         message(FATAL_ERROR "Unknown CNOR project: ${part}")
@@ -30,19 +29,11 @@ if((CNOR_BUILD_X86_MULTIBOOT OR CNOR_BUILD_ARM_VERSATILE OR CNOR_BUILD_ARM_DB201
 endif()
 # An explicitly narrowed build builds its selected projects even without tests.
 set(CNOR_SELECTED_PROJECTS OFF)
-if(NOT CNOR_PROJECTS STREQUAL "lh;core;fs;dev;runtime;sys;platform")
+if(NOT CNOR_PROJECTS STREQUAL "common;core;fs;dev;runtime;sys;platform")
     set(CNOR_SELECTED_PROJECTS ON)
 endif()
 foreach(part IN LISTS known)
     if(part IN_LIST CNOR_PROJECTS)
-        if(part STREQUAL "lh")
-            if(CNOR_AGGREGATE_TESTS OR CNOR_SELECTED_PROJECTS)
-                cnor_add_lh(${CNOR_AGGREGATE_TESTS} "")
-            else()
-                cnor_add_lh(OFF EXCLUDE_FROM_ALL)
-            endif()
-        else()
-            add_subdirectory(components/${part})
-        endif()
+        add_subdirectory(components/${part})
     endif()
 endforeach()

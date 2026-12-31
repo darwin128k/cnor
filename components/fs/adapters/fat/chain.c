@@ -5,23 +5,23 @@
 #include "cnor/fs/fat/chain.h"
 #include "cnor/fs/fat/layout.h"
 #include "cnor/fs/fat/format.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 lh_bool_t
-cnor_fs_fat_valid_cluster(const cnor_fs_fat_t *volume, lh_uint32_t cluster)
+cnor_fs_fat_valid_cluster(const cnor_fs_fat_t *volume, lh_u32_t cluster)
 {
-    lh_uint32_t last = volume->kind == CNOR_FS_FAT_KIND_32 ? CNOR_FS_FAT_FAT32_LAST_CLUSTER
-                                                           : CNOR_FS_FAT_LAST_CLUSTER;
+    lh_u32_t last = volume->kind == CNOR_FS_FAT_KIND_32 ? CNOR_FS_FAT_FAT32_LAST_CLUSTER
+                                                        : CNOR_FS_FAT_LAST_CLUSTER;
     return cluster >= CNOR_FS_FAT_FIRST_CLUSTER && cluster <= last &&
            cluster - CNOR_FS_FAT_FIRST_CLUSTER < volume->geometry.clusters;
 }
 
-lh_uint64_t
-cnor_fs_fat_cluster_offset(const cnor_fs_fat_t *volume, lh_uint32_t cluster)
+lh_u64_t
+cnor_fs_fat_cluster_offset(const cnor_fs_fat_t *volume, lh_u32_t cluster)
 {
     return volume->geometry.data +
-           ((lh_uint64_t)(cluster - CNOR_FS_FAT_FIRST_CLUSTER) << volume->geometry.cluster_shift);
+           ((lh_u64_t)(cluster - CNOR_FS_FAT_FIRST_CLUSTER) << volume->geometry.cluster_shift);
 }
 
 /**
@@ -30,71 +30,71 @@ cnor_fs_fat_cluster_offset(const cnor_fs_fat_t *volume, lh_uint32_t cluster)
  * @param[in] bytes Complete entry data.
  * @return Raw defined allocation value.
  */
-static lh_uint32_t
-allocation_value(const cnor_fs_fat_t *volume, const lh_uint8_t *bytes)
+static lh_u32_t
+allocation_value(const cnor_fs_fat_t *volume, const lh_u8_t *bytes)
 {
     return volume->kind == CNOR_FS_FAT_KIND_32 ? cnor_fs_fat_dword(bytes) & CNOR_FS_FAT_FAT32_MASK
                                                : cnor_fs_fat_word(bytes);
 }
 
 lh_bool_t
-cnor_fs_fat_next_cluster(const cnor_fs_fat_t *volume, lh_uint32_t cluster, lh_uint32_t *next)
+cnor_fs_fat_next_cluster(const cnor_fs_fat_t *volume, lh_u32_t cluster, lh_u32_t *next)
 {
-    lh_uint8_t bytes[CNOR_FS_FAT_FAT32_ENTRY_BYTES];
+    lh_u8_t bytes[CNOR_FS_FAT_FAT32_ENTRY_BYTES];
     if (!cnor_fs_fat_valid_cluster(volume, cluster))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     lh_bool_t wide = volume->kind == CNOR_FS_FAT_KIND_32;
-    lh_uint32_t width = wide ? CNOR_FS_FAT_FAT32_ENTRY_BYTES : CNOR_FS_FAT_FAT_ENTRY_BYTES;
-    lh_uint32_t end = wide ? CNOR_FS_FAT_FAT32_END_CLUSTER : CNOR_FS_FAT_END_CLUSTER;
-    lh_uint64_t offset = volume->geometry.fat + (lh_uint64_t)cluster * width;
+    lh_u32_t width = wide ? CNOR_FS_FAT_FAT32_ENTRY_BYTES : CNOR_FS_FAT_FAT_ENTRY_BYTES;
+    lh_u32_t end = wide ? CNOR_FS_FAT_FAT32_END_CLUSTER : CNOR_FS_FAT_END_CLUSTER;
+    lh_u64_t offset = volume->geometry.fat + (lh_u64_t)cluster * width;
     if (!cnor_fs_fat_read_bytes(volume, offset, bytes, width))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uint32_t value = allocation_value(volume, bytes);
-    for (lh_uint32_t copy = 1u; copy < volume->geometry.copies; ++copy)
+    lh_u32_t value = allocation_value(volume, bytes);
+    for (lh_u32_t copy = 1u; copy < volume->geometry.copies; ++copy)
     {
         offset += volume->geometry.fat_bytes;
         if (!cnor_fs_fat_read_bytes(volume, offset, bytes, width) ||
             allocation_value(volume, bytes) != value)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
     }
     if (value >= end)
     {
         *next = CNOR_FS_FAT_CHAIN_END;
-        return LH_TRUE;
+        return lh_bool_true;
     }
     if (!cnor_fs_fat_valid_cluster(volume, value))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     *next = value;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
-cnor_fs_fat_chain_length(const cnor_fs_fat_t *volume, lh_uint32_t first, lh_uint32_t expected,
-                         lh_uint32_t *count)
+cnor_fs_fat_chain_length(const cnor_fs_fat_t *volume, lh_u32_t first, lh_u32_t expected,
+                         lh_u32_t *count)
 {
     if (!cnor_fs_fat_valid_cluster(volume, first) || expected > volume->geometry.clusters)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uint32_t limit = expected ? expected : volume->geometry.clusters;
-    lh_uint32_t cluster = first;
-    lh_uint32_t checkpoint = first;
-    lh_uint32_t span = 0;
-    lh_uint32_t power = 1u;
-    for (lh_uint32_t i = 0; i < limit; ++i)
+    lh_u32_t limit = expected ? expected : volume->geometry.clusters;
+    lh_u32_t cluster = first;
+    lh_u32_t checkpoint = first;
+    lh_u32_t span = 0;
+    lh_u32_t power = 1u;
+    for (lh_u32_t i = 0; i < limit; ++i)
     {
-        lh_uint32_t next;
+        lh_u32_t next;
         if (!cnor_fs_fat_next_cluster(volume, cluster, &next))
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
         if (next == CNOR_FS_FAT_CHAIN_END)
         {
@@ -103,7 +103,7 @@ cnor_fs_fat_chain_length(const cnor_fs_fat_t *volume, lh_uint32_t first, lh_uint
         }
         if (next == checkpoint)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
         /* Brent's cycle detection uses no extra reads or cluster storage. */
         ++span;
@@ -115,26 +115,26 @@ cnor_fs_fat_chain_length(const cnor_fs_fat_t *volume, lh_uint32_t first, lh_uint
         }
         cluster = next;
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 lh_bool_t
-cnor_fs_fat_chain_seek(const cnor_fs_fat_t *volume, lh_uint32_t first, lh_uint32_t offset,
-                       lh_uint32_t *cluster)
+cnor_fs_fat_chain_seek(const cnor_fs_fat_t *volume, lh_u32_t first, lh_u32_t offset,
+                       lh_u32_t *cluster)
 {
-    lh_uint32_t skip = offset >> volume->geometry.cluster_shift;
+    lh_u32_t skip = offset >> volume->geometry.cluster_shift;
     if (!cluster || !cnor_fs_fat_valid_cluster(volume, first) || skip >= volume->geometry.clusters)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     while (skip--)
     {
         if (!cnor_fs_fat_next_cluster(volume, first, &first) ||
             !cnor_fs_fat_valid_cluster(volume, first))
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
     }
     *cluster = first;
-    return LH_TRUE;
+    return lh_bool_true;
 }

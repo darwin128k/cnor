@@ -3,8 +3,8 @@
  * @brief Independent position-independent native C11 module, not linked to the kernel.
  */
 #include "targets/qemu/module/fixture.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Bind the synthetic device using code in the separately loaded image.
@@ -19,10 +19,10 @@ cnor_qemu_native_driver_probe(void *context, const cnor_dev_t *device)
     if (!fixture || !device || !device->id || fixture->cookie != CNOR_QEMU_MODULE_STARTED ||
         fixture->probes != fixture->removes)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     ++fixture->probes;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -37,10 +37,10 @@ cnor_qemu_native_driver_remove(void *context)
     if (!fixture || fixture->cookie != CNOR_QEMU_MODULE_STARTED ||
         fixture->probes != fixture->removes + 1u)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     ++fixture->removes;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -81,7 +81,7 @@ cnor_native_module_stop(void *context)
     const cnor_qemu_module_input_t *input = fixture->input;
     fixture->result.value = input->read(input->context);
     fixture->cookie = CNOR_QEMU_MODULE_STOPPED;
-    fixture->driver.probe = LH_NULL;
-    fixture->driver.remove = LH_NULL;
+    fixture->driver.probe = lh_null;
+    fixture->driver.remove = lh_null;
     ++fixture->stops;
 }

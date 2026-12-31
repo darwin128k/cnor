@@ -3,12 +3,12 @@
  * @brief Bounded service tree, exact capability matching and live lease ownership.
  */
 #include "cnor/service.h"
-#include "lh/str.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/size/limits.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "cnor/str.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/size/limits.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Locate a published identity within a valid registry.
@@ -16,17 +16,17 @@
  * @param[in] id Nonzero identity to find.
  * @return Slot index, or SIZE_MAX when absent.
  */
-static lh_size_t
-find(const cnor_service_registry_t *registry, lh_uint32_t id)
+static lh_usize_t
+find(const cnor_service_registry_t *registry, lh_u32_t id)
 {
-    for (lh_size_t i = 0; i < registry->count; ++i)
+    for (lh_usize_t i = 0; i < registry->count; ++i)
     {
         if (registry->slots[i]->id == id)
         {
             return i;
         }
     }
-    return LH_SIZE_MAX;
+    return LH_USIZE_T_MAX;
 }
 
 /**
@@ -40,46 +40,46 @@ valid(const cnor_service_t *service)
     if (!service || !service->id || service->id == service->parent ||
         (service->requires_count && !service->requires) ||
         (service->capability_count && !service->capabilities) ||
-        service->requires_count > LH_SIZE_MAX / sizeof(*service->requires) ||
-        service->capability_count > LH_SIZE_MAX / sizeof(*service->capabilities))
+        service->requires_count > LH_USIZE_T_MAX / sizeof(*service->requires) ||
+        service->capability_count > LH_USIZE_T_MAX / sizeof(*service->capabilities))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < service->requires_count; ++i)
+    for (lh_usize_t i = 0; i < service->requires_count; ++i)
     {
-        lh_uint32_t id = service->
-                             requires[
-                                 i];
+        lh_u32_t id = service->
+                          requires[
+                              i];
         if (!id || id == service->id || id == service->parent)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
-        for (lh_size_t j = 0; j < i; ++j)
+        for (lh_usize_t j = 0; j < i; ++j)
         {
             if (id == service->requires[j])
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
         }
     }
-    for (lh_size_t i = 0; i < service->capability_count; ++i)
+    for (lh_usize_t i = 0; i < service->capability_count; ++i)
     {
         const cnor_service_capability_t *capability = &service->capabilities[i];
         if (!capability->contract || !*capability->contract || !capability->version ||
             !capability->interface)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
-        for (lh_size_t j = 0; j < i; ++j)
+        for (lh_usize_t j = 0; j < i; ++j)
         {
             if (capability->version == service->capabilities[j].version &&
-                lh_str_equal(capability->contract, service->capabilities[j].contract))
+                cnor_str_equal(capability->contract, service->capabilities[j].contract))
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
         }
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -92,32 +92,32 @@ tracked(const cnor_service_lease_t *lease)
 {
     if (!lease || !lease->registry)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     for (const cnor_service_lease_t *current = lease->registry->leases; current;
          current = current->next)
     {
         if (current == lease)
         {
-            return LH_TRUE;
+            return lh_bool_true;
         }
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 lh_bool_t
 cnor_service_init(cnor_service_registry_t *registry, const cnor_service_t **slots,
-                  lh_size_t capacity)
+                  lh_usize_t capacity)
 {
-    if (!registry || !slots || !capacity || capacity > LH_SIZE_MAX / sizeof(*slots))
+    if (!registry || !slots || !capacity || capacity > LH_USIZE_T_MAX / sizeof(*slots))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     registry->slots = slots;
     registry->capacity = capacity;
     registry->count = 0;
-    registry->leases = LH_NULL;
-    return LH_TRUE;
+    registry->leases = lh_null;
+    return lh_bool_true;
 }
 
 cnor_service_status_t
@@ -127,17 +127,17 @@ cnor_service_publish(cnor_service_registry_t *registry, const cnor_service_t *se
     {
         return CNOR_SERVICE_INVALID;
     }
-    if (find(registry, service->id) != LH_SIZE_MAX)
+    if (find(registry, service->id) != LH_USIZE_T_MAX)
     {
         return CNOR_SERVICE_DUPLICATE;
     }
-    if (service->parent && find(registry, service->parent) == LH_SIZE_MAX)
+    if (service->parent && find(registry, service->parent) == LH_USIZE_T_MAX)
     {
         return CNOR_SERVICE_DEPENDENCY;
     }
-    for (lh_size_t i = 0; i < service->requires_count; ++i)
+    for (lh_usize_t i = 0; i < service->requires_count; ++i)
     {
-        if (find(registry, service->requires[i]) == LH_SIZE_MAX)
+        if (find(registry, service->requires[i]) == LH_USIZE_T_MAX)
         {
             return CNOR_SERVICE_DEPENDENCY;
         }
@@ -151,14 +151,14 @@ cnor_service_publish(cnor_service_registry_t *registry, const cnor_service_t *se
 }
 
 cnor_service_status_t
-cnor_service_withdraw(cnor_service_registry_t *registry, lh_uint32_t id)
+cnor_service_withdraw(cnor_service_registry_t *registry, lh_u32_t id)
 {
     if (!registry || !registry->slots || !id)
     {
         return CNOR_SERVICE_INVALID;
     }
-    lh_size_t index = find(registry, id);
-    if (index == LH_SIZE_MAX)
+    lh_usize_t index = find(registry, id);
+    if (index == LH_USIZE_T_MAX)
     {
         return CNOR_SERVICE_NOT_FOUND;
     }
@@ -169,14 +169,14 @@ cnor_service_withdraw(cnor_service_registry_t *registry, lh_uint32_t id)
             return CNOR_SERVICE_BUSY;
         }
     }
-    for (lh_size_t i = 0; i < registry->count; ++i)
+    for (lh_usize_t i = 0; i < registry->count; ++i)
     {
         const cnor_service_t *service = registry->slots[i];
         if (service->parent == id)
         {
             return CNOR_SERVICE_BUSY;
         }
-        for (lh_size_t j = 0; j < service->requires_count; ++j)
+        for (lh_usize_t j = 0; j < service->requires_count; ++j)
         {
             if (service->requires[j] == id)
             {
@@ -185,24 +185,24 @@ cnor_service_withdraw(cnor_service_registry_t *registry, lh_uint32_t id)
         }
     }
     --registry->count;
-    for (lh_size_t i = index; i < registry->count; ++i)
+    for (lh_usize_t i = index; i < registry->count; ++i)
     {
         registry->slots[i] = registry->slots[i + 1u];
     }
-    registry->slots[registry->count] = LH_NULL;
+    registry->slots[registry->count] = lh_null;
     return CNOR_SERVICE_OK;
 }
 
 lh_bool_t
-cnor_service_child(const cnor_service_registry_t *registry, lh_uint32_t parent, lh_uint32_t after,
-                   lh_uint32_t *id)
+cnor_service_child(const cnor_service_registry_t *registry, lh_u32_t parent, lh_u32_t after,
+                   lh_u32_t *id)
 {
     if (!registry || !registry->slots || !id)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uint32_t best = 0;
-    for (lh_size_t i = 0; i < registry->count; ++i)
+    lh_u32_t best = 0;
+    for (lh_usize_t i = 0; i < registry->count; ++i)
     {
         const cnor_service_t *service = registry->slots[i];
         if (service->parent == parent && service->id > after && (!best || service->id < best))
@@ -212,15 +212,15 @@ cnor_service_child(const cnor_service_registry_t *registry, lh_uint32_t parent, 
     }
     if (!best)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     *id = best;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 cnor_service_status_t
-cnor_service_acquire(cnor_service_registry_t *registry, lh_uint32_t id, const char *contract,
-                     lh_uint32_t version, cnor_service_lease_t *lease)
+cnor_service_acquire(cnor_service_registry_t *registry, lh_u32_t id, const char *contract,
+                     lh_u32_t version, cnor_service_lease_t *lease)
 {
     if (!registry || !registry->slots || !id || !contract || !*contract || !version || !lease)
     {
@@ -230,16 +230,16 @@ cnor_service_acquire(cnor_service_registry_t *registry, lh_uint32_t id, const ch
     {
         return CNOR_SERVICE_BUSY;
     }
-    lh_size_t index = find(registry, id);
-    if (index == LH_SIZE_MAX)
+    lh_usize_t index = find(registry, id);
+    if (index == LH_USIZE_T_MAX)
     {
         return CNOR_SERVICE_NOT_FOUND;
     }
     const cnor_service_t *service = registry->slots[index];
-    for (lh_size_t i = 0; i < service->capability_count; ++i)
+    for (lh_usize_t i = 0; i < service->capability_count; ++i)
     {
         const cnor_service_capability_t *capability = &service->capabilities[i];
-        if (capability->version == version && lh_str_equal(capability->contract, contract))
+        if (capability->version == version && cnor_str_equal(capability->contract, contract))
         {
             lease->registry = registry;
             lease->next = registry->leases;
@@ -255,7 +255,7 @@ cnor_service_acquire(cnor_service_registry_t *registry, lh_uint32_t id, const ch
 const void *
 cnor_service_interface(const cnor_service_lease_t *lease)
 {
-    return tracked(lease) ? lease->capability->interface : LH_NULL;
+    return tracked(lease) ? lease->capability->interface : lh_null;
 }
 
 lh_bool_t
@@ -263,11 +263,11 @@ cnor_service_release(cnor_service_lease_t *lease)
 {
     if (!lease)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (!lease->registry)
     {
-        return LH_TRUE;
+        return lh_bool_true;
     }
     cnor_service_lease_t **link = &lease->registry->leases;
     while (*link && *link != lease)
@@ -276,12 +276,12 @@ cnor_service_release(cnor_service_lease_t *lease)
     }
     if (!*link)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     *link = lease->next;
-    lease->registry = LH_NULL;
-    lease->next = LH_NULL;
+    lease->registry = lh_null;
+    lease->next = lh_null;
     lease->id = 0;
-    lease->capability = LH_NULL;
-    return LH_TRUE;
+    lease->capability = lh_null;
+    return lh_bool_true;
 }

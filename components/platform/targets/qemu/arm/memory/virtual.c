@@ -9,26 +9,26 @@
 #include "targets/qemu/memory/layout.h"
 #include "adapters/hardware/arm/paging/paging.h"
 #include "adapters/hardware/arm/paging/layout.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 lh_bool_t
 cnor_qemu_arm_virtual_test(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout)
 {
     if (!layout)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uint64_t first;
-    lh_uint64_t second;
+    lh_u64_t first;
+    lh_u64_t second;
     if (!cnor_physical_allocate(physical, &first))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (!cnor_physical_allocate(physical, &second))
     {
         (void)cnor_physical_release(physical, first);
-        return LH_FALSE;
+        return lh_bool_false;
     }
 
     cnor_arm_paging_t native;
@@ -38,16 +38,16 @@ cnor_qemu_arm_virtual_test(cnor_physical_t *physical, const cnor_qemu_arm_memory
                                         layout->first.tables, layout->first.count) &&
                    cnor_virtual_init(&space, CNOR_ARM_PAGE_SIZE, &backend) &&
                    cnor_qemu_arm_map_kernel(&space, layout) &&
-                   cnor_virtual_map(&space, first, first, LH_TRUE) &&
-                   cnor_virtual_map(&space, second, second, LH_TRUE) &&
-                   cnor_virtual_map(&space, CNOR_QEMU_VIRTUAL_ALIAS, first, LH_TRUE) &&
+                   cnor_virtual_map(&space, first, first, lh_bool_true) &&
+                   cnor_virtual_map(&space, second, second, lh_bool_true) &&
+                   cnor_virtual_map(&space, CNOR_QEMU_VIRTUAL_ALIAS, first, lh_bool_true) &&
                    cnor_arm_paging_activate(&native);
     if (ok)
     {
         ok = cnor_qemu_virtual_probe(&space, first, second) &&
-             cnor_qemu_fault_probe(&space, first, CNOR_QEMU_VIRTUAL_ALIAS, LH_FALSE,
+             cnor_qemu_fault_probe(&space, first, CNOR_QEMU_VIRTUAL_ALIAS, lh_bool_false,
                                    cnor_arm_exception_attach, cnor_arm_exception_detach) &&
-             cnor_qemu_fault_probe(&space, first, CNOR_QEMU_FAULT_ALIAS, LH_FALSE,
+             cnor_qemu_fault_probe(&space, first, CNOR_QEMU_FAULT_ALIAS, lh_bool_false,
                                    cnor_arm_exception_attach, cnor_arm_exception_detach);
         cnor_arm_paging_deactivate(&native);
         (void)cnor_virtual_unmap(&space, CNOR_QEMU_VIRTUAL_ALIAS);

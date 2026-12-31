@@ -1,5 +1,0 @@
-add_executable(lh_memory_bytes_tests test.c)
-target_link_libraries(lh_memory_bytes_tests PRIVATE lh_memory_bytes)
-foreach(case copy fill zero equal equal_edges empty)
-    add_test(NAME memory_bytes.${case} COMMAND lh_memory_bytes_tests ${case})
-endforeach()

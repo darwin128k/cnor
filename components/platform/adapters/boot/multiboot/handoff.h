@@ -7,9 +7,9 @@
 
 #include "cnor/boot/info.h"
 #include "adapters/boot/multiboot/storage.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Translate the trusted i386 loader handoff into the portable contract.
@@ -26,8 +26,8 @@
  * Loader modules are not supported; no unused loader data pointers are retained.
  */
 lh_bool_t
-cnor_multiboot_handoff(lh_uint32_t magic, lh_uint32_t information, cnor_memory_range_t *ranges,
-                       lh_size_t capacity, cnor_boot_info_t *boot,
+cnor_multiboot_handoff(lh_u32_t magic, lh_u32_t information, cnor_memory_range_t *ranges,
+                       lh_usize_t capacity, cnor_boot_info_t *boot,
                        cnor_multiboot_storage_t *storage);
 
 #endif /* CNOR_MULTIBOOT_HANDOFF_H */

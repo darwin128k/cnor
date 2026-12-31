@@ -5,8 +5,8 @@
 #ifndef CNOR_FS_MSTICK_ATTRIBUTES_H
 #define CNOR_FS_MSTICK_ATTRIBUTES_H
 
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Find the unique bounded system information attribute.
@@ -15,7 +15,7 @@
  * @return true when the table and system information range are valid.
  */
 lh_bool_t
-cnor_fs_mstick_system_offset(const lh_uint8_t *sector, lh_uint32_t *offset);
+cnor_fs_mstick_system_offset(const lh_u8_t *sector, lh_u32_t *offset);
 
 /**
  * @brief Decode the advertised user capacity for supported 512-byte units.
@@ -24,6 +24,6 @@ cnor_fs_mstick_system_offset(const lh_uint8_t *sector, lh_uint32_t *offset);
  * @return true for nonempty consistent geometry.
  */
 lh_bool_t
-cnor_fs_mstick_system_capacity(const lh_uint8_t *info, lh_uint32_t *sectors);
+cnor_fs_mstick_system_capacity(const lh_u8_t *info, lh_u32_t *sectors);
 
 #endif /* CNOR_FS_MSTICK_ATTRIBUTES_H */

@@ -49,7 +49,7 @@ struct cnor_test_timer_state
     /**
      * @brief Injected backend programming failure.
      */
-    bool fail;
+    lh_bool_t fail;
 };
 
 /**
@@ -63,7 +63,7 @@ typedef struct cnor_test_timer_state cnor_test_timer_state_t;
  * @param[in] frequency_hz Requested frequency.
  * @return true unless a failure is injected.
  */
-static bool
+static lh_bool_t
 program(void *context, uint32_t frequency_hz)
 {
     cnor_test_timer_state_t *state = context;

@@ -1,5 +1,0 @@
-add_executable(lh_hash_crc32_tests test.c)
-target_link_libraries(lh_hash_crc32_tests PRIVATE lh_hash_crc32)
-foreach(case vector empty incremental detects null)
-    add_test(NAME hash.crc32.${case} COMMAND lh_hash_crc32_tests ${case})
-endforeach()

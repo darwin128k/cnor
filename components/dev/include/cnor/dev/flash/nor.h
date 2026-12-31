@@ -19,7 +19,7 @@
  * Invalid requests never call the provider; a provider failure may leave partial output.
  */
 lh_bool_t
-cnor_dev_flash_nor_read(const cnor_dev_flash_nor_t *nor, lh_uint64_t offset, lh_uint8_t *data,
-                        lh_size_t size);
+cnor_dev_flash_nor_read(const cnor_dev_flash_nor_t *nor, lh_u64_t offset, lh_u8_t *data,
+                        lh_usize_t size);
 
 #endif /* CNOR_DEV_FLASH_NOR_H */

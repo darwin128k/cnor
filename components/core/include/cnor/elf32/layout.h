@@ -5,7 +5,7 @@
 #ifndef CNOR_ELF32_LAYOUT_H
 #define CNOR_ELF32_LAYOUT_H
 
-#include "lh/numeric/fixed/limits.h"
+#include "lh/core/numeric/fixed/limits.h"
 /**
  * @brief ELF32 file header length in bytes.
  */
@@ -227,7 +227,7 @@
  * @brief Exclusive upper bound of a 32-bit virtual byte range.
  */
 #ifndef CNOR_ELF32_ADDRESS_LIMIT
-#    define CNOR_ELF32_ADDRESS_LIMIT LH_UINT64_C(0x100000000)
+#    define CNOR_ELF32_ADDRESS_LIMIT 0x100000000ull
 #endif /* CNOR_ELF32_ADDRESS_LIMIT */
 
 /**

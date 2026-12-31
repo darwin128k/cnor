@@ -46,7 +46,7 @@ struct state
     /**
      * @brief Inject a callback failure.
      */
-    bool fail;
+    lh_bool_t fail;
     /**
      * @brief Optional namespace to test callback reentry.
      */
@@ -73,15 +73,15 @@ struct backend_state
     /**
      * @brief Inject a stage failure without retaining ownership.
      */
-    bool fail_stage;
+    lh_bool_t fail_stage;
     /**
      * @brief Inject a retryable release failure.
      */
-    bool fail_release;
+    lh_bool_t fail_release;
     /**
      * @brief Return a wrong callback descriptor after staging.
      */
-    bool bad_callback;
+    lh_bool_t bad_callback;
 };
 /**
  * @brief Alias for one fake native backend state.
@@ -132,7 +132,7 @@ stop(void *context)
  * @param[out] stop_fn Typed stop result.
  * @return true on valid successful staging.
  */
-static bool
+static lh_bool_t
 stage(void *context, const cnor_module_image_view_t *view, cnor_module_start_fn_t *start_fn,
       cnor_module_stop_fn_t *stop_fn)
 {
@@ -152,7 +152,7 @@ stage(void *context, const cnor_module_image_view_t *view, cnor_module_start_fn_
  * @param[in,out] context Test backend.
  * @return true when released.
  */
-static bool
+static lh_bool_t
 release(void *context)
 {
     backend_state_t *backend = context;
@@ -404,7 +404,7 @@ struct signed_peer
     /**
      * @brief Explicit policy refusal.
      */
-    bool deny;
+    lh_bool_t deny;
 };
 /**
  * @brief Alias for one simulated verifier.
@@ -439,7 +439,7 @@ signed_fixture(uint8_t *data)
  * @param[in] signature_size Signature length.
  * @return true only for the unchanged fixture and permitted policy.
  */
-static bool
+static lh_bool_t
 verify_fixture(void *context, uint32_t algorithm, uint32_t key, const uint8_t *message,
                size_t message_size, const uint8_t *signature, size_t signature_size)
 {

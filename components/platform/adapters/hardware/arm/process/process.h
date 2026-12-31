@@ -7,9 +7,9 @@
 
 #include "cnor/process.h"
 #include "adapters/hardware/arm/process/context.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Enter one prepared user continuation with masked interrupts.
@@ -20,7 +20,7 @@
  * @return true on return from a native trap, false if entry was refused.
  */
 lh_bool_t
-cnor_arm_process_enter(cnor_process_session_t *session, lh_uintptr_t entry, lh_uintptr_t stack,
+cnor_arm_process_enter(cnor_process_session_t *session, lh_uaddr_t entry, lh_uaddr_t stack,
                        lh_bool_t resume);
 
 /**
@@ -29,7 +29,7 @@ cnor_arm_process_enter(cnor_process_session_t *session, lh_uintptr_t entry, lh_u
  * @return true if the user continuation should resume.
  */
 lh_bool_t
-cnor_arm_process_dispatch(lh_uint32_t *frame);
+cnor_arm_process_dispatch(lh_u32_t *frame);
 
 /**
  * @brief Apply timer policy and save the complete interrupted user frame.
@@ -37,7 +37,7 @@ cnor_arm_process_dispatch(lh_uint32_t *frame);
  * @return true to return to the suspended supervisor continuation.
  */
 lh_bool_t
-cnor_arm_process_interrupt(lh_uint32_t *frame);
+cnor_arm_process_interrupt(lh_u32_t *frame);
 
 /**
  * @brief Record a user-mode hardware memory fault.
@@ -46,14 +46,14 @@ cnor_arm_process_interrupt(lh_uint32_t *frame);
  * @return true when the active user session has been terminated.
  */
 lh_bool_t
-cnor_arm_process_fault(lh_uint32_t address, lh_uint32_t status);
+cnor_arm_process_fault(lh_u32_t address, lh_u32_t status);
 
 /**
  * @brief Native entry into a prepared user continuation.
  * @param[in] frame Trusted native user register continuation.
  */
 void
-cnor_arm_process_enter_native(const lh_uint32_t *frame);
+cnor_arm_process_enter_native(const lh_u32_t *frame);
 
 /**
  * @brief Native user-call gate, never invoked as an ordinary function.

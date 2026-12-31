@@ -33,23 +33,23 @@ struct cnor_test_process
     /**
      * @brief Whether the entry mapping is user readable.
      */
-    bool entry_user;
+    lh_bool_t entry_user;
     /**
      * @brief Whether the entry mapping permits user writes.
      */
-    bool entry_write;
+    lh_bool_t entry_write;
     /**
      * @brief Whether stack mapping permits user writes.
      */
-    bool stack_write;
+    lh_bool_t stack_write;
     /**
      * @brief Whether the native entry reports refusal.
      */
-    bool refuse;
+    lh_bool_t refuse;
     /**
      * @brief Whether native entry reports a memory fault instead of exiting.
      */
-    bool fault;
+    lh_bool_t fault;
     /**
      * @brief Number of trusted exit handler calls.
      */
@@ -77,8 +77,9 @@ static void *active;
  * @param[in] user Requested user visibility.
  * @return false, because this fixture has fixed mappings.
  */
-static bool
-map(void *context, uint64_t virtual_base, uint64_t physical_base, bool writable, bool user)
+static lh_bool_t
+map(void *context, lh_u64_t virtual_base, lh_u64_t physical_base, lh_bool_t writable,
+    lh_bool_t user)
 {
     (void)context;
     (void)virtual_base;
@@ -94,8 +95,8 @@ map(void *context, uint64_t virtual_base, uint64_t physical_base, bool writable,
  * @param[in] base Requested page base.
  * @return false because this fixture has fixed mappings.
  */
-static bool
-unmap(void *context, uint64_t base)
+static lh_bool_t
+unmap(void *context, lh_u64_t base)
 {
     (void)context;
     (void)base;
@@ -109,8 +110,8 @@ unmap(void *context, uint64_t base)
  * @param[out] mapping Writable decoded entry.
  * @return true for the code or stack page.
  */
-static bool
-lookup(void *context, uint64_t base, cnor_virtual_mapping_t *mapping)
+static lh_bool_t
+lookup(void *context, lh_u64_t base, cnor_virtual_mapping_t *mapping)
 {
     cnor_test_process_t *state = context;
     mapping->physical = base;
@@ -135,7 +136,7 @@ lookup(void *context, uint64_t base, cnor_virtual_mapping_t *mapping)
  * @param[in,out] next Requested native context.
  * @return true if current selection agrees with the caller.
  */
-static bool
+static lh_bool_t
 select(void *previous, void *next)
 {
     if (previous != active)
@@ -169,8 +170,8 @@ exit_call(void *context, const cnor_syscall_request_t *request)
  * @param[in] resume Whether the mock restores a suspended continuation.
  * @return true on simulated entry, false if refused.
  */
-static bool
-enter(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack, bool resume)
+static lh_bool_t
+enter(cnor_process_session_t *session, lh_uaddr_t entry, lh_uaddr_t stack, lh_bool_t resume)
 {
     cnor_test_process_t *state = session->image->context;
     if (resume != (state->calls != 0))
@@ -198,8 +199,8 @@ enter(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack, bool re
  * @param[in] resume Restore previously suspended continuation.
  * @return true if the expected timer policy or exit was observed.
  */
-static bool
-enter_preempt(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack, bool resume)
+static lh_bool_t
+enter_preempt(cnor_process_session_t *session, lh_uaddr_t entry, lh_uaddr_t stack, lh_bool_t resume)
 {
     if (active != session->image->native || entry != 0x1000 || stack != 0x3000)
     {
@@ -257,7 +258,7 @@ main(int argc, char **argv)
     }
     else if (!strcmp(argv[1], "yield") || !strcmp(argv[1], "block"))
     {
-        bool blocking = !strcmp(argv[1], "block");
+        lh_bool_t blocking = !strcmp(argv[1], "block");
         state.action = blocking ? CNOR_SYSCALL_BLOCK : CNOR_SYSCALL_YIELD;
         CHECK(cnor_process_run(&session, &cpu, &image, &calls, enter));
         CHECK(session.outcome == (blocking ? CNOR_PROCESS_BLOCKED : CNOR_PROCESS_SUSPENDED));

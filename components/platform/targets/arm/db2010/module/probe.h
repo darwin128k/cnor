@@ -7,7 +7,7 @@
 
 #include "cnor/boot/info.h"
 #include "targets/qemu/arm/memory/layout.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Load, execute and unload an independent native module from FAT32.

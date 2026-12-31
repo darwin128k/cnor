@@ -3,24 +3,24 @@
  * @brief Validate user entry and stack, bind a trusted caller and restore selection.
  */
 #include "cnor/process.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 lh_bool_t
 cnor_process_init(cnor_process_session_t *session)
 {
     if (!session)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    session->image = LH_NULL;
-    session->calls = LH_NULL;
+    session->image = lh_null;
+    session->calls = lh_null;
     session->outcome = CNOR_PROCESS_IDLE;
     session->exit_code = 0;
     session->fault_address = 0;
     session->fault_reason = CNOR_EXCEPTION_REASON_NONE;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
@@ -39,12 +39,12 @@ cnor_process_run(cnor_process_session_t *session, cnor_space_t *cpu,
         !cnor_virtual_lookup(image->space, image->stack - 1u, &stack) || !stack.user ||
         !stack.writable)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     void *previous = cpu->active;
     if (!cnor_space_select(cpu, image->native))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     lh_bool_t resume =
         session->outcome == CNOR_PROCESS_SUSPENDED || session->outcome == CNOR_PROCESS_BLOCKED;
@@ -67,8 +67,8 @@ cnor_process_run(cnor_process_session_t *session, cnor_space_t *cpu,
     }
     if (session->outcome != CNOR_PROCESS_SUSPENDED && session->outcome != CNOR_PROCESS_BLOCKED)
     {
-        session->image = LH_NULL;
-        session->calls = LH_NULL;
+        session->image = lh_null;
+        session->calls = lh_null;
     }
     return valid;
 }
@@ -79,22 +79,22 @@ cnor_process_trap(cnor_process_session_t *session, const cnor_syscall_request_t 
 {
     if (!session || session->outcome != CNOR_PROCESS_RUNNING || !request || !result)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     *result = cnor_syscall_dispatch(session->calls, session->image->context, request);
     if (result->action == CNOR_SYSCALL_EXIT)
     {
         session->outcome = CNOR_PROCESS_EXITED;
         session->exit_code = result->value;
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (result->action == CNOR_SYSCALL_YIELD || result->action == CNOR_SYSCALL_BLOCK)
     {
         session->outcome =
             result->action == CNOR_SYSCALL_YIELD ? CNOR_PROCESS_SUSPENDED : CNOR_PROCESS_BLOCKED;
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
@@ -103,23 +103,23 @@ cnor_process_interrupt(cnor_process_session_t *session)
     if (!session || session->outcome != CNOR_PROCESS_RUNNING || !session->image ||
         !session->image->interrupt || !session->image->interrupt(session->image->interrupt_context))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     session->outcome = CNOR_PROCESS_SUSPENDED;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
-cnor_process_fault(cnor_process_session_t *session, lh_uint64_t address,
+cnor_process_fault(cnor_process_session_t *session, lh_u64_t address,
                    cnor_exception_reason_t reason)
 {
     if (!session || session->outcome != CNOR_PROCESS_RUNNING ||
         reason < CNOR_EXCEPTION_NOT_PRESENT || reason > CNOR_EXCEPTION_TRANSLATION_INVALID)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     session->outcome = CNOR_PROCESS_FAULTED;
     session->fault_address = address;
     session->fault_reason = reason;
-    return LH_TRUE;
+    return lh_bool_true;
 }

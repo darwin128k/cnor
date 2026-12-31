@@ -46,11 +46,11 @@ struct fixture
     /**
      * @brief Force activation to fail.
      */
-    bool fail_probe;
+    lh_bool_t fail_probe;
     /**
      * @brief Force teardown to fail.
      */
-    bool fail_remove;
+    lh_bool_t fail_remove;
     /**
      * @brief Optional binding to test recursive operation rejection.
      */
@@ -67,7 +67,7 @@ typedef struct fixture fixture_t;
  * @param[in] device Validated device description.
  * @return true for expected register, IRQ and clock data unless failure requested.
  */
-static bool
+static lh_bool_t
 specific_probe(void *context, const cnor_dev_t *device)
 {
     fixture_t *fixture = context;
@@ -91,7 +91,7 @@ specific_probe(void *context, const cnor_dev_t *device)
  * @param[in] device Validated device description.
  * @return true unless a failure was requested.
  */
-static bool
+static lh_bool_t
 generic_probe(void *context, const cnor_dev_t *device)
 {
     fixture_t *fixture = context;
@@ -104,7 +104,7 @@ generic_probe(void *context, const cnor_dev_t *device)
  * @param[in,out] context Instrumented driver state.
  * @return true on successful teardown.
  */
-static bool
+static lh_bool_t
 remove_device(void *context)
 {
     fixture_t *fixture = context;

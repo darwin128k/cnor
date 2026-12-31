@@ -8,9 +8,9 @@
 #include "cnor/process/load/config.h"
 #include "cnor/process/pages.h"
 #include "cnor/process/image.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Load a bounded static ELF32 image and separate guarded stack.
@@ -28,7 +28,7 @@
  * mutable segments writable; NX is not available on the current legacy MMUs.
  */
 lh_bool_t
-cnor_process_load_elf32(cnor_process_pages_t *pages, const lh_uint8_t *bytes, lh_size_t size,
+cnor_process_load_elf32(cnor_process_pages_t *pages, const lh_u8_t *bytes, lh_usize_t size,
                         const cnor_process_load_config_t *config, cnor_process_image_t *image);
 
 #endif /* CNOR_PROCESS_LOAD_H */

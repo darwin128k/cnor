@@ -65,23 +65,23 @@ struct cnor_test_mapping
     /**
      * @brief Mapped virtual address.
      */
-    uint64_t address;
+    lh_u64_t address;
     /**
      * @brief Backing physical frame.
      */
-    uint64_t frame;
+    lh_u64_t frame;
     /**
      * @brief User write permission.
      */
-    bool writable;
+    lh_bool_t writable;
     /**
      * @brief User visibility.
      */
-    bool user;
+    lh_bool_t user;
     /**
      * @brief Present entry.
      */
-    bool present;
+    lh_bool_t present;
 };
 /**
  * @brief Alias for one mock mapping.
@@ -120,7 +120,7 @@ struct cnor_test_memory
     /**
      * @brief Fail unmap while true.
      */
-    bool fail_unmap;
+    lh_bool_t fail_unmap;
     /**
      * @brief Native reclaim attempt count.
      */
@@ -128,7 +128,7 @@ struct cnor_test_memory
     /**
      * @brief Simulate one native reclaim failure.
      */
-    bool fail_reclaim;
+    lh_bool_t fail_reclaim;
     /**
      * @brief Native execution interval counter.
      */
@@ -136,7 +136,7 @@ struct cnor_test_memory
     /**
      * @brief Native fixture should terminate with fault.
      */
-    bool fault;
+    lh_bool_t fault;
     /**
      * @brief Mock scheduler used by a blocking syscall.
      */
@@ -148,15 +148,15 @@ struct cnor_test_memory
     /**
      * @brief Whether the mock syscall blocks.
      */
-    bool block;
+    lh_bool_t block;
     /**
      * @brief Whether the mock syscall yields voluntarily.
      */
-    bool suspend;
+    lh_bool_t suspend;
     /**
      * @brief Inject terminal notification-detach failure.
      */
-    bool fail_detach;
+    lh_bool_t fail_detach;
     /**
      * @brief Number of detach invocations.
      */
@@ -178,7 +178,7 @@ static void *active;
  * @return Mapping or NULL.
  */
 static cnor_test_mapping_t *
-find(cnor_test_memory_t *memory, uint64_t address)
+find(cnor_test_memory_t *memory, lh_u64_t address)
 {
     for (size_t i = 0; i < CNOR_TEST_FRAMES; ++i)
     {
@@ -199,8 +199,8 @@ find(cnor_test_memory_t *memory, uint64_t address)
  * @param[in] user User visibility.
  * @return true on successful insertion.
  */
-static bool
-map(void *context, uint64_t address, uint64_t frame, bool writable, bool user)
+static lh_bool_t
+map(void *context, lh_u64_t address, lh_u64_t frame, lh_bool_t writable, lh_bool_t user)
 {
     cnor_test_memory_t *memory = context;
     if (++memory->maps_tried == memory->fail_map || find(memory, address))
@@ -225,8 +225,8 @@ map(void *context, uint64_t address, uint64_t frame, bool writable, bool user)
  * @param[in] address Virtual page base.
  * @return true when removed.
  */
-static bool
-unmap(void *context, uint64_t address)
+static lh_bool_t
+unmap(void *context, lh_u64_t address)
 {
     cnor_test_memory_t *memory = context;
     cnor_test_mapping_t *entry = find(memory, address);
@@ -245,8 +245,8 @@ unmap(void *context, uint64_t address)
  * @param[out] mapping Decoded present mapping.
  * @return true when found.
  */
-static bool
-lookup(void *context, uint64_t address, cnor_virtual_mapping_t *mapping)
+static lh_bool_t
+lookup(void *context, lh_u64_t address, cnor_virtual_mapping_t *mapping)
 {
     cnor_test_mapping_t *entry = find(context, address);
     if (!entry)
@@ -269,8 +269,8 @@ lookup(void *context, uint64_t address, cnor_virtual_mapping_t *mapping)
  * @param[in] count Number of bytes to copy.
  * @return true after initialization.
  */
-static bool
-fill(void *context, uint64_t physical, size_t page_bytes, size_t offset, const uint8_t *source,
+static lh_bool_t
+fill(void *context, lh_u64_t physical, size_t page_bytes, size_t offset, const uint8_t *source,
      size_t count)
 {
     cnor_test_memory_t *memory = context;
@@ -294,7 +294,7 @@ fill(void *context, uint64_t physical, size_t page_bytes, size_t offset, const u
  * @param[in,out] next Requested root.
  * @return true for consistent selection.
  */
-static bool
+static lh_bool_t
 select_root(void *previous, void *next)
 {
     if (previous != active)
@@ -338,8 +338,8 @@ exit_call(void *context, const cnor_syscall_request_t *request)
  * @param[in] resume Whether a native continuation is restored.
  * @return true after accepted native return.
  */
-static bool
-enter(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack, bool resume)
+static lh_bool_t
+enter(cnor_process_session_t *session, lh_uaddr_t entry, lh_uaddr_t stack, lh_bool_t resume)
 {
     cnor_test_memory_t *memory = session->image->context;
     if (active != session->image->native || entry != CNOR_TEST_ELF_CODE ||
@@ -363,7 +363,7 @@ enter(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack, bool re
  * @param[in] image Inactive prepared image.
  * @return true on successful return, false to simulate a retry.
  */
-static bool
+static lh_bool_t
 reclaim(void *context, const cnor_process_image_t *image)
 {
     cnor_test_memory_t *memory = context;
@@ -379,7 +379,7 @@ reclaim(void *context, const cnor_process_image_t *image)
  * @param[in] image Inactive prepared image.
  * @return true when detached, false to simulate a retry.
  */
-static bool
+static lh_bool_t
 detach(void *context, const cnor_process_image_t *image)
 {
     cnor_test_memory_t *memory = context;
@@ -404,8 +404,8 @@ detach(void *context, const cnor_process_image_t *image)
  * @param[out] actual Actual transferred bytes.
  * @return true on successful bounded transfer.
  */
-static bool
-short_read(void *context, uint32_t file, uint64_t offset, uint8_t *data, size_t size,
+static lh_bool_t
+short_read(void *context, uint32_t file, lh_u64_t offset, uint8_t *data, size_t size,
            size_t *actual)
 {
     cnor_fs_extent_t *volume = context;
@@ -422,8 +422,8 @@ short_read(void *context, uint32_t file, uint64_t offset, uint8_t *data, size_t 
  * @param[out] actual Zero byte result.
  * @return true to model successful EOF.
  */
-static bool
-early_eof(void *context, uint32_t file, uint64_t offset, uint8_t *data, size_t size, size_t *actual)
+static lh_bool_t
+early_eof(void *context, uint32_t file, lh_u64_t offset, uint8_t *data, size_t size, size_t *actual)
 {
     (void)context;
     (void)file;
@@ -501,7 +501,7 @@ main(int argc, char **argv)
         CHECK(cnor_fs_vfs_close(&file));
         CHECK(cnor_fs_vfs_open(&vfs, "/ram/probe.elf", CNOR_FS_READ, &file));
         size_t capacity = sizeof(executable) - (!strcmp(argv[1], "file_capacity") ? 1u : 0u);
-        bool success = !strcmp(argv[1], "file_success") || !strcmp(argv[1], "file_short");
+        lh_bool_t success = !strcmp(argv[1], "file_success") || !strcmp(argv[1], "file_short");
         CHECK(cnor_sys_process_load_elf_file(&pages, &file, executable, capacity, &config,
                                              &image) == success);
         if (success)
@@ -553,7 +553,7 @@ main(int argc, char **argv)
     {
         for (size_t i = 0; i < CNOR_TEST_FRAMES - 2; ++i)
         {
-            uint64_t frame;
+            lh_u64_t frame;
             CHECK(cnor_physical_allocate(&physical, &frame));
         }
     }
@@ -577,7 +577,7 @@ main(int argc, char **argv)
         CHECK(cnor_process_pages_owns(&pages, image.entry));
         cnor_test_mapping_t *entry = find(&memory, image.entry);
         CHECK(entry);
-        uint64_t owned = entry->frame;
+        lh_u64_t owned = entry->frame;
         entry->frame = CNOR_TEST_BASE + 7 * CNOR_TEST_PAGE;
         CHECK(!cnor_process_pages_owns(&pages, image.entry));
         CHECK(!cnor_process_pages_release(&pages) && pages.count == 1 && entry->present);
@@ -687,7 +687,7 @@ main(int argc, char **argv)
         CHECK(!pages.count);
         for (size_t i = 0; i < 4; ++i)
         {
-            uint64_t frame;
+            lh_u64_t frame;
             CHECK(cnor_physical_allocate(&physical, &frame) &&
                   frame == CNOR_TEST_BASE + i * CNOR_TEST_PAGE);
         }
@@ -703,7 +703,7 @@ main(int argc, char **argv)
     if (!strcmp(argv[1], "rollback_retry"))
     {
         CHECK(pages.count == 2);
-        uint64_t frame;
+        lh_u64_t frame;
         CHECK(cnor_physical_allocate(&physical, &frame) &&
               frame == CNOR_TEST_BASE + 2 * CNOR_TEST_PAGE);
         CHECK(cnor_physical_release(&physical, frame));
@@ -713,12 +713,12 @@ main(int argc, char **argv)
     CHECK(!pages.count);
     if (strcmp(argv[1], "exhaustion"))
     {
-        uint64_t frame;
+        lh_u64_t frame;
         CHECK(cnor_physical_allocate(&physical, &frame) && frame == CNOR_TEST_BASE);
     }
     else
     {
-        uint64_t frame;
+        lh_u64_t frame;
         CHECK(cnor_physical_allocate(&physical, &frame) &&
               frame == CNOR_TEST_BASE + (CNOR_TEST_FRAMES - 2) * CNOR_TEST_PAGE);
     }

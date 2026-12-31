@@ -5,9 +5,9 @@
 #ifndef CNOR_X86_PAGING_STATE_H
 #define CNOR_X86_PAGING_STATE_H
 
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief One non-PAE, address space.
@@ -19,19 +19,19 @@ struct cnor_x86_paging
     /**
      * @brief Borrowed aligned directory of 1024 entries.
      */
-    volatile lh_uint32_t *directory;
+    volatile lh_u32_t *directory;
     /**
      * @brief Borrowed contiguous pool of aligned page tables.
      */
-    volatile lh_uint32_t *tables;
+    volatile lh_u32_t *tables;
     /**
      * @brief Number of table pages in the pool.
      */
-    lh_size_t capacity;
+    lh_usize_t capacity;
     /**
      * @brief Number of committed table pages; tables are not reclaimed individually.
      */
-    lh_size_t used;
+    lh_usize_t used;
     /**
      * @brief Whether this directory is currently installed on the CPU.
      */

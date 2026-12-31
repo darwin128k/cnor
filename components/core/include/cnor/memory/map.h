@@ -6,8 +6,8 @@
 #define CNOR_MEMORY_MAP_H
 
 #include "cnor/memory/range.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Validate a nonempty sorted map of disjoint physical ranges.
@@ -16,6 +16,6 @@
  * @return true for a valid map, false for overlap, overflow or invalid classification.
  */
 lh_bool_t
-cnor_memory_map_validate(const cnor_memory_range_t *ranges, lh_size_t count);
+cnor_memory_map_validate(const cnor_memory_range_t *ranges, lh_usize_t count);
 
 #endif /* CNOR_MEMORY_MAP_H */

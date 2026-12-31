@@ -7,7 +7,7 @@
 
 #include "cnor/boot/info.h"
 #include "cnor/memory/virtual.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Run the common module proof over an immutable embedded module file.

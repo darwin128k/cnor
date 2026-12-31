@@ -9,57 +9,18 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build --config Release
       - run: ctest --test-dir build -C Release --output-on-failure
       - if: runner.os == 'Linux'
         run: |
-          cmake -E copy_directory libs/lh "$RUNNER_TEMP/lh-standalone"
-          cmake -S "$RUNNER_TEMP/lh-standalone" -B build-lh-standalone -DCMAKE_BUILD_TYPE=Release
-          cmake --build build-lh-standalone --config Release
-          ctest --test-dir build-lh-standalone -C Release --output-on-failure
-          cmake -S "$RUNNER_TEMP/lh-standalone" -B build-lh-module -DCMAKE_BUILD_TYPE=Release
-          cmake --build build-lh-module --config Release --target lh_memory_view_tests
-          ctest --test-dir build-lh-module -C Release -R '^memory_view[.]' --output-on-failure
-          test "$(find build-lh-module -name 'liblh_*.a' -printf '%f\n' | sort)" = "$(printf 'liblh_math_range.a\nliblh_memory_view.a\n')"
-          cmake -S "$RUNNER_TEMP/lh-standalone/components/memory/view" -B build-lh-view -DCMAKE_BUILD_TYPE=Release
-          cmake --build build-lh-view --config Release
-          ctest --test-dir build-lh-view -C Release --output-on-failure
-          test "$(find build-lh-view -name 'liblh_*.a' -printf '%f\n' | sort)" = "$(printf 'liblh_math_range.a\nliblh_memory_view.a\n')"
-          cmake -DLH_CHECK_DIR="$RUNNER_TEMP/lh-isolation" -P "$RUNNER_TEMP/lh-standalone/cmake/check-isolation.cmake"
-          if [ "$RUNNER_ARCH" = X64 ]; then
-            cmake -S "$RUNNER_TEMP/lh-standalone/components/core/addr" -B build-lh-pointer -DLH_POINTER_BITS=64
-            cmake --build build-lh-pointer --config Release
-            ctest --test-dir build-lh-pointer -C Release --output-on-failure
-            if cmake -S "$RUNNER_TEMP/lh-standalone/components/core/addr" -B build-lh-pointer -DLH_POINTER_BITS=32 > pointer-mismatch.log 2>&1; then
-              echo "Incorrect 32-bit pointer expectation accepted on x64"
-              exit 1
-            fi
-            grep -F 'LH_POINTER_BITS=32 disagrees with the compiler ABI' pointer-mismatch.log
-          fi
-          for part in core fs dev runtime sys platform; do
+          for part in common core fs dev runtime sys platform; do
             cmake -S "components/$part" -B "build-$part-standalone" -DCMAKE_BUILD_TYPE=Release
             cmake --build "build-$part-standalone" --config Release
             ctest --test-dir "build-$part-standalone" -C Release --output-on-failure
           done
-          cmake -S . -B build-lh-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=lh
-          cmake --build build-lh-only
-          cmake -S libs/lh -B build-lh-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
-          cmake --build build-lh-no-std
-          cmake -S components/core -B build-core-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
-          cmake --build build-core-no-std
-          cmake -S components/fs -B build-fs-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
-          cmake --build build-fs-no-std
-          cmake -S components/dev -B build-dev-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
-          cmake --build build-dev-no-std
-          cmake -S components/runtime -B build-runtime-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
-          cmake --build build-runtime-no-std
-          cmake -S components/sys -B build-sys-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
-          cmake --build build-sys-no-std
-          cmake -S . -B build-portable-no-std -DBUILD_TESTING=OFF -DCNOR_PROJECTS="lh;core;fs;dev;runtime;sys" -DCMAKE_C_FLAGS=-nostdinc
-          cmake --build build-portable-no-std
-          cmake -S components/platform -B build-platform-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
-          cmake --build build-platform-no-std
           cmake -S . -B build-fs-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=fs
           cmake --build build-fs-only
           cmake -S . -B build-core-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=core
@@ -91,20 +52,12 @@ jobs:
         run: cmake --build build --config Release --target cnor_ed25519_tests
       - if: runner.os == 'Linux'
         run: ctest --test-dir build -C Release -R ed25519.rfc8032 --output-on-failure
-  lh-submodule:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: git submodule update --init external/lh
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-multilib gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi
-      - run: cmake -S . -B build-lh-x86 -DCNOR_BUILD_LH_SUBMODULE=ON -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
-      - run: cmake --build build-lh-x86 --target lh
-      - run: cmake -S . -B build-lh-arm -DCNOR_BUILD_LH_SUBMODULE=ON -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
-      - run: cmake --build build-lh-arm --target lh
   documentation:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - run: sudo apt-get update && sudo apt-get install -y doxygen
       - run: cmake -S . -B build-docs -DCNOR_BUILD_DOCS=ON -DBUILD_TESTING=OFF
       - run: cmake --build build-docs --target cnor_docs
@@ -112,6 +65,8 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang-format-19
       - run: cmake -P tools/check-format.cmake
       - run: cmake -P tools/check-namespaces.cmake
@@ -119,6 +74,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - uses: actions/checkout@v4
         with:
           repository: LoupVaillant/Monocypher
@@ -126,13 +83,13 @@ jobs:
           path: external/monocypher
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 gcc-multilib dosfstools mtools openssl
-      - run: cmake -S . -B build-x86 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-nostdinc
+      - run: cmake -S . -B build-x86 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build-x86 --target cnor_x86_smoke
-      - run: cmake -S . -B build-x86-vfs -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCMAKE_C_FLAGS=-nostdinc
+      - run: cmake -S . -B build-x86-vfs -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON
       - run: cmake --build build-x86-vfs --target cnor_x86_smoke
-      - run: cmake -S . -B build-x86-fat -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT16=ON -DCMAKE_C_FLAGS=-nostdinc
+      - run: cmake -S . -B build-x86-fat -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT16=ON
       - run: cmake --build build-x86-fat --target cnor_x86_smoke
-      - run: cmake -S . -B build-x86-fat32 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON -DCMAKE_C_FLAGS=-nostdinc
+      - run: cmake -S . -B build-x86-fat32 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON
       - run: cmake --build build-x86-fat32 --target cnor_x86_smoke
       - run: cmake -S . -B build-x86-signed -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON -DCNOR_QEMU_USE_SIGNED_MODULE=ON -DCNOR_MONOCYPHER_SOURCE_DIR=${{ github.workspace }}/external/monocypher
       - run: cmake --build build-x86-signed --target cnor_x86_smoke
@@ -140,6 +97,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - uses: actions/checkout@v4
         with:
           repository: LoupVaillant/Monocypher
@@ -147,17 +106,17 @@ jobs:
           path: external/monocypher
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-arm gcc-arm-none-eabi binutils-arm-none-eabi device-tree-compiler dosfstools mtools openssl
-      - run: cmake -S . -B build-arm -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS="-mcpu=arm926ej-s -marm -mfloat-abi=soft -nostdinc"
+      - run: cmake -S . -B build-arm -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build-arm
       - run: cmake --build build-arm --target cnor_memory_virtual cnor_exception cnor_scheduler cnor_quantum cnor_sleep cnor_stack_task cnor_preempt
       - run: cmake --build build-arm --target cnor_arm_smoke
-      - run: cmake -S . -B build-arm-dtb -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCMAKE_C_FLAGS="-mcpu=arm926ej-s -marm -mfloat-abi=soft -nostdinc"
+      - run: cmake -S . -B build-arm-dtb -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON
       - run: cmake --build build-arm-dtb --target cnor_arm_smoke
-      - run: cmake -S . -B build-arm-fat -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT16=ON -DCMAKE_C_FLAGS="-mcpu=arm926ej-s -marm -mfloat-abi=soft -nostdinc"
+      - run: cmake -S . -B build-arm-fat -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT16=ON
       - run: cmake --build build-arm-fat --target cnor_arm_smoke
-      - run: cmake -S . -B build-arm-fat32 -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON -DCMAKE_C_FLAGS="-mcpu=arm926ej-s -marm -mfloat-abi=soft -nostdinc"
+      - run: cmake -S . -B build-arm-fat32 -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON
       - run: cmake --build build-arm-fat32 --target cnor_arm_smoke
       - run: cmake -S . -B build-arm-signed -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON -DCNOR_QEMU_USE_SIGNED_MODULE=ON -DCNOR_MONOCYPHER_SOURCE_DIR=${{ github.workspace }}/external/monocypher
       - run: cmake --build build-arm-signed --target cnor_arm_smoke
-      - run: cmake -S . -B build-arm-xip -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE_XIP=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS="-mcpu=arm926ej-s -marm -mfloat-abi=soft -nostdinc"
+      - run: cmake -S . -B build-arm-xip -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE_XIP=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build-arm-xip --target cnor_arm_versatile_xip_smoke

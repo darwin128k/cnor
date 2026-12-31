@@ -6,9 +6,9 @@
 #define CNOR_FS_MBR_H
 
 #include "cnor/fs/block.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Validated primary MBR partition with byte extent.
@@ -18,15 +18,15 @@ struct cnor_fs_mbr_partition
     /**
      * @brief MBR partition type byte.
      */
-    lh_uint8_t type;
+    lh_u8_t type;
     /**
      * @brief Byte offset on the logical block provider.
      */
-    lh_uint64_t base;
+    lh_u64_t base;
     /**
      * @brief Accessible partition length in bytes.
      */
-    lh_uint64_t length;
+    lh_u64_t length;
 };
 /**
  * @brief Alias for one primary partition extent.
@@ -45,6 +45,6 @@ typedef struct cnor_fs_mbr_partition cnor_fs_mbr_partition_t;
  */
 lh_bool_t
 cnor_fs_mbr_read(const cnor_fs_block_t *block, unsigned index, cnor_fs_mbr_partition_t *partition,
-                 lh_uint8_t *scratch, lh_size_t scratch_size);
+                 lh_u8_t *scratch, lh_usize_t scratch_size);
 
 #endif /* CNOR_FS_MBR_H */

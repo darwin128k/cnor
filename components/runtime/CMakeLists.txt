@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.13)
 project(cnor_runtime LANGUAGES C)
 include("../../cmake/parts.cmake")
 cnor_project_tests()

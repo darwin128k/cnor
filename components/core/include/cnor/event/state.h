@@ -5,7 +5,7 @@
 #ifndef CNOR_EVENT_STATE_H
 #define CNOR_EVENT_STATE_H
 
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Caller-owned binary event; pending notifications coalesce.

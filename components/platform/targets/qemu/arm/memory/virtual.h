@@ -7,7 +7,7 @@
 
 #include "cnor/memory/physical.h"
 #include "targets/qemu/arm/memory/layout.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Verify real ARM926 page mappings and shared alias and fault probes.

@@ -9,7 +9,7 @@
 #include "cnor/process/instance/execution.h"
 #include "cnor/process/pages.h"
 #include "cnor/scheduler/state.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief One loaded process, its execution binding and reclamation status.

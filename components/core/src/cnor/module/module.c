@@ -7,10 +7,10 @@
 
 #include "cnor/module.h"
 #include "cnor/boot.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Determine if a module identifier has been activated.
@@ -19,17 +19,17 @@
  * @return true if active, otherwise false.
  */
 static lh_bool_t
-module_started(const cnor_module_session_t *session, lh_uint32_t id)
+module_started(const cnor_module_session_t *session, lh_u32_t id)
 {
-    lh_size_t i;
+    lh_usize_t i;
     for (i = 0; i < session->count; ++i)
     {
         if (session->started[i]->id == id)
         {
-            return LH_TRUE;
+            return lh_bool_true;
         }
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 /**
@@ -41,15 +41,15 @@ module_started(const cnor_module_session_t *session, lh_uint32_t id)
 static lh_bool_t
 dependencies_ready(const cnor_module_session_t *session, const cnor_module_t *module)
 {
-    lh_size_t i;
+    lh_usize_t i;
     for (i = 0; i < module->requires_count; ++i)
     {
         if (!module_started(session, module->requires[i]))
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 void
@@ -66,15 +66,15 @@ cnor_modules_stop(cnor_module_session_t *session)
         {
             module->stop(module->context);
         }
-        session->started[session->count] = LH_NULL;
+        session->started[session->count] = lh_null;
     }
 }
 
 cnor_status_t
 cnor_modules_start(cnor_module_session_t *session, const cnor_module_t *const *modules,
-                   lh_size_t count, const cnor_boot_info_t *boot)
+                   lh_usize_t count, const cnor_boot_info_t *boot)
 {
-    lh_size_t i, j;
+    lh_usize_t i, j;
     if (!session || session->count || !cnor_boot_validate(boot) ||
         (count && (!modules || !session->started)))
     {
@@ -107,7 +107,7 @@ cnor_modules_start(cnor_module_session_t *session, const cnor_module_t *const *m
         const cnor_module_t *m = modules[i];
         for (j = 0; j < m->requires_count; ++j)
         {
-            lh_size_t k;
+            lh_usize_t k;
             for (k = 0; k < count; ++k)
             {
                 if (modules[k]->id == m->requires[j])
@@ -124,7 +124,7 @@ cnor_modules_start(cnor_module_session_t *session, const cnor_module_t *const *m
 
     while (session->count < count)
     {
-        lh_size_t before = session->count;
+        lh_usize_t before = session->count;
         for (i = 0; i < count; ++i)
         {
             const cnor_module_t *m = modules[i];

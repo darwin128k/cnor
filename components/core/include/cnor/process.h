@@ -7,8 +7,8 @@
 
 #include "cnor/process/enter.h"
 #include "cnor/memory/space.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize an inactive session before its first use.
@@ -66,7 +66,7 @@ cnor_process_interrupt(cnor_process_session_t *session);
  * @return true if recorded and supervisor continuation may be restored.
  */
 lh_bool_t
-cnor_process_fault(cnor_process_session_t *session, lh_uint64_t address,
+cnor_process_fault(cnor_process_session_t *session, lh_u64_t address,
                    cnor_exception_reason_t reason);
 
 #endif /* CNOR_PROCESS_H */

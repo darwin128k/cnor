@@ -6,7 +6,7 @@
 #define CNOR_PROCESS_INSTANCE_RECLAIM_H
 
 #include "cnor/process/image.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Return exclusive native root and continuation storage after page release.

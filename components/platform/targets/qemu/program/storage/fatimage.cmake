@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.13)
 # Independent FAT tools run only on the host for explicit FAT smoke compositions.
 if(NOT EXISTS "${CNOR_ELF}" OR NOT CNOR_IMAGE OR NOT CNOR_ASSEMBLY)
     message(FATAL_ERROR "Specify ELF, image and generated assembly")

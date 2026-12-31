@@ -3,8 +3,8 @@
  * @brief Board-specific mapping from sensed contacts to generic input keys.
  */
 #include "adapters/hardware/db2010/keypad/matrix.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief W810 matrix keys in physical row and column order.
@@ -24,24 +24,24 @@ static const cnor_dev_input_key_t
          CNOR_DEV_INPUT_KEY_ENTER, CNOR_DEV_INPUT_KEY_RIGHT}};
 
 void
-cnor_db2010_keypad_update(cnor_dev_input_t *input, lh_uint8_t *previous, const lh_uint8_t *rows,
-                          lh_uint8_t grounded)
+cnor_db2010_keypad_update(cnor_dev_input_t *input, lh_u8_t *previous, const lh_u8_t *rows,
+                          lh_u8_t grounded)
 {
     if (!input || !previous || !rows)
     {
         return;
     }
-    for (lh_size_t row = 0; row < CNOR_DB2010_KEYPAD_ROW_COUNT; ++row)
+    for (lh_usize_t row = 0; row < CNOR_DB2010_KEYPAD_ROW_COUNT; ++row)
     {
-        lh_uint8_t current = rows[row] & CNOR_DB2010_KEYPAD_COLUMN_MASK;
+        lh_u8_t current = rows[row] & CNOR_DB2010_KEYPAD_COLUMN_MASK;
         if (!(grounded & CNOR_DB2010_KEYPAD_POWER_COLUMN))
         {
-            current = (lh_uint8_t)((current & ~CNOR_DB2010_KEYPAD_POWER_COLUMN) |
-                                   (previous[row] & CNOR_DB2010_KEYPAD_POWER_COLUMN));
+            current = (lh_u8_t)((current & ~CNOR_DB2010_KEYPAD_POWER_COLUMN) |
+                                (previous[row] & CNOR_DB2010_KEYPAD_POWER_COLUMN));
         }
-        for (lh_size_t column = 0; column < CNOR_DB2010_KEYPAD_COLUMN_COUNT; ++column)
+        for (lh_usize_t column = 0; column < CNOR_DB2010_KEYPAD_COLUMN_COUNT; ++column)
         {
-            lh_uint8_t bit = (lh_uint8_t)(1u << column);
+            lh_u8_t bit = (lh_u8_t)(1u << column);
             if (((current ^ previous[row]) & bit) &&
                 keys[row][column] != CNOR_DEV_INPUT_KEY_UNKNOWN)
             {

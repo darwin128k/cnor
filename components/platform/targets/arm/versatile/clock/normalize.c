@@ -7,12 +7,12 @@
 #include "adapters/description/fdt/fdt.h"
 #include "adapters/description/fdt/format.h"
 #include "cnor/dev.h"
-#include "lh/str.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/numeric/fixed/limits.h"
-#include "lh/size/types.h"
-#include "lh/size/limits.h"
-#include "lh/bool.h"
+#include "cnor/str.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/limits.h"
+#include "lh/core/size.h"
+#include "lh/core/size/limits.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Read an exact single-cell property.
@@ -23,7 +23,7 @@
  * @return true when the property has exactly one cell.
  */
 static lh_bool_t
-one_cell(const cnor_fdt_t *tree, lh_size_t node, const char *name, lh_uint32_t *value)
+one_cell(const cnor_fdt_t *tree, lh_usize_t node, const char *name, lh_u32_t *value)
 {
     cnor_fdt_property_t p;
     return cnor_fdt_property(tree, node, name, &p) == CNOR_FDT_FOUND &&
@@ -38,19 +38,19 @@ one_cell(const cnor_fdt_t *tree, lh_size_t node, const char *name, lh_uint32_t *
  * @return true when exactly one tuple is supplied.
  */
 static lh_bool_t
-range(const cnor_fdt_t *tree, lh_size_t node, cnor_dev_resource_range_t *range)
+range(const cnor_fdt_t *tree, lh_usize_t node, cnor_dev_resource_range_t *range)
 {
     cnor_fdt_property_t p;
-    lh_uint32_t base, size;
+    lh_u32_t base, size;
     if (cnor_fdt_property(tree, node, "reg", &p) != CNOR_FDT_FOUND ||
         p.size != 2u * CNOR_FDT_CELL_BYTES || !cnor_fdt_cell(&p, 0, &base) ||
         !cnor_fdt_cell(&p, 1, &size) || !size)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     range->base = base;
     range->size = size;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -60,45 +60,45 @@ range(const cnor_fdt_t *tree, lh_size_t node, cnor_dev_resource_range_t *range)
  * @return true when the node is available.
  */
 static lh_bool_t
-available(const cnor_fdt_t *tree, lh_size_t node)
+available(const cnor_fdt_t *tree, lh_usize_t node)
 {
     cnor_fdt_property_t p;
     const char *status;
-    lh_size_t count;
+    lh_usize_t count;
     cnor_fdt_result_t result = cnor_fdt_property(tree, node, "status", &p);
     return result == CNOR_FDT_ABSENT ||
            (result == CNOR_FDT_FOUND && cnor_fdt_strings(&p, &status, 1, &count) &&
-            lh_str_equal(status, "okay"));
+            cnor_str_equal(status, "okay"));
 }
 
 lh_bool_t
 cnor_versatile_timer_from_dtb(cnor_versatile_timer_description_t *description, const void *bytes,
-                              lh_size_t size)
+                              lh_usize_t size)
 {
     cnor_fdt_t tree;
     if (!description || !cnor_fdt_open(&tree, bytes, size))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_size_t timer = cnor_fdt_child(&tree, tree.root, "timer@101e2000");
-    lh_size_t vic = cnor_fdt_child(&tree, tree.root, "interrupt-controller@10140000");
-    lh_uint32_t address_cells, size_cells, interrupt_cells, parent, phandle, irq, hz;
+    lh_usize_t timer = cnor_fdt_child(&tree, tree.root, "timer@101e2000");
+    lh_usize_t vic = cnor_fdt_child(&tree, tree.root, "interrupt-controller@10140000");
+    lh_u32_t address_cells, size_cells, interrupt_cells, parent, phandle, irq, hz;
     cnor_fdt_property_t prop;
     cnor_dev_resource_range_t registers, controller;
     const char *vic_compatible[CNOR_VERSATILE_TIMER_COMPATIBLES];
-    lh_size_t vic_count, count;
-    if (timer == LH_SIZE_MAX || vic == LH_SIZE_MAX || !available(&tree, timer) ||
+    lh_usize_t vic_count, count;
+    if (timer == LH_USIZE_T_MAX || vic == LH_USIZE_T_MAX || !available(&tree, timer) ||
         !available(&tree, vic) || !one_cell(&tree, tree.root, "#address-cells", &address_cells) ||
         address_cells != 1u || !one_cell(&tree, tree.root, "#size-cells", &size_cells) ||
         size_cells != 1u || !range(&tree, timer, &registers) || !range(&tree, vic, &controller) ||
         controller.base != CNOR_VERSATILE_VIC_BASE ||
         cnor_fdt_property(&tree, vic, "compatible", &prop) != CNOR_FDT_FOUND ||
         !cnor_fdt_strings(&prop, vic_compatible, CNOR_VERSATILE_TIMER_COMPATIBLES, &vic_count) ||
-        !lh_str_equal(vic_compatible[0], "arm,pl190") ||
+        !cnor_str_equal(vic_compatible[0], "arm,pl190") ||
         cnor_fdt_property(&tree, vic, "interrupt-controller", &prop) != CNOR_FDT_FOUND ||
         prop.size || !one_cell(&tree, vic, "#interrupt-cells", &interrupt_cells) ||
         interrupt_cells != 1u || !one_cell(&tree, vic, "phandle", &phandle) || !phandle ||
-        phandle == LH_UINT32_MAX ||
+        phandle == LH_U32_T_MAX ||
         cnor_fdt_property(&tree, timer, "interrupts-extended", &prop) != CNOR_FDT_ABSENT ||
         cnor_fdt_property(&tree, timer, "clocks", &prop) != CNOR_FDT_ABSENT ||
         !one_cell(&tree, timer, "interrupt-parent", &parent) || parent != phandle ||
@@ -107,7 +107,7 @@ cnor_versatile_timer_from_dtb(cnor_versatile_timer_description_t *description, c
         cnor_fdt_property(&tree, timer, "compatible", &prop) != CNOR_FDT_FOUND ||
         !cnor_fdt_strings(&prop, description->compatible, CNOR_VERSATILE_TIMER_COMPATIBLES, &count))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     /* Translate the resolved PL190 node to the board-owned controller domain. */
     description->resources[0] =

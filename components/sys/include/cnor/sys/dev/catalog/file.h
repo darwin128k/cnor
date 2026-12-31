@@ -7,9 +7,9 @@
 
 #include "cnor/device/catalog/source.h"
 #include "cnor/fs/vfs.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Stable caller-owned file source, initially zero except for vfs.
@@ -41,8 +41,8 @@ typedef struct cnor_sys_dev_catalog_file cnor_sys_dev_catalog_file_t;
  * @return true only after full read and successful close.
  */
 lh_bool_t
-cnor_sys_dev_catalog_file_read(void *context, const char *locator, lh_uint8_t *bytes,
-                               lh_size_t capacity, lh_size_t *size);
+cnor_sys_dev_catalog_file_read(void *context, const char *locator, lh_u8_t *bytes,
+                               lh_usize_t capacity, lh_usize_t *size);
 
 /**
  * @brief Retry pending source close before releasing the source or its mount.

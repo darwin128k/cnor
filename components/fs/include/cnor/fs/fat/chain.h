@@ -6,8 +6,8 @@
 #define CNOR_FS_FAT_CHAIN_H
 
 #include "cnor/fs/fat.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Test whether a cluster references an accessible data region.
@@ -16,7 +16,7 @@
  * @return true for an allocated-data address, not a reserved marker.
  */
 lh_bool_t
-cnor_fs_fat_valid_cluster(const cnor_fs_fat_t *volume, lh_uint32_t cluster);
+cnor_fs_fat_valid_cluster(const cnor_fs_fat_t *volume, lh_u32_t cluster);
 
 /**
  * @brief Resolve a cluster to a checked relative byte offset.
@@ -24,8 +24,8 @@ cnor_fs_fat_valid_cluster(const cnor_fs_fat_t *volume, lh_uint32_t cluster);
  * @param[in] cluster Previously validated data cluster.
  * @return Offset of the cluster.
  */
-lh_uint64_t
-cnor_fs_fat_cluster_offset(const cnor_fs_fat_t *volume, lh_uint32_t cluster);
+lh_u64_t
+cnor_fs_fat_cluster_offset(const cnor_fs_fat_t *volume, lh_u32_t cluster);
 
 /**
  * @brief Read an allocation entry and require agreement between its copies.
@@ -35,7 +35,7 @@ cnor_fs_fat_cluster_offset(const cnor_fs_fat_t *volume, lh_uint32_t cluster);
  * @return true for readable matching entries and a supported successor.
  */
 lh_bool_t
-cnor_fs_fat_next_cluster(const cnor_fs_fat_t *volume, lh_uint32_t cluster, lh_uint32_t *next);
+cnor_fs_fat_next_cluster(const cnor_fs_fat_t *volume, lh_u32_t cluster, lh_u32_t *next);
 
 /**
  * @brief Validate a finite chain before exposing any of its file data.
@@ -46,8 +46,8 @@ cnor_fs_fat_next_cluster(const cnor_fs_fat_t *volume, lh_uint32_t cluster, lh_ui
  * @return true for a terminating chain with the requested length.
  */
 lh_bool_t
-cnor_fs_fat_chain_length(const cnor_fs_fat_t *volume, lh_uint32_t first, lh_uint32_t expected,
-                         lh_uint32_t *count);
+cnor_fs_fat_chain_length(const cnor_fs_fat_t *volume, lh_u32_t first, lh_u32_t expected,
+                         lh_u32_t *count);
 /**
  * @brief Find the data cluster containing a byte offset in a validated finite chain.
  * @param[in] volume Live volume.
@@ -57,7 +57,7 @@ cnor_fs_fat_chain_length(const cnor_fs_fat_t *volume, lh_uint32_t first, lh_uint
  * @return true for a readable valid cluster at the requested offset.
  */
 lh_bool_t
-cnor_fs_fat_chain_seek(const cnor_fs_fat_t *volume, lh_uint32_t first, lh_uint32_t offset,
-                       lh_uint32_t *cluster);
+cnor_fs_fat_chain_seek(const cnor_fs_fat_t *volume, lh_u32_t first, lh_u32_t offset,
+                       lh_u32_t *cluster);
 
 #endif /* CNOR_FS_FAT_CHAIN_H */

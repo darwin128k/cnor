@@ -40,7 +40,7 @@ struct cnor_test_task
     /**
      * @brief Injected failure flag.
      */
-    bool fail;
+    lh_bool_t fail;
     /**
      * @brief Non-null when testing nested scheduler calls.
      */
@@ -48,7 +48,7 @@ struct cnor_test_task
     /**
      * @brief Whether nested mutations were rejected.
      */
-    bool nested_rejected;
+    lh_bool_t nested_rejected;
 };
 /**
  * @brief Alias for a mock task.

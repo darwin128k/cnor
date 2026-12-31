@@ -40,7 +40,7 @@ struct cnor_test_syscall
     /**
      * @brief Whether to request a nested dispatch.
      */
-    bool nested;
+    lh_bool_t nested;
     /**
      * @brief Outcome observed during nested dispatch.
      */
@@ -48,7 +48,7 @@ struct cnor_test_syscall
     /**
      * @brief Whether to inject an invalid result.
      */
-    bool invalid;
+    lh_bool_t invalid;
 };
 /**
  * @brief Alias for trusted mock caller state.

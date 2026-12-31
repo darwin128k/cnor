@@ -366,7 +366,7 @@ big_block(unsigned logical)
 /**
  * @brief Number of block reads the simulated medium still accepts.
  */
-static uint64_t read_budget;
+static lh_u64_t read_budget;
 
 /**
  * @brief Block reader that fails once its budget is exhausted.
@@ -376,8 +376,8 @@ static uint64_t read_budget;
  * @param[out] data Writable buffer of the requested range.
  * @return true only while the budget lasts and the medium transfers.
  */
-static bool
-budget_read(void *context, uint64_t first, size_t count, uint8_t *data)
+static lh_bool_t
+budget_read(void *context, lh_u64_t first, size_t count, uint8_t *data)
 {
     cnor_fs_ramdisk_t *disk = context;
     if (!read_budget)
@@ -483,7 +483,7 @@ probe_image(const char *path)
                 free(buffer);
                 return 1;
             }
-            uint64_t size = 0;
+            lh_u64_t size = 0;
             uint8_t data[512];
             size_t actual = 0;
             if (!cnor_fs_vfs_size(&open_file, &size) ||
@@ -530,7 +530,7 @@ main(int argc, char **argv)
     cnor_fs_ext2_t volume;
     cnor_fs_ext2_slot_t slots[4];
     uint8_t scratch[TEST_BLOCK], data[8192];
-    uint64_t length = sizeof(media);
+    lh_u64_t length = sizeof(media);
     if (!strcmp(argv[1], "geometry"))
     {
         CHECK(!cnor_fs_ext2_init(&volume, &disk.block, 0, length - 1u, slots, 4, scratch,
@@ -694,7 +694,7 @@ main(int argc, char **argv)
         cnor_fs_metadata_t other_metadata;
         cnor_fs_entry_t other_entry;
         size_t other_actual = 0;
-        uint64_t other_bytes = 0;
+        lh_u64_t other_bytes = 0;
         read_budget = 0;
         CHECK(!cnor_fs_vfs_stat(&other_vfs, "/ext2/hello.txt", &other_metadata));
         CHECK(!cnor_fs_vfs_readdir(&other_vfs, "/ext2", 0, &other_entry));
@@ -720,7 +720,7 @@ main(int argc, char **argv)
     cnor_fs_metadata_t metadata;
     cnor_fs_entry_t entry;
     size_t actual = 0;
-    uint64_t bytes = 0;
+    lh_u64_t bytes = 0;
     if (!strcmp(argv[1], "listing"))
     {
         CHECK(cnor_fs_vfs_stat(&vfs, "/ext2", &metadata) &&
@@ -788,7 +788,7 @@ main(int argc, char **argv)
         CHECK(cnor_fs_vfs_size(&file, &bytes) && bytes == 270u * TEST_BLOCK);
         for (unsigned index = 0; index < 270u; ++index)
         {
-            CHECK(cnor_fs_vfs_seek(&file, (uint64_t)index * TEST_BLOCK));
+            CHECK(cnor_fs_vfs_seek(&file, (lh_u64_t)index * TEST_BLOCK));
             CHECK(cnor_fs_vfs_read(&file, data, TEST_BLOCK, &actual) && actual == TEST_BLOCK);
             for (unsigned i = 0; i < actual; ++i)
             {
@@ -847,7 +847,7 @@ main(int argc, char **argv)
         CHECK(!cnor_fs_ext2_inode_read(reader, super, TEST_INODES + 1u, &inode));
         CHECK(!cnor_fs_ext2_inode_read(reader, super, 2, NULL));
         CHECK(cnor_fs_ext2_inode_read(reader, super, 16, &inode));
-        lh_uint32_t physical = 0;
+        lh_u32_t physical = 0;
         CHECK(!cnor_fs_ext2_inode_map(NULL, super, &inode, 0, &physical));
         CHECK(!cnor_fs_ext2_inode_map(reader, NULL, &inode, 0, &physical));
         CHECK(!cnor_fs_ext2_inode_map(reader, super, NULL, 0, &physical));
@@ -856,7 +856,7 @@ main(int argc, char **argv)
             reader, super, &inode, 12u + TEST_POINTERS + TEST_POINTERS * TEST_POINTERS, &physical));
         CHECK(cnor_fs_ext2_inode_map(reader, super, &inode, 12u + TEST_POINTERS, &physical) &&
               physical == TEST_DOUBLE_DATA);
-        lh_bool_t directory = LH_TRUE;
+        lh_bool_t directory = lh_bool_true;
         CHECK(!cnor_fs_ext2_inode_kind(NULL, &directory));
         CHECK(!cnor_fs_ext2_inode_kind(&inode, NULL));
         CHECK(cnor_fs_ext2_inode_kind(&inode, &directory) && !directory);
@@ -866,7 +866,7 @@ main(int argc, char **argv)
         CHECK(!cnor_fs_ext2_group_read(reader, super, 0, NULL));
         CHECK(!cnor_fs_ext2_group_read(reader, super, super->groups, &descriptor));
         cnor_fs_ext2_dirent_t found;
-        lh_uint64_t offset = 0;
+        lh_u64_t offset = 0;
         CHECK(!cnor_fs_ext2_directory_next(NULL, super, &inode, &offset, &found));
         CHECK(!cnor_fs_ext2_directory_read(reader, super, &inode, 0, NULL));
         CHECK(!cnor_fs_ext2_directory_find(reader, super, &inode, NULL, 1, &found));

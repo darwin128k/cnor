@@ -6,9 +6,9 @@
 #define CNOR_TASK_PREEMPT_H
 
 #include "cnor/task/preempt/state.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Configure one inactive preemption session.
@@ -19,7 +19,7 @@
  */
 lh_bool_t
 cnor_preempt_init(cnor_preempt_session_t *session, const cnor_irq_mask_backend_t *mask,
-                  lh_uint32_t ticks);
+                  lh_u32_t ticks);
 
 /**
  * @brief Prepare a new preemptible stackful task.
@@ -40,7 +40,7 @@ cnor_preempt_init(cnor_preempt_session_t *session, const cnor_irq_mask_backend_t
 lh_bool_t
 cnor_preempt_task_init(cnor_preempt_task_t *task, cnor_preempt_session_t *session,
                        const cnor_stack_backend_t *backend, void *task_context, void *host_context,
-                       void *stack, lh_size_t size, cnor_task_entry_fn_t entry, void *argument);
+                       void *stack, lh_usize_t size, cnor_task_entry_fn_t entry, void *argument);
 
 /**
  * @brief Enable optional event controls before the task is first resumed.

@@ -10,6 +10,7 @@ if(CNOR_BUILD_X86_MULTIBOOT)
         -fno-unwind-tables -fno-asynchronous-unwind-tables
         -mno-sse -mno-sse2 -mno-mmx -msoft-float
         -fno-tree-loop-distribute-patterns)
+    list(APPEND CNOR_X86_C_FLAGS ${CNOR_FREESTANDING_HEADERS})
 endif()
 
 option(CNOR_BUILD_ARM_VERSATILE "Build the freestanding ARM926 Versatile/PB smoke target" OFF)
@@ -33,6 +34,7 @@ if(CNOR_BUILD_ARM_VERSATILE OR CNOR_BUILD_ARM_DB2010 OR CNOR_BUILD_ARM_VERSATILE
     set(CNOR_ARM_C_FLAGS -ffreestanding -fno-pic -fno-stack-protector
         -fno-unwind-tables -fno-asynchronous-unwind-tables
         -fno-tree-loop-distribute-patterns)
+    list(APPEND CNOR_ARM_C_FLAGS ${CNOR_FREESTANDING_HEADERS})
 endif()
 
 option(CNOR_QEMU_USE_SIGNED_MODULE "Sign the native module smoke with an ephemeral Ed25519 key" OFF)

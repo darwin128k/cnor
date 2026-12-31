@@ -5,13 +5,13 @@
 #include "cnor/fs/extent.h"
 #include "cnor/fs/block/bytes.h"
 #include "cnor/fs/path.h"
-#include "lh/str.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/numeric/fixed/limits.h"
-#include "lh/size/types.h"
-#include "lh/size/limits.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "cnor/str.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/limits.h"
+#include "lh/core/size.h"
+#include "lh/core/size/limits.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Resolve a native cookie to its file metadata.
@@ -20,9 +20,9 @@
  * @return Borrowed entry or null when invalid.
  */
 static cnor_fs_extent_entry_t *
-entry(cnor_fs_extent_t *volume, lh_uint32_t cookie)
+entry(cnor_fs_extent_t *volume, lh_u32_t cookie)
 {
-    return cookie && cookie <= volume->count ? &volume->entries[cookie - 1u] : LH_NULL;
+    return cookie && cookie <= volume->count ? &volume->entries[cookie - 1u] : lh_null;
 }
 
 /**
@@ -34,22 +34,22 @@ entry(cnor_fs_extent_t *volume, lh_uint32_t cookie)
  * @return true if file exists and requested access is allowed.
  */
 static lh_bool_t
-open_file(void *context, const char *path, cnor_fs_mode_t mode, lh_uint32_t *file)
+open_file(void *context, const char *path, cnor_fs_mode_t mode, lh_u32_t *file)
 {
     cnor_fs_extent_t *volume = context;
-    for (lh_size_t i = 0; i < volume->count; ++i)
+    for (lh_usize_t i = 0; i < volume->count; ++i)
     {
-        if (lh_str_equal(volume->entries[i].path, path))
+        if (cnor_str_equal(volume->entries[i].path, path))
         {
             if (mode != CNOR_FS_READ && (!volume->entries[i].writable || !volume->block->write))
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
-            *file = (lh_uint32_t)(i + 1u);
-            return LH_TRUE;
+            *file = (lh_u32_t)(i + 1u);
+            return lh_bool_true;
         }
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 /**
@@ -63,29 +63,29 @@ open_file(void *context, const char *path, cnor_fs_mode_t mode, lh_uint32_t *fil
  * @return true on successful read or EOF.
  */
 static lh_bool_t
-read_file(void *context, lh_uint32_t file, lh_uint64_t offset, lh_uint8_t *data, lh_size_t size,
-          lh_size_t *actual)
+read_file(void *context, lh_u32_t file, lh_u64_t offset, lh_u8_t *data, lh_usize_t size,
+          lh_usize_t *actual)
 {
     cnor_fs_extent_t *volume = context;
     cnor_fs_extent_entry_t *e = entry(volume, file);
     if (!e)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (offset >= e->size)
     {
         *actual = 0;
-        return LH_TRUE;
+        return lh_bool_true;
     }
-    lh_uint64_t available = e->size - offset;
-    lh_size_t take = available < size ? (lh_size_t)available : size;
+    lh_u64_t available = e->size - offset;
+    lh_usize_t take = available < size ? (lh_usize_t)available : size;
     if (!cnor_fs_block_bytes_read(volume->block, e->offset + offset, data, take, volume->scratch,
                                   volume->scratch_size))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     *actual = take;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -99,8 +99,8 @@ read_file(void *context, lh_uint32_t file, lh_uint64_t offset, lh_uint8_t *data,
  * @return true after complete transfer and metadata update.
  */
 static lh_bool_t
-write_file(void *context, lh_uint32_t file, lh_uint64_t offset, const lh_uint8_t *data,
-           lh_size_t size, lh_size_t *actual)
+write_file(void *context, lh_u32_t file, lh_u64_t offset, const lh_u8_t *data, lh_usize_t size,
+           lh_usize_t *actual)
 {
     cnor_fs_extent_t *volume = context;
     cnor_fs_extent_entry_t *e = entry(volume, file);
@@ -108,14 +108,14 @@ write_file(void *context, lh_uint32_t file, lh_uint64_t offset, const lh_uint8_t
         !cnor_fs_block_bytes_write(volume->block, e->offset + offset, data, size, volume->scratch,
                                    volume->scratch_size))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (offset + size > e->size)
     {
         e->size = offset + size;
     }
     *actual = size;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -126,15 +126,15 @@ write_file(void *context, lh_uint32_t file, lh_uint64_t offset, const lh_uint8_t
  * @return true on valid cookie.
  */
 static lh_bool_t
-file_size(void *context, lh_uint32_t file, lh_uint64_t *bytes)
+file_size(void *context, lh_u32_t file, lh_u64_t *bytes)
 {
     cnor_fs_extent_entry_t *e = entry(context, file);
     if (!e)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     *bytes = e->size;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -144,9 +144,9 @@ file_size(void *context, lh_uint32_t file, lh_uint64_t *bytes)
  * @return true on valid cookie.
  */
 static lh_bool_t
-close_file(void *context, lh_uint32_t file)
+close_file(void *context, lh_u32_t file)
 {
-    return entry(context, file) != LH_NULL;
+    return entry(context, file) != lh_null;
 }
 
 /**
@@ -154,10 +154,10 @@ close_file(void *context, lh_uint32_t file)
  * @param[in] text Readable terminated path.
  * @return Number of bytes before the terminator.
  */
-static lh_size_t
+static lh_usize_t
 text_length(const char *text)
 {
-    lh_size_t count = 0;
+    lh_usize_t count = 0;
     while (text[count])
     {
         ++count;
@@ -174,20 +174,20 @@ text_length(const char *text)
  * @return true for identical components.
  */
 static lh_bool_t
-same(const char *left, lh_size_t left_length, const char *right, lh_size_t right_length)
+same(const char *left, lh_usize_t left_length, const char *right, lh_usize_t right_length)
 {
     if (left_length != right_length)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < left_length; ++i)
+    for (lh_usize_t i = 0; i < left_length; ++i)
     {
         if (left[i] != right[i])
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -201,37 +201,37 @@ same(const char *left, lh_size_t left_length, const char *right, lh_size_t right
  * @return true when the entry lies directly in the directory.
  */
 static lh_bool_t
-child_of(const char *path, const char *directory, lh_size_t directory_length, const char **name,
-         lh_size_t *length, lh_bool_t *child_directory)
+child_of(const char *path, const char *directory, lh_usize_t directory_length, const char **name,
+         lh_usize_t *length, lh_bool_t *child_directory)
 {
     if (directory_length)
     {
-        for (lh_size_t i = 0; i < directory_length; ++i)
+        for (lh_usize_t i = 0; i < directory_length; ++i)
         {
             if (path[i] != directory[i])
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
         }
         if (path[directory_length] != '/')
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
         path += directory_length + 1u;
     }
-    lh_size_t count = 0;
+    lh_usize_t count = 0;
     while (path[count] && path[count] != '/')
     {
         ++count;
     }
     if (!count)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     *name = path;
     *length = count;
     *child_directory = path[count] == '/';
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -245,13 +245,13 @@ child_of(const char *path, const char *directory, lh_size_t directory_length, co
  * @return true when the component was already reported.
  */
 static lh_bool_t
-repeated(const cnor_fs_extent_entry_t *entries, lh_size_t index, const char *directory,
-         lh_size_t directory_length, const char *name, lh_size_t length)
+repeated(const cnor_fs_extent_entry_t *entries, lh_usize_t index, const char *directory,
+         lh_usize_t directory_length, const char *name, lh_usize_t length)
 {
-    for (lh_size_t i = 0; i < index; ++i)
+    for (lh_usize_t i = 0; i < index; ++i)
     {
         const char *other;
-        lh_size_t other_length;
+        lh_usize_t other_length;
         lh_bool_t other_directory;
         if (!child_of(entries[i].path, directory, directory_length, &other, &other_length,
                       &other_directory))
@@ -260,10 +260,10 @@ repeated(const cnor_fs_extent_entry_t *entries, lh_size_t index, const char *dir
         }
         if (same(other, other_length, name, length))
         {
-            return LH_TRUE;
+            return lh_bool_true;
         }
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 /**
@@ -279,39 +279,39 @@ stat_path(void *context, const char *path, cnor_fs_metadata_t *metadata)
     cnor_fs_extent_t *volume = context;
     if (!volume || !metadata || !path)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (!*path)
     {
         metadata->kind = CNOR_FS_KIND_DIRECTORY;
         metadata->size = 0;
-        return LH_TRUE;
+        return lh_bool_true;
     }
-    for (lh_size_t i = 0; i < volume->count; ++i)
+    for (lh_usize_t i = 0; i < volume->count; ++i)
     {
         const cnor_fs_extent_entry_t *e = &volume->entries[i];
-        if (lh_str_equal(e->path, path))
+        if (cnor_str_equal(e->path, path))
         {
             metadata->kind = CNOR_FS_KIND_FILE;
             metadata->size = e->size;
-            return LH_TRUE;
+            return lh_bool_true;
         }
     }
-    lh_size_t directory_length = text_length(path);
-    for (lh_size_t i = 0; i < volume->count; ++i)
+    lh_usize_t directory_length = text_length(path);
+    for (lh_usize_t i = 0; i < volume->count; ++i)
     {
         const char *name;
-        lh_size_t length;
+        lh_usize_t length;
         lh_bool_t child_directory;
         if (child_of(volume->entries[i].path, path, directory_length, &name, &length,
                      &child_directory))
         {
             metadata->kind = CNOR_FS_KIND_DIRECTORY;
             metadata->size = 0;
-            return LH_TRUE;
+            return lh_bool_true;
         }
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 /**
@@ -323,21 +323,21 @@ stat_path(void *context, const char *path, cnor_fs_metadata_t *metadata)
  * @return true when the entry exists and was reported.
  */
 static lh_bool_t
-readdir_path(void *context, const char *path, lh_size_t index, cnor_fs_entry_t *entry)
+readdir_path(void *context, const char *path, lh_usize_t index, cnor_fs_entry_t *entry)
 {
     cnor_fs_extent_t *volume = context;
-    lh_size_t directory_length;
-    lh_size_t position = 0;
+    lh_usize_t directory_length;
+    lh_usize_t position = 0;
     if (!volume || !entry || !path)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     directory_length = text_length(path);
-    for (lh_size_t i = 0; i < volume->count; ++i)
+    for (lh_usize_t i = 0; i < volume->count; ++i)
     {
         const cnor_fs_extent_entry_t *e = &volume->entries[i];
         const char *name;
-        lh_size_t length;
+        lh_usize_t length;
         lh_bool_t child_directory;
         if (!child_of(e->path, path, directory_length, &name, &length, &child_directory) ||
             repeated(volume->entries, i, path, directory_length, name, length))
@@ -351,9 +351,9 @@ readdir_path(void *context, const char *path, lh_size_t index, cnor_fs_entry_t *
         }
         if (length + 1u > CNOR_FS_NAME_BYTES)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
-        for (lh_size_t k = 0; k < length; ++k)
+        for (lh_usize_t k = 0; k < length; ++k)
         {
             entry->name[k] = name[k];
         }
@@ -369,39 +369,39 @@ readdir_path(void *context, const char *path, lh_size_t index, cnor_fs_entry_t *
             entry->metadata.kind = CNOR_FS_KIND_FILE;
             entry->metadata.size = e->size;
         }
-        return LH_TRUE;
+        return lh_bool_true;
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 lh_bool_t
 cnor_fs_extent_init(cnor_fs_extent_t *volume, const cnor_fs_block_t *block,
-                    cnor_fs_extent_entry_t *entries, lh_size_t count, lh_uint8_t *scratch,
-                    lh_size_t scratch_size)
+                    cnor_fs_extent_entry_t *entries, lh_usize_t count, lh_u8_t *scratch,
+                    lh_usize_t scratch_size)
 {
-    lh_uint64_t capacity;
+    lh_u64_t capacity;
     if (!volume || !cnor_fs_block_capacity(block, &capacity) || (!entries && count) ||
-        count > LH_UINT32_MAX || count > LH_SIZE_MAX / sizeof(*entries) || !scratch ||
+        count > LH_U32_T_MAX || count > LH_USIZE_T_MAX / sizeof(*entries) || !scratch ||
         scratch_size < block->geometry.bytes)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < count; ++i)
+    for (lh_usize_t i = 0; i < count; ++i)
     {
         const cnor_fs_extent_entry_t *e = &entries[i];
         if (!cnor_fs_path_valid(e->path) || !e->capacity || e->size > e->capacity ||
             e->offset > capacity || e->capacity > capacity - e->offset)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
-        for (lh_size_t j = 0; j < i; ++j)
+        for (lh_usize_t j = 0; j < i; ++j)
         {
             const cnor_fs_extent_entry_t *other = &entries[j];
-            if (lh_str_equal(e->path, other->path) ||
+            if (cnor_str_equal(e->path, other->path) ||
                 (e->offset < other->offset + other->capacity &&
                  other->offset < e->offset + e->capacity))
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
         }
     }
@@ -412,11 +412,11 @@ cnor_fs_extent_init(cnor_fs_extent_t *volume, const cnor_fs_block_t *block,
     volume->scratch_size = scratch_size;
     volume->fs.open = open_file;
     volume->fs.read = read_file;
-    volume->fs.write = block->write ? write_file : LH_NULL;
+    volume->fs.write = block->write ? write_file : lh_null;
     volume->fs.size = file_size;
     volume->fs.close = close_file;
     volume->fs.stat = stat_path;
     volume->fs.readdir = readdir_path;
     volume->fs.context = volume;
-    return LH_TRUE;
+    return lh_bool_true;
 }

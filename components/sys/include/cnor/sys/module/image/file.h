@@ -7,8 +7,8 @@
 
 #include "cnor/module/image.h"
 #include "cnor/fs/vfs.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief Read a complete trusted module file and stage it through the image loader.
@@ -24,7 +24,7 @@
  */
 cnor_status_t
 cnor_sys_module_image_load_file(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
-                                cnor_fs_vfs_file_t *file, lh_uint8_t *scratch, lh_size_t capacity,
+                                cnor_fs_vfs_file_t *file, lh_u8_t *scratch, lh_usize_t capacity,
                                 const cnor_module_image_backend_t *backend, void *context);
 /**
  * @brief Read and load a module file with a matching versioned binding plan.
@@ -40,8 +40,8 @@ cnor_sys_module_image_load_file(cnor_module_image_t *image, cnor_module_runtime_
  */
 cnor_status_t
 cnor_sys_module_image_load_file_bound(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
-                                      cnor_fs_vfs_file_t *file, lh_uint8_t *scratch,
-                                      lh_size_t capacity,
+                                      cnor_fs_vfs_file_t *file, lh_u8_t *scratch,
+                                      lh_usize_t capacity,
                                       const cnor_module_image_backend_t *backend, void *context,
                                       const cnor_module_bindings_t *bindings);
 

@@ -5,10 +5,10 @@
 #include "targets/qemu/program/storage/load.h"
 #include "targets/arm/db2010/storage/mount.h"
 #include "cnor/sys/process/load/file.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Maximum independently linked executable length.
@@ -19,7 +19,7 @@
 /**
  * @brief Independent ELF loader buffer, never part of card backing storage.
  */
-static lh_uint8_t executable[CNOR_DB2010_CARD_ELF_BYTES];
+static lh_u8_t executable[CNOR_DB2010_CARD_ELF_BYTES];
 
 /**
  * @brief Trusted parameters borrowed for one card ELF load.
@@ -33,11 +33,11 @@ struct cnor_db2010_elf_request
     /**
      * @brief Independently linked ELF reference.
      */
-    const lh_uint8_t *bytes;
+    const lh_u8_t *bytes;
     /**
      * @brief Original file length in bytes.
      */
-    lh_size_t size;
+    lh_usize_t size;
     /**
      * @brief Trusted loader configuration.
      */
@@ -63,15 +63,15 @@ load_file(void *context, cnor_fs_vfs_t *vfs)
 {
     cnor_db2010_elf_request_t *request = context;
     cnor_fs_vfs_file_t file;
-    file.mount = LH_NULL;
+    file.mount = lh_null;
     lh_bool_t opened = cnor_fs_vfs_open(vfs, "/card/long program folder/user process payload.elf",
                                         CNOR_FS_READ, &file);
-    lh_uint64_t file_size;
+    lh_u64_t file_size;
     lh_bool_t ok =
         opened && cnor_fs_vfs_size(&file, &file_size) && file_size == request->size &&
         cnor_sys_process_load_elf_file(request->pages, &file, executable, sizeof(executable),
                                        request->config, request->image);
-    for (lh_size_t i = 0; ok && i < request->size; ++i)
+    for (lh_usize_t i = 0; ok && i < request->size; ++i)
     {
         ok = executable[i] == request->bytes[i];
     }
@@ -83,13 +83,13 @@ load_file(void *context, cnor_fs_vfs_t *vfs)
 }
 
 lh_bool_t
-cnor_qemu_program_storage_load(cnor_process_pages_t *pages, const lh_uint8_t *bytes, lh_size_t size,
+cnor_qemu_program_storage_load(cnor_process_pages_t *pages, const lh_u8_t *bytes, lh_usize_t size,
                                const cnor_process_load_config_t *config,
                                cnor_process_image_t *image)
 {
     if (!bytes || !size || size > sizeof(executable))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     cnor_db2010_elf_request_t request = {pages, bytes, size, config, image};
     return cnor_db2010_card_visit(load_file, &request);

@@ -6,8 +6,8 @@
 #define CNOR_DEV_H
 
 #include "cnor/dev/descriptor.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Validate device identity, compatibility and resource names.
@@ -23,7 +23,7 @@ cnor_dev_validate(const cnor_dev_t *device);
  * @param[in] compatible Nonempty terminated compatibility string.
  * @return Zero-based preference rank, or SIZE_MAX when absent or invalid.
  */
-lh_size_t
+lh_usize_t
 cnor_dev_compatible_rank(const cnor_dev_t *device, const char *compatible);
 
 /**

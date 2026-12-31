@@ -33,15 +33,15 @@ struct peer
     /**
      * @brief Whether the backend is currently sealed.
      */
-    bool sealed;
+    lh_bool_t sealed;
     /**
      * @brief Inject a failed seal.
      */
-    bool fail_seal;
+    lh_bool_t fail_seal;
     /**
      * @brief Inject a failed transition to writable.
      */
-    bool fail_write;
+    lh_bool_t fail_write;
     /**
      * @brief Number of transition attempts.
      */
@@ -62,8 +62,8 @@ typedef struct peer peer_t;
  * @param[in] sealed Desired sealed mode.
  * @return true on successful transition.
  */
-static bool
-protect(void *context, bool sealed)
+static lh_bool_t
+protect(void *context, lh_bool_t sealed)
 {
     peer_t *peer = context;
     ++peer->transitions;
@@ -91,7 +91,7 @@ sync(void *context)
  * @param[in] size Number of bytes.
  * @return true if entirely zero.
  */
-static bool
+static lh_bool_t
 empty(const uint8_t *bytes, size_t size)
 {
     for (size_t i = 0; i < size; ++i)

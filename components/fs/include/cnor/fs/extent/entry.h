@@ -5,8 +5,8 @@
 #ifndef CNOR_FS_EXTENT_ENTRY_H
 #define CNOR_FS_EXTENT_ENTRY_H
 
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief One volatile directory entry describing a fixed nonoverlapping disk extent.
@@ -22,15 +22,15 @@ struct cnor_fs_extent_entry
     /**
      * @brief First byte of the reserved extent.
      */
-    lh_uint64_t offset;
+    lh_u64_t offset;
     /**
      * @brief Reserved capacity in bytes.
      */
-    lh_uint64_t capacity;
+    lh_u64_t capacity;
     /**
      * @brief Current file length in bytes.
      */
-    lh_uint64_t size;
+    lh_u64_t size;
     /**
      * @brief Whether writes to this file are allowed.
      */

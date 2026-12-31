@@ -17,7 +17,7 @@ static unsigned calls;
 /**
  * @brief Inject a failed hardware switch.
  */
-static bool fail;
+static lh_bool_t fail;
 
 /**
  * @brief Mock native selection transaction.
@@ -25,7 +25,7 @@ static bool fail;
  * @param[in,out] next Requested context.
  * @return true unless an inconsistent or injected transition is requested.
  */
-static bool
+static lh_bool_t
 select_space(void *previous, void *next)
 {
     ++calls;

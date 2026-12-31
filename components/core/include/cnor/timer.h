@@ -6,8 +6,8 @@
 #define CNOR_TIMER_H
 
 #include "cnor/timer/state.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize an inactive timer.
@@ -29,7 +29,7 @@ cnor_timer_init(cnor_timer_t *timer, const cnor_timer_backend_t *backend);
  * Deliveries must remain masked until initialization finishes.
  */
 lh_bool_t
-cnor_timer_start(cnor_timer_t *timer, lh_uint32_t frequency_hz, cnor_timer_listener_fn_t listener,
+cnor_timer_start(cnor_timer_t *timer, lh_u32_t frequency_hz, cnor_timer_listener_fn_t listener,
                  void *context);
 
 /**

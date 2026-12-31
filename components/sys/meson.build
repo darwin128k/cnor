@@ -7,74 +7,36 @@ cnor_sys_module_image_read_file_lib = static_library('cnor_sys_module_image_read
     'src/cnor/sys/module/image/file/read.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [
-        lh_bool_dep,
-        lh_size_dep,
-        lh_numeric_fixed_dep,
-        cnor_fs_vfs_dep,
-        cnor_core_headers_dep,
-    ],
+    dependencies: [lh_dep, cnor_fs_vfs_dep, cnor_core_headers_dep],
 )
 cnor_sys_module_image_read_file_dep = declare_dependency(
     link_with: cnor_sys_module_image_read_file_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [
-        lh_bool_dep,
-        lh_size_dep,
-        lh_numeric_fixed_dep,
-        cnor_fs_vfs_dep,
-        cnor_core_headers_dep,
-    ],
+    dependencies: [lh_dep, cnor_fs_vfs_dep, cnor_core_headers_dep],
 )
 
 cnor_sys_dev_catalog_file_lib = static_library('cnor_sys_dev_catalog_file',
     'src/cnor/sys/dev/catalog/file/file.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [
-        lh_bool_dep,
-        lh_size_dep,
-        lh_numeric_fixed_dep,
-        cnor_device_catalog_dep,
-        cnor_sys_module_image_read_file_dep,
-    ],
+    dependencies: [lh_dep, cnor_device_catalog_dep, cnor_sys_module_image_read_file_dep],
 )
 cnor_sys_dev_catalog_file_dep = declare_dependency(
     link_with: cnor_sys_dev_catalog_file_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [
-        lh_bool_dep,
-        lh_size_dep,
-        lh_numeric_fixed_dep,
-        cnor_device_catalog_dep,
-        cnor_sys_module_image_read_file_dep,
-    ],
+    dependencies: [lh_dep, cnor_device_catalog_dep, cnor_sys_module_image_read_file_dep],
 )
 
 cnor_sys_process_load_file_lib = static_library('cnor_sys_process_load_file',
     'src/cnor/sys/process/load/file/file.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [
-        lh_bool_dep,
-        lh_size_dep,
-        lh_numeric_fixed_dep,
-        lh_addr_dep,
-        cnor_process_load_dep,
-        cnor_fs_vfs_dep,
-    ],
+    dependencies: [lh_dep, cnor_process_load_dep, cnor_fs_vfs_dep],
 )
 cnor_sys_process_load_file_dep = declare_dependency(
     link_with: cnor_sys_process_load_file_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [
-        lh_bool_dep,
-        lh_size_dep,
-        lh_numeric_fixed_dep,
-        lh_addr_dep,
-        cnor_process_load_dep,
-        cnor_fs_vfs_dep,
-    ],
+    dependencies: [lh_dep, cnor_process_load_dep, cnor_fs_vfs_dep],
 )
 
 cnor_sys_user_file_lib = static_library('cnor_sys_user_file',
@@ -82,30 +44,22 @@ cnor_sys_user_file_lib = static_library('cnor_sys_user_file',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
     dependencies: [
-        lh_bool_dep,
-        lh_null_dep,
-        lh_size_dep,
-        lh_numeric_fixed_dep,
+        lh_dep,
         cnor_user_memory_dep,
         cnor_fs_vfs_dep,
         cnor_fs_path_dep,
-        lh_str_dep,
-        lh_bit_endian_dep,
+        cnor_str_dep,
     ],
 )
 cnor_sys_user_file_dep = declare_dependency(
     link_with: cnor_sys_user_file_lib,
     include_directories: [cnor_inc_include],
     dependencies: [
-        lh_bool_dep,
-        lh_null_dep,
-        lh_size_dep,
-        lh_numeric_fixed_dep,
+        lh_dep,
         cnor_user_memory_dep,
         cnor_fs_vfs_dep,
         cnor_fs_path_dep,
-        lh_str_dep,
-        lh_bit_endian_dep,
+        cnor_str_dep,
     ],
 )
 
@@ -113,58 +67,24 @@ cnor_sys_module_image_file_lib = static_library('cnor_sys_module_image_file',
     'src/cnor/sys/module/image/file/file.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [
-        lh_bool_dep,
-        lh_null_dep,
-        lh_config_dep,
-        lh_size_dep,
-        lh_numeric_fixed_dep,
-        lh_addr_dep,
-        cnor_module_image_dep,
-        cnor_sys_module_image_read_file_dep,
-    ],
+    dependencies: [lh_dep, cnor_module_image_dep, cnor_sys_module_image_read_file_dep],
 )
 cnor_sys_module_image_file_dep = declare_dependency(
     link_with: cnor_sys_module_image_file_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [
-        lh_bool_dep,
-        lh_null_dep,
-        lh_config_dep,
-        lh_size_dep,
-        lh_numeric_fixed_dep,
-        lh_addr_dep,
-        cnor_module_image_dep,
-        cnor_sys_module_image_read_file_dep,
-    ],
+    dependencies: [lh_dep, cnor_module_image_dep, cnor_sys_module_image_read_file_dep],
 )
 
 cnor_sys_module_image_signed_file_lib = static_library('cnor_sys_module_image_signed_file',
     'src/cnor/sys/module/image/signed/file/file.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [
-        lh_bool_dep,
-        lh_config_dep,
-        lh_size_dep,
-        lh_numeric_fixed_dep,
-        lh_addr_dep,
-        cnor_module_image_signed_dep,
-        cnor_sys_module_image_read_file_dep,
-    ],
+    dependencies: [lh_dep, cnor_module_image_signed_dep, cnor_sys_module_image_read_file_dep],
 )
 cnor_sys_module_image_signed_file_dep = declare_dependency(
     link_with: cnor_sys_module_image_signed_file_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [
-        lh_bool_dep,
-        lh_config_dep,
-        lh_size_dep,
-        lh_numeric_fixed_dep,
-        lh_addr_dep,
-        cnor_module_image_signed_dep,
-        cnor_sys_module_image_read_file_dep,
-    ],
+    dependencies: [lh_dep, cnor_module_image_signed_dep, cnor_sys_module_image_read_file_dep],
 )
 
 cnor_sys_dev_catalog_tests_exe = executable('cnor_sys_dev_catalog_tests',

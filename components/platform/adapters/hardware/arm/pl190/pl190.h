@@ -7,9 +7,9 @@
 
 #include "cnor/irq.h"
 #include "cnor/irq/post.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief One native controller with one enabled source for the smoke target.
@@ -19,11 +19,11 @@ struct cnor_pl190
     /**
      * @brief Native register base.
      */
-    lh_uintptr_t base;
+    lh_uaddr_t base;
     /**
      * @brief Selected native IRQ source index.
      */
-    lh_uint32_t source;
+    lh_u32_t source;
     /**
      * @brief Borrowed portable dispatcher.
      */
@@ -65,7 +65,7 @@ cnor_pl190_pending(const cnor_pl190_t *controller);
  * @param[in] source Controller-local source identifier.
  */
 void
-cnor_pl190_complete(void *context, lh_uint32_t source);
+cnor_pl190_complete(void *context, lh_u32_t source);
 /**
  * @brief Attach a post-acknowledgment hook with normal IRQs masked.
  * @param[in] hook Required post-delivery callback.

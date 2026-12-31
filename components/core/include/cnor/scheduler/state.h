@@ -6,8 +6,8 @@
 #define CNOR_SCHEDULER_STATE_H
 
 #include "cnor/task/slot.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Bounded, serialized round-robin scheduler.
@@ -21,15 +21,15 @@ struct cnor_scheduler
     /**
      * @brief Total slot capacity.
      */
-    lh_size_t capacity;
+    lh_usize_t capacity;
     /**
      * @brief Number of registered slots.
      */
-    lh_size_t count;
+    lh_usize_t count;
     /**
      * @brief Index from which the next scan starts.
      */
-    lh_size_t next;
+    lh_usize_t next;
     /**
      * @brief Whether an execution callback is still on the control path.
      */
@@ -37,7 +37,7 @@ struct cnor_scheduler
     /**
      * @brief Slot currently executing, valid only while busy.
      */
-    lh_size_t current;
+    lh_usize_t current;
 };
 /**
  * @brief Alias for cooperative scheduler state.

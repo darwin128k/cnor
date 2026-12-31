@@ -5,7 +5,7 @@
 #ifndef CNOR_IRQ_MASK_ENABLED_H
 #define CNOR_IRQ_MASK_ENABLED_H
 
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Query whether normal maskable interrupt delivery is enabled.

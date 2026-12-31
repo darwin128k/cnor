@@ -7,8 +7,8 @@
 
 #include "cnor/module/image/backend.h"
 #include "cnor/module/runtime/bindings.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief Trusted immutable node in a runtime activation graph.
@@ -20,16 +20,16 @@ struct cnor_module_resolver_spec
     /**
      * @brief Nonzero module identity.
      */
-    lh_uint32_t id;
+    lh_u32_t id;
     /**
      * @brief Immutable ordered plain dependency IDs, null when empty.
      */
-    const lh_uint32_t *
+    const lh_u32_t *
         requires;
     /**
      * @brief Plain dependency count.
      */
-    lh_size_t requires_count;
+    lh_usize_t requires_count;
     /**
      * @brief Stable native ABI binding plan, null for unbound modules.
      */
@@ -45,11 +45,11 @@ struct cnor_module_resolver_spec
     /**
      * @brief Required signing algorithm, zero for built-in.
      */
-    lh_uint32_t algorithm;
+    lh_u32_t algorithm;
     /**
      * @brief Required key identity, zero for built-in.
      */
-    lh_uint32_t key;
+    lh_u32_t key;
     /**
      * @brief Exclusive native staging backend, null for built-in.
      */

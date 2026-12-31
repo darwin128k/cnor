@@ -37,15 +37,15 @@ struct cnor_test_user_memory
     /**
      * @brief Whether the second page is mapped to the owned frame.
      */
-    bool second;
+    lh_bool_t second;
     /**
      * @brief Whether mappings are user readable.
      */
-    bool user;
+    lh_bool_t user;
     /**
      * @brief Whether the first page was replaced by a foreign frame.
      */
-    bool foreign;
+    lh_bool_t foreign;
     /**
      * @brief Native read invocation count.
      */
@@ -75,8 +75,8 @@ typedef struct cnor_test_user_memory cnor_test_user_memory_t;
  * @param[out] mapping Resolved mapping.
  * @return true on a present mapping.
  */
-static bool
-lookup(void *context, uint64_t address, cnor_virtual_mapping_t *mapping)
+static lh_bool_t
+lookup(void *context, lh_u64_t address, cnor_virtual_mapping_t *mapping)
 {
     cnor_test_user_memory_t *m = context;
     if (address != 0x1000 && !(address == 0x2000 && m->second))
@@ -98,8 +98,8 @@ lookup(void *context, uint64_t address, cnor_virtual_mapping_t *mapping)
  * @param[in] user User visibility.
  * @return false, no mapping made.
  */
-static bool
-map(void *context, uint64_t address, uint64_t physical, bool writable, bool user)
+static lh_bool_t
+map(void *context, lh_u64_t address, lh_u64_t physical, lh_bool_t writable, lh_bool_t user)
 {
     (void)context;
     (void)address;
@@ -115,8 +115,8 @@ map(void *context, uint64_t address, uint64_t physical, bool writable, bool user
  * @param[in] address Virtual page base.
  * @return false.
  */
-static bool
-unmap(void *context, uint64_t address)
+static lh_bool_t
+unmap(void *context, lh_u64_t address)
 {
     (void)context;
     (void)address;
@@ -131,7 +131,7 @@ unmap(void *context, uint64_t address)
  * @param[in] size Requested size.
  * @return true for a supported read.
  */
-static bool
+static lh_bool_t
 read(void *context, uint32_t address, uint8_t *destination, size_t size)
 {
     (void)address;
@@ -152,7 +152,7 @@ read(void *context, uint32_t address, uint8_t *destination, size_t size)
  * @param[in] image Prepared packed pixels.
  * @return true for expected rectangle and color.
  */
-static bool
+static lh_bool_t
 present(void *context, const cnor_dev_display_region_t *region,
         const cnor_dev_display_image_t *image)
 {
@@ -211,7 +211,7 @@ main(int argc, char **argv)
     memory.bytes[16] = 0x1f;
     memory.bytes[17] = 0xf8;
     cnor_dev_user_display_t binding = {&pages, read, &memory, scratch, sizeof(scratch)};
-    cnor_dev_display_t display = {{8, 8, LH_DRAW_PIXEL_RGB565}, present, &memory};
+    cnor_dev_display_t display = {{8, 8, CNOR_PIXEL_RGB565}, present, &memory};
     cnor_dev_input_source_t source = {poll, &memory};
     if (!strcmp(argv[1], "cross_page"))
     {

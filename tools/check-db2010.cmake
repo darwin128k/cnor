@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.13)
 if(NOT CNOR_DB2010_QEMU OR NOT EXISTS "${CNOR_DB2010_QEMU}")
     message(FATAL_ERROR "Specify the W810i patched QEMU executable (CNOR_DB2010_QEMU_EXECUTABLE)")
 endif()

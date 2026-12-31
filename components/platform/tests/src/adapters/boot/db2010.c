@@ -37,7 +37,7 @@ main(int argc, char **argv)
     CHECK(argc == 2);
     cnor_memory_range_t ranges[CNOR_DB2010_BOOT_RANGES];
     cnor_boot_info_t boot;
-    uint64_t image_end = (uint64_t)CNOR_DB2010_RAM_BASE + 0x20000u;
+    lh_u64_t image_end = (lh_u64_t)CNOR_DB2010_RAM_BASE + 0x20000u;
     if (!strcmp(argv[1], "valid"))
     {
         CHECK(cnor_db2010_handoff(image_end, ranges, &boot));

@@ -3,9 +3,9 @@
  * @brief Reuse logical quantum accounting for isolated user mode.
  */
 #include "cnor/process/preempt.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/limits.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size/limits.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Account for one acknowledged timer interrupt.
@@ -18,23 +18,23 @@ tick(void *context)
     cnor_process_preempt_t *task = context;
     if (!cnor_quantum_tick(&task->quantum))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    if (task->preemptions < LH_SIZE_MAX)
+    if (task->preemptions < LH_USIZE_T_MAX)
     {
         ++task->preemptions;
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
 cnor_process_preempt_init(cnor_process_preempt_t *task, cnor_space_t *cpu,
                           const cnor_process_image_t *image, cnor_syscall_t *calls,
-                          cnor_process_enter_fn_t enter, lh_uint32_t ticks)
+                          cnor_process_enter_fn_t enter, lh_u32_t ticks)
 {
     if (!task || !image || image->interrupt || !cnor_quantum_init(&task->quantum, ticks))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     task->image = *image;
     task->image.interrupt = tick;

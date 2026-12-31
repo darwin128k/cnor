@@ -6,9 +6,9 @@
 #define CNOR_IPC_CHANNEL_H
 
 #include "cnor/ipc/channel/state.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize one channel before registering its receiver.
@@ -23,8 +23,8 @@
  * the channel and scheduler must remain live while a receiver is waiting.
  */
 lh_bool_t
-cnor_ipc_channel_init(cnor_ipc_channel_t *channel, cnor_scheduler_t *scheduler,
-                      lh_uint32_t receiver, cnor_ipc_message_t *slots, lh_size_t capacity);
+cnor_ipc_channel_init(cnor_ipc_channel_t *channel, cnor_scheduler_t *scheduler, lh_u32_t receiver,
+                      cnor_ipc_message_t *slots, lh_usize_t capacity);
 
 /**
  * @brief Enqueue a message and notify the receiver, without running it synchronously.
@@ -34,7 +34,7 @@ cnor_ipc_channel_init(cnor_ipc_channel_t *channel, cnor_scheduler_t *scheduler,
  * @return true if enqueued, false if invalid or full.
  */
 lh_bool_t
-cnor_ipc_channel_send(cnor_ipc_channel_t *channel, lh_uint32_t sender, lh_uint32_t value);
+cnor_ipc_channel_send(cnor_ipc_channel_t *channel, lh_u32_t sender, lh_u32_t value);
 
 /**
  * @brief Dequeue a message for the owning receiver without blocking.
@@ -44,7 +44,7 @@ cnor_ipc_channel_send(cnor_ipc_channel_t *channel, lh_uint32_t sender, lh_uint32
  * @return true when a message was dequeued.
  */
 lh_bool_t
-cnor_ipc_channel_receive(cnor_ipc_channel_t *channel, lh_uint32_t receiver,
+cnor_ipc_channel_receive(cnor_ipc_channel_t *channel, lh_u32_t receiver,
                          cnor_ipc_message_t *message);
 
 /**
@@ -58,7 +58,7 @@ cnor_ipc_channel_receive(cnor_ipc_channel_t *channel, lh_uint32_t receiver,
  * blocked disposition; on wake the receiver may dequeue.
  */
 cnor_scheduler_wait_result_t
-cnor_ipc_channel_wait(cnor_ipc_channel_t *channel, lh_uint32_t receiver);
+cnor_ipc_channel_wait(cnor_ipc_channel_t *channel, lh_u32_t receiver);
 
 /**
  * @brief Close an inactive receiver's channel and discard its queued messages.
@@ -71,6 +71,6 @@ cnor_ipc_channel_wait(cnor_ipc_channel_t *channel, lh_uint32_t receiver);
  * have been removed; closing does not reclaim the caller's slot storage.
  */
 lh_bool_t
-cnor_ipc_channel_close(cnor_ipc_channel_t *channel, lh_uint32_t receiver);
+cnor_ipc_channel_close(cnor_ipc_channel_t *channel, lh_u32_t receiver);
 
 #endif /* CNOR_IPC_CHANNEL_H */

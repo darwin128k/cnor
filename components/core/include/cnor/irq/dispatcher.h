@@ -7,7 +7,7 @@
 
 #include "cnor/irq/slot.h"
 #include "cnor/irq/complete.h"
-#include "lh/size/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief Interrupt registrations and the backend completion callback.
@@ -24,7 +24,7 @@ struct cnor_irq_dispatcher
     /**
      * @brief Number of available source slots.
      */
-    lh_size_t count;
+    lh_usize_t count;
     /**
      * @brief Required controller completion callback.
      */

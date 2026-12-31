@@ -45,8 +45,8 @@
 #include "adapters/hardware/x86/interrupt/table.h"
 #include "adapters/hardware/x86/uart.h"
 #include "cnor/kernel.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Emit a diagnostic only after the portable lifecycle starts the module.
@@ -67,7 +67,7 @@ report_start(void *context, const cnor_boot_info_t *boot)
 }
 
 void
-cnor_qemu_entry(lh_uint32_t magic, lh_uint32_t information)
+cnor_qemu_entry(lh_u32_t magic, lh_u32_t information)
 {
     cnor_x86_uart_t uart = {CNOR_QEMU_UART_PORT};
     cnor_x86_uart_init(&uart);
@@ -84,9 +84,9 @@ cnor_qemu_entry(lh_uint32_t magic, lh_uint32_t information)
     }
     cnor_x86_interrupt_prepare();
     cnor_module_t module = {
-        CNOR_MODULE_VERSION, CNOR_QEMU_REPORT_MODULE, LH_NULL, 0, report_start, LH_NULL, &writer};
+        CNOR_MODULE_VERSION, CNOR_QEMU_REPORT_MODULE, lh_null, 0, report_start, lh_null, &writer};
     cnor_qemu_clock_t clock;
-    cnor_module_t timer_module = {CNOR_MODULE_VERSION,   CNOR_QEMU_CLOCK_MODULE, LH_NULL, 0,
+    cnor_module_t timer_module = {CNOR_MODULE_VERSION,   CNOR_QEMU_CLOCK_MODULE, lh_null, 0,
                                   cnor_qemu_clock_start, cnor_qemu_clock_stop,   &clock};
     const cnor_module_t *modules[] = {&module, &timer_module};
     const cnor_module_t *started[sizeof(modules) / sizeof(modules[0])];

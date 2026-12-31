@@ -7,7 +7,7 @@
 
 #include "adapters/hardware/db2010/keypad/register.h"
 #include "cnor/dev/input.h"
-#include "lh/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/types.h"
 
 /**
  * @brief Convert active-low contact changes into normalized transitions.
@@ -19,7 +19,7 @@
  * @param[in] grounded Active-low all-rows-high sample for shared power detection.
  */
 void
-cnor_db2010_keypad_update(cnor_dev_input_t *input, lh_uint8_t *previous, const lh_uint8_t *rows,
-                          lh_uint8_t grounded);
+cnor_db2010_keypad_update(cnor_dev_input_t *input, lh_u8_t *previous, const lh_u8_t *rows,
+                          lh_u8_t grounded);
 
 #endif /* CNOR_DB2010_KEYPAD_MATRIX_H */

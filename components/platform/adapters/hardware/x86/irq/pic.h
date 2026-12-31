@@ -7,8 +7,8 @@
 
 #include "cnor/irq.h"
 #include "cnor/irq/post.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Install the IRQ0 gate in the prepared shared descriptor table.
@@ -38,7 +38,7 @@ cnor_x86_pic_prepare(cnor_irq_dispatcher_t *dispatcher);
  * @param[in] source Controller-local source; only IRQ0 is supported.
  */
 void
-cnor_x86_pic_complete(void *context, lh_uint32_t source);
+cnor_x86_pic_complete(void *context, lh_u32_t source);
 
 /**
  * @brief Release the dispatcher reference with IRQ0 masked.

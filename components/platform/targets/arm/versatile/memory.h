@@ -7,7 +7,7 @@
 
 #include "cnor/boot/info.h"
 #include "cnor/memory/physical.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Allocate, touch, release and reuse actual ARM guest RAM.

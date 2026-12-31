@@ -6,8 +6,8 @@
 #define CNOR_SCHEDULER_QUANTUM_H
 
 #include "cnor/scheduler/quantum/state.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize a time slice with a nonzero event budget.
@@ -16,7 +16,7 @@
  * @return true on valid input, false otherwise.
  */
 lh_bool_t
-cnor_quantum_init(cnor_quantum_t *quantum, lh_uint32_t ticks);
+cnor_quantum_init(cnor_quantum_t *quantum, lh_u32_t ticks);
 
 /**
  * @brief Start a fresh slice.

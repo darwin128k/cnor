@@ -1,3 +1,0 @@
-option('lh_tests', type: 'boolean', value: true, description: 'Build LH hosted tests')
-option('lh_pointer_bits', type: 'integer', value: 0, min: 0,
-    description: 'Expected object-pointer width in bits (0 = automatic)')

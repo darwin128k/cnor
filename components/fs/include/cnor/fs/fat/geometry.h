@@ -5,7 +5,7 @@
 #ifndef CNOR_FS_FAT_GEOMETRY_H
 #define CNOR_FS_FAT_GEOMETRY_H
 
-#include "lh/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/types.h"
 
 /**
  * @brief Byte offsets relative to the beginning of a volume.
@@ -15,43 +15,43 @@ struct cnor_fs_fat_geometry
     /**
      * @brief Offset of the first checked allocation table.
      */
-    lh_uint64_t fat;
+    lh_u64_t fat;
     /**
      * @brief Length of one allocation table in bytes.
      */
-    lh_uint64_t fat_bytes;
+    lh_u64_t fat_bytes;
     /**
      * @brief Number of allocation table copies checked (one if mirroring is disabled).
      */
-    lh_uint32_t copies;
+    lh_u32_t copies;
     /**
      * @brief Fixed FAT16 root directory offset (unused by FAT32).
      */
-    lh_uint64_t root;
+    lh_u64_t root;
     /**
      * @brief Number of fixed root directory entries, zero on FAT32.
      */
-    lh_uint32_t root_entries;
+    lh_u32_t root_entries;
     /**
      * @brief First FAT32 root cluster, or zero for a fixed FAT16 root.
      */
-    lh_uint32_t root_cluster;
+    lh_u32_t root_cluster;
     /**
      * @brief First data-cluster offset.
      */
-    lh_uint64_t data;
+    lh_u64_t data;
     /**
      * @brief Number of data clusters.
      */
-    lh_uint32_t clusters;
+    lh_u32_t clusters;
     /**
      * @brief Data cluster size in bytes.
      */
-    lh_uint32_t cluster_bytes;
+    lh_u32_t cluster_bytes;
     /**
      * @brief Base-two logarithm of the cluster size in bytes.
      */
-    lh_uint32_t cluster_shift;
+    lh_u32_t cluster_shift;
 };
 /**
  * @brief Alias for checked filesystem geometry.

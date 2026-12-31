@@ -7,7 +7,7 @@
 
 #include "cnor/dev/resource/kind.h"
 #include "cnor/dev/resource/value.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief One named resource with borrowed immutable name.

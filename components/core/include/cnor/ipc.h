@@ -6,9 +6,9 @@
 #define CNOR_IPC_H
 
 #include "cnor/ipc/state.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize a mailbox owned by one trusted receiver.
@@ -19,8 +19,8 @@
  * @return true on valid nonempty storage, false otherwise.
  */
 lh_bool_t
-cnor_ipc_init(cnor_ipc_t *mailbox, lh_uint32_t receiver, cnor_ipc_message_t *slots,
-              lh_size_t capacity);
+cnor_ipc_init(cnor_ipc_t *mailbox, lh_u32_t receiver, cnor_ipc_message_t *slots,
+              lh_usize_t capacity);
 
 /**
  * @brief Queue a message without blocking or overwriting another message.
@@ -30,7 +30,7 @@ cnor_ipc_init(cnor_ipc_t *mailbox, lh_uint32_t receiver, cnor_ipc_message_t *slo
  * @return true on delivery to the queue, false if full or invalid.
  */
 lh_bool_t
-cnor_ipc_send(cnor_ipc_t *mailbox, lh_uint32_t sender, lh_uint32_t value);
+cnor_ipc_send(cnor_ipc_t *mailbox, lh_u32_t sender, lh_u32_t value);
 
 /**
  * @brief Dequeue the oldest message for the mailbox's owner.
@@ -40,6 +40,6 @@ cnor_ipc_send(cnor_ipc_t *mailbox, lh_uint32_t sender, lh_uint32_t value);
  * @return true on receipt, false if empty or unauthorized.
  */
 lh_bool_t
-cnor_ipc_receive(cnor_ipc_t *mailbox, lh_uint32_t receiver, cnor_ipc_message_t *message);
+cnor_ipc_receive(cnor_ipc_t *mailbox, lh_u32_t receiver, cnor_ipc_message_t *message);
 
 #endif /* CNOR_IPC_H */

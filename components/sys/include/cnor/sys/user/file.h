@@ -8,8 +8,8 @@
 #include "cnor/sys/user/file/state.h"
 #include "cnor/syscall/request.h"
 #include "cnor/syscall/result.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize fresh stable descriptor slots and immutable exact-path policy.
@@ -25,8 +25,8 @@
  */
 lh_bool_t
 cnor_sys_user_file_init(cnor_sys_user_file_t *table, cnor_fs_vfs_t *vfs,
-                        const cnor_sys_user_file_grant_t *grants, lh_size_t count,
-                        cnor_sys_user_file_slot_t *slots, lh_size_t capacity,
+                        const cnor_sys_user_file_grant_t *grants, lh_usize_t count,
+                        cnor_sys_user_file_slot_t *slots, lh_usize_t capacity,
                         const cnor_sys_user_file_access_t *access);
 
 /**

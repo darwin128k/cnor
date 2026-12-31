@@ -7,9 +7,9 @@
 
 #include "cnor/module/image/view.h"
 #include "cnor/module/runtime/bindings.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Read an encoded dependency identifier from a validated view.
@@ -17,8 +17,8 @@
  * @param[in] index In-range dependency index.
  * @return Decoded identifier or zero on invalid index.
  */
-lh_uint32_t
-cnor_module_image_requirement(const cnor_module_image_view_t *view, lh_size_t index);
+lh_u32_t
+cnor_module_image_requirement(const cnor_module_image_view_t *view, lh_usize_t index);
 
 /**
  * @brief Validate exact length, version, machine, callback offsets and dependencies.
@@ -30,8 +30,8 @@ cnor_module_image_requirement(const cnor_module_image_view_t *view, lh_size_t in
  * @return true for a supported structurally valid image.
  */
 lh_bool_t
-cnor_module_image_parse(const lh_uint8_t *bytes, lh_size_t size, lh_uint32_t machine,
-                        lh_uint32_t alignment, cnor_module_image_view_t *view);
+cnor_module_image_parse(const lh_u8_t *bytes, lh_usize_t size, lh_u32_t machine, lh_u32_t alignment,
+                        cnor_module_image_view_t *view);
 /**
  * @brief Match encoded module declarations against a trusted native binding plan.
  * The file contains identities and versions only, never native interface pointers.

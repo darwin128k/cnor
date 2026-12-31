@@ -10,22 +10,21 @@
 #include "cnor/dev/binding.h"
 #include "cnor/dev/display/contract.h"
 #include "cnor/service.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Full-screen test source; no frame allocation is required by the driver.
  */
-static lh_uint8_t
-    frame[CNOR_DB2010_LCD_WIDTH * CNOR_DB2010_LCD_HEIGHT * LH_DRAW_PIXEL_RGB565_BYTES];
+static lh_u8_t frame[CNOR_DB2010_LCD_WIDTH * CNOR_DB2010_LCD_HEIGHT * CNOR_PIXEL_RGB565_BYTES];
 
 /**
  * @brief Independent padded source rows for a small partial update.
  */
-static lh_uint8_t
-    overlay[(CNOR_DB2010_LCD_OVERLAY_WIDTH * LH_DRAW_PIXEL_RGB565_BYTES + CNOR_DB2010_LCD_PADDING) *
+static lh_u8_t
+    overlay[(CNOR_DB2010_LCD_OVERLAY_WIDTH * CNOR_PIXEL_RGB565_BYTES + CNOR_DB2010_LCD_PADDING) *
             CNOR_DB2010_LCD_OVERLAY_HEIGHT];
 
 /**
@@ -34,10 +33,10 @@ static lh_uint8_t
  * @param[in] color Encoded RGB565 word.
  */
 static void
-pixel(lh_uint8_t *destination, lh_uint16_t color)
+pixel(lh_u8_t *destination, lh_u16_t color)
 {
-    destination[0] = (lh_uint8_t)color;
-    destination[1] = (lh_uint8_t)(color >> CNOR_DB2010_PDI_BYTE_BITS);
+    destination[0] = (lh_u8_t)color;
+    destination[1] = (lh_u8_t)(color >> CNOR_DB2010_PDI_BYTE_BITS);
 }
 
 /**
@@ -48,37 +47,37 @@ pixel(lh_uint8_t *destination, lh_uint16_t color)
 static lh_bool_t
 draw(const cnor_dev_display_t *display)
 {
-    lh_size_t stride = CNOR_DB2010_LCD_WIDTH * LH_DRAW_PIXEL_RGB565_BYTES;
-    for (lh_uint32_t y = 0; y < CNOR_DB2010_LCD_HEIGHT; ++y)
+    lh_usize_t stride = CNOR_DB2010_LCD_WIDTH * CNOR_PIXEL_RGB565_BYTES;
+    for (lh_u32_t y = 0; y < CNOR_DB2010_LCD_HEIGHT; ++y)
     {
-        for (lh_uint32_t x = 0; x < CNOR_DB2010_LCD_WIDTH; ++x)
+        for (lh_u32_t x = 0; x < CNOR_DB2010_LCD_WIDTH; ++x)
         {
-            lh_uint16_t color =
+            lh_u16_t color =
                 y < CNOR_DB2010_LCD_HEIGHT / 2u
                     ? (x < CNOR_DB2010_LCD_WIDTH / 2u ? CNOR_DB2010_LCD_RED : CNOR_DB2010_LCD_GREEN)
                     : (x < CNOR_DB2010_LCD_WIDTH / 2u ? CNOR_DB2010_LCD_BLUE
                                                       : CNOR_DB2010_LCD_WHITE);
-            pixel(frame + y * stride + x * LH_DRAW_PIXEL_RGB565_BYTES, color);
+            pixel(frame + y * stride + x * CNOR_PIXEL_RGB565_BYTES, color);
         }
     }
     cnor_dev_display_region_t whole = {0, 0, CNOR_DB2010_LCD_WIDTH, CNOR_DB2010_LCD_HEIGHT};
-    cnor_dev_display_image_t image = {frame, sizeof(frame), stride, LH_DRAW_PIXEL_RGB565};
+    cnor_dev_display_image_t image = {frame, sizeof(frame), stride, CNOR_PIXEL_RGB565};
     if (!cnor_dev_display_present(display, &whole, &image))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    stride = CNOR_DB2010_LCD_OVERLAY_WIDTH * LH_DRAW_PIXEL_RGB565_BYTES + CNOR_DB2010_LCD_PADDING;
-    for (lh_uint32_t y = 0; y < CNOR_DB2010_LCD_OVERLAY_HEIGHT; ++y)
+    stride = CNOR_DB2010_LCD_OVERLAY_WIDTH * CNOR_PIXEL_RGB565_BYTES + CNOR_DB2010_LCD_PADDING;
+    for (lh_u32_t y = 0; y < CNOR_DB2010_LCD_OVERLAY_HEIGHT; ++y)
     {
-        for (lh_uint32_t x = 0; x < CNOR_DB2010_LCD_OVERLAY_WIDTH; ++x)
+        for (lh_u32_t x = 0; x < CNOR_DB2010_LCD_OVERLAY_WIDTH; ++x)
         {
-            pixel(overlay + y * stride + x * LH_DRAW_PIXEL_RGB565_BYTES, CNOR_DB2010_LCD_YELLOW);
+            pixel(overlay + y * stride + x * CNOR_PIXEL_RGB565_BYTES, CNOR_DB2010_LCD_YELLOW);
         }
     }
     cnor_dev_display_region_t tile = {CNOR_DB2010_LCD_OVERLAY_X, CNOR_DB2010_LCD_OVERLAY_Y,
                                       CNOR_DB2010_LCD_OVERLAY_WIDTH,
                                       CNOR_DB2010_LCD_OVERLAY_HEIGHT};
-    image = (cnor_dev_display_image_t){overlay, sizeof(overlay), stride, LH_DRAW_PIXEL_RGB565};
+    image = (cnor_dev_display_image_t){overlay, sizeof(overlay), stride, CNOR_PIXEL_RGB565};
     return cnor_dev_display_present(display, &tile, &image);
 }
 
@@ -95,26 +94,26 @@ cnor_db2010_lcd_probe(void)
     cnor_db2010_lcd_t lcd = {0};
     if (cnor_dev_bind(&binding, &device, drivers, 1, &lcd) != CNOR_DEV_BINDING_OK)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     cnor_service_registry_t registry;
     const cnor_service_t *slots[2];
-    cnor_service_t board = {CNOR_DB2010_LCD_BOARD_SERVICE, 0, LH_NULL, 0, LH_NULL, 0};
+    cnor_service_t board = {CNOR_DB2010_LCD_BOARD_SERVICE, 0, lh_null, 0, lh_null, 0};
     cnor_service_capability_t capability = {CNOR_DEV_DISPLAY_CONTRACT, CNOR_DEV_DISPLAY_VERSION,
                                             &lcd.display};
-    cnor_service_t screen = {CNOR_DB2010_LCD_DISPLAY_SERVICE, board.id, LH_NULL, 0, &capability, 1};
+    cnor_service_t screen = {CNOR_DB2010_LCD_DISPLAY_SERVICE, board.id, lh_null, 0, &capability, 1};
     cnor_service_lease_t lease = {0};
     if (!cnor_service_init(&registry, slots, sizeof(slots) / sizeof(slots[0])) ||
         cnor_service_publish(&registry, &board) != CNOR_SERVICE_OK)
     {
         (void)cnor_dev_unbind(&binding);
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (cnor_service_publish(&registry, &screen) != CNOR_SERVICE_OK)
     {
         (void)cnor_service_withdraw(&registry, board.id);
         (void)cnor_dev_unbind(&binding);
-        return LH_FALSE;
+        return lh_bool_false;
     }
     lh_bool_t ok = cnor_service_acquire(&registry, screen.id, CNOR_DEV_DISPLAY_CONTRACT,
                                         CNOR_DEV_DISPLAY_VERSION, &lease) == CNOR_SERVICE_OK;
@@ -128,7 +127,7 @@ cnor_db2010_lcd_probe(void)
         cnor_service_withdraw(&registry, screen.id) != CNOR_SERVICE_OK ||
         cnor_service_withdraw(&registry, board.id) != CNOR_SERVICE_OK)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     lh_bool_t stopped = cnor_dev_unbind(&binding) == CNOR_DEV_BINDING_OK;
     return ok && stopped;

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.13)
 if(NOT CNOR_DB2010_QEMU OR NOT EXISTS "${CNOR_DB2010_QEMU}" OR
    NOT EXISTS "${CNOR_DB2010_STATE}" OR NOT CNOR_LCD_CAPTURE)
     message(FATAL_ERROR "Specify the native PIO patched QEMU, prepared state and panel capture path")

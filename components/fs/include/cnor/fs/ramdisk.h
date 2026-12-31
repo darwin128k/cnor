@@ -6,9 +6,9 @@
 #define CNOR_FS_RAMDISK_H
 
 #include "cnor/fs/block.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Caller-owned RAM disk; media bytes are not owned by the driver.
@@ -18,7 +18,7 @@ struct cnor_fs_ramdisk
     /**
      * @brief Borrowed readable or writable backing storage.
      */
-    lh_uint8_t *data;
+    lh_u8_t *data;
     /**
      * @brief Native provider descriptor with fixed geometry.
      */
@@ -39,7 +39,7 @@ typedef struct cnor_fs_ramdisk cnor_fs_ramdisk_t;
  * @return true on valid geometry.
  */
 lh_bool_t
-cnor_fs_ramdisk_init(cnor_fs_ramdisk_t *disk, lh_uint8_t *data, lh_size_t size,
-                     lh_uint32_t block_bytes, lh_bool_t writable);
+cnor_fs_ramdisk_init(cnor_fs_ramdisk_t *disk, lh_u8_t *data, lh_usize_t size, lh_u32_t block_bytes,
+                     lh_bool_t writable);
 
 #endif /* CNOR_FS_RAMDISK_H */

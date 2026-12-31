@@ -41,7 +41,7 @@ main(int argc, char **argv)
     memset(source, 0x91, sizeof(source));
     cnor_fs_ramdisk_t disk;
     CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, true));
-    uint64_t capacity = 0;
+    lh_u64_t capacity = 0;
     CHECK(cnor_fs_block_capacity(&disk.block, &capacity) && capacity == sizeof(media));
     if (!strcmp(argv[1], "geometry"))
     {

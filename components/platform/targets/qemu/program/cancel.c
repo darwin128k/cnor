@@ -9,10 +9,10 @@
 #include "cnor/ipc/channel.h"
 #include "cnor/task/sleep.h"
 #include "cnor/time/deadline.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Trusted notification owner of one test process.
@@ -22,7 +22,7 @@ struct cnor_qemu_cancel_caller
     /**
      * @brief Trusted native role.
      */
-    lh_uint32_t role;
+    lh_u32_t role;
     /**
      * @brief Borrowed scheduler and queue.
      */
@@ -119,19 +119,19 @@ detach(void *context, const cnor_process_image_t *image)
     cnor_virtual_mapping_t mapping;
     if (!caller->pages->count || !cnor_virtual_lookup(image->space, image->entry, &mapping))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (caller->role == CNOR_QEMU_PROGRAM_WAIT_IPC &&
         !cnor_ipc_channel_close(caller->channel, caller->role))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (caller->role == CNOR_QEMU_PROGRAM_WAIT_SLEEP && !cnor_sleep_cancel(caller->sleep))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     ++caller->detached;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -148,17 +148,16 @@ reclaim(void *context, const cnor_process_image_t *image)
     if (caller->pages->count || caller->returned >= caller->detached ||
         cnor_virtual_lookup(image->space, image->entry, &mapping))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     ++caller->returned;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
 cnor_qemu_program_cancel_probe(cnor_physical_t *physical, const cnor_process_image_t *first,
                                const cnor_process_image_t *second, cnor_space_select_fn_t select,
-                               cnor_process_enter_fn_t enter, lh_uint16_t machine,
-                               lh_uint32_t alignment)
+                               cnor_process_enter_fn_t enter, lh_u16_t machine, lh_u32_t alignment)
 {
     cnor_process_page_t storage_a[CNOR_QEMU_PROGRAM_PAGES], storage_b[CNOR_QEMU_PROGRAM_PAGES];
     cnor_process_pages_t a, b;
@@ -177,22 +176,22 @@ cnor_qemu_program_cancel_probe(cnor_physical_t *physical, const cnor_process_ima
                                             {CNOR_QEMU_PROGRAM_EXIT, call}};
     if (!first || !second || first->native == second->native ||
         !cnor_process_pages_init(&a, physical, first->space, storage_a, CNOR_QEMU_PROGRAM_PAGES,
-                                 cnor_qemu_program_fill, LH_NULL) ||
+                                 cnor_qemu_program_fill, lh_null) ||
         !cnor_process_pages_init(&b, physical, second->space, storage_b, CNOR_QEMU_PROGRAM_PAGES,
-                                 cnor_qemu_program_fill, LH_NULL) ||
+                                 cnor_qemu_program_fill, lh_null) ||
         !cnor_scheduler_init(&scheduler, slots, CNOR_QEMU_PROGRAM_INSTANCES) ||
         !cnor_deadline_init(&queue, &alarm, 1, 0) || !cnor_sleep_init(&sleep, &queue, &scheduler) ||
         !cnor_ipc_channel_init(&channel, &scheduler, CNOR_QEMU_PROGRAM_WAIT_IPC, &message, 1) ||
         !cnor_space_init(&cpu, select) ||
         !cnor_syscall_init(&calls, entries, sizeof(entries) / sizeof(entries[0])))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
 
     cnor_qemu_cancel_caller_t caller_a = {
-        CNOR_QEMU_PROGRAM_WAIT_IPC, &scheduler, &channel, LH_NULL, &a, 0, 0};
+        CNOR_QEMU_PROGRAM_WAIT_IPC, &scheduler, &channel, lh_null, &a, 0, 0};
     cnor_qemu_cancel_caller_t caller_b = {
-        CNOR_QEMU_PROGRAM_WAIT_SLEEP, &scheduler, LH_NULL, &sleep, &b, 0, 0};
+        CNOR_QEMU_PROGRAM_WAIT_SLEEP, &scheduler, lh_null, &sleep, &b, 0, 0};
     cnor_process_image_t image_a, image_b;
     cnor_process_instance_t process_a, process_b;
     cnor_process_instance_config_t config_a = {&cpu, &calls, enter, 0, reclaim, &caller_a, detach};
@@ -207,16 +206,16 @@ cnor_qemu_program_cancel_probe(cnor_physical_t *physical, const cnor_process_ima
     {
         (void)cnor_process_pages_release(&a);
         (void)cnor_process_pages_release(&b);
-        return LH_FALSE;
+        return lh_bool_false;
     }
 
-    lh_uint64_t expected[CNOR_QEMU_PROGRAM_PAGES * CNOR_QEMU_PROGRAM_INSTANCES];
-    lh_size_t count_a = a.count, count = 0;
-    for (lh_size_t i = 0; i < a.count; ++i)
+    lh_u64_t expected[CNOR_QEMU_PROGRAM_PAGES * CNOR_QEMU_PROGRAM_INSTANCES];
+    lh_usize_t count_a = a.count, count = 0;
+    for (lh_usize_t i = 0; i < a.count; ++i)
     {
         expected[count++] = a.slots[i].physical;
     }
-    for (lh_size_t i = 0; i < b.count; ++i)
+    for (lh_usize_t i = 0; i < b.count; ++i)
     {
         expected[count++] = b.slots[i].physical;
     }
@@ -233,7 +232,7 @@ cnor_qemu_program_cancel_probe(cnor_physical_t *physical, const cnor_process_ima
         cnor_ipc_channel_send(&channel, CNOR_QEMU_PROGRAM_WAIT_SLEEP, 42) ||
         cnor_scheduler_step(&scheduler) != CNOR_SCHEDULER_WAITING)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     /* Use the removed slot and returned native lease for a new executable,
      * while the second original process is still waiting on its own event. */
@@ -247,19 +246,19 @@ cnor_qemu_program_cancel_probe(cnor_physical_t *physical, const cnor_process_ima
         cnor_process_instance_session(&process_a)->outcome != CNOR_PROCESS_CANCELLED || a.count ||
         caller_a.detached != 2u || caller_a.returned != 2u)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     caller_a.role = CNOR_QEMU_PROGRAM_EXIT_ONLY;
     if (!cnor_qemu_program_load(&a, first, machine, alignment, &caller_a, &image_a) ||
         a.count != count_a)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < count_a; ++i)
+    for (lh_usize_t i = 0; i < count_a; ++i)
     {
         if (a.slots[i].physical != expected[i])
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
     }
     if (!cnor_process_instance_init(&process_a, &a, &image_a, &config_a) ||
@@ -275,7 +274,7 @@ cnor_qemu_program_cancel_probe(cnor_physical_t *physical, const cnor_process_ima
         sleep.delivered || cnor_scheduler_step(&scheduler) != CNOR_SCHEDULER_IDLE ||
         cnor_process_instance_resume(&process_b) != CNOR_TASK_ERROR || cpu.active)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     return cnor_qemu_program_reuse(physical, expected, count);
 }

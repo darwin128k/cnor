@@ -74,11 +74,11 @@ struct fixture
     /**
      * @brief Inject start failure.
      */
-    bool fail_start;
+    lh_bool_t fail_start;
     /**
      * @brief Inject release failure.
      */
-    bool fail_release;
+    lh_bool_t fail_release;
     /**
      * @brief Count native stage attempts.
      */
@@ -144,7 +144,7 @@ stop(void *context)
  * @param[out] stop_fn Module stop callback.
  * @return true on matching image.
  */
-static bool
+static lh_bool_t
 stage(void *context, const cnor_module_image_view_t *view, cnor_module_start_fn_t *start_fn,
       cnor_module_stop_fn_t *stop_fn)
 {
@@ -160,7 +160,7 @@ stage(void *context, const cnor_module_image_view_t *view, cnor_module_start_fn_
  * @param[in,out] context Fixture state.
  * @return true after successful release.
  */
-static bool
+static lh_bool_t
 release(void *context)
 {
     fixture_t *f = context;
@@ -257,12 +257,12 @@ typedef struct source_state source_state_t;
  * @param[out] size Exact bytes read.
  * @return true after successful complete read.
  */
-static bool
+static lh_bool_t
 read_source(void *context, const char *locator, uint8_t *bytes, size_t capacity, size_t *size)
 {
     source_state_t *source = context;
     ++source->reads;
-    bool a = !strcmp(locator, "a");
+    lh_bool_t a = !strcmp(locator, "a");
     if (!a && strcmp(locator, "b"))
     {
         return false;
@@ -288,7 +288,7 @@ read_source(void *context, const char *locator, uint8_t *bytes, size_t capacity,
  * @param[in] signature_size Signature length.
  * @return true for test policy; this is not cryptographic verification.
  */
-static bool
+static lh_bool_t
 verify(void *context, uint32_t algorithm, uint32_t key, const uint8_t *message, size_t message_size,
        const uint8_t *signature, size_t signature_size)
 {
@@ -336,7 +336,7 @@ main(int argc, char **argv)
     cnor_module_image_backend_t backend_b = {40, 4, stage, release, &b};
     cnor_module_image_backend_t backend_c = {40, 4, stage, release, &c};
     uint8_t scratch[IMAGE_MAX];
-    bool signed_case = !strncmp(test, "signed_", 7);
+    lh_bool_t signed_case = !strncmp(test, "signed_", 7);
     if (signed_case)
     {
         specs[0].requires_count = 1;

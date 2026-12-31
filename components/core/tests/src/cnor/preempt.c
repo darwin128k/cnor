@@ -28,7 +28,7 @@
 /**
  * @brief Fake normal IRQ enable flag for a single hosted CPU.
  */
-static bool enabled;
+static lh_bool_t enabled;
 
 /**
  * @brief Fake IRQ enable.
@@ -52,7 +52,7 @@ disable(void)
  * @brief Fake current IRQ delivery state.
  * @return true when enabled.
  */
-static bool
+static lh_bool_t
 is_enabled(void)
 {
     return enabled;
@@ -86,7 +86,7 @@ typedef struct cnor_test_preempt_context cnor_test_preempt_context_t;
  * @param[in,out] argument Borrowed continuation argument.
  * @return true.
  */
-static bool
+static lh_bool_t
 prepare(void *context, void *stack, size_t size, cnor_stack_bootstrap_fn_t bootstrap,
         void *argument)
 {
@@ -120,10 +120,10 @@ switch_context(void *from, const void *to)
  * @param[in] control Portable task controls.
  * @return true when the execution boundary is correct.
  */
-static bool
+static lh_bool_t
 entry(void *context, const cnor_task_control_t *control)
 {
-    *(bool *)context = true;
+    *(lh_bool_t *)context = true;
     return enabled && control->yield && !control->wait && !control->signal;
 }
 
@@ -143,7 +143,7 @@ main(int argc, char **argv)
     cnor_test_preempt_context_t native = {0};
     cnor_test_preempt_context_t host = {0};
     uint8_t stack[32];
-    bool ran = false;
+    lh_bool_t ran = false;
     CHECK(argc == 2);
     CHECK(cnor_preempt_init(&session, &mask, 2));
     CHECK(cnor_preempt_task_init(&task, &session, &backend, &native, &host, stack, sizeof(stack),

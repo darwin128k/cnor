@@ -8,7 +8,7 @@
 #include "cnor/memory/physical.h"
 #include "cnor/memory/virtual.h"
 #include "cnor/memory/space.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Verify two independent mappings at an identical virtual address.

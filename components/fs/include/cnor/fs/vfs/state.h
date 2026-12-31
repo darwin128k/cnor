@@ -6,7 +6,7 @@
 #define CNOR_FS_VFS_STATE_H
 
 #include "cnor/fs/vfs/file.h"
-#include "lh/size/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief Independent VFS namespace with explicit mount and open-file lifetimes.
@@ -20,11 +20,11 @@ struct cnor_fs_vfs
     /**
      * @brief Array capacity.
      */
-    lh_size_t capacity;
+    lh_usize_t capacity;
     /**
      * @brief Number of mounted providers.
      */
-    lh_size_t count;
+    lh_usize_t count;
     /**
      * @brief Intrusive list of live open files.
      */

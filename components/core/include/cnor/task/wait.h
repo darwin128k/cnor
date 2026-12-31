@@ -6,7 +6,7 @@
 #define CNOR_TASK_WAIT_H
 
 #include "cnor/event/state.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Consume a notification or suspend until the event is signaled.

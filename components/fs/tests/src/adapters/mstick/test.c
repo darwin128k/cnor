@@ -61,19 +61,19 @@ struct peer
     /**
      * @brief True after correct identity register window selection.
      */
-    bool window;
+    lh_bool_t window;
     /**
      * @brief Return an invalid card type.
      */
-    bool wrong_type;
+    lh_bool_t wrong_type;
     /**
      * @brief Fail user data packet delivery.
      */
-    bool fail_read;
+    lh_bool_t fail_read;
     /**
      * @brief Return card error response to a user read command.
      */
-    bool reject;
+    lh_bool_t reject;
 };
 /**
  * @brief Alias for one scripted protocol peer.
@@ -133,7 +133,7 @@ fixture(peer_t *peer)
  * @param[in] bytes Packet length.
  * @return true for valid complete scripted transfer.
  */
-static bool
+static lh_bool_t
 exchange(void *context, uint8_t tpc, const uint8_t *tx, uint8_t *rx, size_t bytes)
 {
     peer_t *peer = context;

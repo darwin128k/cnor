@@ -1,8 +1,8 @@
 cnor_part(cnor_sys_module_image_read_file read.c)
-target_link_libraries(cnor_sys_module_image_read_file PUBLIC lh_bool lh_size lh_numeric_fixed)
+target_link_libraries(cnor_sys_module_image_read_file PUBLIC lh)
 target_link_libraries(cnor_sys_module_image_read_file PUBLIC cnor_fs_vfs)
 cnor_part(cnor_sys_module_image_file file.c)
-target_link_libraries(cnor_sys_module_image_file PUBLIC lh_bool lh_null lh_config lh_size lh_numeric_fixed lh_addr)
+target_link_libraries(cnor_sys_module_image_file PUBLIC lh)
 target_link_libraries(cnor_sys_module_image_file PUBLIC cnor_module_image cnor_sys_module_image_read_file)
 
 target_link_libraries(cnor_sys_module_image_read_file PUBLIC cnor_core_headers)

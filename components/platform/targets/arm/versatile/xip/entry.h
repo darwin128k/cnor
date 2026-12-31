@@ -5,29 +5,29 @@
 #ifndef CNOR_ARM_VERSATILE_XIP_ENTRY_H
 #define CNOR_ARM_VERSATILE_XIP_ENTRY_H
 
-#include "lh/addr/types.h"
-#include "lh/numeric/fixed/types.h"
+#include "lh/core/addr.h"
+#include "lh/core/numeric/fixed/types.h"
 
 /**
  * @brief First byte of actual NOR-resident executable code.
  */
-extern const lh_uint8_t cnor_arm_versatile_xip_text_start[];
+extern const lh_u8_t cnor_arm_versatile_xip_text_start[];
 
 /**
  * @brief One-past-end address of NOR-resident executable code.
  */
-extern const lh_uint8_t cnor_arm_versatile_xip_text_end[];
+extern const lh_u8_t cnor_arm_versatile_xip_text_end[];
 
 /**
  * @brief Address of the independently replaceable NOR data probe.
  */
-extern const lh_uint8_t cnor_arm_versatile_xip_probe[];
+extern const lh_u8_t cnor_arm_versatile_xip_probe[];
 
 /**
  * @brief Return the current ARM program counter from the flash-resident routine.
  * @return Actual native execution address.
  */
-lh_uintptr_t
+lh_uaddr_t
 cnor_arm_versatile_xip_pc(void);
 
 /**

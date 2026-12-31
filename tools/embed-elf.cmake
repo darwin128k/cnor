@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.13)
 if(NOT DEFINED CNOR_ELF OR NOT EXISTS "${CNOR_ELF}" OR NOT DEFINED CNOR_ASSEMBLY)
     message(FATAL_ERROR "Specify existing CNOR_ELF and generated CNOR_ASSEMBLY path")
 endif()

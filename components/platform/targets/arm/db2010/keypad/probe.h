@@ -5,7 +5,7 @@
 #ifndef CNOR_DB2010_KEYPAD_PROBE_H
 #define CNOR_DB2010_KEYPAD_PROBE_H
 
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Eight distinct host contact changes produce ten normalized events.

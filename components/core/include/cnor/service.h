@@ -7,9 +7,9 @@
 
 #include "cnor/service/registry.h"
 #include "cnor/service/status.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize an empty registry with caller-owned storage.
@@ -20,7 +20,7 @@
  */
 lh_bool_t
 cnor_service_init(cnor_service_registry_t *registry, const cnor_service_t **slots,
-                  lh_size_t capacity);
+                  lh_usize_t capacity);
 
 /**
  * @brief Publish a fully initialized service whose dependencies are present.
@@ -41,7 +41,7 @@ cnor_service_publish(cnor_service_registry_t *registry, const cnor_service_t *se
  * @return Withdrawal status, preserving publication on failure.
  */
 cnor_service_status_t
-cnor_service_withdraw(cnor_service_registry_t *registry, lh_uint32_t id);
+cnor_service_withdraw(cnor_service_registry_t *registry, lh_u32_t id);
 
 /**
  * @brief Enumerate child identities in increasing ID order, without exposing pointers.
@@ -54,8 +54,8 @@ cnor_service_withdraw(cnor_service_registry_t *registry, lh_uint32_t id);
  * @return true if another child exists, false otherwise.
  */
 lh_bool_t
-cnor_service_child(const cnor_service_registry_t *registry, lh_uint32_t parent, lh_uint32_t after,
-                   lh_uint32_t *id);
+cnor_service_child(const cnor_service_registry_t *registry, lh_u32_t parent, lh_u32_t after,
+                   lh_u32_t *id);
 
 /**
  * @brief Acquire an exact named and versioned capability from a published service.
@@ -68,8 +68,8 @@ cnor_service_child(const cnor_service_registry_t *registry, lh_uint32_t parent, 
  * @return Acquisition status; no existing lease is modified on failure.
  */
 cnor_service_status_t
-cnor_service_acquire(cnor_service_registry_t *registry, lh_uint32_t id, const char *contract,
-                     lh_uint32_t version, cnor_service_lease_t *lease);
+cnor_service_acquire(cnor_service_registry_t *registry, lh_u32_t id, const char *contract,
+                     lh_u32_t version, cnor_service_lease_t *lease);
 
 /**
  * @brief Access a capability's typed interface through its live lease.

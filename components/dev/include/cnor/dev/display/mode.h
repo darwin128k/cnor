@@ -5,8 +5,8 @@
 #ifndef CNOR_DEV_DISPLAY_MODE_H
 #define CNOR_DEV_DISPLAY_MODE_H
 
-#include "lh/draw/pixel/format.h"
-#include "lh/numeric/fixed/types.h"
+#include "cnor/pixel/format.h"
+#include "lh/core/numeric/fixed/types.h"
 
 /**
  * @brief Visible display extent and accepted pixel encoding.
@@ -16,15 +16,15 @@ struct cnor_dev_display_mode
     /** 
      * @brief Width in pixels.
      */
-    lh_uint32_t width;
+    lh_u32_t width;
     /**
      * @brief Height in pixels.
      */
-    lh_uint32_t height;
+    lh_u32_t height;
     /**
      * @brief Encoding accepted by the display backend.
      */
-    lh_draw_pixel_format_t format;
+    cnor_pixel_format_t format;
 };
 /**
  * @brief Alias for the fixed display mode.

@@ -8,8 +8,8 @@
 #include "cnor/scheduler/state.h"
 #include "cnor/scheduler/result.h"
 #include "cnor/scheduler/wait.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize an empty scheduler without allocating storage.
@@ -19,7 +19,7 @@
  * @return true for valid input, false otherwise.
  */
 lh_bool_t
-cnor_scheduler_init(cnor_scheduler_t *scheduler, cnor_task_slot_t *slots, lh_size_t capacity);
+cnor_scheduler_init(cnor_scheduler_t *scheduler, cnor_task_slot_t *slots, lh_usize_t capacity);
 
 /**
  * @brief Append a runnable task while no callback is executing.

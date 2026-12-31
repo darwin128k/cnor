@@ -6,8 +6,8 @@
 #define CNOR_EXCEPTION_H
 
 #include "cnor/exception/dispatcher.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize one inactive, serialized exception policy.
@@ -41,8 +41,8 @@ cnor_exception_dispatch(cnor_exception_dispatcher_t *dispatcher,
  * @return true after arming a fresh recovery.
  */
 lh_bool_t
-cnor_exception_arm_recovery(cnor_exception_dispatcher_t *dispatcher, lh_uint64_t address,
-                            lh_uint64_t instruction, lh_uint64_t continuation);
+cnor_exception_arm_recovery(cnor_exception_dispatcher_t *dispatcher, lh_u64_t address,
+                            lh_u64_t instruction, lh_u64_t continuation);
 
 /**
  * @brief Dispatch a synchronous fault and return the permitted continuation.
@@ -52,7 +52,7 @@ cnor_exception_arm_recovery(cnor_exception_dispatcher_t *dispatcher, lh_uint64_t
  * @param[in] event Valid normalized fault event.
  * @return Nonzero resume address, or zero to stop execution.
  */
-lh_uint64_t
+lh_u64_t
 cnor_exception_resume_address(cnor_exception_dispatcher_t *dispatcher,
                               const cnor_exception_event_t *event);
 

@@ -7,7 +7,7 @@
 
 #include "cnor/timer/backend.h"
 #include "cnor/timer/listener.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Timer configuration and active listener.

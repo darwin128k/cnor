@@ -8,9 +8,9 @@
 #include "cnor/fs/extent/entry.h"
 #include "cnor/fs/block.h"
 #include "cnor/fs.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Volatile pre-provisioned extent volume, not an on-disk filesystem format.
@@ -29,15 +29,15 @@ struct cnor_fs_extent
     /**
      * @brief Number of directory entries.
      */
-    lh_size_t count;
+    lh_usize_t count;
     /**
      * @brief Disjoint sector scratch, exclusively used for byte transfers.
      */
-    lh_uint8_t *scratch;
+    lh_u8_t *scratch;
     /**
      * @brief Accessible scratch bytes.
      */
-    lh_size_t scratch_size;
+    lh_usize_t scratch_size;
     /**
      * @brief Native filesystem provider to mount.
      */
@@ -61,7 +61,7 @@ typedef struct cnor_fs_extent cnor_fs_extent_t;
  */
 lh_bool_t
 cnor_fs_extent_init(cnor_fs_extent_t *volume, const cnor_fs_block_t *block,
-                    cnor_fs_extent_entry_t *entries, lh_size_t count, lh_uint8_t *scratch,
-                    lh_size_t scratch_size);
+                    cnor_fs_extent_entry_t *entries, lh_usize_t count, lh_u8_t *scratch,
+                    lh_usize_t scratch_size);
 
 #endif /* CNOR_FS_EXTENT_H */

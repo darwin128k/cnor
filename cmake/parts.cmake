@@ -11,7 +11,24 @@ if(CMAKE_C_COMPILER_ID STREQUAL "MSVC" AND MSVC_VERSION GREATER_EQUAL 1928
 endif()
 get_filename_component(CNOR_REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(CNOR_COMPONENTS "${CNOR_REPO_ROOT}/components")
-set(CNOR_LH_ROOT "${CNOR_REPO_ROOT}/libs/lh")
+set(CNOR_LH_ROOT "${CNOR_REPO_ROOT}/external/lh")
+
+# LH needs the freestanding compiler headers, such as limits.h. Expose exactly
+# those directories, so that no C library header is visible to a CNOR part.
+set(CNOR_FREESTANDING_HEADERS)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    foreach(name include include-fixed)
+        execute_process(COMMAND "${CMAKE_C_COMPILER}" -print-file-name=${name}
+            OUTPUT_VARIABLE directory OUTPUT_STRIP_TRAILING_WHITESPACE)
+        file(TO_CMAKE_PATH "${directory}" directory)
+        if(IS_ABSOLUTE "${directory}" AND IS_DIRECTORY "${directory}")
+            list(APPEND CNOR_FREESTANDING_HEADERS "-isystem${directory}")
+        endif()
+    endforeach()
+    if(CNOR_FREESTANDING_HEADERS)
+        list(APPEND CNOR_FREESTANDING_HEADERS -nostdinc -D_LIBC_LIMITS_H_)
+    endif()
+endif()
 
 function(cnor_part name)
     add_library(${name} STATIC ${ARGN})
@@ -19,7 +36,8 @@ function(cnor_part name)
         target_include_directories(${name} PUBLIC "${PROJECT_SOURCE_DIR}/include")
     endif()
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(${name} PRIVATE -ffreestanding -Wall -Wextra -Wpedantic -Werror)
+        target_compile_options(${name} PRIVATE -ffreestanding ${CNOR_FREESTANDING_HEADERS}
+            -Wall -Wextra -Wpedantic -Werror)
     endif()
     if(CNOR_BUILD_X86_MULTIBOOT)
         target_compile_options(${name} PRIVATE ${CNOR_X86_C_FLAGS})
@@ -29,38 +47,51 @@ function(cnor_part name)
     endif()
 endfunction()
 
-# Compose the independently buildable library with explicit native flags.
-function(cnor_add_lh enable_tests exclude)
-    if(CNOR_BUILD_X86_MULTIBOOT OR CNOR_BUILD_ARM_VERSATILE OR CNOR_BUILD_ARM_DB2010
-            OR CNOR_BUILD_ARM_VERSATILE_XIP)
-        if(NOT DEFINED LH_POINTER_BITS)
-            set(LH_POINTER_BITS "32" CACHE STRING "Expected object-pointer width in bits (0 = automatic)")
-        elseif(NOT LH_POINTER_BITS STREQUAL "0" AND NOT LH_POINTER_BITS STREQUAL "32")
-            message(FATAL_ERROR "CNOR's selected native profile requires LH_POINTER_BITS=32")
-        endif()
-        set(LH_POINTER_BITS "32")
-        if(TARGET lh_addr)
-            get_target_property(lh_existing_pointer_bits lh_addr LH_EXPECTED_POINTER_BITS)
-            if(NOT lh_existing_pointer_bits STREQUAL "32")
-                message(FATAL_ERROR "Native CNOR requires an LH base configured for 32-bit pointers")
-            endif()
-        endif()
-    endif()
-    get_property(lh_configured GLOBAL PROPERTY LH_PROJECT_CONFIGURED)
-    if(lh_configured)
+# Build the LH submodule for the selected target, without its OS layer.
+function(cnor_require_lh)
+    if(TARGET lh)
         return()
     endif()
-    set(LH_BUILD_TESTS ${enable_tests})
-    if(CNOR_BUILD_X86_MULTIBOOT)
-        set(LH_COMPILE_OPTIONS ${CNOR_X86_C_FLAGS})
-    elseif(CNOR_BUILD_ARM_VERSATILE OR CNOR_BUILD_ARM_DB2010 OR CNOR_BUILD_ARM_VERSATILE_XIP)
-        set(LH_COMPILE_OPTIONS ${CNOR_ARM_C_FLAGS})
+    if(NOT EXISTS "${CNOR_LH_ROOT}/CMakeLists.txt")
+        message(FATAL_ERROR "Run git submodule update --init external/lh")
     endif()
-    add_subdirectory("${CNOR_LH_ROOT}" "${CMAKE_BINARY_DIR}/libs/lh" ${exclude})
-endfunction()
 
-function(cnor_require_lh)
-    cnor_add_lh(OFF EXCLUDE_FROM_ALL)
+    # CNOR owns the operating system and uses neither the host services nor
+    # the web, script and compression parts of LH.
+    foreach(name LH_BUILD_TESTS LH_BUILD_BENCH LH_BUILD_DOCS LH_LIBRARY_OPTION_OS
+            LH_LIBRARY_OPTION_OS_WINDOW LH_LIBRARY_OPTION_OS_WERROR LH_LIBRARY_OPTION_WEB
+            LH_LIBRARY_OPTION_JS LH_LIBRARY_OPTION_COMPRESS LH_LIBRARY_OPTION_SQL_SQLITE)
+        set(${name} OFF)
+    endforeach()
+    # String options are cache entries, which would discard normal variables.
+    set(LH_LIBRARY_OPTION_LTO OFF CACHE STRING "Release LTO of the LH submodule")
+    # No CNOR part may depend on a C library through LH.
+    set(LH_LIBRARY_OPTION_MEMORY_STD_BACKEND OWN CACHE STRING "LH memory without a C library")
+
+    set(flags)
+    if(CNOR_BUILD_X86_MULTIBOOT)
+        set(flags ${CNOR_X86_C_FLAGS})
+        # The host processor name would export SSE flags to every consumer,
+        # and the SIMD probes do not see the native target flags.
+        set(CMAKE_SYSTEM_PROCESSOR none)
+        foreach(tier SSE2 SSSE3 AVX2 AESNI)
+            set(LH_SIMD_HAVE_${tier} OFF)
+        endforeach()
+    elseif(CNOR_BUILD_ARM_VERSATILE OR CNOR_BUILD_ARM_DB2010 OR CNOR_BUILD_ARM_VERSATILE_XIP)
+        set(flags ${CNOR_ARM_C_FLAGS})
+    endif()
+    if(flags)
+        set(LH_POSITION_INDEPENDENT_CODE OFF)
+        set(LH_LIBRARY_OPTION_THREAD_LOCAL OFF)
+        set(LH_LIBRARY_OPTION_ATOMIC CRITICAL CACHE STRING "LH atomics without an operating system")
+        set(LH_LIBRARY_OPTION_REAL NONE CACHE STRING "LH real type without floating point")
+    endif()
+
+    add_subdirectory("${CNOR_LH_ROOT}" "${CMAKE_BINARY_DIR}/external/lh" EXCLUDE_FROM_ALL)
+    target_compile_options(lh PRIVATE ${flags})
+    # CNOR's strict warnings apply to its own code, not to the submodule headers.
+    get_target_property(directories lh INTERFACE_INCLUDE_DIRECTORIES)
+    set_target_properties(lh PROPERTIES INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${directories}")
 endfunction()
 
 # A standalone project imports only its declared sibling dependencies.

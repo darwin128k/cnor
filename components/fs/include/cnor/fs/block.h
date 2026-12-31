@@ -6,9 +6,9 @@
 #define CNOR_FS_BLOCK_H
 
 #include "cnor/fs/block/state.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Native block capability identity.
@@ -30,7 +30,7 @@
  * @return true for nonzero power-of-two geometry.
  */
 lh_bool_t
-cnor_fs_block_shift(lh_uint32_t bytes, lh_uint32_t *shift);
+cnor_fs_block_shift(lh_u32_t bytes, lh_u32_t *shift);
 
 /**
  * @brief Query capacity without overflowing the 64-bit byte address space.
@@ -39,7 +39,7 @@ cnor_fs_block_shift(lh_uint32_t bytes, lh_uint32_t *shift);
  * @return true for nonempty valid geometry and required reader.
  */
 lh_bool_t
-cnor_fs_block_capacity(const cnor_fs_block_t *block, lh_uint64_t *bytes);
+cnor_fs_block_capacity(const cnor_fs_block_t *block, lh_u64_t *bytes);
 
 /**
  * @brief Read a complete nonempty block range into a caller-owned buffer.
@@ -51,8 +51,8 @@ cnor_fs_block_capacity(const cnor_fs_block_t *block, lh_uint64_t *bytes);
  * @return true on complete transfer; invalid requests never call the provider.
  */
 lh_bool_t
-cnor_fs_block_read(const cnor_fs_block_t *block, lh_uint64_t first, lh_size_t count,
-                   lh_uint8_t *data, lh_size_t size);
+cnor_fs_block_read(const cnor_fs_block_t *block, lh_u64_t first, lh_usize_t count, lh_u8_t *data,
+                   lh_usize_t size);
 
 /**
  * @brief Write a complete nonempty block range from a caller-owned buffer.
@@ -64,8 +64,8 @@ cnor_fs_block_read(const cnor_fs_block_t *block, lh_uint64_t first, lh_size_t co
  * @return true on complete transfer; invalid requests never call the provider.
  */
 lh_bool_t
-cnor_fs_block_write(const cnor_fs_block_t *block, lh_uint64_t first, lh_size_t count,
-                    const lh_uint8_t *data, lh_size_t size);
+cnor_fs_block_write(const cnor_fs_block_t *block, lh_u64_t first, lh_usize_t count,
+                    const lh_u8_t *data, lh_usize_t size);
 
 /**
  * @brief Request explicit provider flush.

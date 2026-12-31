@@ -7,7 +7,7 @@
 
 #include "cnor/service/descriptor.h"
 #include "cnor/service/lease.h"
-#include "lh/size/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief Serialized registry state; callers must use its operations.
@@ -21,11 +21,11 @@ struct cnor_service_registry
     /**
      * @brief Number of available slots.
      */
-    lh_size_t capacity;
+    lh_usize_t capacity;
     /**
      * @brief Number of currently occupied slots.
      */
-    lh_size_t count;
+    lh_usize_t count;
     /**
      * @brief Intrusive list of acquired leases in caller-owned storage.
      */

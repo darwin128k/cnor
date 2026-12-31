@@ -5,8 +5,8 @@
 #ifndef CNOR_TIMER_PROGRAM_H
 #define CNOR_TIMER_PROGRAM_H
 
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Program periodic hardware events at a requested frequency.
@@ -17,6 +17,6 @@
  * The backend may quantize the frequency to its hardware resolution.
  * On failure it must leave the source inactive.
  */
-typedef lh_bool_t (*cnor_timer_program_fn_t)(void *context, lh_uint32_t frequency_hz);
+typedef lh_bool_t (*cnor_timer_program_fn_t)(void *context, lh_u32_t frequency_hz);
 
 #endif /* CNOR_TIMER_PROGRAM_H */

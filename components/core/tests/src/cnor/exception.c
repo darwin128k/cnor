@@ -44,7 +44,7 @@ struct cnor_test_exception
     /**
      * @brief Whether to attempt a nested dispatch.
      */
-    bool nested;
+    lh_bool_t nested;
     /**
      * @brief Result of the nested attempt.
      */

@@ -6,7 +6,7 @@
 #define CNOR_DB2010_CARD_MOUNT_H
 
 #include "targets/arm/db2010/storage/visit.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Bind and mount the card for a synchronous visitor, then release all storage.

@@ -32,7 +32,7 @@
  * @param[in] action Expected direction.
  * @return true for an exact match.
  */
-static bool
+static lh_bool_t
 next(cnor_dev_input_t *queue, cnor_dev_input_key_t key, cnor_dev_input_action_t action)
 {
     cnor_dev_input_event_t event;

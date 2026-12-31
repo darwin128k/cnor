@@ -43,7 +43,7 @@ struct cnor_test_stack_context
     /**
      * @brief Whether preparation should reject storage.
      */
-    bool reject;
+    lh_bool_t reject;
 };
 /**
  * @brief Alias for the fake native context.
@@ -59,7 +59,7 @@ typedef struct cnor_test_stack_context cnor_test_stack_context_t;
  * @param[in,out] argument Borrowed continuation argument.
  * @return true unless a failure is injected.
  */
-static bool
+static lh_bool_t
 prepare(void *context, void *stack, size_t size, cnor_stack_bootstrap_fn_t bootstrap,
         void *argument)
 {
@@ -97,10 +97,10 @@ switch_context(void *from, const void *to)
  * @param[in] control Portable task controls.
  * @return Requested outcome if the initial controls are valid.
  */
-static bool
+static lh_bool_t
 entry(void *context, const cnor_task_control_t *control)
 {
-    return *(bool *)context && control->yield && !control->wait && !control->signal;
+    return *(lh_bool_t *)context && control->yield && !control->wait && !control->signal;
 }
 
 /**
@@ -117,7 +117,7 @@ main(int argc, char **argv)
     cnor_test_stack_context_t host = {0};
     cnor_stack_backend_t backend = {prepare, switch_context};
     uint8_t stack[32];
-    bool success = true;
+    lh_bool_t success = true;
     CHECK(argc == 2);
     CHECK(cnor_stack_task_init(&task, &backend, &native, &host, stack, sizeof(stack), entry,
                                &success));

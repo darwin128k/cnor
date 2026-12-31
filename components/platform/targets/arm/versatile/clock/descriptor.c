@@ -4,7 +4,7 @@
  */
 #include "targets/arm/versatile/clock/descriptor.h"
 #include "targets/arm/versatile/layout.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Most specific timer compatibility.
@@ -40,8 +40,8 @@ cnor_versatile_timer_description(cnor_versatile_timer_description_t *description
 {
     if (!description)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     description->device = device;
-    return LH_TRUE;
+    return lh_bool_true;
 }

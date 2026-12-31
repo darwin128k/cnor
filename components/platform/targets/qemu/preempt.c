@@ -6,10 +6,10 @@
 #include "targets/qemu/stack.h"
 #include "targets/qemu/task.h"
 #include "cnor/scheduler.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Single-CPU shared rendezvous observations.
@@ -22,7 +22,7 @@ struct cnor_qemu_preempt_trace
     /**
      * @brief Progress reached by each independently executing task.
      */
-    volatile lh_uint32_t progress[CNOR_QEMU_TASK_COUNT];
+    volatile lh_u32_t progress[CNOR_QEMU_TASK_COUNT];
 };
 /**
  * @brief Alias for the shared rendezvous observations.
@@ -37,15 +37,15 @@ struct cnor_qemu_preempt_argument
     /**
      * @brief Index of the current task.
      */
-    lh_size_t index;
+    lh_usize_t index;
     /**
      * @brief Low physical address of its guarded stack page.
      */
-    lh_uintptr_t base;
+    lh_uaddr_t base;
     /**
      * @brief Exclusive end of the task stack.
      */
-    lh_uintptr_t end;
+    lh_uaddr_t end;
     /**
      * @brief Borrowed normal IRQ mask operations.
      */
@@ -71,15 +71,15 @@ entry(void *context, const cnor_task_control_t *control)
 {
     (void)control;
     cnor_qemu_preempt_argument_t *argument = context;
-    lh_size_t peer = (argument->index + 1u) % CNOR_QEMU_TASK_COUNT;
-    volatile lh_uint32_t local = 0;
-    lh_uintptr_t address = (lh_uintptr_t)&local;
-    if (address < argument->base + sizeof(lh_uint32_t) || address >= argument->end ||
+    lh_usize_t peer = (argument->index + 1u) % CNOR_QEMU_TASK_COUNT;
+    volatile lh_u32_t local = 0;
+    lh_uaddr_t address = (lh_uaddr_t)&local;
+    if (address < argument->base + sizeof(lh_u32_t) || address >= argument->end ||
         !argument->mask->enabled())
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_uint32_t round = 1u; round <= CNOR_QEMU_PREEMPT_ROUNDS; ++round)
+    for (lh_u32_t round = 1u; round <= CNOR_QEMU_PREEMPT_ROUNDS; ++round)
     {
         local = round;
         argument->trace->progress[argument->index] = round;
@@ -88,15 +88,15 @@ entry(void *context, const cnor_task_control_t *control)
             /* Deliberately busy: the peer cannot run without an actual interruption. */
             if (local != round)
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
         }
         if (local != round)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
@@ -107,7 +107,7 @@ cnor_qemu_preempt_probe(cnor_physical_t *physical, const cnor_stack_backend_t *b
 {
     if (!physical || !backend || !mask || !task_contexts || !host_contexts || !attach || !detach)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     cnor_qemu_stack_t stacks[CNOR_QEMU_TASK_COUNT];
     cnor_preempt_task_t tasks[CNOR_QEMU_TASK_COUNT];
@@ -118,20 +118,20 @@ cnor_qemu_preempt_probe(cnor_physical_t *physical, const cnor_stack_backend_t *b
     cnor_scheduler_t scheduler;
     lh_bool_t ok = cnor_preempt_init(&session, mask, CNOR_QEMU_PREEMPT_TICKS) &&
                    cnor_scheduler_init(&scheduler, slots, CNOR_QEMU_TASK_COUNT);
-    lh_size_t allocated = 0;
+    lh_usize_t allocated = 0;
     while (ok && allocated < CNOR_QEMU_TASK_COUNT)
     {
-        lh_size_t i = allocated;
+        lh_usize_t i = allocated;
         if (!cnor_qemu_stack_acquire(physical, &stacks[i]))
         {
-            ok = LH_FALSE;
+            ok = lh_bool_false;
             break;
         }
         ++allocated;
         trace.progress[i] = 0;
         arguments[i].index = i;
-        arguments[i].base = (lh_uintptr_t)stacks[i].frame;
-        arguments[i].end = (lh_uintptr_t)stacks[i].data + stacks[i].size;
+        arguments[i].base = (lh_uaddr_t)stacks[i].frame;
+        arguments[i].end = (lh_uaddr_t)stacks[i].data + stacks[i].size;
         arguments[i].mask = mask;
         arguments[i].trace = &trace;
         ok =
@@ -142,19 +142,19 @@ cnor_qemu_preempt_probe(cnor_physical_t *physical, const cnor_stack_backend_t *b
 
     lh_bool_t attached = ok && attach(cnor_preempt_tick, &session);
     ok = attached;
-    lh_bool_t idle = LH_FALSE;
-    for (lh_size_t i = 0; ok && i < CNOR_QEMU_PREEMPT_MAX_STEPS; ++i)
+    lh_bool_t idle = lh_bool_false;
+    for (lh_usize_t i = 0; ok && i < CNOR_QEMU_PREEMPT_MAX_STEPS; ++i)
     {
         cnor_scheduler_result_t result = cnor_scheduler_step(&scheduler);
         if (mask->enabled())
         {
             mask->disable();
-            ok = LH_FALSE;
+            ok = lh_bool_false;
             break;
         }
         if (result == CNOR_SCHEDULER_IDLE)
         {
-            idle = LH_TRUE;
+            idle = lh_bool_true;
             break;
         }
         ok = result == CNOR_SCHEDULER_PROGRESS;
@@ -164,7 +164,7 @@ cnor_qemu_preempt_probe(cnor_physical_t *physical, const cnor_stack_backend_t *b
         detach();
     }
     ok = ok && idle && !session.failed && !session.current;
-    for (lh_size_t i = 0; i < allocated; ++i)
+    for (lh_usize_t i = 0; i < allocated; ++i)
     {
         if (ok)
         {
@@ -173,7 +173,7 @@ cnor_qemu_preempt_probe(cnor_physical_t *physical, const cnor_stack_backend_t *b
         }
         if (!cnor_qemu_stack_release(physical, &stacks[i]))
         {
-            ok = LH_FALSE;
+            ok = lh_bool_false;
         }
     }
     return ok;

@@ -8,7 +8,7 @@
 #include "cnor/dev/binding/state.h"
 #include "cnor/module/image.h"
 #include "cnor/module/resolver/state.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Caller-owned instance, not copyable or movable while owned.

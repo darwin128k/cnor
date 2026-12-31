@@ -7,10 +7,10 @@
 
 #include "cnor/memory/physical.h"
 #include "cnor/process.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Run two private user images, messages, and deliberate access faults.
@@ -30,7 +30,7 @@
 lh_bool_t
 cnor_qemu_user_probe(cnor_physical_t *physical, cnor_process_image_t *first,
                      cnor_process_image_t *second, cnor_space_select_fn_t select,
-                     cnor_process_enter_fn_t enter, const lh_uint8_t *code, lh_size_t code_size,
-                     lh_uintptr_t kernel_address);
+                     cnor_process_enter_fn_t enter, const lh_u8_t *code, lh_usize_t code_size,
+                     lh_uaddr_t kernel_address);
 
 #endif /* CNOR_QEMU_MEMORY_USER_H */

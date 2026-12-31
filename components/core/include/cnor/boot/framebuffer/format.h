@@ -5,6 +5,6 @@
 #ifndef CNOR_BOOT_FRAMEBUFFER_FORMAT_H
 #define CNOR_BOOT_FRAMEBUFFER_FORMAT_H
 
-#include "lh/draw/pixel/format.h"
+#include "cnor/pixel/format.h"
 
 #endif /* CNOR_BOOT_FRAMEBUFFER_FORMAT_H */

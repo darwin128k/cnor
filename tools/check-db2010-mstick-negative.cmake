@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.13)
 if(NOT EXISTS "${CNOR_DB2010_QEMU}" OR NOT EXISTS "${CNOR_DB2010_STATE}" OR NOT EXISTS "${CNOR_CARD}")
     message(FATAL_ERROR "Specify native QEMU, state and prepared card image")
 endif()

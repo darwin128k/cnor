@@ -62,7 +62,7 @@ static uint8_t media[MEDIA_BLOCKS * MEDIA_BLOCK];
  * @param[in] size Byte width of the value.
  */
 static void
-put(uint8_t *data, uint64_t value, unsigned size)
+put(uint8_t *data, lh_u64_t value, unsigned size)
 {
     for (unsigned i = 0; i < size; ++i)
     {
@@ -115,7 +115,7 @@ protective(void)
  * @param[in] current Logical block number the copy claims.
  */
 static void
-header(unsigned index, uint64_t current)
+header(unsigned index, lh_u64_t current)
 {
     uint8_t *block = media + index * MEDIA_BLOCK;
     memset(block, 0, MEDIA_BLOCK);
@@ -139,7 +139,7 @@ header(unsigned index, uint64_t current)
  * @param[in] allocated Whether the entry claims an allocated partition.
  */
 static void
-entry(unsigned index, uint64_t first, uint64_t last, bool allocated)
+entry(unsigned index, lh_u64_t first, lh_u64_t last, lh_bool_t allocated)
 {
     uint8_t *record = media + 2u * MEDIA_BLOCK + index * ENTRY_SIZE;
     memset(record, 0, ENTRY_SIZE);

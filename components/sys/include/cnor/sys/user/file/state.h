@@ -9,9 +9,9 @@
 #include "cnor/sys/user/file/slot.h"
 #include "cnor/sys/user/file/access.h"
 #include "cnor/fs/vfs.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Stable kernel-owned file table, independent from service tokens.
@@ -29,7 +29,7 @@ struct cnor_sys_user_file
     /**
      * @brief Number of path grants.
      */
-    lh_size_t grant_count;
+    lh_usize_t grant_count;
     /**
      * @brief Stable caller-owned slots.
      */
@@ -37,7 +37,7 @@ struct cnor_sys_user_file
     /**
      * @brief Slot capacity.
      */
-    lh_size_t capacity;
+    lh_usize_t capacity;
     /**
      * @brief Borrowed trusted copy configuration.
      */
@@ -45,7 +45,7 @@ struct cnor_sys_user_file
     /**
      * @brief Next never-issued token, zero after exhaustion.
      */
-    lh_uint32_t next;
+    lh_u32_t next;
     /**
      * @brief Terminal detach has begun.
      */

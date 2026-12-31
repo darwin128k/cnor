@@ -6,8 +6,8 @@
 #define CNOR_IPC_STATE_H
 
 #include "cnor/ipc/message.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief Serialized FIFO for one kernel-owned receiver.
@@ -17,7 +17,7 @@ struct cnor_ipc
     /**
      * @brief Nonzero receiver identifier.
      */
-    lh_uint32_t receiver;
+    lh_u32_t receiver;
     /**
      * @brief Borrowed writable message storage.
      */
@@ -25,15 +25,15 @@ struct cnor_ipc
     /**
      * @brief Message capacity.
      */
-    lh_size_t capacity;
+    lh_usize_t capacity;
     /**
      * @brief Index of oldest queued message.
      */
-    lh_size_t head;
+    lh_usize_t head;
     /**
      * @brief Number of queued messages.
      */
-    lh_size_t count;
+    lh_usize_t count;
 };
 /**
  * @brief Alias for bounded IPC mailbox.

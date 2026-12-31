@@ -6,7 +6,7 @@
 #define CNOR_DEV_USER_INPUT_H
 
 #include "cnor/user/service/invoke.h"
-#include "lh/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/types.h"
 
 /**
  * @brief Consume one normalized key event, without exposing native pointers.
@@ -16,6 +16,6 @@
  * @return Packed event, explicit loss indication, unavailable or denied.
  */
 cnor_syscall_result_t
-cnor_dev_user_input(void *context, const void *provider, lh_uint32_t argument);
+cnor_dev_user_input(void *context, const void *provider, lh_u32_t argument);
 
 #endif /* CNOR_DEV_USER_INPUT_H */

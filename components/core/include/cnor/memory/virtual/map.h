@@ -5,8 +5,8 @@
 #ifndef CNOR_MEMORY_VIRTUAL_MAP_H
 #define CNOR_MEMORY_VIRTUAL_MAP_H
 
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Install a readable page without replacing an existing translation.
@@ -17,8 +17,8 @@
  * @param[in] user Whether user-mode access is allowed.
  * @return true on success, false without changing existing mappings on failure.
  */
-typedef lh_bool_t (*cnor_virtual_map_fn_t)(void *context, lh_uint64_t virtual_base,
-                                           lh_uint64_t physical_base, lh_bool_t writable,
+typedef lh_bool_t (*cnor_virtual_map_fn_t)(void *context, lh_u64_t virtual_base,
+                                           lh_u64_t physical_base, lh_bool_t writable,
                                            lh_bool_t user);
 
 #endif /* CNOR_MEMORY_VIRTUAL_MAP_H */

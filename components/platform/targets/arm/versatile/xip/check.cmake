@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.13)
 if(NOT CNOR_QEMU)
     unset(CNOR_QEMU)
     unset(CNOR_QEMU CACHE)

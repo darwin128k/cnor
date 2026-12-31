@@ -4,8 +4,8 @@
  */
 #include "cnor/dev/input/wait.h"
 #include "cnor/event.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Wake one waiting task if data or an explicit loss is readable.
@@ -29,18 +29,18 @@ cnor_dev_input_wait_init(cnor_dev_input_wait_t *wait,
     if (!wait || !notification || !notification->source || !notification->source->poll ||
         !notification->ready || !notification->attach || !notification->detach || !scheduler)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     wait->notification = notification;
     wait->scheduler = scheduler;
     (void)cnor_event_init(&wait->event);
     if (!notification->attach(notification->context, notify, wait))
     {
-        wait->notification = LH_NULL;
-        wait->scheduler = LH_NULL;
-        return LH_FALSE;
+        wait->notification = lh_null;
+        wait->scheduler = lh_null;
+        return lh_bool_false;
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 cnor_scheduler_wait_result_t
@@ -69,19 +69,19 @@ cnor_dev_input_wait_close(cnor_dev_input_wait_t *wait)
 {
     if (!wait)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (!wait->notification)
     {
-        return LH_TRUE;
+        return lh_bool_true;
     }
     if (cnor_scheduler_has_waiter(wait->scheduler, &wait->event) ||
         !wait->notification->detach(wait->notification->context, notify, wait))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     (void)cnor_event_take(&wait->event);
-    wait->notification = LH_NULL;
-    wait->scheduler = LH_NULL;
-    return LH_TRUE;
+    wait->notification = lh_null;
+    wait->scheduler = lh_null;
+    return lh_bool_true;
 }

@@ -5,9 +5,9 @@
 #ifndef CNOR_PROCESS_PAGES_FILL_H
 #define CNOR_PROCESS_PAGES_FILL_H
 
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Zero an entire owned physical frame, then copy bounded initialized bytes.
@@ -23,8 +23,8 @@
  * The native backend must make the frame inaccessible to user code until
  * initialization completes; no old page contents may remain visible.
  */
-typedef lh_bool_t (*cnor_process_fill_fn_t)(void *context, lh_uint64_t physical,
-                                            lh_size_t page_bytes, lh_size_t offset,
-                                            const lh_uint8_t *source, lh_size_t count);
+typedef lh_bool_t (*cnor_process_fill_fn_t)(void *context, lh_u64_t physical, lh_usize_t page_bytes,
+                                            lh_usize_t offset, const lh_u8_t *source,
+                                            lh_usize_t count);
 
 #endif /* CNOR_PROCESS_PAGES_FILL_H */

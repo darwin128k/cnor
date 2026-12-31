@@ -6,9 +6,9 @@
 #define CNOR_FS_GPT_H
 
 #include "cnor/fs/block.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Validated partition extent and identity from a GUID partition table.
@@ -21,23 +21,23 @@ struct cnor_fs_gpt_partition
     /**
      * @brief Partition type identifier bytes, in table order.
      */
-    lh_uint8_t type[16u];
+    lh_u8_t type[16u];
     /**
      * @brief Partition unique identifier bytes, in table order.
      */
-    lh_uint8_t id[16u];
+    lh_u8_t id[16u];
     /**
      * @brief Byte offset of the partition on the provider.
      */
-    lh_uint64_t base;
+    lh_u64_t base;
     /**
      * @brief Accessible partition length in bytes.
      */
-    lh_uint64_t length;
+    lh_u64_t length;
     /**
      * @brief Raw partition attributes field.
      */
-    lh_uint64_t attributes;
+    lh_u64_t attributes;
 };
 /**
  * @brief Alias for one validated GUID partition extent.
@@ -56,11 +56,11 @@ struct cnor_fs_gpt_range
     /**
      * @brief First logical block of the partition.
      */
-    lh_uint64_t first;
+    lh_u64_t first;
     /**
      * @brief Last logical block of the partition.
      */
-    lh_uint64_t last;
+    lh_u64_t last;
 };
 /**
  * @brief Alias for one validated partition range.
@@ -84,7 +84,7 @@ typedef struct cnor_fs_gpt_range cnor_fs_gpt_range_t;
  */
 lh_bool_t
 cnor_fs_gpt_read(const cnor_fs_block_t *block, unsigned index, cnor_fs_gpt_partition_t *partition,
-                 cnor_fs_gpt_range_t *ranges, lh_size_t range_capacity, lh_uint8_t *scratch,
-                 lh_size_t scratch_size);
+                 cnor_fs_gpt_range_t *ranges, lh_usize_t range_capacity, lh_u8_t *scratch,
+                 lh_usize_t scratch_size);
 
 #endif /* CNOR_FS_GPT_H */

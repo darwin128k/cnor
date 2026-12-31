@@ -6,9 +6,9 @@
 #define CNOR_MODULE_ARENA_POOL_H
 
 #include "cnor/module/arena/pool/slot.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Caller-owned stable reservation registry.
@@ -28,7 +28,7 @@ struct cnor_module_arena_pool
     /**
      * @brief Number of configured slots.
      */
-    lh_size_t count;
+    lh_usize_t count;
 };
 /**
  * @brief Alias for the optional reservation registry.
@@ -48,7 +48,7 @@ typedef struct cnor_module_arena_pool cnor_module_arena_pool_t;
  */
 lh_bool_t
 cnor_module_arena_pool_init(cnor_module_arena_pool_t *pool, cnor_module_arena_pool_slot_t *slots,
-                            lh_size_t count);
+                            lh_usize_t count);
 
 /**
  * @brief Reserve the first free region satisfying payload size and minimum protection.
@@ -62,7 +62,7 @@ cnor_module_arena_pool_init(cnor_module_arena_pool_t *pool, cnor_module_arena_po
  */
 lh_bool_t
 cnor_module_arena_pool_acquire(cnor_module_arena_pool_t *pool,
-                               cnor_module_arena_pool_lease_t *lease, lh_size_t size,
+                               cnor_module_arena_pool_lease_t *lease, lh_usize_t size,
                                cnor_module_code_policy_t minimum);
 
 /**
@@ -73,8 +73,8 @@ cnor_module_arena_pool_acquire(cnor_module_arena_pool_t *pool,
  * @return true only after successful sealing.
  */
 lh_bool_t
-cnor_module_arena_pool_stage(cnor_module_arena_pool_lease_t *lease, const lh_uint8_t *bytes,
-                             lh_size_t size);
+cnor_module_arena_pool_stage(cnor_module_arena_pool_lease_t *lease, const lh_u8_t *bytes,
+                             lh_usize_t size);
 
 /**
  * @brief Obtain the base of sealed code for native callback resolution.
@@ -83,7 +83,7 @@ cnor_module_arena_pool_stage(cnor_module_arena_pool_lease_t *lease, const lh_uin
  *
  * Never write through the returned pointer. It expires on successful release.
  */
-const lh_uint8_t *
+const lh_u8_t *
 cnor_module_arena_pool_address(const cnor_module_arena_pool_lease_t *lease);
 
 /**
@@ -102,7 +102,7 @@ cnor_module_arena_pool_release(cnor_module_arena_pool_lease_t *lease);
  * @param[in] pool Initialized pool.
  * @return Number of current reservations, zero for an invalid pool.
  */
-lh_size_t
+lh_usize_t
 cnor_module_arena_pool_used(const cnor_module_arena_pool_t *pool);
 
 #endif /* CNOR_MODULE_ARENA_POOL_H */

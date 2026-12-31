@@ -12,11 +12,11 @@
 #include "cnor/sys/user/file/abi.h"
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Three separate 32-byte file regions in a small test disk.
@@ -40,15 +40,15 @@
 /**
  * @brief Writable volatile media, independent of the embedded ELF fixture volume.
  */
-static lh_uint8_t media[CNOR_QEMU_FILE_REGION * 3u];
+static lh_u8_t media[CNOR_QEMU_FILE_REGION * 3u];
 /**
  * @brief Exclusive logical sector scratch.
  */
-static lh_uint8_t sector[CNOR_QEMU_FILE_BLOCK];
+static lh_u8_t sector[CNOR_QEMU_FILE_BLOCK];
 /**
  * @brief Disjoint kernel transfer buffer for the user file ABI.
  */
-static lh_uint8_t scratch[CNOR_QEMU_FILE_REGION];
+static lh_u8_t scratch[CNOR_QEMU_FILE_REGION];
 
 /**
  * @brief Trusted caller state for one native execution.
@@ -82,19 +82,19 @@ typedef struct cnor_qemu_file_caller cnor_qemu_file_caller_t;
  * @return true only in the expected active address space.
  */
 static lh_bool_t
-read_user(void *context, lh_uint32_t address, lh_uint8_t *data, lh_size_t size)
+read_user(void *context, lh_u32_t address, lh_u8_t *data, lh_usize_t size)
 {
     cnor_qemu_file_caller_t *caller = context;
     if (caller->cpu->active != caller->native)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    const volatile lh_uint8_t *source = (const volatile lh_uint8_t *)(lh_uintptr_t)address;
-    for (lh_size_t i = 0; i < size; ++i)
+    const volatile lh_u8_t *source = (const volatile lh_u8_t *)(lh_uaddr_t)address;
+    for (lh_usize_t i = 0; i < size; ++i)
     {
         data[i] = source[i];
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -106,19 +106,19 @@ read_user(void *context, lh_uint32_t address, lh_uint8_t *data, lh_size_t size)
  * @return true only in the expected active address space.
  */
 static lh_bool_t
-write_user(void *context, lh_uint32_t address, const lh_uint8_t *data, lh_size_t size)
+write_user(void *context, lh_u32_t address, const lh_u8_t *data, lh_usize_t size)
 {
     cnor_qemu_file_caller_t *caller = context;
     if (caller->cpu->active != caller->native)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    volatile lh_uint8_t *destination = (volatile lh_uint8_t *)(lh_uintptr_t)address;
-    for (lh_size_t i = 0; i < size; ++i)
+    volatile lh_u8_t *destination = (volatile lh_u8_t *)(lh_uaddr_t)address;
+    for (lh_usize_t i = 0; i < size; ++i)
     {
         destination[i] = data[i];
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -169,7 +169,7 @@ detach(void *context, const cnor_process_image_t *image)
  */
 static lh_bool_t
 run(cnor_physical_t *physical, const cnor_process_image_t *native, cnor_space_select_fn_t select,
-    cnor_process_enter_fn_t enter, lh_uint16_t machine, lh_uint32_t alignment, cnor_fs_vfs_t *vfs)
+    cnor_process_enter_fn_t enter, lh_u16_t machine, lh_u32_t alignment, cnor_fs_vfs_t *vfs)
 {
     cnor_process_pages_t pages;
     cnor_process_page_t records[CNOR_QEMU_PROGRAM_PAGES];
@@ -191,26 +191,26 @@ run(cnor_physical_t *physical, const cnor_process_image_t *native, cnor_space_se
         {CNOR_SYS_USER_FILE_CLOSE, call}, {CNOR_SYS_USER_FILE_SIZE, call}};
     if (!cnor_space_init(&cpu, select) ||
         !cnor_process_pages_init(&pages, physical, native->space, records, CNOR_QEMU_PROGRAM_PAGES,
-                                 cnor_qemu_program_fill, LH_NULL) ||
+                                 cnor_qemu_program_fill, lh_null) ||
         !cnor_sys_user_file_init(&caller.files, vfs, grants, sizeof(grants) / sizeof(grants[0]),
                                  handles, CNOR_QEMU_FILE_SLOTS, &access) ||
         !cnor_syscall_init(&calls, entries, sizeof(entries) / sizeof(entries[0])))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (!cnor_qemu_program_load(&pages, native, machine, alignment, &caller, &image))
     {
         (void)cnor_process_pages_release(&pages);
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uint64_t frames[CNOR_QEMU_PROGRAM_PAGES];
-    lh_size_t count = pages.count;
-    for (lh_size_t i = 0; i < count; ++i)
+    lh_u64_t frames[CNOR_QEMU_PROGRAM_PAGES];
+    lh_usize_t count = pages.count;
+    for (lh_usize_t i = 0; i < count; ++i)
     {
         frames[i] = pages.slots[i].physical;
     }
     cnor_process_instance_t process;
-    cnor_process_instance_config_t config = {&cpu, &calls, enter, 0, LH_NULL, &caller, detach};
+    cnor_process_instance_config_t config = {&cpu, &calls, enter, 0, lh_null, &caller, detach};
     cnor_scheduler_t scheduler;
     cnor_task_slot_t slot;
     if (!cnor_process_instance_init(&process, &pages, &image, &config) ||
@@ -218,7 +218,7 @@ run(cnor_physical_t *physical, const cnor_process_image_t *native, cnor_space_se
         !cnor_process_instance_register(&process, &scheduler))
     {
         (void)cnor_process_pages_release(&pages);
-        return LH_FALSE;
+        return lh_bool_false;
     }
     cnor_scheduler_result_t result = cnor_scheduler_step(&scheduler);
     const cnor_process_session_t *session = cnor_process_instance_session(&process);
@@ -237,33 +237,33 @@ run(cnor_physical_t *physical, const cnor_process_image_t *native, cnor_space_se
 lh_bool_t
 cnor_qemu_program_file_probe(cnor_physical_t *physical, const cnor_process_image_t *native,
                              cnor_space_select_fn_t select, cnor_process_enter_fn_t enter,
-                             lh_uint16_t machine, lh_uint32_t alignment)
+                             lh_u16_t machine, lh_u32_t alignment)
 {
     cnor_fs_ramdisk_t disk;
     cnor_fs_extent_t volume;
     static cnor_fs_extent_entry_t entries[] = {
-        {"data", 0, CNOR_QEMU_FILE_REGION, 0, LH_TRUE},
-        {"secret", CNOR_QEMU_FILE_REGION, CNOR_QEMU_FILE_REGION, 1, LH_TRUE},
-        {"readonly", CNOR_QEMU_FILE_REGION * 2u, CNOR_QEMU_FILE_REGION, 1, LH_FALSE}};
+        {"data", 0, CNOR_QEMU_FILE_REGION, 0, lh_bool_true},
+        {"secret", CNOR_QEMU_FILE_REGION, CNOR_QEMU_FILE_REGION, 1, lh_bool_true},
+        {"readonly", CNOR_QEMU_FILE_REGION * 2u, CNOR_QEMU_FILE_REGION, 1, lh_bool_false}};
     entries[0].size = 0;
     media[CNOR_QEMU_FILE_REGION] = 0x5au;
     media[CNOR_QEMU_FILE_REGION * 2u] = 0x6bu;
     cnor_fs_vfs_t vfs;
     cnor_fs_vfs_mount_t mount;
-    mount.owner = LH_NULL;
+    mount.owner = lh_null;
     cnor_fs_vfs_mount_t *slots[1];
-    if (!cnor_fs_ramdisk_init(&disk, media, sizeof(media), CNOR_QEMU_FILE_BLOCK, LH_TRUE) ||
+    if (!cnor_fs_ramdisk_init(&disk, media, sizeof(media), CNOR_QEMU_FILE_BLOCK, lh_bool_true) ||
         !cnor_fs_extent_init(&volume, &disk.block, entries, sizeof(entries) / sizeof(entries[0]),
                              sector, sizeof(sector)) ||
         !cnor_fs_vfs_init(&vfs, slots, 1) || !cnor_fs_vfs_mount(&vfs, &mount, "ram", &volume.fs))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     lh_bool_t ok = run(physical, native, select, enter, machine, alignment, &vfs);
     /* Independent kernel observation of actual bytes on the block-backed volume. */
     ok = ok && entries[0].size == CNOR_QEMU_FILE_BYTES && media[CNOR_QEMU_FILE_REGION] == 0x5au &&
          media[CNOR_QEMU_FILE_REGION * 2u] == 0x6bu;
-    for (lh_uint32_t i = 0; i < CNOR_QEMU_FILE_BYTES; ++i)
+    for (lh_u32_t i = 0; i < CNOR_QEMU_FILE_BYTES; ++i)
     {
         ok = ok && media[i] == CNOR_QEMU_FILE_FIRST + i;
     }

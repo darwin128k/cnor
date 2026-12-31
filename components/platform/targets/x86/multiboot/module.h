@@ -6,7 +6,7 @@
 #define CNOR_X86_MULTIBOOT_MODULE_H
 
 #include "cnor/boot/info.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Stage, execute and unload a native module under supervisor write protection.

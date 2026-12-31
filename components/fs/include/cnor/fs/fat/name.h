@@ -6,9 +6,9 @@
 #define CNOR_FS_FAT_NAME_H
 
 #include "cnor/fs/fat/format.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief One validated path component in UTF-16 units and optional ASCII 8.3 form.
@@ -18,11 +18,11 @@ struct cnor_fs_fat_name
     /**
      * @brief Folded UTF-16 units of the requested name.
      */
-    lh_uint16_t units[CNOR_FS_FAT_LFN_MAX];
+    lh_u16_t units[CNOR_FS_FAT_LFN_MAX];
     /**
      * @brief Number of meaningful UTF-16 units.
      */
-    lh_size_t count;
+    lh_usize_t count;
     /**
      * @brief Whether an ASCII 8.3 alias can represent the name.
      */
@@ -30,7 +30,7 @@ struct cnor_fs_fat_name
     /**
      * @brief Space-padded ASCII short alias when representable.
      */
-    lh_uint8_t short_name[CNOR_FS_FAT_NAME_BYTES];
+    lh_u8_t short_name[CNOR_FS_FAT_NAME_BYTES];
 };
 /**
  * @brief Alias for one bounded component.
@@ -42,8 +42,8 @@ typedef struct cnor_fs_fat_name cnor_fs_fat_name_t;
  * @param[in] unit One code unit.
  * @return Folded unit.
  */
-lh_uint16_t
-cnor_fs_fat_fold(lh_uint16_t unit);
+lh_u16_t
+cnor_fs_fat_fold(lh_u16_t unit);
 
 /**
  * @brief Decode a valid UTF-8 component without allocation or locale dependencies.
@@ -61,6 +61,6 @@ cnor_fs_fat_name_parse(const char **path, cnor_fs_fat_name_t *name);
  * @return true for an exact match of the normalized 8.3 alias.
  */
 lh_bool_t
-cnor_fs_fat_short_matches(const lh_uint8_t *entry, const cnor_fs_fat_name_t *name);
+cnor_fs_fat_short_matches(const lh_u8_t *entry, const cnor_fs_fat_name_t *name);
 
 #endif /* CNOR_FS_FAT_NAME_H */

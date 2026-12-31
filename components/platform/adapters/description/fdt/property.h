@@ -5,8 +5,8 @@
 #ifndef CNOR_FDT_PROPERTY_H
 #define CNOR_FDT_PROPERTY_H
 
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief Raw property bytes with explicitly bounded extent.
@@ -16,11 +16,11 @@ struct cnor_fdt_property
     /**
      * @brief Readable value bytes.
      */
-    const lh_uint8_t *bytes;
+    const lh_u8_t *bytes;
     /**
      * @brief Length in bytes, possibly zero.
      */
-    lh_size_t size;
+    lh_usize_t size;
 };
 /**
  * @brief Alias for a property value.

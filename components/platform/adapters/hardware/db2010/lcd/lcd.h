@@ -7,8 +7,8 @@
 
 #include "cnor/dev/driver.h"
 #include "cnor/dev/display.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Caller-owned LCD instance; hardware access stays in the driver.
@@ -18,7 +18,7 @@ struct cnor_db2010_lcd
     /**
      * @brief Mapped PDI register bank base.
      */
-    lh_uintptr_t base;
+    lh_uaddr_t base;
     /**
      * @brief Display interface advertised while the device is active.
      */

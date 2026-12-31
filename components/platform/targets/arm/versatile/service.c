@@ -7,9 +7,9 @@
 #include "adapters/hardware/arm/interrupt/entry.h"
 #include "cnor/service.h"
 #include "cnor/time/source.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Board-provider identity in the probe registry.
@@ -32,15 +32,15 @@
  * @return true when the source is active and the read can be serialized.
  */
 static lh_bool_t
-read_ticks(void *context, lh_uint64_t *ticks)
+read_ticks(void *context, lh_u64_t *ticks)
 {
     cnor_versatile_clock_t *clock = context;
     if (!clock || !ticks || !clock->timer.active || clock->failed || cnor_arm_irq_enabled())
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     *ticks = clock->deadline.now;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
@@ -52,9 +52,9 @@ cnor_versatile_service_probe(cnor_versatile_clock_t *clock)
     cnor_time_source_t source = {CNOR_VERSATILE_TIMER_HZ, read_ticks, clock};
     cnor_service_capability_t capability = {CNOR_TIME_SOURCE_CONTRACT, CNOR_TIME_SOURCE_VERSION,
                                             &source};
-    cnor_service_t root = {CNOR_VERSATILE_BOARD_SERVICE, 0, LH_NULL, 0, LH_NULL, 0};
-    cnor_service_t timer = {CNOR_VERSATILE_TIME_SERVICE, root.id, LH_NULL, 0, &capability, 1};
-    lh_uint32_t child = 0;
+    cnor_service_t root = {CNOR_VERSATILE_BOARD_SERVICE, 0, lh_null, 0, lh_null, 0};
+    cnor_service_t timer = {CNOR_VERSATILE_TIME_SERVICE, root.id, lh_null, 0, &capability, 1};
+    lh_u32_t child = 0;
     lh_bool_t ok = cnor_service_init(&registry, slots, sizeof(slots) / sizeof(slots[0])) &&
                    cnor_service_publish(&registry, &root) == CNOR_SERVICE_OK &&
                    cnor_service_publish(&registry, &timer) == CNOR_SERVICE_OK &&
@@ -66,7 +66,7 @@ cnor_versatile_service_probe(cnor_versatile_clock_t *clock)
     if (ok)
     {
         const cnor_time_source_t *typed = cnor_service_interface(&lease);
-        lh_uint64_t first = 0, after = 0;
+        lh_u64_t first = 0, after = 0;
         ok = typed && typed->frequency_hz == CNOR_VERSATILE_TIMER_HZ &&
              typed->read(typed->context, &first) && first >= CNOR_VERSATILE_TIMER_TICKS;
         if (ok)
@@ -77,7 +77,7 @@ cnor_versatile_service_probe(cnor_versatile_clock_t *clock)
     }
     if (!cnor_service_release(&lease))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     return ok && !cnor_service_interface(&lease) &&
            cnor_service_withdraw(&registry, timer.id) == CNOR_SERVICE_OK &&

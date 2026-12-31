@@ -3,9 +3,9 @@
  * @brief Shared stackful task lifecycle using a replaceable native context backend.
  */
 #include "cnor/task/stack.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Voluntarily suspend the current task.
@@ -35,14 +35,14 @@ bootstrap(void *context)
 
 lh_bool_t
 cnor_stack_task_init(cnor_stack_task_t *task, const cnor_stack_backend_t *backend,
-                     void *task_context, void *host_context, void *stack, lh_size_t size,
+                     void *task_context, void *host_context, void *stack, lh_usize_t size,
                      cnor_task_entry_fn_t entry, void *argument)
 {
     if (!task || !backend || !backend->prepare || !backend->switch_context || !task_context ||
         !host_context || task_context == host_context || !stack || !size || !entry ||
         !backend->prepare(task_context, stack, size, bootstrap, task))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     task->backend = backend;
     task->task_context = task_context;
@@ -51,11 +51,11 @@ cnor_stack_task_init(cnor_stack_task_t *task, const cnor_stack_backend_t *backen
     task->argument = argument;
     task->control.yield = yield_task;
     task->control.context = task;
-    task->control.wait = LH_NULL;
-    task->control.signal = LH_NULL;
+    task->control.wait = lh_null;
+    task->control.signal = lh_null;
     task->result = CNOR_TASK_YIELDED;
-    task->active = LH_FALSE;
-    return LH_TRUE;
+    task->active = lh_bool_false;
+    return lh_bool_true;
 }
 
 cnor_task_result_t
@@ -68,9 +68,9 @@ cnor_stack_task_resume(void *context)
         return CNOR_TASK_ERROR;
     }
     task->result = CNOR_TASK_YIELDED;
-    task->active = LH_TRUE;
+    task->active = lh_bool_true;
     task->backend->switch_context(task->host_context, task->task_context);
-    task->active = LH_FALSE;
+    task->active = lh_bool_false;
     return task->result;
 }
 
@@ -80,9 +80,9 @@ cnor_stack_task_suspend(cnor_stack_task_t *task, cnor_task_result_t result)
     if (!task || !task->active || task->result != CNOR_TASK_YIELDED ||
         (result != CNOR_TASK_YIELDED && result != CNOR_TASK_BLOCKED))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     task->result = result;
     task->backend->switch_context(task->task_context, task->host_context);
-    return LH_TRUE;
+    return lh_bool_true;
 }

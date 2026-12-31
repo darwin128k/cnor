@@ -45,11 +45,11 @@ struct cnor_test_wait
     /**
      * @brief Whether to signal after registering but before returning.
      */
-    bool race;
+    lh_bool_t race;
     /**
      * @brief Whether to return a deliberately incorrect backend result.
      */
-    bool mismatch;
+    lh_bool_t mismatch;
 };
 /**
  * @brief Alias for mock task state.

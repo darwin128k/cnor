@@ -6,9 +6,9 @@
 #define CNOR_DB2010_PDI_PACKET_H
 
 #include "adapters/hardware/db2010/pdi/register.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Encoded synchronous PDI packet.
@@ -18,15 +18,15 @@ struct cnor_db2010_pdi_packet
     /**
      * @brief Data latch words in native zero-to-five order.
      */
-    lh_uint32_t data[CNOR_DB2010_PDI_DATA_WORDS];
+    lh_u32_t data[CNOR_DB2010_PDI_DATA_WORDS];
     /**
      * @brief Register-select bits in the hardware's top-aligned ordering.
      */
-    lh_uint32_t mask;
+    lh_u32_t mask;
     /**
      * @brief Number of populated latches.
      */
-    lh_size_t words;
+    lh_usize_t words;
 };
 /**
  * @brief Alias for encoded packet.
@@ -42,7 +42,7 @@ typedef struct cnor_db2010_pdi_packet cnor_db2010_pdi_packet_t;
  * @return true on valid encoding, false for invalid length or extra select bits.
  */
 lh_bool_t
-cnor_db2010_pdi_pack(cnor_db2010_pdi_packet_t *packet, const lh_uint8_t *bytes, lh_size_t count,
-                     lh_uint32_t data_bits);
+cnor_db2010_pdi_pack(cnor_db2010_pdi_packet_t *packet, const lh_u8_t *bytes, lh_usize_t count,
+                     lh_u32_t data_bits);
 
 #endif /* CNOR_DB2010_PDI_PACKET_H */

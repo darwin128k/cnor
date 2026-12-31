@@ -9,8 +9,8 @@
 #include "cnor/module/arena/pool.h"
 #include "cnor/memory/virtual.h"
 #include "targets/qemu/module/pages.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Native protection context for one exclusive mapped page.
@@ -24,7 +24,7 @@ struct cnor_qemu_module_page
     /**
      * @brief Exact identity address of this page.
      */
-    lh_uintptr_t base;
+    lh_uaddr_t base;
 };
 /**
  * @brief Alias for one native page.
@@ -117,7 +117,7 @@ cnor_qemu_module_backend(cnor_module_image_backend_t *backend, cnor_qemu_module_
  * @return true if within that independent protected page.
  */
 lh_bool_t
-cnor_qemu_module_contains(const cnor_qemu_module_native_t *native, lh_uintptr_t address);
+cnor_qemu_module_contains(const cnor_qemu_module_native_t *native, lh_uaddr_t address);
 
 /**
  * @brief Verify all reservations are released before deactivating the native space.

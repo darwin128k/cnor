@@ -7,7 +7,7 @@
 
 #include "cnor/boot/info.h"
 #include "targets/qemu/arm/memory/layout.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Stage and execute a module under supervisor write protection.

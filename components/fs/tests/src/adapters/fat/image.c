@@ -78,7 +78,7 @@ load_image(const char *path, size_t *size)
  * @param[in] size Image size in bytes.
  * @return true on successful output and close.
  */
-static bool
+static lh_bool_t
 save_image(const char *path, const uint8_t *data, size_t size)
 {
     FILE *file = fopen(path, "wb");
@@ -86,7 +86,7 @@ save_image(const char *path, const uint8_t *data, size_t size)
     {
         return false;
     }
-    bool written = fwrite(data, 1, size, file) == size;
+    lh_bool_t written = fwrite(data, 1, size, file) == size;
     return fclose(file) == 0 && written;
 }
 
@@ -100,15 +100,15 @@ int
 main(int argc, char **argv)
 {
     CHECK(argc >= 4 && argc <= 6);
-    bool wide = !strcmp(argv[3], "32");
+    lh_bool_t wide = !strcmp(argv[3], "32");
     CHECK(wide || !strcmp(argv[3], "16"));
     size_t image_size, expected_size;
     uint8_t *image = load_image(argv[1], &image_size);
     uint8_t *expected = load_image(argv[2], &expected_size);
     CHECK(image && expected);
     cnor_fs_ramdisk_t disk;
-    bool overwrite = argc == 6;
-    bool large = argc >= 5 && !strcmp(argv[4], "large-block");
+    lh_bool_t overwrite = argc == 6;
+    lh_bool_t large = argc >= 5 && !strcmp(argv[4], "large-block");
     CHECK(cnor_fs_ramdisk_init(&disk, image, image_size, large ? IMAGE_SECTOR : 512u, overwrite));
     cnor_fs_fat_t volume;
     cnor_fs_fat_slot_t slots[2];
@@ -125,7 +125,7 @@ main(int argc, char **argv)
     CHECK(cnor_fs_vfs_mount(&vfs, &mount, "disk", &volume.fs));
     CHECK(!cnor_fs_vfs_open(&vfs, path, CNOR_FS_WRITE, &file));
     CHECK(cnor_fs_vfs_open(&vfs, path, CNOR_FS_READ, &file));
-    uint64_t bytes;
+    lh_u64_t bytes;
     CHECK(cnor_fs_vfs_size(&file, &bytes) && bytes == expected_size);
     size_t offset = 0;
     while (offset < expected_size)

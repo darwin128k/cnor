@@ -6,8 +6,8 @@
 #define CNOR_PROCESS_PREEMPT_H
 
 #include "cnor/process/preempt/state.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Prepare a preemptible process task before registration.
@@ -26,7 +26,7 @@
 lh_bool_t
 cnor_process_preempt_init(cnor_process_preempt_t *task, cnor_space_t *cpu,
                           const cnor_process_image_t *image, cnor_syscall_t *calls,
-                          cnor_process_enter_fn_t enter, lh_uint32_t ticks);
+                          cnor_process_enter_fn_t enter, lh_u32_t ticks);
 
 /**
  * @brief Resume one process interval with a fresh timer budget.

@@ -1,5 +1,3 @@
 cnor_part(cnor_fs_ramdisk ramdisk.c)
 target_link_libraries(cnor_fs_ramdisk PUBLIC cnor_fs_block)
-target_link_libraries(cnor_fs_ramdisk PRIVATE lh_math_pow2)
-target_link_libraries(cnor_fs_ramdisk PRIVATE lh_memory_bytes)
-target_link_libraries(cnor_fs_ramdisk PUBLIC lh_bool lh_null lh_size lh_numeric_fixed)
+target_link_libraries(cnor_fs_ramdisk PUBLIC lh)

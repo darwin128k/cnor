@@ -6,8 +6,8 @@
 #define CNOR_TASK_STACK_PREPARE_H
 
 #include "cnor/task/stack/bootstrap.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Prepare a suspended native context to invoke the bootstrap.
@@ -18,7 +18,7 @@
  * @param[in,out] argument Borrowed continuation argument.
  * @return true on successful preparation, false for invalid storage.
  */
-typedef lh_bool_t (*cnor_stack_prepare_fn_t)(void *context, void *stack, lh_size_t size,
+typedef lh_bool_t (*cnor_stack_prepare_fn_t)(void *context, void *stack, lh_usize_t size,
                                              cnor_stack_bootstrap_fn_t bootstrap, void *argument);
 
 #endif /* CNOR_TASK_STACK_PREPARE_H */

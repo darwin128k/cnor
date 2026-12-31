@@ -1,4 +1,4 @@
 cnor_part(cnor_dev_display display.c)
-target_link_libraries(cnor_dev_display PUBLIC lh_draw_pixel)
-target_link_libraries(cnor_dev_display PRIVATE lh_math_range lh_math_multiply)
-target_link_libraries(cnor_dev_display PUBLIC lh_bool lh_size lh_numeric_fixed)
+target_link_libraries(cnor_dev_display PUBLIC cnor_pixel)
+target_link_libraries(cnor_dev_display PRIVATE cnor_math_range cnor_math_multiply)
+target_link_libraries(cnor_dev_display PUBLIC lh)

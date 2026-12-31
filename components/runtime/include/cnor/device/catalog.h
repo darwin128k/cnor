@@ -10,8 +10,8 @@
 #include "cnor/device/catalog/state.h"
 #include "cnor/device/catalog/status.h"
 #include "cnor/module/image/signed/verifier.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief Select the unique entry with the most specific exact compatible match.
@@ -24,7 +24,7 @@
  */
 cnor_device_catalog_status_t
 cnor_device_catalog_select(const cnor_dev_t *device, const cnor_device_catalog_entry_t *entries,
-                           lh_size_t count, const cnor_device_catalog_entry_t **selected);
+                           lh_usize_t count, const cnor_device_catalog_entry_t **selected);
 
 /**
  * @brief Find, authenticate, activate and bind a driver for one device.
@@ -49,8 +49,8 @@ cnor_device_catalog_select(const cnor_dev_t *device, const cnor_device_catalog_e
 cnor_device_catalog_status_t
 cnor_device_catalog_attach(cnor_device_catalog_binding_t *instance, cnor_module_runtime_t *runtime,
                            const cnor_dev_t *device, const cnor_device_catalog_entry_t *entries,
-                           lh_size_t count, const cnor_device_catalog_source_t *source,
-                           lh_uint8_t *scratch, lh_size_t capacity,
+                           lh_usize_t count, const cnor_device_catalog_source_t *source,
+                           lh_u8_t *scratch, lh_usize_t capacity,
                            const cnor_module_verifier_t *verifier, void *driver_context);
 
 /**
@@ -77,12 +77,12 @@ cnor_device_catalog_attach(cnor_device_catalog_binding_t *instance, cnor_module_
 cnor_device_catalog_status_t
 cnor_device_catalog_attach_resolved(cnor_device_catalog_binding_t *instance,
                                     cnor_module_runtime_t *runtime, const cnor_dev_t *device,
-                                    const cnor_device_catalog_entry_t *entries, lh_size_t count,
+                                    const cnor_device_catalog_entry_t *entries, lh_usize_t count,
                                     cnor_module_resolver_t *resolver,
-                                    cnor_module_resolver_slot_t *slots, lh_size_t slot_count,
-                                    const cnor_module_resolver_spec_t *specs, lh_size_t spec_count,
-                                    const cnor_device_catalog_source_t *source, lh_uint8_t *scratch,
-                                    lh_size_t capacity, const cnor_module_verifier_t *verifier,
+                                    cnor_module_resolver_slot_t *slots, lh_usize_t slot_count,
+                                    const cnor_module_resolver_spec_t *specs, lh_usize_t spec_count,
+                                    const cnor_device_catalog_source_t *source, lh_u8_t *scratch,
+                                    lh_usize_t capacity, const cnor_module_verifier_t *verifier,
                                     void *driver_context);
 
 /**

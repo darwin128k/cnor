@@ -5,8 +5,8 @@
 #ifndef CNOR_ELF32_SEGMENT_H
 #define CNOR_ELF32_SEGMENT_H
 
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Validated loadable segment.
@@ -16,19 +16,19 @@ struct cnor_elf32_segment
     /**
      * @brief Byte offset in the executable file.
      */
-    lh_uint32_t offset;
+    lh_u32_t offset;
     /**
      * @brief First virtual byte address.
      */
-    lh_uint32_t address;
+    lh_u32_t address;
     /**
      * @brief Number of initialized bytes from the file.
      */
-    lh_uint32_t file_bytes;
+    lh_u32_t file_bytes;
     /**
      * @brief Number of virtual bytes including zero-filled tail.
      */
-    lh_uint32_t memory_bytes;
+    lh_u32_t memory_bytes;
     /**
      * @brief Whether writes are permitted.
      */

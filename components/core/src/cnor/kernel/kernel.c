@@ -6,11 +6,11 @@
  */
 
 #include "cnor/kernel.h"
-#include "lh/size/types.h"
+#include "lh/core/size.h"
 
 cnor_status_t
 cnor_kernel_enter(const cnor_boot_info_t *boot, cnor_module_session_t *session,
-                  const cnor_module_t *const *modules, lh_size_t count)
+                  const cnor_module_t *const *modules, lh_usize_t count)
 {
     return cnor_modules_start(session, modules, count, boot);
 }

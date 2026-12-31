@@ -4,9 +4,9 @@
  */
 #include "targets/qemu/memory/fault.h"
 #include "targets/qemu/memory/layout.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Exact expected order of the two synchronous events.
@@ -43,11 +43,11 @@ struct cnor_qemu_exception
     /**
      * @brief Physical frame to map on the expected alias.
      */
-    lh_uint64_t frame;
+    lh_u64_t frame;
     /**
      * @brief Expected virtual base of the faulting access.
      */
-    lh_uint64_t alias;
+    lh_u64_t alias;
     /**
      * @brief Reported access classification for the missing read.
      */
@@ -76,7 +76,7 @@ static cnor_exception_action_t
 resolve(void *context, const cnor_exception_event_t *event)
 {
     cnor_qemu_exception_t *state = context;
-    lh_uint64_t alias = state->alias;
+    lh_u64_t alias = state->alias;
     if (event->user_mode || !event->instruction)
     {
         return CNOR_EXCEPTION_STOP;
@@ -88,14 +88,14 @@ resolve(void *context, const cnor_exception_event_t *event)
     }
     if (state->phase == CNOR_QEMU_EXPECT_MISSING && event->reason == CNOR_EXCEPTION_NOT_PRESENT &&
         event->access == state->read_access &&
-        cnor_virtual_map(state->space, alias, state->frame, LH_FALSE))
+        cnor_virtual_map(state->space, alias, state->frame, lh_bool_false))
     {
         state->phase = CNOR_QEMU_EXPECT_PROTECTION;
         return CNOR_EXCEPTION_RESUME;
     }
     if (state->phase == CNOR_QEMU_EXPECT_PROTECTION && event->reason == CNOR_EXCEPTION_PROTECTION &&
         event->access == state->write_access && cnor_virtual_unmap(state->space, alias) &&
-        cnor_virtual_map(state->space, alias, state->frame, LH_TRUE))
+        cnor_virtual_map(state->space, alias, state->frame, lh_bool_true))
     {
         state->phase = CNOR_QEMU_EXCEPTION_DONE;
         return CNOR_EXCEPTION_RESUME;
@@ -104,7 +104,7 @@ resolve(void *context, const cnor_exception_event_t *event)
 }
 
 lh_bool_t
-cnor_qemu_fault_probe(cnor_virtual_t *space, lh_uint64_t frame, lh_uint64_t alias,
+cnor_qemu_fault_probe(cnor_virtual_t *space, lh_u64_t frame, lh_u64_t alias,
                       lh_bool_t reports_direction, cnor_qemu_exception_attach_fn_t attach,
                       cnor_qemu_exception_detach_fn_t detach)
 {
@@ -120,17 +120,17 @@ cnor_qemu_fault_probe(cnor_virtual_t *space, lh_uint64_t frame, lh_uint64_t alia
     if (!attach || !detach || cnor_virtual_lookup(space, alias, &mapping) ||
         !cnor_exception_init(&dispatcher, resolve, &state) || !attach(&dispatcher))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
 
-    volatile lh_uint32_t *physical_word =
-        (volatile lh_uint32_t *)(lh_uintptr_t)(frame + CNOR_QEMU_VIRTUAL_OFFSET);
-    volatile lh_uint32_t *alias_word =
-        (volatile lh_uint32_t *)(lh_uintptr_t)(alias + CNOR_QEMU_VIRTUAL_OFFSET);
+    volatile lh_u32_t *physical_word =
+        (volatile lh_u32_t *)(lh_uaddr_t)(frame + CNOR_QEMU_VIRTUAL_OFFSET);
+    volatile lh_u32_t *alias_word =
+        (volatile lh_u32_t *)(lh_uaddr_t)(alias + CNOR_QEMU_VIRTUAL_OFFSET);
     *physical_word = CNOR_QEMU_MEMORY_PATTERN_FIRST;
 
     /* The CPU retries this load after the policy installs a read-only mapping. */
-    lh_uint32_t value = *alias_word;
+    lh_u32_t value = *alias_word;
     lh_bool_t ok =
         value == CNOR_QEMU_MEMORY_PATTERN_FIRST && state.phase == CNOR_QEMU_EXPECT_PROTECTION;
     if (ok)

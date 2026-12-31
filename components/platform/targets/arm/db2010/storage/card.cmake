@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.13)
 # Independent host tools create a partitioned card; no card contents enter the kernel image.
 if(NOT EXISTS "${CNOR_ELF}" OR NOT CNOR_CARD)
     message(FATAL_ERROR "Specify ELF and generated Memory Stick card path")

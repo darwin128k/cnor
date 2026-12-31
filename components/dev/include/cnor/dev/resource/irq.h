@@ -5,7 +5,7 @@
 #ifndef CNOR_DEV_RESOURCE_IRQ_H
 #define CNOR_DEV_RESOURCE_IRQ_H
 
-#include "lh/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/types.h"
 
 /**
  * @brief Controller-relative interrupt identity.
@@ -15,11 +15,11 @@ struct cnor_dev_resource_irq
     /**
      * @brief Nonzero platform-assigned interrupt controller identifier.
      */
-    lh_uint32_t controller;
+    lh_u32_t controller;
     /**
      * @brief Native line number within that controller, including zero.
      */
-    lh_uint32_t line;
+    lh_u32_t line;
 };
 /**
  * @brief Alias for an interrupt resource.

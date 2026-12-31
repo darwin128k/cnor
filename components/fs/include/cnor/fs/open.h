@@ -6,8 +6,8 @@
 #define CNOR_FS_OPEN_H
 
 #include "cnor/fs/mode.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Open one validated mount-relative path.
@@ -18,6 +18,6 @@
  * @return true on successful open.
  */
 typedef lh_bool_t (*cnor_fs_open_fn_t)(void *context, const char *path, cnor_fs_mode_t mode,
-                                       lh_uint32_t *file);
+                                       lh_u32_t *file);
 
 #endif /* CNOR_FS_OPEN_H */

@@ -1,4 +1,3 @@
 cnor_part(cnor_module_image_signed signed.c)
-target_link_libraries(cnor_module_image_signed PUBLIC lh_bool lh_config lh_size lh_numeric_fixed lh_addr)
+target_link_libraries(cnor_module_image_signed PUBLIC lh)
 target_link_libraries(cnor_module_image_signed PUBLIC cnor_module_image)
-target_link_libraries(cnor_module_image_signed PRIVATE lh_bit_endian)

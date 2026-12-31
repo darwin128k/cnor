@@ -9,9 +9,9 @@
 #include "cnor/fs/ext2/superblock.h"
 #include "cnor/fs/block.h"
 #include "cnor/fs.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief One stable open-file slot of an ext2 volume.
@@ -21,11 +21,11 @@ struct cnor_fs_ext2_slot
     /**
      * @brief Inode number of the open object.
      */
-    lh_uint32_t inode;
+    lh_u32_t inode;
     /**
      * @brief Length of the open object in bytes.
      */
-    lh_uint64_t size;
+    lh_u64_t size;
     /**
      * @brief Whether the slot holds an open object.
      */
@@ -49,19 +49,19 @@ struct cnor_fs_ext2
     /**
      * @brief Byte offset of the filesystem on the block provider.
      */
-    lh_uint64_t base;
+    lh_u64_t base;
     /**
      * @brief Accessible volume length in bytes.
      */
-    lh_uint64_t length;
+    lh_u64_t length;
     /**
      * @brief Disjoint logical-block transfer scratch.
      */
-    lh_uint8_t *scratch;
+    lh_u8_t *scratch;
     /**
      * @brief Accessible scratch size in bytes.
      */
-    lh_size_t scratch_size;
+    lh_usize_t scratch_size;
     /**
      * @brief Bounded view used by the filesystem mechanisms.
      */
@@ -77,7 +77,7 @@ struct cnor_fs_ext2
     /**
      * @brief Number of accessible slots.
      */
-    lh_size_t count;
+    lh_usize_t count;
     /**
      * @brief Native provider to mount through VFS.
      */
@@ -102,9 +102,9 @@ typedef struct cnor_fs_ext2 cnor_fs_ext2_t;
  * @return true for a supported filesystem inside the supplied extent.
  */
 lh_bool_t
-cnor_fs_ext2_init(cnor_fs_ext2_t *volume, const cnor_fs_block_t *block, lh_uint64_t base,
-                  lh_uint64_t length, cnor_fs_ext2_slot_t *slots, lh_size_t count,
-                  lh_uint8_t *scratch, lh_size_t scratch_size);
+cnor_fs_ext2_init(cnor_fs_ext2_t *volume, const cnor_fs_block_t *block, lh_u64_t base,
+                  lh_u64_t length, cnor_fs_ext2_slot_t *slots, lh_usize_t count, lh_u8_t *scratch,
+                  lh_usize_t scratch_size);
 
 /**
  * @brief Resolve a live native cookie to its stable open slot.
@@ -113,6 +113,6 @@ cnor_fs_ext2_init(cnor_fs_ext2_t *volume, const cnor_fs_block_t *block, lh_uint6
  * @return Borrowed open slot or null.
  */
 cnor_fs_ext2_slot_t *
-cnor_fs_ext2_open_slot(cnor_fs_ext2_t *volume, lh_uint32_t cookie);
+cnor_fs_ext2_open_slot(cnor_fs_ext2_t *volume, lh_u32_t cookie);
 
 #endif /* CNOR_FS_EXT2_H */

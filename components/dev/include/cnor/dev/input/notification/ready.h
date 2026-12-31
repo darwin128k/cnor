@@ -5,7 +5,7 @@
 #ifndef CNOR_DEV_INPUT_NOTIFICATION_READY_H
 #define CNOR_DEV_INPUT_NOTIFICATION_READY_H
 
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Query whether a transition or loss indication can be consumed.

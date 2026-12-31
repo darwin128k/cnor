@@ -2,9 +2,8 @@ enable_language(ASM)
 add_executable(cnor_arm_versatile_xip entry.c entry.S
     "${PROJECT_SOURCE_DIR}/targets/qemu/arm/semihost.S")
 target_include_directories(cnor_arm_versatile_xip PRIVATE "${PROJECT_SOURCE_DIR}")
-target_link_libraries(cnor_arm_versatile_xip PRIVATE cnor_core lh_bool lh_null lh_config lh_size lh_numeric_fixed lh_addr cnor_flash_nor_mapped cnor_dev_xip)
-target_compile_options(cnor_arm_versatile_xip PRIVATE ${CNOR_ARM_C_FLAGS}
-    $<$<COMPILE_LANGUAGE:C>:-nostdinc>)
+target_link_libraries(cnor_arm_versatile_xip PRIVATE cnor_core lh cnor_flash_nor_mapped cnor_dev_xip)
+target_compile_options(cnor_arm_versatile_xip PRIVATE ${CNOR_ARM_C_FLAGS})
 set_target_properties(cnor_arm_versatile_xip PROPERTIES SUFFIX ".elf"
     LINK_FLAGS "-nostdlib -Wl,-T,${CMAKE_CURRENT_SOURCE_DIR}/link.ld -Wl,-z,noexecstack -Wl,--build-id=none -Wl,--no-undefined"
     LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/link.ld")

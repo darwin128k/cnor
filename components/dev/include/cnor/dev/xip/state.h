@@ -5,8 +5,8 @@
 #ifndef CNOR_DEV_XIP_STATE_H
 #define CNOR_DEV_XIP_STATE_H
 
-#include "lh/addr/types.h"
-#include "lh/size/types.h"
+#include "lh/core/addr.h"
+#include "lh/core/size.h"
 
 /**
  * @brief Fixed executable mapping established by a trusted platform provider.
@@ -19,15 +19,15 @@ struct cnor_dev_xip
     /**
      * @brief First native byte address; address zero is representable.
      */
-    lh_uintptr_t base;
+    lh_uaddr_t base;
     /**
      * @brief Nonzero mapped extent in bytes.
      */
-    lh_size_t length;
+    lh_usize_t length;
     /**
      * @brief Nonzero power-of-two minimum instruction entry alignment in bytes.
      */
-    lh_size_t alignment;
+    lh_usize_t alignment;
 };
 /**
  * @brief Alias for the executable mapping descriptor.

@@ -36,7 +36,7 @@ struct fixture
     /**
      * @brief Last offset delivered to the provider.
      */
-    uint64_t offset;
+    lh_u64_t offset;
     /**
      * @brief Inject a failed transfer.
      */
@@ -52,12 +52,12 @@ struct fixture
  * @return true unless a failure is injected.
  */
 static lh_bool_t
-read_fixture(void *context, lh_uint64_t offset, lh_uint8_t *data, lh_size_t size)
+read_fixture(void *context, lh_u64_t offset, lh_u8_t *data, lh_usize_t size)
 {
     struct fixture *f = context;
     ++f->calls;
     f->offset = offset;
-    for (lh_size_t i = 0; i < size; ++i)
+    for (lh_usize_t i = 0; i < size; ++i)
     {
         data[i] = (uint8_t)(offset + i);
     }
@@ -73,7 +73,7 @@ read_fixture(void *context, lh_uint64_t offset, lh_uint8_t *data, lh_size_t size
 int
 main(int argc, char **argv)
 {
-    struct fixture f = {0, 0, LH_FALSE};
+    struct fixture f = {0, 0, lh_bool_false};
     cnor_dev_flash_nor_t nor = {UINT64_MAX, read_fixture, &f};
     uint8_t bytes[4] = {0xa5, 0xa5, 0xa5, 0xa5};
     CHECK(argc == 2);
@@ -105,7 +105,7 @@ main(int argc, char **argv)
     }
     else if (!strcmp(argv[1], "failure"))
     {
-        f.fail = LH_TRUE;
+        f.fail = lh_bool_true;
         CHECK(!cnor_dev_flash_nor_read(&nor, 9, bytes, 1));
         CHECK(f.calls == 1 && bytes[0] == 9);
     }

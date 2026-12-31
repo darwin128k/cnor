@@ -37,7 +37,7 @@ struct cnor_test_deadline
     /**
      * @brief Last observed expiration time.
      */
-    uint64_t now;
+    lh_u64_t now;
     /**
      * @brief Ordered callback identifiers.
      */
@@ -49,7 +49,7 @@ struct cnor_test_deadline
     /**
      * @brief Whether reentrant mutations were rejected.
      */
-    bool rejected;
+    lh_bool_t rejected;
 };
 /**
  * @brief Alias for deadline test observations.
@@ -81,7 +81,7 @@ typedef struct cnor_test_alarm cnor_test_alarm_t;
  * @param[in] now Delivered logical time.
  */
 static void
-record(void *context, uint64_t now)
+record(void *context, lh_u64_t now)
 {
     cnor_test_alarm_t *alarm = context;
     cnor_test_deadline_t *state = alarm->state;
@@ -117,7 +117,7 @@ main(int argc, char **argv)
     }
     else if (!strcmp(argv[1], "order") || !strcmp(argv[1], "tie"))
     {
-        bool tie = !strcmp(argv[1], "tie");
+        lh_bool_t tie = !strcmp(argv[1], "tie");
         CHECK(cnor_deadline_schedule(&queue, 5, record, &first));
         CHECK(cnor_deadline_schedule(&queue, tie ? 5 : 2, record, &second));
         CHECK(cnor_deadline_advance(&queue, 5) && state.count == 2);

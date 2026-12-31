@@ -8,8 +8,8 @@
 #include "cnor/module/image.h"
 #include "cnor/module/image/signed/verifier.h"
 #include "cnor/module/image/signed/view.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief Authenticate an envelope without staging or invoking module code.
@@ -20,7 +20,7 @@
  * @return CNOR_OK on valid authentication; otherwise an explicit error.
  */
 cnor_status_t
-cnor_module_image_authenticate(const lh_uint8_t *bytes, lh_size_t size,
+cnor_module_image_authenticate(const lh_u8_t *bytes, lh_usize_t size,
                                const cnor_module_verifier_t *verifier,
                                cnor_module_signed_view_t *view);
 
@@ -42,7 +42,7 @@ cnor_module_image_authenticate(const lh_uint8_t *bytes, lh_size_t size,
  */
 cnor_status_t
 cnor_module_image_load_signed(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
-                              const lh_uint8_t *bytes, lh_size_t size,
+                              const lh_u8_t *bytes, lh_usize_t size,
                               const cnor_module_image_backend_t *backend, void *context,
                               const cnor_module_bindings_t *bindings,
                               const cnor_module_verifier_t *verifier);

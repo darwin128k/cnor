@@ -5,7 +5,7 @@
 #ifndef CNOR_SYSCALL_RESULT_H
 #define CNOR_SYSCALL_RESULT_H
 
-#include "lh/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/types.h"
 
 /**
  * @brief Whether to return to the user continuation or finish its execution.
@@ -77,7 +77,7 @@ struct cnor_syscall_result
     /**
      * @brief Scalar result or process exit code.
      */
-    lh_uint32_t value;
+    lh_u32_t value;
 };
 /**
  * @brief Alias for system call result.

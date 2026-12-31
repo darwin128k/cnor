@@ -5,8 +5,8 @@
 #ifndef CNOR_ARM_PAGING_REGISTER_H
 #define CNOR_ARM_PAGING_REGISTER_H
 
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Install a prepared ARM coarse page directory and enable paging.
@@ -17,7 +17,7 @@
  * identity mapped in the new address space.
  */
 lh_bool_t
-cnor_arm_paging_enable_register(lh_uint32_t directory);
+cnor_arm_paging_enable_register(lh_u32_t directory);
 
 /**
  * @brief Disable paging while executing identity-mapped code and stack.
@@ -35,6 +35,6 @@ cnor_arm_paging_invalidate(void);
  * @param[in] directory Physical base of the new directory.
  */
 void
-cnor_arm_paging_switch_register(lh_uint32_t directory);
+cnor_arm_paging_switch_register(lh_u32_t directory);
 
 #endif /* CNOR_ARM_PAGING_REGISTER_H */

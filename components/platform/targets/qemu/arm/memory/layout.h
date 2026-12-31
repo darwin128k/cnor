@@ -7,8 +7,8 @@
 
 #include "targets/qemu/arm/memory/root.h"
 #include "cnor/memory/virtual.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Prepared board-specific identity regions and native root storage.
@@ -18,23 +18,23 @@ struct cnor_qemu_arm_memory
     /**
      * @brief Exclusive low-vector region end (from zero).
      */
-    lh_uintptr_t vector_end;
+    lh_uaddr_t vector_end;
     /**
      * @brief Inclusive linked kernel image address.
      */
-    lh_uintptr_t image_start;
+    lh_uaddr_t image_start;
     /**
      * @brief Exclusive kernel image end, including root storage.
      */
-    lh_uintptr_t image_end;
+    lh_uaddr_t image_end;
     /**
      * @brief Page-aligned IRQ-controller MMIO base.
      */
-    lh_uintptr_t irq;
+    lh_uaddr_t irq;
     /**
      * @brief Page-aligned timer MMIO base.
      */
-    lh_uintptr_t timer;
+    lh_uaddr_t timer;
     /**
      * @brief Native first root storage.
      */

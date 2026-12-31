@@ -8,9 +8,9 @@
 #include "cnor/user/memory/read.h"
 #include "cnor/user/memory/write.h"
 #include "cnor/process/pages.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Preflight every page of a nonempty private user range.
@@ -22,7 +22,7 @@
  * @return true only when every byte belongs to a live owned permitted mapping.
  */
 lh_bool_t
-cnor_user_memory_validate(const cnor_process_pages_t *pages, lh_uint32_t address, lh_size_t size,
+cnor_user_memory_validate(const cnor_process_pages_t *pages, lh_u32_t address, lh_usize_t size,
                           lh_bool_t writable);
 
 /**
@@ -39,7 +39,7 @@ cnor_user_memory_validate(const cnor_process_pages_t *pages, lh_uint32_t address
  */
 lh_bool_t
 cnor_user_memory_read(const cnor_process_pages_t *pages, cnor_user_read_fn_t read, void *context,
-                      lh_uint32_t address, lh_uint8_t *destination, lh_size_t size);
+                      lh_u32_t address, lh_u8_t *destination, lh_usize_t size);
 /**
  * @brief Copy kernel bytes only into the caller's owned writable user mappings.
  * Caller keeps the active root stable and serializes against teardown.
@@ -53,6 +53,6 @@ cnor_user_memory_read(const cnor_process_pages_t *pages, cnor_user_read_fn_t rea
  */
 lh_bool_t
 cnor_user_memory_write(const cnor_process_pages_t *pages, cnor_user_write_fn_t write, void *context,
-                       lh_uint32_t address, const lh_uint8_t *source, lh_size_t size);
+                       lh_u32_t address, const lh_u8_t *source, lh_usize_t size);
 
 #endif /* CNOR_USER_MEMORY_H */

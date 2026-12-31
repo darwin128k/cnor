@@ -9,7 +9,7 @@
 #include "targets/qemu/module/input.h"
 #include "cnor/dev/driver.h"
 #include "targets/qemu/module/contracts.h"
-#include "lh/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/types.h"
 
 /**
  * @brief Sentinel set by the module's actual native start callback.
@@ -31,7 +31,7 @@ struct cnor_qemu_module_result
     /**
      * @brief Value observed by invoking the imported provider.
      */
-    lh_uint32_t value;
+    lh_u32_t value;
 };
 /**
  * @brief Alias for the versioned result interface.
@@ -46,15 +46,15 @@ struct cnor_qemu_module_fixture
     /**
      * @brief Callback-written sentinel.
      */
-    lh_uint32_t cookie;
+    lh_u32_t cookie;
     /**
      * @brief Number of successful native start calls.
      */
-    lh_uint32_t starts;
+    lh_u32_t starts;
     /**
      * @brief Number of native stop calls.
      */
-    lh_uint32_t stops;
+    lh_u32_t stops;
     /**
      * @brief Import slot populated by the runtime before callback entry.
      */

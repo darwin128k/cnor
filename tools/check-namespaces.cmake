@@ -1,52 +1,8 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.13)
 
 get_filename_component(root "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
-set(parts core fs dev runtime sys platform)
-set(organization components libs libs/lh/components libs/lh/cmake)
-# A marker removes exactly one directory name from the namespace. The unmarked
-# names of an LH component path must therefore equal the namespace repeated
-# below its include, src and tests/src layout directories.
-set(lh_root "libs/lh/components")
-file(GLOB_RECURSE lh_named RELATIVE "${root}/${lh_root}"
-    "${root}/${lh_root}/*.h" "${root}/${lh_root}/*.c" "${root}/${lh_root}/*.S")
-foreach(source IN LISTS lh_named)
-    if(NOT source MATCHES "^(.+)/(include|src)/lh/(.+)$")
-        message(FATAL_ERROR "LH source is outside a component layout: ${source}")
-    endif()
-    set(component "${CMAKE_MATCH_1}")
-    set(layout "${CMAKE_MATCH_2}")
-    set(named "${CMAKE_MATCH_3}")
-    # The greedy component match leaves the tests half of tests/src behind.
-    if(layout STREQUAL "src" AND component MATCHES "^(.+)/tests$")
-        set(component "${CMAKE_MATCH_1}")
-        set(layout "tests/src")
-    endif()
-    list(APPEND organization "${lh_root}/${component}/${layout}")
-    if(layout STREQUAL "tests/src")
-        list(APPEND organization "${lh_root}/${component}/tests")
-    endif()
-    string(REPLACE "/" ";" segments "${component}")
-    set(directory "${root}/${lh_root}")
-    set(expected "")
-    foreach(segment IN LISTS segments)
-        set(directory "${directory}/${segment}")
-        if(NOT EXISTS "${directory}/.namespace-ignore")
-            set(expected "${expected}${segment}/")
-        endif()
-    endforeach()
-    # A root contract such as pixel.h names its component by its file stem.
-    string(REGEX REPLACE "[.][^./]+$" "/" stem "${named}")
-    string(FIND "${stem}" "${expected}" position)
-    if(NOT position EQUAL 0)
-        message(FATAL_ERROR
-            "Component markers give lh/${expected} but the path declares lh/${named}: ${component}")
-    endif()
-    # The core folder groups root contracts; every component still has a name.
-    if(expected STREQUAL "")
-        message(FATAL_ERROR "LH component has no semantic name: ${component}")
-    endif()
-endforeach()
-list(REMOVE_DUPLICATES organization)
+set(parts common core fs dev runtime sys platform)
+set(organization components)
 foreach(part IN LISTS parts)
     set(project "components/${part}")
     # Migrated component identities participate in the namespace.
@@ -77,14 +33,14 @@ endforeach()
 
 # Keep all markers empty, including any organizational directories added later.
 file(GLOB_RECURSE markers LIST_DIRECTORIES false
-    "${root}/components/.namespace-ignore" "${root}/libs/.namespace-ignore")
+    "${root}/components/.namespace-ignore")
 foreach(marker IN LISTS markers)
     file(READ "${marker}" content LIMIT 1 HEX)
     if(NOT content STREQUAL "")
         message(FATAL_ERROR "Namespace marker is not empty: ${marker}")
     endif()
-    if(marker MATCHES "/(cnor|lh)/\\.namespace-ignore$")
-        message(FATAL_ERROR "A logical cnor or lh namespace must not be excluded: ${marker}")
+    if(marker MATCHES "/cnor/\\.namespace-ignore$")
+        message(FATAL_ERROR "The logical cnor namespace must not be excluded: ${marker}")
     endif()
 endforeach()
 # FS is the first component whose identity is an actual namespace.
@@ -153,18 +109,6 @@ foreach(source IN LISTS sys_files)
     string(TOLOWER "${content}" content)
     if(content MATCHES "(^|[^a-z0-9_])cnor_(device_catalog_(file|tests)|module_image_(file|read_file|load_file|load_signed_file|signed_file)|module_runtime_tests|process_load_(file|elf_file|tests)|user_file|system)(_|[^a-z0-9_]|$)")
         message(FATAL_ERROR "SYS identifier lacks the component namespace: ${source}")
-    endif()
-endforeach()
-
-# LH must remain extractable without any CNOR source or build contract.
-file(GLOB_RECURSE lh_files LIST_DIRECTORIES false
-    "${root}/libs/lh/*.c" "${root}/libs/lh/*.h" "${root}/libs/lh/*.S"
-    "${root}/libs/lh/*.cmake" "${root}/libs/lh/CMakeLists.txt"
-    "${root}/libs/lh/meson.build" "${root}/libs/lh/meson_options.txt")
-foreach(source IN LISTS lh_files)
-    file(READ "${source}" content)
-    if(content MATCHES "(^|[^A-Za-z0-9_])(cnor_|CNOR_|cnor/)")
-        message(FATAL_ERROR "LH references a CNOR namespace: ${source}")
     endif()
 endforeach()
 list(LENGTH markers count)

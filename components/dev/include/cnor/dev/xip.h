@@ -6,7 +6,7 @@
 #define CNOR_DEV_XIP_H
 
 #include "cnor/dev/xip/state.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Resolve a nonempty executable extent within a trusted stable mapping.
@@ -21,7 +21,7 @@
  * @return true only if the mapping and entire requested aligned extent are valid.
  */
 lh_bool_t
-cnor_dev_xip_locate(const cnor_dev_xip_t *mapping, lh_size_t offset, lh_size_t size,
-                    lh_uintptr_t *address);
+cnor_dev_xip_locate(const cnor_dev_xip_t *mapping, lh_usize_t offset, lh_usize_t size,
+                    lh_uaddr_t *address);
 
 #endif /* CNOR_DEV_XIP_H */

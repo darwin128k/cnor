@@ -6,8 +6,8 @@
 #define CNOR_MEMORY_VIRTUAL_H
 
 #include "cnor/memory/virtual/state.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize an address-space interface.
@@ -19,8 +19,7 @@
  * Does not activate hardware or allocate physical frames.
  */
 lh_bool_t
-cnor_virtual_init(cnor_virtual_t *space, lh_uint32_t page_size,
-                  const cnor_virtual_backend_t *backend);
+cnor_virtual_init(cnor_virtual_t *space, lh_u32_t page_size, const cnor_virtual_backend_t *backend);
 
 /**
  * @brief Map one aligned supervisor-only physical page at an aligned virtual address.
@@ -31,7 +30,7 @@ cnor_virtual_init(cnor_virtual_t *space, lh_uint32_t page_size,
  * @return true on success, false for unaligned, occupied or unsupported addresses.
  */
 lh_bool_t
-cnor_virtual_map(cnor_virtual_t *space, lh_uint64_t virtual_base, lh_uint64_t physical_base,
+cnor_virtual_map(cnor_virtual_t *space, lh_u64_t virtual_base, lh_u64_t physical_base,
                  lh_bool_t writable);
 
 /**
@@ -43,7 +42,7 @@ cnor_virtual_map(cnor_virtual_t *space, lh_uint64_t virtual_base, lh_uint64_t ph
  * @return true on success, false for unaligned, occupied or unsupported addresses.
  */
 lh_bool_t
-cnor_virtual_map_user(cnor_virtual_t *space, lh_uint64_t virtual_base, lh_uint64_t physical_base,
+cnor_virtual_map_user(cnor_virtual_t *space, lh_u64_t virtual_base, lh_u64_t physical_base,
                       lh_bool_t writable);
 
 /**
@@ -53,7 +52,7 @@ cnor_virtual_map_user(cnor_virtual_t *space, lh_uint64_t virtual_base, lh_uint64
  * @return true on success, false if invalid or not mapped.
  */
 lh_bool_t
-cnor_virtual_unmap(cnor_virtual_t *space, lh_uint64_t virtual_base);
+cnor_virtual_unmap(cnor_virtual_t *space, lh_u64_t virtual_base);
 
 /**
  * @brief Translate an arbitrary virtual byte address.
@@ -63,14 +62,13 @@ cnor_virtual_unmap(cnor_virtual_t *space, lh_uint64_t virtual_base);
  * @return true for a mapped address, false for an absent or unsupported translation.
  */
 lh_bool_t
-cnor_virtual_lookup(const cnor_virtual_t *space, lh_uint64_t address,
-                    cnor_virtual_mapping_t *mapping);
+cnor_virtual_lookup(const cnor_virtual_t *space, lh_u64_t address, cnor_virtual_mapping_t *mapping);
 /**
  * @brief Inspect the initialized space's mapping granularity.
  * @param[in] space Initialized virtual address space.
  * @return Page size in bytes, zero for NULL.
  */
-lh_uint32_t
+lh_u32_t
 cnor_virtual_page_size(const cnor_virtual_t *space);
 
 #endif /* CNOR_MEMORY_VIRTUAL_H */

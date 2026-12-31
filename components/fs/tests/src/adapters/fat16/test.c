@@ -184,7 +184,7 @@ static cnor_fs_block_read_fn_t original_read;
 /**
  * @brief Logical block at which reads must fail, or maximum when disabled.
  */
-static uint64_t failed_block = UINT64_MAX;
+static lh_u64_t failed_block = UINT64_MAX;
 
 /**
  * @brief Simulate an unreadable block without changing the backing media.
@@ -194,8 +194,8 @@ static uint64_t failed_block = UINT64_MAX;
  * @param[out] data Writable transfer buffer.
  * @return true when the range does not include the injected failure.
  */
-static bool
-fault_read(void *context, uint64_t first, size_t count, uint8_t *data)
+static lh_bool_t
+fault_read(void *context, lh_u64_t first, size_t count, uint8_t *data)
 {
     if (failed_block >= first && failed_block - first < count)
     {
@@ -223,7 +223,7 @@ main(int argc, char **argv)
     cnor_fs_fat16_t volume;
     cnor_fs_fat16_slot_t slots[2];
     uint8_t scratch[TEST_SECTOR], data[800];
-    uint64_t length = TEST_SECTORS * TEST_SECTOR;
+    lh_u64_t length = TEST_SECTORS * TEST_SECTOR;
     if (!strcmp(argv[1], "geometry"))
     {
         CHECK(!cnor_fs_fat16_init(&volume, &disk.block, UINT64_MAX, length, slots, 2, scratch,
@@ -303,7 +303,7 @@ main(int argc, char **argv)
     CHECK(cnor_fs_vfs_init(&vfs, mounts, 1));
     CHECK(cnor_fs_vfs_mount(&vfs, &mount, "fat", &volume.fs));
     size_t actual = 999;
-    uint64_t bytes;
+    lh_u64_t bytes;
     if (!strcmp(argv[1], "fragment"))
     {
         CHECK(cnor_fs_vfs_open(&vfs, "/fat/bin/frag.txt", CNOR_FS_READ, &file));

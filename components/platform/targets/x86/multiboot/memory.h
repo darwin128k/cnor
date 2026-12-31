@@ -8,7 +8,7 @@
 #include "cnor/boot/info.h"
 #include "cnor/memory/physical.h"
 #include "adapters/boot/multiboot/storage.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Allocate, touch and release actual guest physical pages.

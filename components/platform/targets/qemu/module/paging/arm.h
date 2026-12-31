@@ -7,9 +7,9 @@
 
 #include "targets/qemu/arm/memory/layout.h"
 #include "adapters/hardware/arm/paging/paging.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Prepare and activate the isolated identity mapping for a native module.
@@ -25,6 +25,6 @@
 lh_bool_t
 cnor_qemu_module_arm_space(cnor_arm_paging_t *native, cnor_virtual_backend_t *backend,
                            cnor_virtual_t *space, const cnor_qemu_arm_memory_t *layout,
-                           const lh_uint32_t *extra, lh_size_t count);
+                           const lh_u32_t *extra, lh_usize_t count);
 
 #endif /* CNOR_QEMU_MODULE_PAGING_ARM_H */

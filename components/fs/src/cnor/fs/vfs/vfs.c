@@ -4,26 +4,26 @@
  */
 #include "cnor/fs/vfs.h"
 #include "cnor/fs/path.h"
-#include "lh/str.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/numeric/fixed/limits.h"
-#include "lh/size/types.h"
-#include "lh/size/limits.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "cnor/str.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/limits.h"
+#include "lh/core/size.h"
+#include "lh/core/size/limits.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 lh_bool_t
-cnor_fs_vfs_init(cnor_fs_vfs_t *vfs, cnor_fs_vfs_mount_t **mounts, lh_size_t capacity)
+cnor_fs_vfs_init(cnor_fs_vfs_t *vfs, cnor_fs_vfs_mount_t **mounts, lh_usize_t capacity)
 {
-    if (!vfs || !mounts || !capacity || capacity > LH_SIZE_MAX / sizeof(*mounts))
+    if (!vfs || !mounts || !capacity || capacity > LH_USIZE_T_MAX / sizeof(*mounts))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     vfs->mounts = mounts;
     vfs->capacity = capacity;
     vfs->count = 0;
-    vfs->files = LH_NULL;
-    return LH_TRUE;
+    vfs->files = lh_null;
+    return lh_bool_true;
 }
 
 lh_bool_t
@@ -33,27 +33,27 @@ cnor_fs_vfs_mount(cnor_fs_vfs_t *vfs, cnor_fs_vfs_mount_t *mount, const char *na
     if (!vfs || !vfs->mounts || !mount || mount->owner || vfs->count == vfs->capacity ||
         !cnor_fs_path_valid(name) || !fs || !fs->open || !fs->read || !fs->size || !fs->close)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     for (const char *p = name; *p; ++p)
     {
         if (*p == '/')
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
     }
-    for (lh_size_t i = 0; i < vfs->count; ++i)
+    for (lh_usize_t i = 0; i < vfs->count; ++i)
     {
-        if (lh_str_equal(vfs->mounts[i]->name, name) || vfs->mounts[i] == mount)
+        if (cnor_str_equal(vfs->mounts[i]->name, name) || vfs->mounts[i] == mount)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
     }
     mount->owner = vfs;
     mount->name = name;
     mount->fs = fs;
     vfs->mounts[vfs->count++] = mount;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
@@ -61,33 +61,33 @@ cnor_fs_vfs_unmount(cnor_fs_vfs_mount_t *mount)
 {
     if (!mount || !mount->owner)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     cnor_fs_vfs_t *vfs = mount->owner;
     for (const cnor_fs_vfs_file_t *file = vfs->files; file; file = file->next)
     {
         if (file->mount == mount)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
     }
-    for (lh_size_t i = 0; i < vfs->count; ++i)
+    for (lh_usize_t i = 0; i < vfs->count; ++i)
     {
         if (vfs->mounts[i] == mount)
         {
             --vfs->count;
-            for (lh_size_t j = i; j < vfs->count; ++j)
+            for (lh_usize_t j = i; j < vfs->count; ++j)
             {
                 vfs->mounts[j] = vfs->mounts[j + 1u];
             }
-            vfs->mounts[vfs->count] = LH_NULL;
-            mount->owner = LH_NULL;
-            mount->name = LH_NULL;
-            mount->fs = LH_NULL;
-            return LH_TRUE;
+            vfs->mounts[vfs->count] = lh_null;
+            mount->owner = lh_null;
+            mount->name = lh_null;
+            mount->fs = lh_null;
+            return lh_bool_true;
         }
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 /**
@@ -108,13 +108,13 @@ relative(const char *name, const char *path)
     }
     if (*name)
     {
-        return LH_NULL;
+        return lh_null;
     }
     if (!*path)
     {
         return path;
     }
-    return path[0] == '/' ? path + 1 : LH_NULL;
+    return path[0] == '/' ? path + 1 : lh_null;
 }
 
 /**
@@ -127,16 +127,16 @@ tracked(const cnor_fs_vfs_file_t *file)
 {
     if (!file || !file->mount || !file->mount->owner)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     for (const cnor_fs_vfs_file_t *entry = file->mount->owner->files; entry; entry = entry->next)
     {
         if (entry == file)
         {
-            return LH_TRUE;
+            return lh_bool_true;
         }
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 lh_bool_t
@@ -147,19 +147,19 @@ cnor_fs_vfs_open(cnor_fs_vfs_t *vfs, const char *path, cnor_fs_mode_t mode,
         !cnor_fs_path_valid(path + 1) ||
         (mode != CNOR_FS_READ && mode != CNOR_FS_WRITE && mode != CNOR_FS_READ_WRITE))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < vfs->count; ++i)
+    for (lh_usize_t i = 0; i < vfs->count; ++i)
     {
         cnor_fs_vfs_mount_t *mount = vfs->mounts[i];
         const char *name = relative(mount->name, path + 1);
         if (name)
         {
-            lh_uint32_t cookie = 0;
+            lh_u32_t cookie = 0;
             if ((mode != CNOR_FS_READ && !mount->fs->write) ||
                 !mount->fs->open(mount->fs->context, name, mode, &cookie) || !cookie)
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
             file->mount = mount;
             file->cookie = cookie;
@@ -167,10 +167,10 @@ cnor_fs_vfs_open(cnor_fs_vfs_t *vfs, const char *path, cnor_fs_mode_t mode,
             file->mode = mode;
             file->next = vfs->files;
             vfs->files = file;
-            return LH_TRUE;
+            return lh_bool_true;
         }
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 lh_bool_t
@@ -178,12 +178,12 @@ cnor_fs_vfs_close(cnor_fs_vfs_file_t *file)
 {
     if (!tracked(file))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     const cnor_fs_t *fs = file->mount->fs;
     if (!fs->close(fs->context, file->cookie))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     cnor_fs_vfs_file_t **link = &file->mount->owner->files;
     while (*link != file)
@@ -191,92 +191,92 @@ cnor_fs_vfs_close(cnor_fs_vfs_file_t *file)
         link = &(*link)->next;
     }
     *link = file->next;
-    file->mount = LH_NULL;
-    file->next = LH_NULL;
+    file->mount = lh_null;
+    file->next = lh_null;
     file->cookie = 0;
     file->position = 0;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
-cnor_fs_vfs_read(cnor_fs_vfs_file_t *file, lh_uint8_t *data, lh_size_t size, lh_size_t *actual)
+cnor_fs_vfs_read(cnor_fs_vfs_file_t *file, lh_u8_t *data, lh_usize_t size, lh_usize_t *actual)
 {
     if (!tracked(file) || file->mode == CNOR_FS_WRITE || !actual || (size && !data) ||
-        size > LH_UINT64_MAX - file->position)
+        size > LH_U64_T_MAX - file->position)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_size_t transferred = 0;
+    lh_usize_t transferred = 0;
     const cnor_fs_t *fs = file->mount->fs;
     if (size && (!fs->read(fs->context, file->cookie, file->position, data, size, &transferred) ||
                  transferred > size))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     file->position += transferred;
     *actual = transferred;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
-cnor_fs_vfs_write(cnor_fs_vfs_file_t *file, const lh_uint8_t *data, lh_size_t size,
-                  lh_size_t *actual)
+cnor_fs_vfs_write(cnor_fs_vfs_file_t *file, const lh_u8_t *data, lh_usize_t size,
+                  lh_usize_t *actual)
 {
     if (!tracked(file) || file->mode == CNOR_FS_READ || !actual || (size && !data) ||
-        size > LH_UINT64_MAX - file->position)
+        size > LH_U64_T_MAX - file->position)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_size_t transferred = 0;
+    lh_usize_t transferred = 0;
     const cnor_fs_t *fs = file->mount->fs;
     if (!fs->write ||
         (size && (!fs->write(fs->context, file->cookie, file->position, data, size, &transferred) ||
                   transferred > size)))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     file->position += transferred;
     *actual = transferred;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
-cnor_fs_vfs_seek(cnor_fs_vfs_file_t *file, lh_uint64_t offset)
+cnor_fs_vfs_seek(cnor_fs_vfs_file_t *file, lh_u64_t offset)
 {
     if (!tracked(file))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     file->position = offset;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
-cnor_fs_vfs_tell(const cnor_fs_vfs_file_t *file, lh_uint64_t *offset)
+cnor_fs_vfs_tell(const cnor_fs_vfs_file_t *file, lh_u64_t *offset)
 {
     if (!tracked(file) || !offset)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     *offset = file->position;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
-cnor_fs_vfs_size(const cnor_fs_vfs_file_t *file, lh_uint64_t *bytes)
+cnor_fs_vfs_size(const cnor_fs_vfs_file_t *file, lh_u64_t *bytes)
 {
     if (!tracked(file) || !bytes)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     const cnor_fs_t *fs = file->mount->fs;
-    lh_uint64_t current;
+    lh_u64_t current;
     if (!fs->size(fs->context, file->cookie, &current))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     *bytes = current;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
@@ -284,9 +284,9 @@ cnor_fs_vfs_stat(cnor_fs_vfs_t *vfs, const char *path, cnor_fs_metadata_t *metad
 {
     if (!vfs || !vfs->mounts || !metadata || !path || *path != '/' || !cnor_fs_path_valid(path + 1))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < vfs->count; ++i)
+    for (lh_usize_t i = 0; i < vfs->count; ++i)
     {
         cnor_fs_vfs_mount_t *mount = vfs->mounts[i];
         const char *name = relative(mount->name, path + 1);
@@ -296,17 +296,17 @@ cnor_fs_vfs_stat(cnor_fs_vfs_t *vfs, const char *path, cnor_fs_metadata_t *metad
             return fs->stat && fs->stat(fs->context, name, metadata);
         }
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 lh_bool_t
-cnor_fs_vfs_readdir(cnor_fs_vfs_t *vfs, const char *path, lh_size_t index, cnor_fs_entry_t *entry)
+cnor_fs_vfs_readdir(cnor_fs_vfs_t *vfs, const char *path, lh_usize_t index, cnor_fs_entry_t *entry)
 {
     if (!vfs || !vfs->mounts || !entry || !path || *path != '/' || !cnor_fs_path_valid(path + 1))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < vfs->count; ++i)
+    for (lh_usize_t i = 0; i < vfs->count; ++i)
     {
         cnor_fs_vfs_mount_t *mount = vfs->mounts[i];
         const char *name = relative(mount->name, path + 1);
@@ -316,5 +316,5 @@ cnor_fs_vfs_readdir(cnor_fs_vfs_t *vfs, const char *path, lh_size_t index, cnor_
             return fs->readdir && fs->readdir(fs->context, name, index, entry);
         }
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }

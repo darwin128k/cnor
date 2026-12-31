@@ -10,9 +10,9 @@
 #include "cnor/fs/fat/slot.h"
 #include "cnor/fs/block.h"
 #include "cnor/fs.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Serialized volume backed by a FAT partition or image.
@@ -27,11 +27,11 @@ struct cnor_fs_fat
     /**
      * @brief Byte offset of the partition on the block provider.
      */
-    lh_uint64_t base;
+    lh_u64_t base;
     /**
      * @brief Validated volume length in bytes.
      */
-    lh_uint64_t length;
+    lh_u64_t length;
     /**
      * @brief Checked FAT layout.
      */
@@ -47,15 +47,15 @@ struct cnor_fs_fat
     /**
      * @brief Number of accessible slots.
      */
-    lh_size_t count;
+    lh_usize_t count;
     /**
      * @brief Disjoint logical-block transfer scratch.
      */
-    lh_uint8_t *scratch;
+    lh_u8_t *scratch;
     /**
      * @brief Accessible scratch size in bytes.
      */
-    lh_size_t scratch_size;
+    lh_usize_t scratch_size;
     /**
      * @brief Native provider to mount through VFS.
      */
@@ -83,8 +83,8 @@ typedef struct cnor_fs_fat cnor_fs_fat_t;
  */
 lh_bool_t
 cnor_fs_fat_init(cnor_fs_fat_t *volume, cnor_fs_fat_kind_t kind, const cnor_fs_block_t *block,
-                 lh_uint64_t base, lh_uint64_t length, cnor_fs_fat_slot_t *slots, lh_size_t count,
-                 lh_uint8_t *scratch, lh_size_t scratch_size);
+                 lh_u64_t base, lh_u64_t length, cnor_fs_fat_slot_t *slots, lh_usize_t count,
+                 lh_u8_t *scratch, lh_usize_t scratch_size);
 /**
  * @brief Resolve a live native cookie to its stable open slot.
  * @param[in,out] volume Live serialized volume.
@@ -92,6 +92,6 @@ cnor_fs_fat_init(cnor_fs_fat_t *volume, cnor_fs_fat_kind_t kind, const cnor_fs_b
  * @return Borrowed open slot or null.
  */
 cnor_fs_fat_slot_t *
-cnor_fs_fat_open_slot(cnor_fs_fat_t *volume, lh_uint32_t cookie);
+cnor_fs_fat_open_slot(cnor_fs_fat_t *volume, lh_u32_t cookie);
 
 #endif /* CNOR_FS_FAT_H */

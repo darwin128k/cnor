@@ -7,8 +7,8 @@
 
 #include "cnor/module/descriptor.h"
 #include "cnor/module/image/view.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Stage code and produce the typed callbacks for a validated image.
@@ -41,11 +41,11 @@ struct cnor_module_image_backend
     /**
      * @brief Required machine identifier.
      */
-    lh_uint32_t machine;
+    lh_u32_t machine;
     /**
      * @brief Power-of-two native callback alignment in bytes.
      */
-    lh_uint32_t alignment;
+    lh_u32_t alignment;
     /**
      * @brief Required staging callback.
      */

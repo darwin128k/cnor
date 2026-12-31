@@ -9,7 +9,7 @@
 #include "cnor/timer.h"
 #include "cnor/module/status.h"
 #include "cnor/boot/info.h"
-#include "lh/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/types.h"
 
 /**
  * @brief Number of source slots for the single-source demonstration.
@@ -44,7 +44,7 @@ struct cnor_qemu_clock
     /**
      * @brief Number of actual timer notifications, visible to interrupt and main paths.
      */
-    volatile lh_uint32_t ticks;
+    volatile lh_u32_t ticks;
 };
 
 /**
@@ -74,6 +74,6 @@ cnor_qemu_clock_stop(void *context);
  * @param[in] ticks Number of notifications required.
  */
 void
-cnor_qemu_clock_wait(cnor_qemu_clock_t *clock, lh_uint32_t ticks);
+cnor_qemu_clock_wait(cnor_qemu_clock_t *clock, lh_u32_t ticks);
 
 #endif /* CNOR_QEMU_CLOCK_H */

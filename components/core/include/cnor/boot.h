@@ -9,7 +9,7 @@
 #define CNOR_BOOT_H
 
 #include "cnor/boot/info.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Validate the normalized handoff.

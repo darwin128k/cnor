@@ -2,7 +2,7 @@
  * @file
  * @brief Optional native compiler runtime support for upstream aggregate initialization.
  */
-#include "lh/size/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief Fill bytes without a hosted C library.
@@ -13,10 +13,10 @@
  * @return Original destination.
  */
 void *
-memset(void *destination, int value, lh_size_t size)
+memset(void *destination, int value, lh_usize_t size)
 {
     volatile unsigned char *bytes = destination;
-    for (lh_size_t i = 0; i < size; ++i)
+    for (lh_usize_t i = 0; i < size; ++i)
     {
         bytes[i] = (unsigned char)value;
     }

@@ -22,7 +22,7 @@
  * No sections, relocations, interpreter, TLS or dynamic linking are used.
  */
 lh_bool_t
-cnor_elf32_open(cnor_elf32_t *image, const lh_uint8_t *bytes, lh_size_t size, lh_uint16_t machine);
+cnor_elf32_open(cnor_elf32_t *image, const lh_u8_t *bytes, lh_usize_t size, lh_u16_t machine);
 
 /**
  * @brief Obtain a loadable program header by its original table index.
@@ -32,6 +32,6 @@ cnor_elf32_open(cnor_elf32_t *image, const lh_uint8_t *bytes, lh_size_t size, lh
  * @return true for a validated loadable entry; false for PT_NULL or invalid arguments.
  */
 lh_bool_t
-cnor_elf32_segment(const cnor_elf32_t *image, lh_size_t index, cnor_elf32_segment_t *segment);
+cnor_elf32_segment(const cnor_elf32_t *image, lh_usize_t index, cnor_elf32_segment_t *segment);
 
 #endif /* CNOR_ELF32_H */

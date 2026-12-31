@@ -73,7 +73,7 @@ static unsigned fail_write;
 /**
  * @brief Whether to fail a flush.
  */
-static bool fail_flush;
+static lh_bool_t fail_flush;
 /**
  * @brief Underlying RAM disk writer.
  */
@@ -103,7 +103,7 @@ static uint32_t last_cluster;
 /**
  * @brief Fixture volume variant.
  */
-static bool wide;
+static lh_bool_t wide;
 
 /**
  * @brief Encode a test word.
@@ -248,8 +248,8 @@ fixture(uint32_t sectors)
  * @param[in] data Source bytes.
  * @return Underlying write result or injected failure.
  */
-static bool
-write_blocks(void *context, uint64_t first, size_t count, const uint8_t *data)
+static lh_bool_t
+write_blocks(void *context, lh_u64_t first, size_t count, const uint8_t *data)
 {
     ++writes;
     return writes != fail_write && original_write(context, first, count, data);
@@ -260,7 +260,7 @@ write_blocks(void *context, uint64_t first, size_t count, const uint8_t *data)
  * @param[in,out] context Live RAM disk.
  * @return true unless a failure is requested.
  */
-static bool
+static lh_bool_t
 flush(void *context)
 {
     ++flushes;
@@ -363,7 +363,7 @@ main(int argc, char **argv)
         CHECK(cnor_fs_vfs_seek(&file, 680));
         CHECK(!cnor_fs_vfs_write(&file, data, sizeof(data), &actual));
         CHECK(actual == 99);
-        uint64_t position;
+        lh_u64_t position;
         CHECK(cnor_fs_vfs_tell(&file, &position) && position == 680);
         CHECK(!writes && !flushes && !memcmp(media, expected, media_size));
     }
@@ -384,7 +384,7 @@ main(int argc, char **argv)
             CHECK(!cnor_fs_vfs_write(&file, data, sizeof(data), &actual));
             CHECK(actual == 99 && writes == 2 && !flushes);
             memcpy(expected + cluster_offset(FIRST_CLUSTER) + 500, data, 12);
-            uint64_t position;
+            lh_u64_t position;
             CHECK(cnor_fs_vfs_tell(&file, &position) && position == 500);
         }
         else if (!strcmp(test, "flush_failure"))
@@ -394,7 +394,7 @@ main(int argc, char **argv)
             CHECK(actual == 99 && writes == 2 && flushes == 1);
             memcpy(expected + cluster_offset(FIRST_CLUSTER) + 500, data, 12);
             memcpy(expected + cluster_offset(last_cluster), data + 12, 28);
-            uint64_t position;
+            lh_u64_t position;
             CHECK(cnor_fs_vfs_tell(&file, &position) && position == 500);
         }
         else
@@ -412,7 +412,7 @@ main(int argc, char **argv)
                                    sizeof(scratch)));
             CHECK(cnor_fs_vfs_mount(&vfs, &mount, "disk", &volume.fs));
             CHECK(cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &file));
-            uint64_t size;
+            lh_u64_t size;
             CHECK(cnor_fs_vfs_size(&file, &size) && size == 700);
             CHECK(cnor_fs_vfs_seek(&file, 500));
             CHECK(cnor_fs_vfs_read(&file, readback, sizeof(readback), &actual) &&

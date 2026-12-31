@@ -7,8 +7,8 @@
 
 #include "cnor/user/service/state.h"
 #include "cnor/syscall/request.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize fresh stable descriptor storage with trusted grants.
@@ -23,8 +23,8 @@
  */
 lh_bool_t
 cnor_user_service_init(cnor_user_service_t *table, cnor_service_registry_t *registry,
-                       const cnor_user_service_grant_t *grants, lh_size_t count,
-                       cnor_user_service_slot_t *slots, lh_size_t capacity);
+                       const cnor_user_service_grant_t *grants, lh_usize_t count,
+                       cnor_user_service_slot_t *slots, lh_usize_t capacity);
 
 /**
  * @brief Process one user open, invoke, wait or close syscall in its trusted namespace.

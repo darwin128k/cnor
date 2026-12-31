@@ -7,8 +7,8 @@
 
 #include "cnor/fs/fat.h"
 #include "cnor/fs/fat/name.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Search a fixed root or a finite directory chain for a unique filename.
@@ -19,8 +19,8 @@
  * @return true for one unique entry and readable directory data.
  */
 lh_bool_t
-cnor_fs_fat_lookup(const cnor_fs_fat_t *volume, lh_uint32_t directory,
-                   const cnor_fs_fat_name_t *name, lh_uint8_t *result);
+cnor_fs_fat_lookup(const cnor_fs_fat_t *volume, lh_u32_t directory, const cnor_fs_fat_name_t *name,
+                   lh_u8_t *result);
 
 /**
  * @brief One listed directory entry with its on-disk record and long name.
@@ -30,15 +30,15 @@ struct cnor_fs_fat_listing
     /**
      * @brief Complete short directory record of the entry.
      */
-    lh_uint8_t entry[CNOR_FS_FAT_ENTRY_BYTES];
+    lh_u8_t entry[CNOR_FS_FAT_ENTRY_BYTES];
     /**
      * @brief Meaningful UTF-16 units of the long name, when one is present.
      */
-    lh_uint16_t units[CNOR_FS_FAT_LFN_MAX];
+    lh_u16_t units[CNOR_FS_FAT_LFN_MAX];
     /**
      * @brief Number of meaningful UTF-16 units.
      */
-    lh_size_t count;
+    lh_usize_t count;
     /**
      * @brief Whether the entry carries a valid long name.
      */
@@ -61,7 +61,7 @@ typedef struct cnor_fs_fat_listing cnor_fs_fat_listing_t;
  * not listed. A position beyond the last live entry is not an error.
  */
 lh_bool_t
-cnor_fs_fat_list(const cnor_fs_fat_t *volume, lh_uint32_t directory, lh_size_t index,
+cnor_fs_fat_list(const cnor_fs_fat_t *volume, lh_u32_t directory, lh_usize_t index,
                  cnor_fs_fat_listing_t *listing);
 
 #endif /* CNOR_FS_FAT_DIRECTORY_H */

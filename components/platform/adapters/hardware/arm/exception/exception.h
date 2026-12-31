@@ -6,8 +6,8 @@
 #define CNOR_ARM_EXCEPTION_H
 
 #include "cnor/exception.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Attach a policy to native data aborts on this processor.
@@ -35,8 +35,8 @@ cnor_arm_exception_detach(void);
  * Called in abort mode for a supervisor-mode fault with IRQs masked.
  * ARM926 does not report the access direction in its fault status.
  */
-lh_uint32_t
-cnor_arm_data_abort_resume(lh_uint32_t address, lh_uint32_t instruction, lh_uint32_t status);
+lh_u32_t
+cnor_arm_data_abort_resume(lh_u32_t address, lh_u32_t instruction, lh_u32_t status);
 
 /**
  * @brief Native data-abort vector entry; never call as an ordinary function.

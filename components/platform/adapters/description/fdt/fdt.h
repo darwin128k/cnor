@@ -7,9 +7,9 @@
 
 #include "adapters/description/fdt/view.h"
 #include "adapters/description/fdt/property.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Validate a version-17 blob, reservations and complete token hierarchy.
@@ -19,7 +19,7 @@
  * @return true for the supported well-formed subset.
  */
 lh_bool_t
-cnor_fdt_open(cnor_fdt_t *view, const void *bytes, lh_size_t size);
+cnor_fdt_open(cnor_fdt_t *view, const void *bytes, lh_usize_t size);
 
 /**
  * @brief Locate a direct child by exact node name, including unit address.
@@ -28,8 +28,8 @@ cnor_fdt_open(cnor_fdt_t *view, const void *bytes, lh_size_t size);
  * @param[in] name Nonempty terminated node name.
  * @return Child token offset, or SIZE_MAX when absent or ambiguous.
  */
-lh_size_t
-cnor_fdt_child(const cnor_fdt_t *view, lh_size_t parent, const char *name);
+lh_usize_t
+cnor_fdt_child(const cnor_fdt_t *view, lh_usize_t parent, const char *name);
 
 /**
  * @brief Find one directly owned property, without searching descendants.
@@ -40,7 +40,7 @@ cnor_fdt_child(const cnor_fdt_t *view, lh_size_t parent, const char *name);
  * @return Found, absent or invalid outcome.
  */
 cnor_fdt_result_t
-cnor_fdt_property(const cnor_fdt_t *view, lh_size_t node, const char *name,
+cnor_fdt_property(const cnor_fdt_t *view, lh_usize_t node, const char *name,
                   cnor_fdt_property_t *property);
 
 /**
@@ -51,7 +51,7 @@ cnor_fdt_property(const cnor_fdt_t *view, lh_size_t node, const char *name,
  * @return true for an in-range cell in a cell-aligned property.
  */
 lh_bool_t
-cnor_fdt_cell(const cnor_fdt_property_t *property, lh_size_t index, lh_uint32_t *cell);
+cnor_fdt_cell(const cnor_fdt_property_t *property, lh_usize_t index, lh_u32_t *cell);
 
 /**
  * @brief Decode a complete nonempty NUL-terminated string list.
@@ -63,7 +63,7 @@ cnor_fdt_cell(const cnor_fdt_property_t *property, lh_size_t index, lh_uint32_t 
  * On failure the output pointer array may contain a partial result.
  */
 lh_bool_t
-cnor_fdt_strings(const cnor_fdt_property_t *property, const char **strings, lh_size_t capacity,
-                 lh_size_t *count);
+cnor_fdt_strings(const cnor_fdt_property_t *property, const char **strings, lh_usize_t capacity,
+                 lh_usize_t *count);
 
 #endif /* CNOR_FDT_H */

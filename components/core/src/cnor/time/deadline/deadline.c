@@ -3,49 +3,49 @@
  * @brief Monotonic deadline storage and one-shot dispatch.
  */
 #include "cnor/time/deadline.h"
-#include "lh/math/add.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "cnor/math/add.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 lh_bool_t
-cnor_deadline_init(cnor_deadline_queue_t *queue, cnor_deadline_slot_t *slots, lh_size_t capacity,
-                   lh_uint64_t now)
+cnor_deadline_init(cnor_deadline_queue_t *queue, cnor_deadline_slot_t *slots, lh_usize_t capacity,
+                   lh_u64_t now)
 {
     if (!queue || !slots || !capacity)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < capacity; ++i)
+    for (lh_usize_t i = 0; i < capacity; ++i)
     {
-        slots[i].handler = LH_NULL;
-        slots[i].context = LH_NULL;
+        slots[i].handler = lh_null;
+        slots[i].context = lh_null;
     }
     queue->slots = slots;
     queue->capacity = capacity;
     queue->now = now;
-    queue->dispatching = LH_FALSE;
-    return LH_TRUE;
+    queue->dispatching = lh_bool_false;
+    return lh_bool_true;
 }
 
 lh_bool_t
-cnor_deadline_schedule(cnor_deadline_queue_t *queue, lh_uint64_t delay,
+cnor_deadline_schedule(cnor_deadline_queue_t *queue, lh_u64_t delay,
                        cnor_deadline_handler_fn_t handler, void *context)
 {
-    lh_uint64_t due;
+    lh_u64_t due;
     if (!queue || !handler || !delay || queue->dispatching ||
-        !lh_math_add_u64(queue->now, delay, &due))
+        !cnor_math_add_u64(queue->now, delay, &due))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    cnor_deadline_slot_t *free_slot = LH_NULL;
-    for (lh_size_t i = 0; i < queue->capacity; ++i)
+    cnor_deadline_slot_t *free_slot = lh_null;
+    for (lh_usize_t i = 0; i < queue->capacity; ++i)
     {
         cnor_deadline_slot_t *slot = &queue->slots[i];
         if (slot->handler == handler && slot->context == context)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
         if (!slot->handler && !free_slot)
         {
@@ -54,12 +54,12 @@ cnor_deadline_schedule(cnor_deadline_queue_t *queue, lh_uint64_t delay,
     }
     if (!free_slot)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     free_slot->due = due;
     free_slot->context = context;
     free_slot->handler = handler;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
@@ -68,35 +68,35 @@ cnor_deadline_cancel(cnor_deadline_queue_t *queue, cnor_deadline_handler_fn_t ha
 {
     if (!queue || !handler || queue->dispatching)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < queue->capacity; ++i)
+    for (lh_usize_t i = 0; i < queue->capacity; ++i)
     {
         cnor_deadline_slot_t *slot = &queue->slots[i];
         if (slot->handler == handler && slot->context == context)
         {
-            slot->handler = LH_NULL;
-            slot->context = LH_NULL;
-            return LH_TRUE;
+            slot->handler = lh_null;
+            slot->context = lh_null;
+            return lh_bool_true;
         }
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 lh_bool_t
-cnor_deadline_advance(cnor_deadline_queue_t *queue, lh_uint64_t elapsed)
+cnor_deadline_advance(cnor_deadline_queue_t *queue, lh_u64_t elapsed)
 {
-    lh_uint64_t now;
-    if (!queue || !elapsed || queue->dispatching || !lh_math_add_u64(queue->now, elapsed, &now))
+    lh_u64_t now;
+    if (!queue || !elapsed || queue->dispatching || !cnor_math_add_u64(queue->now, elapsed, &now))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     queue->now = now;
-    queue->dispatching = LH_TRUE;
+    queue->dispatching = lh_bool_true;
     for (;;)
     {
-        cnor_deadline_slot_t *earliest = LH_NULL;
-        for (lh_size_t i = 0; i < queue->capacity; ++i)
+        cnor_deadline_slot_t *earliest = lh_null;
+        for (lh_usize_t i = 0; i < queue->capacity; ++i)
         {
             cnor_deadline_slot_t *slot = &queue->slots[i];
             if (slot->handler && slot->due <= queue->now &&
@@ -111,10 +111,10 @@ cnor_deadline_advance(cnor_deadline_queue_t *queue, lh_uint64_t elapsed)
         }
         cnor_deadline_handler_fn_t handler = earliest->handler;
         void *context = earliest->context;
-        earliest->handler = LH_NULL;
-        earliest->context = LH_NULL;
+        earliest->handler = lh_null;
+        earliest->context = lh_null;
         handler(context, queue->now);
     }
-    queue->dispatching = LH_FALSE;
-    return LH_TRUE;
+    queue->dispatching = lh_bool_false;
+    return lh_bool_true;
 }

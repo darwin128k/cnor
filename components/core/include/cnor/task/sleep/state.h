@@ -8,8 +8,8 @@
 #include "cnor/event/state.h"
 #include "cnor/scheduler/state.h"
 #include "cnor/time/deadline/queue.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief One outstanding sleep backed by a deadline and a sticky event.
@@ -43,11 +43,11 @@ struct cnor_sleep
     /**
      * @brief Logical time at registration.
      */
-    lh_uint64_t started;
+    lh_u64_t started;
     /**
      * @brief Logical time when the notification was delivered.
      */
-    lh_uint64_t fired;
+    lh_u64_t fired;
 };
 /**
  * @brief Alias for task-owned sleep state.

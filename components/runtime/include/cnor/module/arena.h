@@ -6,9 +6,9 @@
 #define CNOR_MODULE_ARENA_H
 
 #include "cnor/module/arena/backend.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Exclusive reserved code storage, accessed only through its owner.
@@ -19,11 +19,11 @@ struct cnor_module_arena
     /**
      * @brief Exclusive addressable region, at the same address in both modes.
      */
-    lh_uint8_t *bytes;
+    lh_u8_t *bytes;
     /**
      * @brief Complete reserved region in bytes.
      */
-    lh_size_t capacity;
+    lh_usize_t capacity;
     /**
      * @brief Borrowed backend kept alive through release.
      */
@@ -48,7 +48,7 @@ typedef struct cnor_module_arena cnor_module_arena_t;
  * @return true when the requested writable state is established.
  */
 lh_bool_t
-cnor_module_arena_init(cnor_module_arena_t *arena, lh_uint8_t *bytes, lh_size_t capacity,
+cnor_module_arena_init(cnor_module_arena_t *arena, lh_u8_t *bytes, lh_usize_t capacity,
                        const cnor_module_arena_backend_t *backend,
                        cnor_module_code_policy_t minimum);
 
@@ -61,7 +61,7 @@ cnor_module_arena_init(cnor_module_arena_t *arena, lh_uint8_t *bytes, lh_size_t 
  * @return true after sealing; failed seal leaves cleared writable storage.
  */
 lh_bool_t
-cnor_module_arena_stage(cnor_module_arena_t *arena, const lh_uint8_t *bytes, lh_size_t size);
+cnor_module_arena_stage(cnor_module_arena_t *arena, const lh_u8_t *bytes, lh_usize_t size);
 
 /**
  * @brief Revoke executable mode before clearing released code.

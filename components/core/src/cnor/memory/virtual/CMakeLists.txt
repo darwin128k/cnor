@@ -1,3 +1,2 @@
 cnor_part(cnor_memory_virtual virtual.c)
-target_link_libraries(cnor_memory_virtual PUBLIC lh_bool lh_numeric_fixed)
-target_link_libraries(cnor_memory_virtual PRIVATE lh_math_pow2 lh_math_align)
+target_link_libraries(cnor_memory_virtual PUBLIC lh)

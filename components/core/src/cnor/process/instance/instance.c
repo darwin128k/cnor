@@ -4,8 +4,8 @@
  */
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 lh_bool_t
 cnor_process_instance_init(cnor_process_instance_t *instance, cnor_process_pages_t *pages,
@@ -18,7 +18,7 @@ cnor_process_instance_init(cnor_process_instance_t *instance, cnor_process_pages
         !cnor_process_pages_owns(pages, image->stack - 1u) || !config || !config->cpu ||
         config->cpu->active == image->native || !config->calls || !config->enter)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     instance->image = *image;
     instance->pages = pages;
@@ -37,13 +37,13 @@ cnor_process_instance_init(cnor_process_instance_t *instance, cnor_process_pages
     }
     if (!ok)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    instance->finished = LH_FALSE;
-    instance->reaped = LH_FALSE;
-    instance->scheduler = LH_NULL;
-    instance->detached = LH_FALSE;
-    return LH_TRUE;
+    instance->finished = lh_bool_false;
+    instance->reaped = lh_bool_false;
+    instance->scheduler = lh_null;
+    instance->detached = lh_bool_false;
+    return lh_bool_true;
 }
 
 /**
@@ -65,10 +65,10 @@ cnor_process_instance_register(cnor_process_instance_t *instance, cnor_scheduler
         session_of(instance)->outcome != CNOR_PROCESS_IDLE ||
         !cnor_scheduler_add(scheduler, cnor_process_instance_resume, instance))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     instance->scheduler = scheduler;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
@@ -76,18 +76,18 @@ cnor_process_instance_unregister(cnor_process_instance_t *instance)
 {
     if (!instance || !instance->finished)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (!instance->scheduler)
     {
-        return LH_TRUE;
+        return lh_bool_true;
     }
     if (!cnor_scheduler_remove(instance->scheduler, cnor_process_instance_resume, instance))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    instance->scheduler = LH_NULL;
-    return LH_TRUE;
+    instance->scheduler = lh_null;
+    return lh_bool_true;
 }
 
 lh_bool_t
@@ -95,7 +95,7 @@ cnor_process_instance_cancel(cnor_process_instance_t *instance)
 {
     if (!instance)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     cnor_process_session_t *session = session_of(instance);
     if (instance->finished)
@@ -106,7 +106,7 @@ cnor_process_instance_cancel(cnor_process_instance_t *instance)
     if (instance->config.cpu->active == instance->image.native ||
         session->outcome == CNOR_PROCESS_RUNNING)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (instance->scheduler &&
         !cnor_scheduler_cancel(instance->scheduler, cnor_process_instance_resume, instance))
@@ -114,14 +114,14 @@ cnor_process_instance_cancel(cnor_process_instance_t *instance)
         /* A rejected backend disposition can already have made the slot terminal. */
         if (!cnor_scheduler_remove(instance->scheduler, cnor_process_instance_resume, instance))
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
-        instance->scheduler = LH_NULL;
+        instance->scheduler = lh_null;
     }
     session->outcome = CNOR_PROCESS_CANCELLED;
-    session->image = LH_NULL;
-    session->calls = LH_NULL;
-    instance->finished = LH_TRUE;
+    session->image = lh_null;
+    session->calls = lh_null;
+    instance->finished = lh_bool_true;
     return cnor_process_instance_unregister(instance) && cnor_process_instance_reap(instance);
 }
 
@@ -130,7 +130,7 @@ cnor_process_instance_session(const cnor_process_instance_t *instance)
 {
     if (!instance)
     {
-        return LH_NULL;
+        return lh_null;
     }
     return instance->config.ticks ? &instance->execution.preemptive.task.session
                                   : &instance->execution.cooperative.session;
@@ -141,39 +141,39 @@ cnor_process_instance_reap(cnor_process_instance_t *instance)
 {
     if (!instance || !instance->finished)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (instance->reaped)
     {
-        return LH_TRUE;
+        return lh_bool_true;
     }
     if (instance->config.cpu->active == instance->image.native ||
         cnor_process_instance_session(instance)->outcome == CNOR_PROCESS_RUNNING ||
         (cnor_process_instance_session(instance)->outcome == CNOR_PROCESS_CANCELLED &&
          instance->scheduler))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (!instance->detached)
     {
         if (instance->config.detach &&
             !instance->config.detach(instance->config.context, &instance->image))
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
-        instance->detached = LH_TRUE;
+        instance->detached = lh_bool_true;
     }
     if (!cnor_process_pages_release(instance->pages))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (instance->config.reclaim &&
         !instance->config.reclaim(instance->config.context, &instance->image))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    instance->reaped = LH_TRUE;
-    return LH_TRUE;
+    instance->reaped = lh_bool_true;
+    return lh_bool_true;
 }
 
 cnor_task_result_t
@@ -191,7 +191,7 @@ cnor_process_instance_resume(void *context)
     {
         return result;
     }
-    instance->finished = LH_TRUE;
+    instance->finished = lh_bool_true;
     return cnor_process_instance_reap(instance) && result == CNOR_TASK_FINISHED ? CNOR_TASK_FINISHED
                                                                                 : CNOR_TASK_ERROR;
 }

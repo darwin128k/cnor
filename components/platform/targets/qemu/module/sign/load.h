@@ -9,9 +9,9 @@
 #include "cnor/device/catalog.h"
 #include "targets/qemu/module/fixture.h"
 #include "targets/qemu/module/provider/fixture.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Reject tampered and unsigned images, then load the genuine signed file.
@@ -32,8 +32,8 @@
  */
 lh_bool_t
 cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module_runtime_t *runtime,
-                             cnor_fs_vfs_t *vfs, const char *path, lh_uint8_t *scratch,
-                             lh_size_t capacity, const cnor_module_image_backend_t *backend,
+                             cnor_fs_vfs_t *vfs, const char *path, lh_u8_t *scratch,
+                             lh_usize_t capacity, const cnor_module_image_backend_t *backend,
                              cnor_qemu_module_fixture_t *context,
                              const cnor_module_bindings_t *bindings, const char *provider_path,
                              const cnor_module_image_backend_t *provider_backend,

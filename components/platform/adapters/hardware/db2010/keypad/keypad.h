@@ -10,9 +10,9 @@
 #include "cnor/irq.h"
 #include "cnor/dev/input/source.h"
 #include "cnor/dev/input/notification.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Caller-owned keypad driver state; consumers borrow only its interfaces.
@@ -22,7 +22,7 @@ struct cnor_db2010_keypad
     /**
      * @brief Mapped keypad register bank.
      */
-    lh_uintptr_t base;
+    lh_uaddr_t base;
     /**
      * @brief Borrowed attached dispatcher, initialized by the board before binding.
      */
@@ -30,11 +30,11 @@ struct cnor_db2010_keypad
     /**
      * @brief Number of actual device IRQ handler deliveries, for diagnostics.
      */
-    volatile lh_uint32_t deliveries;
+    volatile lh_u32_t deliveries;
     /**
      * @brief Most recent active-low row samples.
      */
-    lh_uint8_t previous[CNOR_DB2010_KEYPAD_ROW_COUNT];
+    lh_u8_t previous[CNOR_DB2010_KEYPAD_ROW_COUNT];
     /**
      * @brief Serialized transition storage.
      */

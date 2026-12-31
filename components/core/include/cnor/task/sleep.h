@@ -6,8 +6,8 @@
 #define CNOR_TASK_SLEEP_H
 
 #include "cnor/task/sleep/state.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize one idle sleep descriptor.
@@ -30,7 +30,7 @@ cnor_sleep_init(cnor_sleep_t *sleep, cnor_deadline_queue_t *queue, cnor_schedule
  * No external producer may signal this private event.
  */
 lh_bool_t
-cnor_sleep_arm(cnor_sleep_t *sleep, lh_uint64_t delay);
+cnor_sleep_arm(cnor_sleep_t *sleep, lh_u64_t delay);
 
 /**
  * @brief Complete a sleep after its private event has been consumed.

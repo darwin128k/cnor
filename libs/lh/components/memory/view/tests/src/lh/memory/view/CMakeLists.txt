@@ -1,5 +1,0 @@
-add_executable(lh_memory_view_tests test.c)
-target_link_libraries(lh_memory_view_tests PRIVATE lh_memory_view)
-foreach(case read write empty)
-    add_test(NAME memory_view.${case} COMMAND lh_memory_view_tests ${case})
-endforeach()

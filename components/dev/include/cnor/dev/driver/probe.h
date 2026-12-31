@@ -6,7 +6,7 @@
 #define CNOR_DEV_DRIVER_PROBE_H
 
 #include "cnor/dev/descriptor.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize one device instance from its validated description.

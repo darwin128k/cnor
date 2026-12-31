@@ -7,9 +7,9 @@
 
 #include "cnor/process/load.h"
 #include "cnor/fs/vfs.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Read an entire existing ELF file through VFS before using the existing loader.
@@ -24,7 +24,7 @@
  */
 lh_bool_t
 cnor_sys_process_load_elf_file(cnor_process_pages_t *pages, cnor_fs_vfs_file_t *file,
-                               lh_uint8_t *scratch, lh_size_t capacity,
+                               lh_u8_t *scratch, lh_usize_t capacity,
                                const cnor_process_load_config_t *config,
                                cnor_process_image_t *image);
 

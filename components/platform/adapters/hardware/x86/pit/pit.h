@@ -6,8 +6,8 @@
 #define CNOR_X86_PIT_H
 
 #include "cnor/timer/backend.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Program PIT channel zero and unmask IRQ0.
@@ -18,7 +18,7 @@
  * The caller must keep CPU interrupts disabled while configuring.
  */
 lh_bool_t
-cnor_x86_pit_program(void *context, lh_uint32_t frequency_hz);
+cnor_x86_pit_program(void *context, lh_u32_t frequency_hz);
 
 /**
  * @brief Stop PIT interrupt delivery by masking IRQ0.

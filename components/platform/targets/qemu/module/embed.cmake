@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.13)
 if(NOT EXISTS "${CNOR_MODULE_IMAGE}" OR NOT CNOR_ASSEMBLY)
     message(FATAL_ERROR "Specify native module and generated assembly")
 endif()

@@ -9,7 +9,7 @@
 #define CNOR_MODULE_H
 
 #include "cnor/module/session.h"
-#include "lh/size/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief Start selected modules in dependency order.
@@ -27,7 +27,7 @@
  */
 cnor_status_t
 cnor_modules_start(cnor_module_session_t *session, const cnor_module_t *const *modules,
-                   lh_size_t count, const cnor_boot_info_t *boot);
+                   lh_usize_t count, const cnor_boot_info_t *boot);
 
 /**
  * @brief Stop active modules in reverse activation order.

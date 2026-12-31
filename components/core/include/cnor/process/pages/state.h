@@ -9,7 +9,7 @@
 #include "cnor/process/pages/page.h"
 #include "cnor/memory/physical.h"
 #include "cnor/memory/virtual.h"
-#include "lh/size/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief All private data, code and stack frames owned by one process.
@@ -31,15 +31,15 @@ struct cnor_process_pages
     /**
      * @brief Maximum records.
      */
-    lh_size_t capacity;
+    lh_usize_t capacity;
     /**
      * @brief Number of allocated frames, including incomplete operations.
      */
-    lh_size_t count;
+    lh_usize_t count;
     /**
      * @brief Agreed physical and virtual page size in bytes.
      */
-    lh_size_t page_bytes;
+    lh_usize_t page_bytes;
     /**
      * @brief Native whole-frame initialization.
      */

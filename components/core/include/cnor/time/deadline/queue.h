@@ -6,9 +6,9 @@
 #define CNOR_TIME_DEADLINE_QUEUE_H
 
 #include "cnor/time/deadline/slot.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Caller-owned deadline queue state.
@@ -18,7 +18,7 @@ struct cnor_deadline_queue
     /**
      * @brief Current tick count; never wraps.
      */
-    lh_uint64_t now;
+    lh_u64_t now;
     /**
      * @brief Borrowed writable registration storage.
      */
@@ -26,7 +26,7 @@ struct cnor_deadline_queue
     /**
      * @brief Number of supplied slots.
      */
-    lh_size_t capacity;
+    lh_usize_t capacity;
     /**
      * @brief Guard against reentrant queue mutation while callbacks run.
      */

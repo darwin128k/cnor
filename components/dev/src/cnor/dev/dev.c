@@ -3,88 +3,88 @@
  * @brief Validate and query immutable platform device descriptions.
  */
 #include "cnor/dev.h"
-#include "lh/str.h"
-#include "lh/size/types.h"
-#include "lh/size/limits.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "cnor/str.h"
+#include "lh/core/size.h"
+#include "lh/core/size/limits.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 lh_bool_t
 cnor_dev_validate(const cnor_dev_t *device)
 {
     if (!device || !device->id || !device->compatible || !device->compatible_count ||
-        device->compatible_count > LH_SIZE_MAX / sizeof(*device->compatible) ||
+        device->compatible_count > LH_USIZE_T_MAX / sizeof(*device->compatible) ||
         (device->resource_count && !device->resources) ||
-        device->resource_count > LH_SIZE_MAX / sizeof(*device->resources))
+        device->resource_count > LH_USIZE_T_MAX / sizeof(*device->resources))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < device->compatible_count; ++i)
+    for (lh_usize_t i = 0; i < device->compatible_count; ++i)
     {
         if (!device->compatible[i] || !device->compatible[i][0])
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
-        for (lh_size_t j = 0; j < i; ++j)
+        for (lh_usize_t j = 0; j < i; ++j)
         {
-            if (lh_str_equal(device->compatible[i], device->compatible[j]))
+            if (cnor_str_equal(device->compatible[i], device->compatible[j]))
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
         }
     }
-    for (lh_size_t i = 0; i < device->resource_count; ++i)
+    for (lh_usize_t i = 0; i < device->resource_count; ++i)
     {
         const cnor_dev_resource_t *resource = &device->resources[i];
         if (!cnor_dev_resource_validate(resource))
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
-        for (lh_size_t j = 0; j < i; ++j)
+        for (lh_usize_t j = 0; j < i; ++j)
         {
             if (resource->kind == device->resources[j].kind &&
-                lh_str_equal(resource->name, device->resources[j].name))
+                cnor_str_equal(resource->name, device->resources[j].name))
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
         }
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
-lh_size_t
+lh_usize_t
 cnor_dev_compatible_rank(const cnor_dev_t *device, const char *compatible)
 {
     if (!device || !device->compatible || !compatible || !*compatible ||
-        device->compatible_count > LH_SIZE_MAX / sizeof(*device->compatible))
+        device->compatible_count > LH_USIZE_T_MAX / sizeof(*device->compatible))
     {
-        return LH_SIZE_MAX;
+        return LH_USIZE_T_MAX;
     }
-    for (lh_size_t i = 0; i < device->compatible_count; ++i)
+    for (lh_usize_t i = 0; i < device->compatible_count; ++i)
     {
-        if (lh_str_equal(device->compatible[i], compatible))
+        if (cnor_str_equal(device->compatible[i], compatible))
         {
             return i;
         }
     }
-    return LH_SIZE_MAX;
+    return LH_USIZE_T_MAX;
 }
 
 const cnor_dev_resource_t *
 cnor_dev_find_resource(const cnor_dev_t *device, cnor_dev_resource_kind_t kind, const char *name)
 {
     if (!device || !device->resources || !name || !*name ||
-        device->resource_count > LH_SIZE_MAX / sizeof(*device->resources))
+        device->resource_count > LH_USIZE_T_MAX / sizeof(*device->resources))
     {
-        return LH_NULL;
+        return lh_null;
     }
-    for (lh_size_t i = 0; i < device->resource_count; ++i)
+    for (lh_usize_t i = 0; i < device->resource_count; ++i)
     {
         const cnor_dev_resource_t *resource = &device->resources[i];
-        if (resource->kind == kind && lh_str_equal(resource->name, name))
+        if (resource->kind == kind && cnor_str_equal(resource->name, name))
         {
             return resource;
         }
     }
-    return LH_NULL;
+    return lh_null;
 }

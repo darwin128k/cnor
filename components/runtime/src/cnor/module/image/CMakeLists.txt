@@ -1,5 +1,4 @@
 cnor_part(cnor_module_image parse.c image.c)
-target_link_libraries(cnor_module_image PUBLIC lh_bool lh_null lh_config lh_size lh_numeric_fixed lh_addr)
-target_link_libraries(cnor_module_image PRIVATE lh_math_pow2 lh_math_align)
+target_link_libraries(cnor_module_image PUBLIC lh)
 target_link_libraries(cnor_module_image PUBLIC cnor_module_runtime)
-target_link_libraries(cnor_module_image PRIVATE lh_bit_endian lh_memory_bytes)
+target_link_libraries(cnor_module_image PRIVATE cnor_bytes)

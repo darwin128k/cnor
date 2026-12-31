@@ -7,8 +7,8 @@
 
 #include "cnor/module/arena.h"
 #include "cnor/module/arena/pool/lease.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief One exclusive region with a region-specific stable protection backend.
@@ -20,11 +20,11 @@ struct cnor_module_arena_pool_slot
     /**
      * @brief Exclusive region address.
      */
-    lh_uint8_t *bytes;
+    lh_u8_t *bytes;
     /**
      * @brief Exclusive region extent in bytes.
      */
-    lh_size_t capacity;
+    lh_usize_t capacity;
     /**
      * @brief Borrowed backend controlling exactly this region.
      */

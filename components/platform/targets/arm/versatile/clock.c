@@ -8,12 +8,12 @@
 #include "adapters/hardware/arm/sp804/register.h"
 #include "cnor/dev.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/numeric/fixed/limits.h"
-#include "lh/size/types.h"
-#include "lh/addr/types.h"
-#include "lh/addr/limits.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/limits.h"
+#include "lh/core/size.h"
+#include "lh/core/addr.h"
+#include "lh/core/addr/limits.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Observe the deadline reached by actual IRQ notifications.
@@ -21,11 +21,11 @@
  * @param[in] now Logical deadline delivery time.
  */
 static void
-expire(void *context, lh_uint64_t now)
+expire(void *context, lh_u64_t now)
 {
     cnor_versatile_clock_t *clock = context;
     clock->failed = now != CNOR_VERSATILE_TIMER_TICKS;
-    clock->expired = LH_TRUE;
+    clock->expired = lh_bool_true;
 }
 
 /**
@@ -38,7 +38,7 @@ tick(void *context)
     cnor_versatile_clock_t *clock = context;
     if (!cnor_deadline_advance(&clock->deadline, 1u))
     {
-        clock->failed = LH_TRUE;
+        clock->failed = lh_bool_true;
     }
 }
 
@@ -48,13 +48,13 @@ tick(void *context)
  * @param[in] source Controller-local source identifier.
  */
 static void
-timer_irq(void *context, lh_uint32_t source)
+timer_irq(void *context, lh_u32_t source)
 {
     cnor_versatile_clock_t *clock = context;
     if (source != clock->controller.source || !cnor_sp804_acknowledge(&clock->device) ||
         !cnor_timer_notify(&clock->timer))
     {
-        clock->failed = LH_TRUE;
+        clock->failed = lh_bool_true;
     }
 }
 
@@ -75,23 +75,23 @@ clock_probe(void *context, const cnor_dev_t *device)
     const cnor_dev_resource_t *input =
         cnor_dev_find_resource(device, CNOR_DEV_RESOURCE_CLOCK, "input");
     if (!clock || !reg || !irq || !input || !reg->value.range.base ||
-        reg->value.range.base % sizeof(lh_uint32_t) || reg->value.range.base > LH_UINTPTR_MAX ||
-        reg->value.range.size < CNOR_SP804_MASKED_STATUS + sizeof(lh_uint32_t) ||
-        reg->value.range.size - 1u > LH_UINTPTR_MAX - reg->value.range.base ||
+        reg->value.range.base % sizeof(lh_u32_t) || reg->value.range.base > LH_UADDR_T_MAX ||
+        reg->value.range.size < CNOR_SP804_MASKED_STATUS + sizeof(lh_u32_t) ||
+        reg->value.range.size - 1u > LH_UADDR_T_MAX - reg->value.range.base ||
         irq->value.irq.controller != CNOR_VERSATILE_VIC_DOMAIN ||
-        irq->value.irq.line >= CNOR_PL190_SOURCES || input->value.clock_hz > LH_UINT32_MAX ||
+        irq->value.irq.line >= CNOR_PL190_SOURCES || input->value.clock_hz > LH_U32_T_MAX ||
         input->value.clock_hz < CNOR_VERSATILE_TIMER_HZ ||
         input->value.clock_hz % CNOR_VERSATILE_TIMER_HZ)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    clock->expired = LH_FALSE;
-    clock->failed = LH_FALSE;
+    clock->expired = lh_bool_false;
+    clock->failed = lh_bool_false;
     clock->controller.base = CNOR_VERSATILE_VIC_BASE;
     clock->controller.source = irq->value.irq.line;
     clock->controller.dispatcher = &clock->dispatcher;
-    clock->device.base = (lh_uintptr_t)reg->value.range.base;
-    clock->device.input_hz = (lh_uint32_t)input->value.clock_hz;
+    clock->device.base = (lh_uaddr_t)reg->value.range.base;
+    clock->device.input_hz = (lh_u32_t)input->value.clock_hz;
     clock->backend.program = cnor_sp804_program;
     clock->backend.stop = cnor_sp804_stop;
     clock->backend.context = &clock->device;
@@ -102,14 +102,14 @@ clock_probe(void *context, const cnor_dev_t *device)
         !cnor_deadline_schedule(&clock->deadline, CNOR_VERSATILE_TIMER_TICKS, expire, clock) ||
         !cnor_timer_init(&clock->timer, &clock->backend) || !cnor_pl190_attach(&clock->controller))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (!cnor_timer_start(&clock->timer, CNOR_VERSATILE_TIMER_HZ, tick, clock))
     {
         cnor_pl190_detach(&clock->controller);
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -124,7 +124,7 @@ clock_remove(void *context)
     cnor_timer_stop(&clock->timer);
     cnor_pl190_detach(&clock->controller);
     (void)cnor_irq_unbind(&clock->dispatcher, clock->controller.source);
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -164,14 +164,14 @@ cnor_versatile_clock_wait(cnor_versatile_clock_t *clock)
     while (!cnor_pl190_pending(&clock->controller))
     {
     }
-    for (lh_size_t i = 0; !clock->deadline.now && i < CNOR_VERSATILE_PENDING_IDLE_LIMIT; ++i)
+    for (lh_usize_t i = 0; !clock->deadline.now && i < CNOR_VERSATILE_PENDING_IDLE_LIMIT; ++i)
     {
         cnor_arm_irq_wait();
     }
     if (!clock->deadline.now || cnor_arm_irq_enabled())
     {
         cnor_arm_irq_disable();
-        return LH_FALSE;
+        return lh_bool_false;
     }
     while (!clock->expired && !clock->failed)
     {

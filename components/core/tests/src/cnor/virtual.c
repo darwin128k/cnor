@@ -33,7 +33,7 @@ struct cnor_test_virtual
     /**
      * @brief Mapped virtual page base.
      */
-    uint64_t address;
+    lh_u64_t address;
     /**
      * @brief Backend result.
      */
@@ -41,11 +41,11 @@ struct cnor_test_virtual
     /**
      * @brief Whether an entry exists.
      */
-    bool present;
+    lh_bool_t present;
     /**
      * @brief Injected mapping failure.
      */
-    bool fail;
+    lh_bool_t fail;
     /**
      * @brief Number of map requests received.
      */
@@ -65,8 +65,9 @@ typedef struct cnor_test_virtual cnor_test_virtual_t;
  * @param[in] user Requested user visibility.
  * @return true on success, false for a full slot or injected failure.
  */
-static bool
-map(void *context, uint64_t virtual_base, uint64_t physical_base, bool writable, bool user)
+static lh_bool_t
+map(void *context, lh_u64_t virtual_base, lh_u64_t physical_base, lh_bool_t writable,
+    lh_bool_t user)
 {
     cnor_test_virtual_t *state = context;
     ++state->requests;
@@ -88,8 +89,8 @@ map(void *context, uint64_t virtual_base, uint64_t physical_base, bool writable,
  * @param[in] virtual_base Requested virtual page.
  * @return true when the entry exists and is removed.
  */
-static bool
-unmap(void *context, uint64_t virtual_base)
+static lh_bool_t
+unmap(void *context, lh_u64_t virtual_base)
 {
     cnor_test_virtual_t *state = context;
     if (!state->present || state->address != virtual_base)
@@ -107,8 +108,8 @@ unmap(void *context, uint64_t virtual_base)
  * @param[out] mapping Writable decoded entry.
  * @return true when the requested page is present.
  */
-static bool
-lookup(void *context, uint64_t virtual_base, cnor_virtual_mapping_t *mapping)
+static lh_bool_t
+lookup(void *context, lh_u64_t virtual_base, cnor_virtual_mapping_t *mapping)
 {
     cnor_test_virtual_t *state = context;
     if (!state->present || state->address != virtual_base)
@@ -205,7 +206,7 @@ main(int argc, char **argv)
     }
     else if (!strcmp(argv[1], "wide"))
     {
-        uint64_t base = UINT64_MAX - 0xfff;
+        lh_u64_t base = UINT64_MAX - 0xfff;
         CHECK(cnor_virtual_map(&space, base, base, true));
         CHECK(cnor_virtual_lookup(&space, UINT64_MAX, &mapping));
         CHECK(mapping.physical == UINT64_MAX);

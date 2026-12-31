@@ -76,8 +76,8 @@ typedef int (*native_fn_t)(void);
  * @param[in] sealed True for RX, false for RW/NX.
  * @return true on successful permission change.
  */
-static bool
-protect(void *context, bool sealed)
+static lh_bool_t
+protect(void *context, lh_bool_t sealed)
 {
     host_page_t *page = context;
     return mprotect(page->bytes, page->size, PROT_READ | (sealed ? PROT_EXEC : PROT_WRITE)) == 0;
@@ -100,8 +100,8 @@ sync_code(void *context)
  * @param[in] execute True for instruction fetch; false for byte write.
  * @return true if the operating system reports a protection signal.
  */
-static bool
-fault(host_page_t *page, bool execute)
+static lh_bool_t
+fault(host_page_t *page, lh_bool_t execute)
 {
     pid_t pid = fork();
     if (pid < 0)
@@ -112,7 +112,7 @@ fault(host_page_t *page, bool execute)
     {
         if (execute)
         {
-            native_fn_t entry = (native_fn_t)(uintptr_t)page->bytes;
+            native_fn_t entry = (native_fn_t)(lh_uaddr_t)page->bytes;
             (void)entry();
         }
         else
@@ -149,7 +149,7 @@ main(void)
     memcpy(page.bytes, code, sizeof(code));
     CHECK(fault(&page, true));
     CHECK(cnor_module_arena_stage(&arena, code, sizeof(code)));
-    native_fn_t entry = (native_fn_t)(uintptr_t)page.bytes;
+    native_fn_t entry = (native_fn_t)(lh_uaddr_t)page.bytes;
     CHECK(entry() == EXPECTED);
     CHECK(fault(&page, false));
     CHECK(!memcmp(page.bytes, code, sizeof(code)) && entry() == EXPECTED);

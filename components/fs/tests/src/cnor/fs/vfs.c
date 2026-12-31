@@ -31,7 +31,7 @@
 /**
  * @brief Simulate a temporary native close failure.
  */
-static bool fail_close;
+static lh_bool_t fail_close;
 
 /**
  * @brief A test provider close callback that fails on demand.
@@ -39,7 +39,7 @@ static bool fail_close;
  * @param[in] file Native cookie.
  * @return true only after the test releases its temporary failure flag.
  */
-static bool
+static lh_bool_t
 retry_close(void *context, uint32_t file)
 {
     cnor_fs_extent_t *volume = context;
@@ -75,7 +75,7 @@ main(int argc, char **argv)
     CHECK(cnor_fs_vfs_init(&vfs, slots, 2));
     CHECK(cnor_fs_vfs_mount(&vfs, &a, "ram", &volume.fs));
     size_t actual = 99;
-    uint64_t size = 0;
+    lh_u64_t size = 0;
     if (!strcmp(argv[1], "read_write"))
     {
         CHECK(cnor_fs_vfs_open(&vfs, "/ram/bin/test", CNOR_FS_READ_WRITE, &file));
@@ -263,7 +263,7 @@ main(int argc, char **argv)
     else if (!strcmp(argv[1], "release"))
     {
         cnor_fs_metadata_t metadata;
-        uint64_t offset = 0;
+        lh_u64_t offset = 0;
         CHECK(cnor_fs_vfs_open(&vfs, "/ram/bin/test", CNOR_FS_READ, &file));
         CHECK(cnor_fs_vfs_close(&file));
         CHECK(!cnor_fs_vfs_close(&file));

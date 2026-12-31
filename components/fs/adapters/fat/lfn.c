@@ -4,18 +4,18 @@
  */
 #include "cnor/fs/fat/lfn.h"
 #include "cnor/fs/fat/layout.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
-lh_uint8_t
-cnor_fs_fat_lfn_checksum(const lh_uint8_t *entry)
+lh_u8_t
+cnor_fs_fat_lfn_checksum(const lh_u8_t *entry)
 {
-    lh_uint8_t result = 0;
-    for (lh_size_t i = 0; i < CNOR_FS_FAT_NAME_BYTES; ++i)
+    lh_u8_t result = 0;
+    for (lh_usize_t i = 0; i < CNOR_FS_FAT_NAME_BYTES; ++i)
     {
-        result = (lh_uint8_t)((result >> 1u) + ((result & 1u) << (CNOR_FS_FAT_BYTE_SHIFT - 1u)) +
-                              entry[i]);
+        result =
+            (lh_u8_t)((result >> 1u) + ((result & 1u) << (CNOR_FS_FAT_BYTE_SHIFT - 1u)) + entry[i]);
     }
     return result;
 }
@@ -23,7 +23,7 @@ cnor_fs_fat_lfn_checksum(const lh_uint8_t *entry)
 void
 cnor_fs_fat_lfn_reset(cnor_fs_fat_lfn_t *state)
 {
-    state->valid = LH_FALSE;
+    state->valid = lh_bool_false;
     state->capacity = 0;
     state->remaining = 0;
     state->checksum = 0;
@@ -36,19 +36,19 @@ cnor_fs_fat_lfn_reset(cnor_fs_fat_lfn_t *state)
  * @param[in] count Number of complete UTF-16 units.
  */
 static void
-fragment(lh_uint16_t *units, const lh_uint8_t *bytes, lh_size_t count)
+fragment(lh_u16_t *units, const lh_u8_t *bytes, lh_usize_t count)
 {
-    for (lh_size_t i = 0; i < count; ++i)
+    for (lh_usize_t i = 0; i < count; ++i)
     {
-        units[i] = cnor_fs_fat_word(bytes + i * sizeof(lh_uint16_t));
+        units[i] = cnor_fs_fat_word(bytes + i * sizeof(lh_u16_t));
     }
 }
 
 void
-cnor_fs_fat_lfn_add(cnor_fs_fat_lfn_t *state, const lh_uint8_t *entry)
+cnor_fs_fat_lfn_add(cnor_fs_fat_lfn_t *state, const lh_u8_t *entry)
 {
-    lh_uint8_t raw = entry[0];
-    lh_uint8_t ord = raw & CNOR_FS_FAT_LFN_ORD_MASK;
+    lh_u8_t raw = entry[0];
+    lh_u8_t ord = raw & CNOR_FS_FAT_LFN_ORD_MASK;
     /* Only the low cluster word is reserved in a long-name record; the high
        word and the timestamps carry name characters there. */
     if (!ord || ord > CNOR_FS_FAT_LFN_RECORDS || (raw & CNOR_FS_FAT_LFN_ORD_RESERVED) ||
@@ -59,9 +59,9 @@ cnor_fs_fat_lfn_add(cnor_fs_fat_lfn_t *state, const lh_uint8_t *entry)
     }
     if (raw & CNOR_FS_FAT_LFN_LAST)
     {
-        state->valid = LH_TRUE;
+        state->valid = lh_bool_true;
         state->remaining = ord;
-        state->capacity = (lh_size_t)ord * CNOR_FS_FAT_LFN_UNITS;
+        state->capacity = (lh_usize_t)ord * CNOR_FS_FAT_LFN_UNITS;
         state->checksum = entry[CNOR_FS_FAT_LFN_CHECKSUM_OFFSET];
     }
     if (!state->valid || ord != state->remaining ||
@@ -70,7 +70,7 @@ cnor_fs_fat_lfn_add(cnor_fs_fat_lfn_t *state, const lh_uint8_t *entry)
         cnor_fs_fat_lfn_reset(state);
         return;
     }
-    lh_uint16_t *units = state->units + (lh_size_t)(ord - 1u) * CNOR_FS_FAT_LFN_UNITS;
+    lh_u16_t *units = state->units + (lh_usize_t)(ord - 1u) * CNOR_FS_FAT_LFN_UNITS;
     fragment(units, entry + CNOR_FS_FAT_LFN_NAME1, CNOR_FS_FAT_LFN_NAME1_UNITS);
     units += CNOR_FS_FAT_LFN_NAME1_UNITS;
     fragment(units, entry + CNOR_FS_FAT_LFN_NAME2, CNOR_FS_FAT_LFN_NAME2_UNITS);
@@ -87,14 +87,14 @@ cnor_fs_fat_lfn_add(cnor_fs_fat_lfn_t *state, const lh_uint8_t *entry)
  * @return true for a complete sequence with an agreeing checksum and valid padding.
  */
 static lh_bool_t
-measured(const cnor_fs_fat_lfn_t *state, const lh_uint8_t *entry, lh_size_t *length)
+measured(const cnor_fs_fat_lfn_t *state, const lh_u8_t *entry, lh_usize_t *length)
 {
     if (!state || !entry || !length || !state->valid || state->remaining ||
         cnor_fs_fat_lfn_checksum(entry) != state->checksum)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_size_t used = 0;
+    lh_usize_t used = 0;
     while (used < state->capacity && state->units[used])
     {
         ++used;
@@ -104,7 +104,7 @@ measured(const cnor_fs_fat_lfn_t *state, const lh_uint8_t *entry, lh_size_t *len
         /* A name without a terminator must fill whole records. */
         if (state->capacity > CNOR_FS_FAT_LFN_MAX || state->capacity % CNOR_FS_FAT_LFN_UNITS != 0u)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
     }
     else
@@ -112,45 +112,45 @@ measured(const cnor_fs_fat_lfn_t *state, const lh_uint8_t *entry, lh_size_t *len
         /* The terminator must stay inside the last record of the sequence. */
         if (used < state->capacity - CNOR_FS_FAT_LFN_UNITS)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
-        for (lh_size_t i = used + 1u; i < state->capacity; ++i)
+        for (lh_usize_t i = used + 1u; i < state->capacity; ++i)
         {
             if (state->units[i] != CNOR_FS_FAT_LFN_FILL)
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
         }
     }
     if (used > CNOR_FS_FAT_LFN_MAX)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     *length = used;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
-cnor_fs_fat_lfn_length(const cnor_fs_fat_lfn_t *state, const lh_uint8_t *entry, lh_size_t *length)
+cnor_fs_fat_lfn_length(const cnor_fs_fat_lfn_t *state, const lh_u8_t *entry, lh_usize_t *length)
 {
     return measured(state, entry, length);
 }
 
 lh_bool_t
-cnor_fs_fat_lfn_extract(const cnor_fs_fat_lfn_t *state, const lh_uint8_t *entry, lh_uint16_t *units,
-                        lh_size_t capacity, lh_size_t *count)
+cnor_fs_fat_lfn_extract(const cnor_fs_fat_lfn_t *state, const lh_u8_t *entry, lh_u16_t *units,
+                        lh_usize_t capacity, lh_usize_t *count)
 {
-    lh_size_t length = 0;
+    lh_usize_t length = 0;
     if (!units || !count || !measured(state, entry, &length) || length > capacity)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < length; ++i)
+    for (lh_usize_t i = 0; i < length; ++i)
     {
         units[i] = state->units[i];
     }
     *count = length;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -161,31 +161,31 @@ cnor_fs_fat_lfn_extract(const cnor_fs_fat_lfn_t *state, const lh_uint8_t *entry,
  * @return true only on an exact folded name of the same length.
  */
 static lh_bool_t
-same_name(const lh_uint16_t *units, lh_size_t count, const cnor_fs_fat_name_t *name)
+same_name(const lh_u16_t *units, lh_usize_t count, const cnor_fs_fat_name_t *name)
 {
     if (!units || !name || count != name->count)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < count; ++i)
+    for (lh_usize_t i = 0; i < count; ++i)
     {
         if (cnor_fs_fat_fold(units[i]) != name->units[i])
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
-cnor_fs_fat_lfn_matches(const cnor_fs_fat_lfn_t *state, const lh_uint8_t *entry,
+cnor_fs_fat_lfn_matches(const cnor_fs_fat_lfn_t *state, const lh_u8_t *entry,
                         const cnor_fs_fat_name_t *name)
 {
-    lh_uint16_t units[CNOR_FS_FAT_LFN_MAX];
-    lh_size_t count = 0;
+    lh_u16_t units[CNOR_FS_FAT_LFN_MAX];
+    lh_usize_t count = 0;
     if (!name || !cnor_fs_fat_lfn_extract(state, entry, units, CNOR_FS_FAT_LFN_MAX, &count))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     return same_name(units, count, name);
 }

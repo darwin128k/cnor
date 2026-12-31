@@ -7,9 +7,9 @@
 
 #include "cnor/module/image/signed/format.h"
 #include "cnor/module/image/signed/verifier.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Maximum externally provisioned trusted keys per adapter.
@@ -28,11 +28,11 @@ struct cnor_ed25519_key
     /**
      * @brief Local trusted key identity.
      */
-    lh_uint32_t id;
+    lh_u32_t id;
     /**
      * @brief Standard encoded Ed25519 public key bytes.
      */
-    lh_uint8_t bytes[CNOR_MODULE_ED25519_KEY_BYTES];
+    lh_u8_t bytes[CNOR_MODULE_ED25519_KEY_BYTES];
 };
 /**
  * @brief Alias for one trusted public key record.
@@ -51,7 +51,7 @@ struct cnor_ed25519_trust
     /**
      * @brief Number of trusted keys.
      */
-    lh_size_t count;
+    lh_usize_t count;
 };
 /**
  * @brief Alias for one immutable key policy.
@@ -69,6 +69,6 @@ typedef struct cnor_ed25519_trust cnor_ed25519_trust_t;
  */
 lh_bool_t
 cnor_ed25519_init(cnor_module_verifier_t *verifier, cnor_ed25519_trust_t *trust,
-                  const cnor_ed25519_key_t *keys, lh_size_t count);
+                  const cnor_ed25519_key_t *keys, lh_usize_t count);
 
 #endif /* CNOR_CRYPTO_ED25519_H */

@@ -6,10 +6,10 @@
 #include "adapters/hardware/arm/pl190/register.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
 #include "adapters/hardware/mmio.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/numeric/fixed/limits.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/limits.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Controller attached to the native IRQ entry on this CPU.
@@ -32,20 +32,20 @@ cnor_pl190_attach(cnor_pl190_t *controller)
     if (!controller || !controller->dispatcher || controller->source >= CNOR_PL190_SOURCES ||
         current)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    cnor_mmio_write32(controller->base + CNOR_PL190_CLEAR, LH_UINT32_MAX);
+    cnor_mmio_write32(controller->base + CNOR_PL190_CLEAR, LH_U32_T_MAX);
     cnor_mmio_write32(controller->base + CNOR_PL190_SELECT, 0);
     current = controller;
     cnor_mmio_write32(controller->base + CNOR_PL190_ENABLE, 1u << controller->source);
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 void
 cnor_pl190_detach(cnor_pl190_t *controller)
 {
-    cnor_mmio_write32(controller->base + CNOR_PL190_CLEAR, LH_UINT32_MAX);
-    current = LH_NULL;
+    cnor_mmio_write32(controller->base + CNOR_PL190_CLEAR, LH_U32_T_MAX);
+    current = lh_null;
     cnor_pl190_post_detach();
 }
 
@@ -58,7 +58,7 @@ cnor_pl190_pending(const cnor_pl190_t *controller)
 }
 
 void
-cnor_pl190_complete(void *context, lh_uint32_t source)
+cnor_pl190_complete(void *context, lh_u32_t source)
 {
     cnor_pl190_t *controller = context;
     if (source == controller->source)
@@ -72,18 +72,18 @@ cnor_pl190_post_attach(cnor_irq_post_fn_t hook, void *context)
 {
     if (!current || !hook || post_hook)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     post_hook = hook;
     post_context = context;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 void
 cnor_pl190_post_detach(void)
 {
-    post_hook = LH_NULL;
-    post_context = LH_NULL;
+    post_hook = lh_null;
+    post_context = lh_null;
 }
 
 lh_bool_t
@@ -91,7 +91,7 @@ cnor_arm_irq_dispatch_user(void)
 {
     if (!cnor_pl190_pending(current))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     (void)cnor_mmio_read32(current->base + CNOR_PL190_VECTOR);
     return cnor_irq_dispatch(current->dispatcher, current->source);

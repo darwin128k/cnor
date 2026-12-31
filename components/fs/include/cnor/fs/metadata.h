@@ -6,7 +6,7 @@
 #define CNOR_FS_METADATA_H
 
 #include "cnor/fs/kind.h"
-#include "lh/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/types.h"
 
 /**
  * @brief Metadata that every filesystem can report without opening the object.
@@ -20,7 +20,7 @@ struct cnor_fs_metadata
     /**
      * @brief Length of a regular file in bytes; zero for a directory.
      */
-    lh_uint64_t size;
+    lh_u64_t size;
 };
 /**
  * @brief Alias for one object's read-only metadata.

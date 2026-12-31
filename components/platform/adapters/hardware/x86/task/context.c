@@ -4,10 +4,10 @@
  */
 #include "adapters/hardware/x86/task/context.h"
 #include "adapters/hardware/x86/task/layout.h"
-#include "lh/size/types.h"
-#include "lh/addr/types.h"
-#include "lh/addr/limits.h"
-#include "lh/bool.h"
+#include "lh/core/size.h"
+#include "lh/core/addr.h"
+#include "lh/core/addr/limits.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Validate and seed a native initial stack.
@@ -19,22 +19,22 @@
  * @return true on success, false for invalid storage.
  */
 static lh_bool_t
-prepare(void *context, void *stack, lh_size_t size, cnor_stack_bootstrap_fn_t bootstrap,
+prepare(void *context, void *stack, lh_usize_t size, cnor_stack_bootstrap_fn_t bootstrap,
         void *argument)
 {
-    lh_uintptr_t base = (lh_uintptr_t)stack;
+    lh_uaddr_t base = (lh_uaddr_t)stack;
     if (!context || !stack || !bootstrap || size < CNOR_X86_TASK_STACK_MIN ||
-        size > LH_UINTPTR_MAX - base)
+        size > LH_UADDR_T_MAX - base)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uintptr_t top = (base + size) & ~(lh_uintptr_t)(CNOR_X86_TASK_ALIGNMENT - 1u);
+    lh_uaddr_t top = (base + size) & ~(lh_uaddr_t)(CNOR_X86_TASK_ALIGNMENT - 1u);
     if (top < base || top - base < CNOR_X86_TASK_STACK_MIN)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     cnor_x86_task_seed(context, top, bootstrap, argument);
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 const cnor_stack_backend_t cnor_x86_stack_backend = {prepare, cnor_x86_context_switch};

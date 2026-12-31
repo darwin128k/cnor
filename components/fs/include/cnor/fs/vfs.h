@@ -6,9 +6,9 @@
 #define CNOR_FS_VFS_H
 
 #include "cnor/fs/vfs/state.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize an empty serialized VFS namespace.
@@ -18,7 +18,7 @@
  * @return true on valid initialization.
  */
 lh_bool_t
-cnor_fs_vfs_init(cnor_fs_vfs_t *vfs, cnor_fs_vfs_mount_t **mounts, lh_size_t capacity);
+cnor_fs_vfs_init(cnor_fs_vfs_t *vfs, cnor_fs_vfs_mount_t **mounts, lh_usize_t capacity);
 
 /**
  * @brief Mount a fully initialized provider at a unique single component.
@@ -69,7 +69,7 @@ cnor_fs_vfs_close(cnor_fs_vfs_file_t *file);
  * @return true on success, including EOF with actual zero.
  */
 lh_bool_t
-cnor_fs_vfs_read(cnor_fs_vfs_file_t *file, lh_uint8_t *data, lh_size_t size, lh_size_t *actual);
+cnor_fs_vfs_read(cnor_fs_vfs_file_t *file, lh_u8_t *data, lh_usize_t size, lh_usize_t *actual);
 
 /**
  * @brief Write at the file cursor, advancing only after successful transfer.
@@ -80,8 +80,8 @@ cnor_fs_vfs_read(cnor_fs_vfs_file_t *file, lh_uint8_t *data, lh_size_t size, lh_
  * @return true on success; failed writes may already modify provider data.
  */
 lh_bool_t
-cnor_fs_vfs_write(cnor_fs_vfs_file_t *file, const lh_uint8_t *data, lh_size_t size,
-                  lh_size_t *actual);
+cnor_fs_vfs_write(cnor_fs_vfs_file_t *file, const lh_u8_t *data, lh_usize_t size,
+                  lh_usize_t *actual);
 
 /**
  * @brief Set the byte cursor of a tracked file, without extending it.
@@ -90,7 +90,7 @@ cnor_fs_vfs_write(cnor_fs_vfs_file_t *file, const lh_uint8_t *data, lh_size_t si
  * @return true on success; the provider validates subsequent operations.
  */
 lh_bool_t
-cnor_fs_vfs_seek(cnor_fs_vfs_file_t *file, lh_uint64_t offset);
+cnor_fs_vfs_seek(cnor_fs_vfs_file_t *file, lh_u64_t offset);
 
 /**
  * @brief Query the current cursor of a tracked open file.
@@ -99,7 +99,7 @@ cnor_fs_vfs_seek(cnor_fs_vfs_file_t *file, lh_uint64_t offset);
  * @return true on success.
  */
 lh_bool_t
-cnor_fs_vfs_tell(const cnor_fs_vfs_file_t *file, lh_uint64_t *offset);
+cnor_fs_vfs_tell(const cnor_fs_vfs_file_t *file, lh_u64_t *offset);
 
 /**
  * @brief Query current file size through the mounted provider.
@@ -108,7 +108,7 @@ cnor_fs_vfs_tell(const cnor_fs_vfs_file_t *file, lh_uint64_t *offset);
  * @return true on success.
  */
 lh_bool_t
-cnor_fs_vfs_size(const cnor_fs_vfs_file_t *file, lh_uint64_t *bytes);
+cnor_fs_vfs_size(const cnor_fs_vfs_file_t *file, lh_u64_t *bytes);
 
 /**
  * @brief Query metadata of an existing path through the mounted provider.
@@ -135,6 +135,6 @@ cnor_fs_vfs_stat(cnor_fs_vfs_t *vfs, const char *path, cnor_fs_metadata_t *metad
  * entry reports no entry, which ends the listing.
  */
 lh_bool_t
-cnor_fs_vfs_readdir(cnor_fs_vfs_t *vfs, const char *path, lh_size_t index, cnor_fs_entry_t *entry);
+cnor_fs_vfs_readdir(cnor_fs_vfs_t *vfs, const char *path, lh_usize_t index, cnor_fs_entry_t *entry);
 
 #endif /* CNOR_FS_VFS_H */

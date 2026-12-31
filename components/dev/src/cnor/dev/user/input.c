@@ -5,10 +5,10 @@
 #include "cnor/dev/user/input.h"
 #include "cnor/dev/user/abi.h"
 #include "cnor/dev/input/source.h"
-#include "lh/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/types.h"
 
 cnor_syscall_result_t
-cnor_dev_user_input(void *context, const void *provider, lh_uint32_t argument)
+cnor_dev_user_input(void *context, const void *provider, lh_u32_t argument)
 {
     (void)context;
     const cnor_dev_input_source_t *source = provider;
@@ -33,8 +33,8 @@ cnor_dev_user_input(void *context, const void *provider, lh_uint32_t argument)
             event.action <= CNOR_DEV_INPUT_ACTION_REPEAT)
         {
             result.status = CNOR_SYSCALL_OK;
-            result.value = ((lh_uint32_t)event.action << CNOR_DEV_USER_INPUT_ACTION_SHIFT) |
-                           (lh_uint32_t)event.key;
+            result.value =
+                ((lh_u32_t)event.action << CNOR_DEV_USER_INPUT_ACTION_SHIFT) | (lh_u32_t)event.key;
         }
         break;
     default:

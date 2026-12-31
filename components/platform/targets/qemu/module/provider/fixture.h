@@ -8,7 +8,7 @@
 #include "targets/qemu/module/entry.h"
 #include "targets/qemu/module/input.h"
 #include "targets/qemu/module/contracts.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Trusted mutable storage for the independently loaded provider.

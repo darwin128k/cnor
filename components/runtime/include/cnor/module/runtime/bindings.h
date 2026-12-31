@@ -6,8 +6,8 @@
 #define CNOR_MODULE_RUNTIME_BINDINGS_H
 
 #include "cnor/service/capability.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief Maximum capability imports or exports per bound module.
@@ -28,7 +28,7 @@ struct cnor_module_import
     /**
      * @brief Provider module's nonzero service ID.
      */
-    lh_uint32_t provider;
+    lh_u32_t provider;
     /**
      * @brief Namespaced contract name, terminated and kept stable.
      */
@@ -36,7 +36,7 @@ struct cnor_module_import
     /**
      * @brief Required exact interface ABI version.
      */
-    lh_uint32_t version;
+    lh_u32_t version;
 };
 /**
  * @brief Alias for one import declaration.
@@ -59,7 +59,7 @@ struct cnor_module_bindings
     /**
      * @brief Number of required capabilities.
      */
-    lh_size_t import_count;
+    lh_usize_t import_count;
     /**
      * @brief Writable array of import_count interface pointers, initially null.
      */
@@ -71,7 +71,7 @@ struct cnor_module_bindings
     /**
      * @brief Number of provided capabilities.
      */
-    lh_size_t export_count;
+    lh_usize_t export_count;
 };
 /**
  * @brief Alias for one stable module binding plan.

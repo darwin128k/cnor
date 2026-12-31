@@ -6,9 +6,9 @@
 #include "targets/arm/db2010/layout.h"
 #include "adapters/hardware/db2010/timer/timer.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Count an actual timer notification.
@@ -27,7 +27,7 @@ tick(void *context)
  * @param[in] source Normalized controller source.
  */
 static void
-timer_irq(void *context, lh_uint32_t source)
+timer_irq(void *context, lh_u32_t source)
 {
     cnor_db2010_clock_t *clock = context;
     if (source == CNOR_DB2010_IRQ_TIMER)
@@ -42,19 +42,19 @@ cnor_db2010_clock_start(cnor_db2010_clock_t *clock)
     clock->ticks = 0;
     clock->backend.program = cnor_db2010_timer_program;
     clock->backend.stop = cnor_db2010_timer_stop;
-    clock->backend.context = LH_NULL;
+    clock->backend.context = lh_null;
     if (!cnor_irq_init(&clock->dispatcher, clock->slots, CNOR_DB2010_IRQ_SOURCES,
-                       cnor_db2010_irq_complete, LH_NULL) ||
+                       cnor_db2010_irq_complete, lh_null) ||
         !cnor_irq_bind(&clock->dispatcher, CNOR_DB2010_IRQ_TIMER, timer_irq, clock) ||
         !cnor_timer_init(&clock->timer, &clock->backend) ||
         !cnor_db2010_irq_attach(&clock->dispatcher))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (!cnor_timer_start(&clock->timer, CNOR_DB2010_TIMER_HZ, tick, clock))
     {
         cnor_db2010_irq_detach();
-        return LH_FALSE;
+        return lh_bool_false;
     }
     while (clock->ticks < CNOR_DB2010_TIMER_TICKS)
     {

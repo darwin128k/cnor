@@ -5,8 +5,8 @@
 #ifndef CNOR_PROCESS_PAGES_PAGE_H
 #define CNOR_PROCESS_PAGES_PAGE_H
 
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief One allocated physical frame and its optional installed user mapping.
@@ -16,11 +16,11 @@ struct cnor_process_page
     /**
      * @brief Intended aligned virtual page base.
      */
-    lh_uint64_t address;
+    lh_u64_t address;
     /**
      * @brief Owned physical frame.
      */
-    lh_uint64_t physical;
+    lh_u64_t physical;
     /**
      * @brief Whether the corresponding user mapping is installed.
      */

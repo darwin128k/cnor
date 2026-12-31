@@ -5,9 +5,9 @@
 #ifndef CNOR_ARM_SP804_H
 #define CNOR_ARM_SP804_H
 
-#include "lh/numeric/fixed/types.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief One SP804 channel and its board-supplied input clock.
@@ -17,11 +17,11 @@ struct cnor_sp804
     /**
      * @brief Native register base of channel zero.
      */
-    lh_uintptr_t base;
+    lh_uaddr_t base;
     /**
      * @brief Timer input frequency in hertz.
      */
-    lh_uint32_t input_hz;
+    lh_u32_t input_hz;
 };
 /**
  * @brief Alias for SP804 state.
@@ -35,7 +35,7 @@ typedef struct cnor_sp804 cnor_sp804_t;
  * @return true for a representable period, false otherwise.
  */
 lh_bool_t
-cnor_sp804_program(void *context, lh_uint32_t frequency_hz);
+cnor_sp804_program(void *context, lh_u32_t frequency_hz);
 
 /**
  * @brief Stop the timer and clear pending device interrupt state.

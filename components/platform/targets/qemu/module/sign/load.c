@@ -9,10 +9,10 @@
 #include "cnor/module/image/signed.h"
 #include "cnor/device/catalog.h"
 #include "module-public.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Reject one modified envelope byte and restore the caller buffer.
@@ -28,8 +28,8 @@
  * @return true when rejected without staging.
  */
 static lh_bool_t
-reject_mutation(cnor_module_image_t *image, cnor_module_runtime_t *runtime, lh_uint8_t *bytes,
-                lh_size_t size, lh_size_t offset, const cnor_module_image_backend_t *backend,
+reject_mutation(cnor_module_image_t *image, cnor_module_runtime_t *runtime, lh_u8_t *bytes,
+                lh_usize_t size, lh_usize_t offset, const cnor_module_image_backend_t *backend,
                 void *context, const cnor_module_bindings_t *bindings,
                 const cnor_module_verifier_t *verifier)
 {
@@ -42,8 +42,8 @@ reject_mutation(cnor_module_image_t *image, cnor_module_runtime_t *runtime, lh_u
 
 lh_bool_t
 cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module_runtime_t *runtime,
-                             cnor_fs_vfs_t *vfs, const char *path, lh_uint8_t *scratch,
-                             lh_size_t capacity, const cnor_module_image_backend_t *backend,
+                             cnor_fs_vfs_t *vfs, const char *path, lh_u8_t *scratch,
+                             lh_usize_t capacity, const cnor_module_image_backend_t *backend,
                              cnor_qemu_module_fixture_t *context,
                              const cnor_module_bindings_t *bindings, const char *provider_path,
                              const cnor_module_image_backend_t *provider_backend,
@@ -56,15 +56,15 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
     static cnor_sys_dev_catalog_file_t source;
     source.vfs = vfs;
     cnor_module_image_t *image = &catalog->image;
-    lh_size_t size;
+    lh_usize_t size;
     if (!cnor_ed25519_init(&verifier, &trust, &key, 1) ||
         !cnor_sys_dev_catalog_file_read(&source, path, scratch, capacity, &size) ||
         size <= CNOR_MODULE_SIGNED_HEADER_BYTES + CNOR_MODULE_ED25519_SIGNATURE_BYTES)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_size_t payload_end = size - CNOR_MODULE_ED25519_SIGNATURE_BYTES;
-    lh_size_t image_size = payload_end - CNOR_MODULE_SIGNED_HEADER_BYTES;
+    lh_usize_t payload_end = size - CNOR_MODULE_ED25519_SIGNATURE_BYTES;
+    lh_usize_t image_size = payload_end - CNOR_MODULE_SIGNED_HEADER_BYTES;
     if (cnor_module_image_load_signed(image, runtime, scratch + CNOR_MODULE_SIGNED_HEADER_BYTES,
                                       image_size, backend, context, bindings,
                                       &verifier) != CNOR_AUTH_FAILED ||
@@ -75,7 +75,7 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
         !reject_mutation(image, runtime, scratch, size, size - 1u, backend, context, bindings,
                          &verifier))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     /* Independently authenticate the service provider before using the dependency graph. */
     if (!cnor_sys_dev_catalog_file_read(&source, provider_path, scratch, capacity, &size) ||
@@ -84,10 +84,10 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
                          base_bindings, &verifier) ||
         provider->starts)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     static const char *compatible[] = {CNOR_QEMU_MODULE_COMPATIBLE};
-    static const cnor_dev_t device = {1, compatible, 1, LH_NULL, 0};
+    static const cnor_dev_t device = {1, compatible, 1, lh_null, 0};
     cnor_device_catalog_entry_t entry = {CNOR_QEMU_MODULE_COMPATIBLE,
                                          path,
                                          CNOR_QEMU_MODULE_DYNAMIC_ID,
@@ -103,7 +103,7 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
                                    &verifier, context) != CNOR_CATALOG_AUTH_FAILED ||
         image->prepared)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     --entry.key;
     ++entry.module_id;
@@ -111,18 +111,18 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
                                    &verifier, context) != CNOR_CATALOG_AUTH_FAILED ||
         image->prepared || context->starts)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     --entry.module_id;
     static cnor_module_resolver_t resolver;
     static cnor_module_resolver_slot_t graph_slots[2];
-    cnor_module_resolver_spec_t specs[] = {{CNOR_QEMU_MODULE_BASE_ID, LH_NULL, 0, base_bindings,
-                                            LH_NULL, provider_path, entry.algorithm, entry.key,
+    cnor_module_resolver_spec_t specs[] = {{CNOR_QEMU_MODULE_BASE_ID, lh_null, 0, base_bindings,
+                                            lh_null, provider_path, entry.algorithm, entry.key,
                                             provider_backend, provider},
-                                           {entry.module_id, LH_NULL, 0, bindings, LH_NULL, path,
+                                           {entry.module_id, lh_null, 0, bindings, lh_null, path,
                                             entry.algorithm, entry.key, backend, context}};
     /* An authenticated root cannot add a plain dependency absent from its trusted image. */
-    lh_uint32_t unexpected = CNOR_QEMU_MODULE_BASE_ID;
+    lh_u32_t unexpected = CNOR_QEMU_MODULE_BASE_ID;
     specs[1].
         requires
     = &unexpected;
@@ -134,11 +134,11 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
         runtime->registry.count || runtime->registry.leases || resolver.self || context->starts ||
         provider->active || provider->input.read || provider->starts != 1u || provider->stops != 1u)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     specs[1].
         requires
-    = LH_NULL;
+    = lh_null;
     specs[1].requires_count = 0;
     return cnor_device_catalog_attach_resolved(catalog, runtime, &device, &entry, 1, &resolver,
                                                graph_slots,

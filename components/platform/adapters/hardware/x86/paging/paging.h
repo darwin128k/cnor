@@ -7,9 +7,9 @@
 
 #include "adapters/hardware/x86/paging/state.h"
 #include "cnor/memory/virtual/backend.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize one inactive native address space.
@@ -25,8 +25,7 @@
  */
 lh_bool_t
 cnor_x86_paging_init(cnor_x86_paging_t *state, cnor_virtual_backend_t *backend,
-                     volatile lh_uint32_t *directory, volatile lh_uint32_t *tables,
-                     lh_size_t capacity);
+                     volatile lh_u32_t *directory, volatile lh_u32_t *tables, lh_usize_t capacity);
 
 /**
  * @brief Activate the prepared space on this CPU.
@@ -68,6 +67,6 @@ cnor_x86_paging_select(void *previous, void *next);
  * @return true on success, false without changing the mapping otherwise.
  */
 lh_bool_t
-cnor_x86_paging_protect_identity(cnor_x86_paging_t *state, lh_uint32_t address, lh_bool_t writable);
+cnor_x86_paging_protect_identity(cnor_x86_paging_t *state, lh_u32_t address, lh_bool_t writable);
 
 #endif /* CNOR_X86_PAGING_H */

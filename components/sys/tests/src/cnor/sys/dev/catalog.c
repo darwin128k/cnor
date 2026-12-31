@@ -82,19 +82,19 @@ struct fixture
     /**
      * @brief Inject source failure.
      */
-    bool source_fail;
+    lh_bool_t source_fail;
     /**
      * @brief Inject probe failure.
      */
-    bool probe_fail;
+    lh_bool_t probe_fail;
     /**
      * @brief Inject remove failure.
      */
-    bool remove_fail;
+    lh_bool_t remove_fail;
     /**
      * @brief Inject release failure.
      */
-    bool release_fail;
+    lh_bool_t release_fail;
 };
 /**
  * @brief Alias for one test state.
@@ -155,7 +155,7 @@ make_image(fixture_t *f)
  * @param[out] size Exact bytes copied.
  * @return true on success.
  */
-static bool
+static lh_bool_t
 read_image(void *context, const char *locator, uint8_t *bytes, size_t capacity, size_t *size)
 {
     fixture_t *f = context;
@@ -180,7 +180,7 @@ read_image(void *context, const char *locator, uint8_t *bytes, size_t capacity, 
  * @param[in] signature_size Fake signature length.
  * @return true for the expected test message and signature.
  */
-static bool
+static lh_bool_t
 verify(void *context, uint32_t algorithm, uint32_t key, const uint8_t *message, size_t message_size,
        const uint8_t *signature, size_t signature_size)
 {
@@ -224,7 +224,7 @@ stop(void *context)
  * @param[out] stop_fn Stop callback.
  * @return true on successful stage.
  */
-static bool
+static lh_bool_t
 stage(void *context, const cnor_module_image_view_t *view, cnor_module_start_fn_t *start_fn,
       cnor_module_stop_fn_t *stop_fn)
 {
@@ -239,7 +239,7 @@ stage(void *context, const cnor_module_image_view_t *view, cnor_module_start_fn_
  * @param[in,out] context Fixture state.
  * @return true when released.
  */
-static bool
+static lh_bool_t
 release(void *context)
 {
     fixture_t *f = context;
@@ -253,7 +253,7 @@ release(void *context)
  * @param[in] device Selected device.
  * @return true when bound.
  */
-static bool
+static lh_bool_t
 probe(void *context, const cnor_dev_t *device)
 {
     fixture_t *f = context;
@@ -266,7 +266,7 @@ probe(void *context, const cnor_dev_t *device)
  * @param[in,out] context Fixture state.
  * @return true after removal.
  */
-static bool
+static lh_bool_t
 remove_driver(void *context)
 {
     fixture_t *f = context;
@@ -277,7 +277,7 @@ remove_driver(void *context)
 /**
  * @brief Simulate a temporary provider close failure.
  */
-static bool fail_close;
+static lh_bool_t fail_close;
 
 /**
  * @brief Fail or delegate a provider close.
@@ -285,7 +285,7 @@ static bool fail_close;
  * @param[in] file Provider file cookie.
  * @return true after successful close.
  */
-static bool
+static lh_bool_t
 retry_close(void *context, uint32_t file)
 {
     cnor_fs_extent_t *volume = context;

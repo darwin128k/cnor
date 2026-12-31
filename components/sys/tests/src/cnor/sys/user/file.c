@@ -84,7 +84,7 @@ struct cnor_test_file_memory
     /**
      * @brief Inject temporary copy-to-user failure.
      */
-    bool fail_write;
+    lh_bool_t fail_write;
 };
 /**
  * @brief Alias for one simulated private memory.
@@ -98,8 +98,8 @@ typedef struct cnor_test_file_memory cnor_test_file_memory_t;
  * @param[out] mapping Resolved mapping.
  * @return true for the configured range.
  */
-static bool
-lookup(void *context, uint64_t address, cnor_virtual_mapping_t *mapping)
+static lh_bool_t
+lookup(void *context, lh_u64_t address, cnor_virtual_mapping_t *mapping)
 {
     (void)context;
     if (address < CNOR_TEST_FILE_PATH || address > CNOR_TEST_FILE_FOREIGN ||
@@ -122,8 +122,8 @@ lookup(void *context, uint64_t address, cnor_virtual_mapping_t *mapping)
  * @param[in] user User visibility.
  * @return false, no mapping made.
  */
-static bool
-map(void *context, uint64_t address, uint64_t physical, bool writable, bool user)
+static lh_bool_t
+map(void *context, lh_u64_t address, lh_u64_t physical, lh_bool_t writable, lh_bool_t user)
 {
     (void)context;
     (void)address;
@@ -139,8 +139,8 @@ map(void *context, uint64_t address, uint64_t physical, bool writable, bool user
  * @param[in] address Virtual base.
  * @return false.
  */
-static bool
-unmap(void *context, uint64_t address)
+static lh_bool_t
+unmap(void *context, lh_u64_t address)
 {
     (void)context;
     (void)address;
@@ -155,7 +155,7 @@ unmap(void *context, uint64_t address)
  * @param[in] size Validated length.
  * @return true on an in-bounds copy.
  */
-static bool
+static lh_bool_t
 read_user(void *context, uint32_t address, uint8_t *data, size_t size)
 {
     cnor_test_file_memory_t *m = context;
@@ -177,7 +177,7 @@ read_user(void *context, uint32_t address, uint8_t *data, size_t size)
  * @param[in] size Validated length.
  * @return true on successful copy.
  */
-static bool
+static lh_bool_t
 write_user(void *context, uint32_t address, const uint8_t *data, size_t size)
 {
     cnor_test_file_memory_t *m = context;
@@ -237,7 +237,7 @@ call(cnor_sys_user_file_t *table, uint32_t number, uint32_t first, uint32_t seco
 /**
  * @brief Inject temporary close failure into the trusted provider.
  */
-static bool fail_close;
+static lh_bool_t fail_close;
 
 /**
  * @brief Wrap volume close for retry-safe terminal cleanup checks.
@@ -245,7 +245,7 @@ static bool fail_close;
  * @param[in] file Native cookie.
  * @return true on successful close.
  */
-static bool
+static lh_bool_t
 retry_close(void *context, uint32_t file)
 {
     cnor_fs_extent_t *volume = context;

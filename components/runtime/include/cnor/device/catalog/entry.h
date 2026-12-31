@@ -7,7 +7,7 @@
 
 #include "cnor/module/runtime/bindings.h"
 #include "cnor/module/image/backend.h"
-#include "lh/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/types.h"
 
 /**
  * @brief Exact native capability exported by a runtime device driver.
@@ -38,15 +38,15 @@ struct cnor_device_catalog_entry
     /**
      * @brief Required nonzero authenticated module identity.
      */
-    lh_uint32_t module_id;
+    lh_u32_t module_id;
     /**
      * @brief Required nonzero signature algorithm.
      */
-    lh_uint32_t algorithm;
+    lh_u32_t algorithm;
     /**
      * @brief Required nonzero provisioned signing key identity.
      */
-    lh_uint32_t key;
+    lh_u32_t key;
     /**
      * @brief Trusted exclusive native code backend, live through detach.
      */

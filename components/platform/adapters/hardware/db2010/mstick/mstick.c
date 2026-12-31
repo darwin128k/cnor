@@ -6,10 +6,10 @@
 #include "adapters/hardware/db2010/mstick/register.h"
 #include "cnor/fs/mstick/format.h"
 #include "cnor/dev.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Read one native halfword register.
@@ -17,10 +17,10 @@
  * @param[in] offset Register byte offset.
  * @return Register value.
  */
-static lh_uint16_t
-read16(lh_uintptr_t base, lh_uintptr_t offset)
+static lh_u16_t
+read16(lh_uaddr_t base, lh_uaddr_t offset)
 {
-    return *(volatile lh_uint16_t *)(base + offset);
+    return *(volatile lh_u16_t *)(base + offset);
 }
 
 /**
@@ -30,9 +30,9 @@ read16(lh_uintptr_t base, lh_uintptr_t offset)
  * @param[in] value Register value.
  */
 static void
-write16(lh_uintptr_t base, lh_uintptr_t offset, lh_uint16_t value)
+write16(lh_uaddr_t base, lh_uaddr_t offset, lh_u16_t value)
 {
-    *(volatile lh_uint16_t *)(base + offset) = value;
+    *(volatile lh_u16_t *)(base + offset) = value;
 }
 
 /**
@@ -42,21 +42,21 @@ write16(lh_uintptr_t base, lh_uintptr_t offset, lh_uint16_t value)
  * @return true on observed flag without a timeout.
  */
 static lh_bool_t
-wait_status(const cnor_db2010_mstick_t *host, lh_uint16_t flag)
+wait_status(const cnor_db2010_mstick_t *host, lh_u16_t flag)
 {
-    for (lh_uint32_t i = 0; i < CNOR_DB2010_MSTICK_POLL_LIMIT; ++i)
+    for (lh_u32_t i = 0; i < CNOR_DB2010_MSTICK_POLL_LIMIT; ++i)
     {
-        lh_uint16_t status = read16(host->base, CNOR_DB2010_MSTICK_STATUS);
+        lh_u16_t status = read16(host->base, CNOR_DB2010_MSTICK_STATUS);
         if (status & CNOR_DB2010_MSTICK_TIMEOUT)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
         if (status & flag)
         {
-            return LH_TRUE;
+            return lh_bool_true;
         }
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 /**
@@ -66,21 +66,21 @@ wait_status(const cnor_db2010_mstick_t *host, lh_uint16_t flag)
  * @return true when the requested width can be consumed.
  */
 static lh_bool_t
-wait_receive(const cnor_db2010_mstick_t *host, lh_size_t count)
+wait_receive(const cnor_db2010_mstick_t *host, lh_usize_t count)
 {
-    for (lh_uint32_t i = 0; i < CNOR_DB2010_MSTICK_POLL_LIMIT; ++i)
+    for (lh_u32_t i = 0; i < CNOR_DB2010_MSTICK_POLL_LIMIT; ++i)
     {
         if (read16(host->base, CNOR_DB2010_MSTICK_STATUS) & CNOR_DB2010_MSTICK_TIMEOUT)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
         if ((read16(host->base, CNOR_DB2010_MSTICK_FILL) & CNOR_DB2010_MSTICK_RX_FILL_MASK) >=
             count)
         {
-            return LH_TRUE;
+            return lh_bool_true;
         }
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 /**
@@ -104,7 +104,7 @@ present(const cnor_db2010_mstick_t *host)
  * @return true on complete hardware packet transfer.
  */
 static lh_bool_t
-exchange(void *context, lh_uint8_t tpc, const lh_uint8_t *tx, lh_uint8_t *rx, lh_size_t bytes)
+exchange(void *context, lh_u8_t tpc, const lh_u8_t *tx, lh_u8_t *rx, lh_usize_t bytes)
 {
     cnor_db2010_mstick_t *host = context;
     lh_bool_t write = tpc == CNOR_FS_MSTICK_TPC_WINDOW || tpc == CNOR_FS_MSTICK_TPC_EXT_CMD;
@@ -112,7 +112,7 @@ exchange(void *context, lh_uint8_t tpc, const lh_uint8_t *tx, lh_uint8_t *rx, lh
     if (!host || !host->active || !present(host) || (write && (!tx || rx)) ||
         (!write && (!rx || tx)))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if ((tpc == CNOR_FS_MSTICK_TPC_WINDOW && bytes != CNOR_FS_MSTICK_WINDOW_BYTES) ||
         (tpc == CNOR_FS_MSTICK_TPC_EXT_CMD &&
@@ -123,50 +123,50 @@ exchange(void *context, lh_uint8_t tpc, const lh_uint8_t *tx, lh_uint8_t *rx, lh
         (word && bytes != CNOR_FS_MSTICK_SECTOR) ||
         (!write && !word && tpc != CNOR_FS_MSTICK_TPC_REG_READ && tpc != CNOR_FS_MSTICK_TPC_INT))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uintptr_t base = host->base;
+    lh_uaddr_t base = host->base;
     write16(base, CNOR_DB2010_MSTICK_STATUS,
             CNOR_DB2010_MSTICK_DONE | CNOR_DB2010_MSTICK_TIMEOUT | CNOR_DB2010_MSTICK_CARD_INT);
     write16(base, CNOR_DB2010_MSTICK_FIFO_WIDTH, word ? CNOR_DB2010_MSTICK_RX_WORD : 0);
     write16(base, CNOR_DB2010_MSTICK_COMMAND,
-            (lh_uint16_t)(((lh_uint16_t)tpc << CNOR_DB2010_MSTICK_TPC_SHIFT) | bytes));
+            (lh_u16_t)(((lh_u16_t)tpc << CNOR_DB2010_MSTICK_TPC_SHIFT) | bytes));
     if (write)
     {
-        for (lh_size_t i = 0; i < bytes; ++i)
+        for (lh_usize_t i = 0; i < bytes; ++i)
         {
-            *(volatile lh_uint8_t *)(base + CNOR_DB2010_MSTICK_TX) = tx[i];
+            *(volatile lh_u8_t *)(base + CNOR_DB2010_MSTICK_TX) = tx[i];
         }
     }
     else if (word)
     {
-        for (lh_size_t i = 0; i < bytes; i += CNOR_DB2010_MSTICK_WORD_BYTES)
+        for (lh_usize_t i = 0; i < bytes; i += CNOR_DB2010_MSTICK_WORD_BYTES)
         {
             if (!wait_receive(host, CNOR_DB2010_MSTICK_WORD_BYTES))
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
-            lh_uint32_t value = *(volatile lh_uint32_t *)(base + CNOR_DB2010_MSTICK_RX);
-            for (lh_size_t j = 0; j < CNOR_DB2010_MSTICK_WORD_BYTES; ++j)
+            lh_u32_t value = *(volatile lh_u32_t *)(base + CNOR_DB2010_MSTICK_RX);
+            for (lh_usize_t j = 0; j < CNOR_DB2010_MSTICK_WORD_BYTES; ++j)
             {
-                rx[i + j] = (lh_uint8_t)(value >> (j * CNOR_FS_MSTICK_BYTE_SHIFT));
+                rx[i + j] = (lh_u8_t)(value >> (j * CNOR_FS_MSTICK_BYTE_SHIFT));
             }
         }
     }
     else
     {
-        for (lh_size_t i = 0; i < bytes; ++i)
+        for (lh_usize_t i = 0; i < bytes; ++i)
         {
             if (!wait_receive(host, 1u))
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
-            rx[i] = *(volatile lh_uint8_t *)(base + CNOR_DB2010_MSTICK_RX);
+            rx[i] = *(volatile lh_u8_t *)(base + CNOR_DB2010_MSTICK_RX);
         }
     }
     if (!wait_status(host, CNOR_DB2010_MSTICK_DONE))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     write16(base, CNOR_DB2010_MSTICK_STATUS, CNOR_DB2010_MSTICK_DONE);
     return present(host);
@@ -180,10 +180,10 @@ exchange(void *context, lh_uint8_t tpc, const lh_uint8_t *tx, lh_uint8_t *rx, lh
  * @param[in] saved Original register value.
  */
 static void
-restore_bit(lh_uintptr_t gpio, lh_uintptr_t offset, lh_uint16_t mask, lh_uint16_t saved)
+restore_bit(lh_uaddr_t gpio, lh_uaddr_t offset, lh_u16_t mask, lh_u16_t saved)
 {
-    lh_uint16_t current = read16(gpio, offset);
-    write16(gpio, offset, (lh_uint16_t)((current & ~mask) | (saved & mask)));
+    lh_u16_t current = read16(gpio, offset);
+    write16(gpio, offset, (lh_u16_t)((current & ~mask) | (saved & mask)));
 }
 
 /**
@@ -199,8 +199,8 @@ power_off(cnor_db2010_mstick_t *host)
     restore_bit(host->gpio, CNOR_DB2010_MSTICK_POWER, CNOR_DB2010_MSTICK_POWER_BIT, host->power);
     restore_bit(host->gpio, CNOR_DB2010_MSTICK_DIRECTION, CNOR_DB2010_MSTICK_DETECT_BIT,
                 host->direction);
-    host->card.ready = LH_FALSE;
-    host->active = LH_FALSE;
+    host->card.ready = lh_bool_false;
+    host->active = lh_bool_false;
 }
 
 /**
@@ -223,39 +223,39 @@ probe(void *context, const cnor_dev_t *device)
         gpio->value.range.base != CNOR_DB2010_MSTICK_GPIO_BASE ||
         gpio->value.range.size < CNOR_DB2010_MSTICK_GPIO_EXTENT)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    host->base = (lh_uintptr_t)reg->value.range.base;
-    host->gpio = (lh_uintptr_t)gpio->value.range.base;
+    host->base = (lh_uaddr_t)reg->value.range.base;
+    host->gpio = (lh_uaddr_t)gpio->value.range.base;
     host->power = read16(host->gpio, CNOR_DB2010_MSTICK_POWER);
     host->direction = read16(host->gpio, CNOR_DB2010_MSTICK_DIRECTION);
     if (host->power & CNOR_DB2010_MSTICK_POWER_BIT)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     write16(host->gpio, CNOR_DB2010_MSTICK_DIRECTION,
-            (lh_uint16_t)(host->direction & ~CNOR_DB2010_MSTICK_DETECT_BIT));
+            (lh_u16_t)(host->direction & ~CNOR_DB2010_MSTICK_DETECT_BIT));
     if (!present(host))
     {
         restore_bit(host->gpio, CNOR_DB2010_MSTICK_DIRECTION, CNOR_DB2010_MSTICK_DETECT_BIT,
                     host->direction);
-        return LH_FALSE;
+        return lh_bool_false;
     }
     write16(host->base, CNOR_DB2010_MSTICK_IRQ_CONTROL, 0);
     write16(host->base, CNOR_DB2010_MSTICK_STATUS,
             CNOR_DB2010_MSTICK_DONE | CNOR_DB2010_MSTICK_TIMEOUT | CNOR_DB2010_MSTICK_CARD_INT);
     write16(host->gpio, CNOR_DB2010_MSTICK_POWER,
-            (lh_uint16_t)(host->power | CNOR_DB2010_MSTICK_POWER_BIT));
-    host->active = LH_TRUE;
+            (lh_u16_t)(host->power | CNOR_DB2010_MSTICK_POWER_BIT));
+    host->active = lh_bool_true;
     host->transport.exchange = exchange;
     host->transport.context = host;
     if (!wait_status(host, CNOR_DB2010_MSTICK_CARD_INT) ||
         !cnor_fs_mstick_pro_init(&host->card, &host->transport))
     {
         power_off(host);
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -269,10 +269,10 @@ remove_host(void *context)
     cnor_db2010_mstick_t *host = context;
     if (!host || !host->active)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     power_off(host);
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 const cnor_dev_driver_t cnor_db2010_mstick_driver = {"cnor,db2010-w810-mstick", probe, remove_host};

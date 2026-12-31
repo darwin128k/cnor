@@ -5,8 +5,8 @@
 #ifndef CNOR_EXCEPTION_RECOVERY_H
 #define CNOR_EXCEPTION_RECOVERY_H
 
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Trusted exact fault address and instruction pair with a known continuation.
@@ -21,15 +21,15 @@ struct cnor_exception_recovery
     /**
      * @brief Exact virtual address expected to reject the write.
      */
-    lh_uint64_t address;
+    lh_u64_t address;
     /**
      * @brief Exact faulting instruction address.
      */
-    lh_uint64_t instruction;
+    lh_u64_t instruction;
     /**
      * @brief Native continuation instruction after the rejected access.
      */
-    lh_uint64_t continuation;
+    lh_u64_t continuation;
 };
 /**
  * @brief Alias for one guarded continuation.

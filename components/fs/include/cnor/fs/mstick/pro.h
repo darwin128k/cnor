@@ -7,7 +7,7 @@
 
 #include "cnor/fs/mstick/transport.h"
 #include "cnor/fs/block.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Caller-owned serialized card state.

@@ -6,7 +6,7 @@
 #define CNOR_MEMORY_SPACE_H
 
 #include "cnor/memory/space/state.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize a selector while the CPU uses flat addressing.

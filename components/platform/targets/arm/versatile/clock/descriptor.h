@@ -6,7 +6,7 @@
 #define CNOR_VERSATILE_CLOCK_DESCRIPTOR_H
 
 #include "cnor/dev/descriptor.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Board-assigned identity of the SP804 channel-zero device.

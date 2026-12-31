@@ -1,8 +1,0 @@
-add_executable(lh_math_pow2_tests test.c)
-target_link_libraries(lh_math_pow2_tests PRIVATE lh_math_pow2 lh_null)
-if(MSVC)
-    target_compile_options(lh_math_pow2_tests PRIVATE /X)
-elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(lh_math_pow2_tests PRIVATE -nostdinc -Wall -Wextra -Wpedantic -Werror)
-endif()
-add_test(NAME math.pow2 COMMAND lh_math_pow2_tests)

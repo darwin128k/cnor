@@ -46,7 +46,7 @@ struct cnor_test_input
     /**
      * @brief Inject temporary detach failure.
      */
-    bool fail_detach;
+    lh_bool_t fail_detach;
 };
 /**
  * @brief Alias for one simulated provider.
@@ -71,7 +71,7 @@ poll(void *context, cnor_dev_input_event_t *event)
  * @param[in,out] context Simulated provider.
  * @return True when readable.
  */
-static bool
+static lh_bool_t
 ready(void *context)
 {
     cnor_test_input_t *input = context;
@@ -85,7 +85,7 @@ ready(void *context)
  * @param[in,out] subscriber Borrowed subscriber state.
  * @return true when attached.
  */
-static bool
+static lh_bool_t
 attach(void *context, cnor_dev_input_notify_fn_t notify, void *subscriber)
 {
     cnor_test_input_t *input = context;
@@ -105,7 +105,7 @@ attach(void *context, cnor_dev_input_notify_fn_t notify, void *subscriber)
  * @param[in,out] subscriber Matching subscriber state.
  * @return true once detached.
  */
-static bool
+static lh_bool_t
 detach(void *context, cnor_dev_input_notify_fn_t notify, void *subscriber)
 {
     cnor_test_input_t *input = context;
@@ -123,11 +123,11 @@ detach(void *context, cnor_dev_input_notify_fn_t notify, void *subscriber)
  * @param[in,out] input Initialized provider.
  * @return true if queued, false when overflow marks loss.
  */
-static bool
+static lh_bool_t
 push(cnor_test_input_t *input)
 {
     cnor_dev_input_event_t event = {CNOR_DEV_INPUT_KEY_UP, CNOR_DEV_INPUT_ACTION_PRESS};
-    bool queued = cnor_dev_input_push(&input->queue, &event);
+    lh_bool_t queued = cnor_dev_input_push(&input->queue, &event);
     if (input->notify && ready(input))
     {
         input->notify(input->subscriber);

@@ -6,8 +6,8 @@
 #define CNOR_ARM_INTERRUPT_ENTRY_H
 
 #include "cnor/irq/mask/backend.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Install low vectors and the supplied IRQ and abort mode stacks.
@@ -16,7 +16,7 @@
  * Requires supervisor mode, MMU disabled and IRQ/FIQ masked.
  */
 void
-cnor_arm_vectors_install(lh_uintptr_t irq_stack_top, lh_uintptr_t abort_stack_top);
+cnor_arm_vectors_install(lh_uaddr_t irq_stack_top, lh_uaddr_t abort_stack_top);
 
 /**
  * @brief Enable normal IRQ delivery while leaving FIQ masked.

@@ -6,8 +6,8 @@
 #define CNOR_SYSCALL_H
 
 #include "cnor/syscall/state.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Initialize a dispatcher with a unique, immutable handler table.
@@ -17,7 +17,7 @@
  * @return true on valid input, false for duplicate or missing handlers.
  */
 lh_bool_t
-cnor_syscall_init(cnor_syscall_t *calls, const cnor_syscall_entry_t *entries, lh_size_t count);
+cnor_syscall_init(cnor_syscall_t *calls, const cnor_syscall_entry_t *entries, lh_usize_t count);
 
 /**
  * @brief Dispatch an untrusted request through a trusted caller context.

@@ -39,7 +39,7 @@
  * @param[in] size Number of bytes to write.
  */
 static void
-write_fixture(uint8_t *data, uint64_t value, size_t size)
+write_fixture(uint8_t *data, lh_u64_t value, size_t size)
 {
     for (size_t i = 0; i < size; ++i)
     {
@@ -55,7 +55,7 @@ write_fixture(uint8_t *data, uint64_t value, size_t size)
  * @param[in] kind Raw memory type.
  */
 static void
-record(uint8_t *data, uint64_t base, uint64_t length, uint32_t kind)
+record(uint8_t *data, lh_u64_t base, lh_u64_t length, uint32_t kind)
 {
     write_fixture(data, CNOR_MULTIBOOT_ENTRY_PAYLOAD_MIN, sizeof(uint32_t));
     write_fixture(data + CNOR_MULTIBOOT_ENTRY_BASE_OFFSET, base, sizeof(base));

@@ -6,7 +6,7 @@
 #define CNOR_SYS_USER_FILE_SLOT_H
 
 #include "cnor/fs/vfs/file.h"
-#include "lh/numeric/fixed/types.h"
+#include "lh/core/numeric/fixed/types.h"
 
 /**
  * @brief One opaque file token and its kernel-owned native open binding.
@@ -16,7 +16,7 @@ struct cnor_sys_user_file_slot
     /**
      * @brief Nonzero process-local token, zero when unused.
      */
-    lh_uint32_t token;
+    lh_u32_t token;
     /**
      * @brief Stable tracked native open file.
      */

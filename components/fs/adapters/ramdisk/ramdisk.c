@@ -2,13 +2,13 @@
  * @file
  * @brief RAM disk with no allocation or hosted libc dependency.
  */
-#include "lh/math/pow2.h"
+#include "lh/core/math/ops.h"
 #include "cnor/fs/ramdisk.h"
-#include "lh/memory/bytes.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/memory/std.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Read validated logical blocks from RAM.
@@ -19,13 +19,13 @@
  * @return true after all bytes are copied.
  */
 static lh_bool_t
-read_blocks(void *context, lh_uint64_t first, lh_size_t count, lh_uint8_t *data)
+read_blocks(void *context, lh_u64_t first, lh_usize_t count, lh_u8_t *data)
 {
     cnor_fs_ramdisk_t *disk = context;
-    lh_size_t offset = (lh_size_t)first * disk->block.geometry.bytes;
-    lh_size_t size = count * disk->block.geometry.bytes;
-    lh_memory_bytes_copy(data, disk->data + offset, size);
-    return LH_TRUE;
+    lh_usize_t offset = (lh_usize_t)first * disk->block.geometry.bytes;
+    lh_usize_t size = count * disk->block.geometry.bytes;
+    lh_memory_std_copy(data, disk->data + offset, size);
+    return lh_bool_true;
 }
 
 /**
@@ -37,13 +37,13 @@ read_blocks(void *context, lh_uint64_t first, lh_size_t count, lh_uint8_t *data)
  * @return true after all bytes are copied.
  */
 static lh_bool_t
-write_blocks(void *context, lh_uint64_t first, lh_size_t count, const lh_uint8_t *data)
+write_blocks(void *context, lh_u64_t first, lh_usize_t count, const lh_u8_t *data)
 {
     cnor_fs_ramdisk_t *disk = context;
-    lh_size_t offset = (lh_size_t)first * disk->block.geometry.bytes;
-    lh_size_t size = count * disk->block.geometry.bytes;
-    lh_memory_bytes_copy(disk->data + offset, data, size);
-    return LH_TRUE;
+    lh_usize_t offset = (lh_usize_t)first * disk->block.geometry.bytes;
+    lh_usize_t size = count * disk->block.geometry.bytes;
+    lh_memory_std_copy(disk->data + offset, data, size);
+    return lh_bool_true;
 }
 
 /**
@@ -54,23 +54,23 @@ write_blocks(void *context, lh_uint64_t first, lh_size_t count, const lh_uint8_t
 static lh_bool_t
 flush(void *context)
 {
-    return context != LH_NULL;
+    return context != lh_null;
 }
 
 lh_bool_t
-cnor_fs_ramdisk_init(cnor_fs_ramdisk_t *disk, lh_uint8_t *data, lh_size_t size,
-                     lh_uint32_t block_bytes, lh_bool_t writable)
+cnor_fs_ramdisk_init(cnor_fs_ramdisk_t *disk, lh_u8_t *data, lh_usize_t size, lh_u32_t block_bytes,
+                     lh_bool_t writable)
 {
-    if (!disk || !data || !size || !lh_math_pow2_is_u32(block_bytes) || size % block_bytes)
+    if (!disk || !data || !size || !lh_math_is_power_of_two(block_bytes) || size % block_bytes)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     disk->data = data;
     disk->block.geometry.bytes = block_bytes;
     disk->block.geometry.count = size / block_bytes;
     disk->block.read = read_blocks;
-    disk->block.write = writable ? write_blocks : LH_NULL;
+    disk->block.write = writable ? write_blocks : lh_null;
     disk->block.flush = flush;
     disk->block.context = disk;
-    return LH_TRUE;
+    return lh_bool_true;
 }

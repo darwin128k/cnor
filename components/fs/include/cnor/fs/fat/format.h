@@ -5,7 +5,7 @@
 #ifndef CNOR_FS_FAT_FORMAT_H
 #define CNOR_FS_FAT_FORMAT_H
 
-#include "lh/numeric/fixed/limits.h"
+#include "lh/core/numeric/fixed/limits.h"
 /**
  * @brief Minimum boot record bytes.
  */
@@ -304,7 +304,7 @@
  * @brief Normalized end-of-chain result.
  */
 #ifndef CNOR_FS_FAT_CHAIN_END
-#    define CNOR_FS_FAT_CHAIN_END LH_UINT32_MAX
+#    define CNOR_FS_FAT_CHAIN_END LH_U32_T_MAX
 #endif /* CNOR_FS_FAT_CHAIN_END */
 /**
  * @brief Long filename directory record attribute.

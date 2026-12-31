@@ -6,8 +6,8 @@
 #define CNOR_SERVICE_DESCRIPTOR_H
 
 #include "cnor/service/capability.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 
 /**
  * @brief Immutable service identity, parent, dependencies and capabilities.
@@ -19,20 +19,20 @@ struct cnor_service
     /**
      * @brief Nonzero registry-local service identifier.
      */
-    lh_uint32_t id;
+    lh_u32_t id;
     /**
      * @brief Provider service ID, or zero for a root service.
      */
-    lh_uint32_t parent;
+    lh_u32_t parent;
     /**
      * @brief Additional required service IDs; null if empty.
      */
-    const lh_uint32_t *
+    const lh_u32_t *
         requires;
     /**
      * @brief Number of additional requirements.
      */
-    lh_size_t requires_count;
+    lh_usize_t requires_count;
     /**
      * @brief Advertised capability array; null if this service has none.
      */
@@ -40,7 +40,7 @@ struct cnor_service
     /**
      * @brief Number of advertised capabilities.
      */
-    lh_size_t capability_count;
+    lh_usize_t capability_count;
 };
 /**
  * @brief Alias for the base service descriptor.

@@ -1,3 +1,2 @@
 cnor_part(cnor_module_arena arena.c)
-target_link_libraries(cnor_module_arena PUBLIC lh_bool lh_size lh_numeric_fixed lh_addr)
-target_link_libraries(cnor_module_arena PRIVATE lh_memory_bytes lh_memory_view)
+target_link_libraries(cnor_module_arena PUBLIC lh)

@@ -5,9 +5,9 @@
 #ifndef CNOR_USER_MEMORY_READ_H
 #define CNOR_USER_MEMORY_READ_H
 
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Copy bytes from the active trusted address-space mapping.
@@ -18,7 +18,7 @@
  * @param[in] size Nonzero byte count.
  * @return true when copied, false for native transfer failure.
  */
-typedef lh_bool_t (*cnor_user_read_fn_t)(void *context, lh_uint32_t address,
-                                         lh_uint8_t *destination, lh_size_t size);
+typedef lh_bool_t (*cnor_user_read_fn_t)(void *context, lh_u32_t address, lh_u8_t *destination,
+                                         lh_usize_t size);
 
 #endif /* CNOR_USER_MEMORY_READ_H */

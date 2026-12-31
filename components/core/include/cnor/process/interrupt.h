@@ -5,7 +5,7 @@
 #ifndef CNOR_PROCESS_INTERRUPT_H
 #define CNOR_PROCESS_INTERRUPT_H
 
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Decide whether to suspend the interrupted user continuation.

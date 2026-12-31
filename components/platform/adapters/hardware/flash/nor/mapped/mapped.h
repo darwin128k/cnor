@@ -6,7 +6,7 @@
 #define CNOR_FLASH_NOR_MAPPED_H
 
 #include "cnor/dev/flash/nor/state.h"
-#include "lh/addr/types.h"
+#include "lh/core/addr.h"
 
 /**
  * @brief Stable binding of a native NOR array in read-array mode.
@@ -18,11 +18,11 @@ struct cnor_flash_nor_mapped
     /**
      * @brief Nonzero native array base.
      */
-    lh_uintptr_t base;
+    lh_uaddr_t base;
     /**
      * @brief Mapped byte count.
      */
-    lh_size_t length;
+    lh_usize_t length;
     /**
      * @brief Borrowed public NOR descriptor bound to this state.
      */
@@ -43,6 +43,6 @@ typedef struct cnor_flash_nor_mapped cnor_flash_nor_mapped_t;
  * @return true on valid address geometry.
  */
 lh_bool_t
-cnor_flash_nor_mapped_init(cnor_flash_nor_mapped_t *mapped, lh_uintptr_t base, lh_size_t length);
+cnor_flash_nor_mapped_init(cnor_flash_nor_mapped_t *mapped, lh_uaddr_t base, lh_usize_t length);
 
 #endif /* CNOR_FLASH_NOR_MAPPED_H */

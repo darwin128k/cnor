@@ -40,7 +40,7 @@ main(int argc, char **argv)
     cnor_memory_span_t reserved[] = {{0x1fff, 2}, {0x4000, 1}, {0x2000, 4}};
     cnor_physical_config_t config = {{0x1000, 0x4000}, 0x1000, map, 2, NULL, 0};
     cnor_physical_t state;
-    uint64_t address = 0;
+    lh_u64_t address = 0;
     CHECK(argc == 2);
     if (!strcmp(argv[1], "map"))
     {

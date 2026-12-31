@@ -6,9 +6,9 @@
 #define CNOR_FS_EXT2_DIRECTORY_H
 
 #include "cnor/fs/ext2/inode.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Maximum length of one directory entry name in bytes.
@@ -25,15 +25,15 @@ struct cnor_fs_ext2_dirent
     /**
      * @brief Inode number of the entry.
      */
-    lh_uint32_t inode;
+    lh_u32_t inode;
     /**
      * @brief File type stored in the entry.
      */
-    lh_uint8_t file_type;
+    lh_u8_t file_type;
     /**
      * @brief Length of the name in bytes.
      */
-    lh_size_t name_length;
+    lh_usize_t name_length;
     /**
      * @brief Name of the entry, without a terminator.
      */
@@ -58,7 +58,7 @@ typedef struct cnor_fs_ext2_dirent cnor_fs_ext2_dirent_t;
  */
 lh_bool_t
 cnor_fs_ext2_directory_next(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_super_t *super,
-                            const cnor_fs_ext2_inode_t *directory, lh_uint64_t *offset,
+                            const cnor_fs_ext2_inode_t *directory, lh_u64_t *offset,
                             cnor_fs_ext2_dirent_t *result);
 
 /**
@@ -72,7 +72,7 @@ cnor_fs_ext2_directory_next(const cnor_fs_ext2_reader_t *reader, const cnor_fs_e
  */
 lh_bool_t
 cnor_fs_ext2_directory_read(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_super_t *super,
-                            const cnor_fs_ext2_inode_t *directory, lh_size_t index,
+                            const cnor_fs_ext2_inode_t *directory, lh_usize_t index,
                             cnor_fs_ext2_dirent_t *result);
 
 /**
@@ -88,6 +88,6 @@ cnor_fs_ext2_directory_read(const cnor_fs_ext2_reader_t *reader, const cnor_fs_e
 lh_bool_t
 cnor_fs_ext2_directory_find(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_super_t *super,
                             const cnor_fs_ext2_inode_t *directory, const char *name,
-                            lh_size_t length, cnor_fs_ext2_dirent_t *result);
+                            lh_usize_t length, cnor_fs_ext2_dirent_t *result);
 
 #endif /* CNOR_FS_EXT2_DIRECTORY_H */

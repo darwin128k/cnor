@@ -8,8 +8,8 @@
 #include "cnor/exception/kind.h"
 #include "cnor/exception/reason.h"
 #include "cnor/exception/access.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Borrowed exception description, not a native register frame.
@@ -31,11 +31,11 @@ struct cnor_exception_event
     /**
      * @brief Saved continuation instruction address; on a page fault, the faulting instruction.
      */
-    lh_uint64_t instruction;
+    lh_u64_t instruction;
     /**
      * @brief Faulting virtual byte address for page faults; zero for breakpoints.
      */
-    lh_uint64_t address;
+    lh_u64_t address;
     /**
      * @brief Whether the event originated in user mode.
      */

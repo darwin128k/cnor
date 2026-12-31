@@ -8,9 +8,9 @@
 #include "cnor/fs/fat16/geometry.h"
 #include "cnor/fs/fat16/slot.h"
 #include "cnor/fs/fat.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Alias for one shared FAT volume initialized as FAT16.
@@ -32,8 +32,8 @@ typedef cnor_fs_fat_t cnor_fs_fat16_t;
  * @return true for supported, in-range FAT16 geometry.
  */
 lh_bool_t
-cnor_fs_fat16_init(cnor_fs_fat16_t *volume, const cnor_fs_block_t *block, lh_uint64_t base,
-                   lh_uint64_t length, cnor_fs_fat16_slot_t *slots, lh_size_t count,
-                   lh_uint8_t *scratch, lh_size_t scratch_size);
+cnor_fs_fat16_init(cnor_fs_fat16_t *volume, const cnor_fs_block_t *block, lh_u64_t base,
+                   lh_u64_t length, cnor_fs_fat16_slot_t *slots, lh_usize_t count, lh_u8_t *scratch,
+                   lh_usize_t scratch_size);
 
 #endif /* CNOR_FS_FAT16_H */

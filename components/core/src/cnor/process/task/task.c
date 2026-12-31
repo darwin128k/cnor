@@ -3,7 +3,7 @@
  * @brief Compose user execution with the task resume contract.
  */
 #include "cnor/process/task.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 lh_bool_t
 cnor_process_task_init(cnor_process_task_t *task, cnor_space_t *cpu,
@@ -12,7 +12,7 @@ cnor_process_task_init(cnor_process_task_t *task, cnor_space_t *cpu,
 {
     if (!task || !cpu || !image || !image->continuation || !calls || !enter)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     task->cpu = cpu;
     task->image = image;

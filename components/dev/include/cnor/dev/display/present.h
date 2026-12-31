@@ -7,7 +7,7 @@
 
 #include "cnor/dev/display/image.h"
 #include "cnor/dev/display/region.h"
-#include "lh/bool.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Transfer validated source rows to the destination rectangle.

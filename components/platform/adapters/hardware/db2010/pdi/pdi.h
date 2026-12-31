@@ -5,10 +5,10 @@
 #ifndef CNOR_DB2010_PDI_H
 #define CNOR_DB2010_PDI_H
 
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/addr/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Program the modeled PIO sequencer with delivery quiescent.
@@ -16,7 +16,7 @@
  * @return true if the transport became ready.
  */
 lh_bool_t
-cnor_db2010_pdi_init(lh_uintptr_t base);
+cnor_db2010_pdi_init(lh_uaddr_t base);
 
 /**
  * @brief Wait for an outstanding PIO packet with a bounded poll.
@@ -24,7 +24,7 @@ cnor_db2010_pdi_init(lh_uintptr_t base);
  * @return true when idle, false on timeout.
  */
 lh_bool_t
-cnor_db2010_pdi_wait(lh_uintptr_t base);
+cnor_db2010_pdi_wait(lh_uaddr_t base);
 
 /**
  * @brief Submit one packet and wait until all bytes have been consumed.
@@ -35,7 +35,6 @@ cnor_db2010_pdi_wait(lh_uintptr_t base);
  * @return true on successful synchronous transfer, false on invalid packet or timeout.
  */
 lh_bool_t
-cnor_db2010_pdi_send(lh_uintptr_t base, const lh_uint8_t *bytes, lh_size_t count,
-                     lh_uint32_t data_bits);
+cnor_db2010_pdi_send(lh_uaddr_t base, const lh_u8_t *bytes, lh_usize_t count, lh_u32_t data_bits);
 
 #endif /* CNOR_DB2010_PDI_H */

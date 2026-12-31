@@ -5,69 +5,69 @@
 #include "cnor/fs/ext2/inode.h"
 #include "cnor/fs/ext2/group.h"
 #include "cnor/fs/ext2/format.h"
-#include "lh/bit/endian.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/bit/endian.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 lh_bool_t
 cnor_fs_ext2_inode_read(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_super_t *super,
-                        lh_uint32_t number, cnor_fs_ext2_inode_t *result)
+                        lh_u32_t number, cnor_fs_ext2_inode_t *result)
 {
     if (!reader || !super || !result || !number || number > super->inodes_count)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uint32_t index = number - 1u;
-    lh_uint32_t group = index / super->inodes_per_group;
-    lh_uint32_t position = index % super->inodes_per_group;
+    lh_u32_t index = number - 1u;
+    lh_u32_t group = index / super->inodes_per_group;
+    lh_u32_t position = index % super->inodes_per_group;
     cnor_fs_ext2_group_t descriptor;
     if (!cnor_fs_ext2_group_read(reader, super, group, &descriptor))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uint64_t offset = (lh_uint64_t)position * super->inode_bytes;
-    lh_uint64_t block = (lh_uint64_t)descriptor.inode_table + offset / super->block_bytes;
+    lh_u64_t offset = (lh_u64_t)position * super->inode_bytes;
+    lh_u64_t block = (lh_u64_t)descriptor.inode_table + offset / super->block_bytes;
     if (block >= super->blocks_count)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uint64_t address = block * super->block_bytes + offset % super->block_bytes;
-    lh_uint8_t bytes[CNOR_FS_EXT2_INODE_MAX];
+    lh_u64_t address = block * super->block_bytes + offset % super->block_bytes;
+    lh_u8_t bytes[CNOR_FS_EXT2_INODE_MAX];
     if (!cnor_fs_ext2_read(reader, address, bytes, super->inode_bytes))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uint16_t mode = lh_bit_endian_read_le16(bytes + CNOR_FS_EXT2_INODE_MODE);
-    lh_uint32_t flags = lh_bit_endian_read_le32(bytes + CNOR_FS_EXT2_INODE_FLAGS);
+    lh_u16_t mode = lh_bit_unpack_le16(bytes + CNOR_FS_EXT2_INODE_MODE);
+    lh_u32_t flags = lh_bit_unpack_le32(bytes + CNOR_FS_EXT2_INODE_FLAGS);
     if (flags & CNOR_FS_EXT2_INODE_REJECTED)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uint32_t low = lh_bit_endian_read_le32(bytes + CNOR_FS_EXT2_INODE_SIZE);
-    lh_uint32_t high = lh_bit_endian_read_le32(bytes + CNOR_FS_EXT2_INODE_SIZE_HIGH);
-    lh_uint64_t size = low;
+    lh_u32_t low = lh_bit_unpack_le32(bytes + CNOR_FS_EXT2_INODE_SIZE);
+    lh_u32_t high = lh_bit_unpack_le32(bytes + CNOR_FS_EXT2_INODE_SIZE_HIGH);
+    lh_u64_t size = low;
     if ((mode & CNOR_FS_EXT2_MODE_FORMAT) == CNOR_FS_EXT2_MODE_REGULAR)
     {
-        size |= (lh_uint64_t)high << 32u;
+        size |= (lh_u64_t)high << 32u;
     }
     cnor_fs_ext2_inode_t inode;
     inode.mode = mode;
     inode.flags = flags;
     inode.size = size;
-    inode.links = lh_bit_endian_read_le16(bytes + CNOR_FS_EXT2_INODE_LINKS);
-    for (lh_size_t i = 0; i < CNOR_FS_EXT2_INODE_BLOCKS; ++i)
+    inode.links = lh_bit_unpack_le16(bytes + CNOR_FS_EXT2_INODE_LINKS);
+    for (lh_usize_t i = 0; i < CNOR_FS_EXT2_INODE_BLOCKS; ++i)
     {
-        lh_uint32_t block =
-            lh_bit_endian_read_le32(bytes + CNOR_FS_EXT2_INODE_BLOCK + i * sizeof(lh_uint32_t));
+        lh_u32_t block =
+            lh_bit_unpack_le32(bytes + CNOR_FS_EXT2_INODE_BLOCK + i * sizeof(lh_u32_t));
         if (block >= super->blocks_count)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
         inode.blocks[i] = block;
     }
     *result = inode;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 /**
@@ -80,51 +80,50 @@ cnor_fs_ext2_inode_read(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_
  * @return true for a readable pointer inside the filesystem.
  */
 static lh_bool_t
-pointer(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_super_t *super, lh_uint32_t block,
-        lh_uint32_t index, lh_uint32_t *pointer)
+pointer(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_super_t *super, lh_u32_t block,
+        lh_u32_t index, lh_u32_t *pointer)
 {
-    lh_uint32_t pointers = super->block_bytes / 4u;
+    lh_u32_t pointers = super->block_bytes / 4u;
     if (block >= super->blocks_count || index >= pointers)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uint64_t address = (lh_uint64_t)block * super->block_bytes + index * 4u;
-    lh_uint8_t bytes[4];
+    lh_u64_t address = (lh_u64_t)block * super->block_bytes + index * 4u;
+    lh_u8_t bytes[4];
     if (!cnor_fs_ext2_read(reader, address, bytes, sizeof(bytes)))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uint32_t value = lh_bit_endian_read_le32(bytes);
+    lh_u32_t value = lh_bit_unpack_le32(bytes);
     if (value >= super->blocks_count)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     *pointer = value;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
 cnor_fs_ext2_inode_map(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_super_t *super,
-                       const cnor_fs_ext2_inode_t *inode, lh_uint32_t logical,
-                       lh_uint32_t *physical)
+                       const cnor_fs_ext2_inode_t *inode, lh_u32_t logical, lh_u32_t *physical)
 {
     if (!reader || !super || !inode || !physical)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uint32_t pointers = super->block_bytes / 4u;
+    lh_u32_t pointers = super->block_bytes / 4u;
     if (logical < CNOR_FS_EXT2_DIRECT_BLOCKS)
     {
         *physical = inode->blocks[logical];
-        return LH_TRUE;
+        return lh_bool_true;
     }
-    lh_uint32_t remaining = logical - CNOR_FS_EXT2_DIRECT_BLOCKS;
+    lh_u32_t remaining = logical - CNOR_FS_EXT2_DIRECT_BLOCKS;
     if (remaining < pointers)
     {
         if (!inode->blocks[12])
         {
             *physical = 0;
-            return LH_TRUE;
+            return lh_bool_true;
         }
         return pointer(reader, super, inode->blocks[12], remaining, physical);
     }
@@ -132,23 +131,23 @@ cnor_fs_ext2_inode_map(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_s
     if (remaining / pointers >= pointers)
     {
         /* A third level of indirection is not supported. */
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (!inode->blocks[13])
     {
         *physical = 0;
-        return LH_TRUE;
+        return lh_bool_true;
     }
-    lh_uint32_t table;
+    lh_u32_t table;
     if (!pointer(reader, super, inode->blocks[13], remaining / pointers, &table))
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     if (!table)
     {
         /* The pointer table of this range is a hole. */
         *physical = 0;
-        return LH_TRUE;
+        return lh_bool_true;
     }
     return pointer(reader, super, table, remaining % pointers, physical);
 }
@@ -158,18 +157,18 @@ cnor_fs_ext2_inode_kind(const cnor_fs_ext2_inode_t *inode, lh_bool_t *directory)
 {
     if (!inode || !directory)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    lh_uint32_t format = inode->mode & CNOR_FS_EXT2_MODE_FORMAT;
+    lh_u32_t format = inode->mode & CNOR_FS_EXT2_MODE_FORMAT;
     if (format == CNOR_FS_EXT2_MODE_REGULAR)
     {
-        *directory = LH_FALSE;
-        return LH_TRUE;
+        *directory = lh_bool_false;
+        return lh_bool_true;
     }
     if (format == CNOR_FS_EXT2_MODE_DIRECTORY)
     {
-        *directory = LH_TRUE;
-        return LH_TRUE;
+        *directory = lh_bool_true;
+        return lh_bool_true;
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }

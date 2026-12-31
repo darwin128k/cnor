@@ -4,24 +4,24 @@
  */
 #include "cnor/scheduler.h"
 #include "cnor/event.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
-#include "lh/null.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 lh_bool_t
-cnor_scheduler_init(cnor_scheduler_t *scheduler, cnor_task_slot_t *slots, lh_size_t capacity)
+cnor_scheduler_init(cnor_scheduler_t *scheduler, cnor_task_slot_t *slots, lh_usize_t capacity)
 {
     if (!scheduler || !slots || !capacity)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
     scheduler->slots = slots;
     scheduler->capacity = capacity;
     scheduler->count = 0;
     scheduler->next = 0;
-    scheduler->busy = LH_FALSE;
+    scheduler->busy = lh_bool_false;
     scheduler->current = 0;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
@@ -29,22 +29,22 @@ cnor_scheduler_add(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume, vo
 {
     if (!scheduler || !resume || scheduler->busy || scheduler->count == scheduler->capacity)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < scheduler->count; ++i)
+    for (lh_usize_t i = 0; i < scheduler->count; ++i)
     {
         if (scheduler->slots[i].resume == resume && scheduler->slots[i].context == context)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
     }
     cnor_task_slot_t *slot = &scheduler->slots[scheduler->count];
     slot->resume = resume;
     slot->context = context;
     slot->status = CNOR_TASK_READY;
-    slot->event = LH_NULL;
+    slot->event = lh_null;
     ++scheduler->count;
-    return LH_TRUE;
+    return lh_bool_true;
 }
 
 lh_bool_t
@@ -52,9 +52,9 @@ cnor_scheduler_cancel(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume,
 {
     if (!scheduler || !resume || scheduler->busy)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < scheduler->count; ++i)
+    for (lh_usize_t i = 0; i < scheduler->count; ++i)
     {
         cnor_task_slot_t *slot = &scheduler->slots[i];
         if (slot->resume == resume && slot->context == context)
@@ -62,14 +62,14 @@ cnor_scheduler_cancel(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume,
             if (slot->status != CNOR_TASK_READY && slot->status != CNOR_TASK_WAITING &&
                 slot->status != CNOR_TASK_CANCELLED)
             {
-                return LH_FALSE;
+                return lh_bool_false;
             }
-            slot->event = LH_NULL;
+            slot->event = lh_null;
             slot->status = CNOR_TASK_CANCELLED;
-            return LH_TRUE;
+            return lh_bool_true;
         }
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 lh_bool_t
@@ -77,9 +77,9 @@ cnor_scheduler_remove(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume,
 {
     if (!scheduler || !resume || scheduler->busy)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < scheduler->count; ++i)
+    for (lh_usize_t i = 0; i < scheduler->count; ++i)
     {
         cnor_task_slot_t *slot = &scheduler->slots[i];
         if (slot->resume != resume || slot->context != context)
@@ -89,17 +89,17 @@ cnor_scheduler_remove(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume,
         if (slot->status != CNOR_TASK_COMPLETE && slot->status != CNOR_TASK_FAILED &&
             slot->status != CNOR_TASK_CANCELLED)
         {
-            return LH_FALSE;
+            return lh_bool_false;
         }
-        for (lh_size_t j = i + 1u; j < scheduler->count; ++j)
+        for (lh_usize_t j = i + 1u; j < scheduler->count; ++j)
         {
             scheduler->slots[j - 1u] = scheduler->slots[j];
         }
         --scheduler->count;
         cnor_task_slot_t *last = &scheduler->slots[scheduler->count];
-        last->resume = LH_NULL;
-        last->context = LH_NULL;
-        last->event = LH_NULL;
+        last->resume = lh_null;
+        last->context = lh_null;
+        last->event = lh_null;
         last->status = CNOR_TASK_CANCELLED;
         if (i < scheduler->next)
         {
@@ -110,9 +110,9 @@ cnor_scheduler_remove(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume,
             scheduler->next = 0;
         }
         scheduler->current = 0;
-        return LH_TRUE;
+        return lh_bool_true;
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 lh_bool_t
@@ -120,17 +120,17 @@ cnor_scheduler_has_waiter(const cnor_scheduler_t *scheduler, const cnor_event_t 
 {
     if (!scheduler || !event)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < scheduler->count; ++i)
+    for (lh_usize_t i = 0; i < scheduler->count; ++i)
     {
         const cnor_task_slot_t *slot = &scheduler->slots[i];
         if (slot->status == CNOR_TASK_WAITING && slot->event == event)
         {
-            return LH_TRUE;
+            return lh_bool_true;
         }
     }
-    return LH_FALSE;
+    return lh_bool_false;
 }
 
 cnor_scheduler_wait_result_t
@@ -159,16 +159,16 @@ cnor_scheduler_signal(cnor_scheduler_t *scheduler, cnor_event_t *event)
 {
     if (!scheduler || !event)
     {
-        return LH_FALSE;
+        return lh_bool_false;
     }
-    for (lh_size_t i = 0; i < scheduler->count; ++i)
+    for (lh_usize_t i = 0; i < scheduler->count; ++i)
     {
         cnor_task_slot_t *slot = &scheduler->slots[i];
         if (slot->status == CNOR_TASK_WAITING && slot->event == event)
         {
-            slot->event = LH_NULL;
+            slot->event = lh_null;
             slot->status = CNOR_TASK_READY;
-            return LH_TRUE;
+            return lh_bool_true;
         }
     }
     return cnor_event_post(event);
@@ -181,9 +181,9 @@ cnor_scheduler_step(cnor_scheduler_t *scheduler)
     {
         return CNOR_SCHEDULER_FAILURE;
     }
-    lh_size_t index = scheduler->next;
-    lh_bool_t waiting = LH_FALSE;
-    for (lh_size_t i = 0; i < scheduler->count; ++i)
+    lh_usize_t index = scheduler->next;
+    lh_bool_t waiting = lh_bool_false;
+    for (lh_usize_t i = 0; i < scheduler->count; ++i)
     {
         cnor_task_slot_t *slot = &scheduler->slots[index];
         scheduler->current = index;
@@ -198,10 +198,10 @@ cnor_scheduler_step(cnor_scheduler_t *scheduler)
             continue;
         }
         scheduler->next = index;
-        scheduler->busy = LH_TRUE;
+        scheduler->busy = lh_bool_true;
         slot->status = CNOR_TASK_RUNNING;
         cnor_task_result_t result = slot->resume(slot->context);
-        scheduler->busy = LH_FALSE;
+        scheduler->busy = lh_bool_false;
         if (result == CNOR_TASK_BLOCKED &&
             (slot->status == CNOR_TASK_WAITING || slot->status == CNOR_TASK_READY))
         {
@@ -220,7 +220,7 @@ cnor_scheduler_step(cnor_scheduler_t *scheduler)
                 return CNOR_SCHEDULER_PROGRESS;
             }
         }
-        slot->event = LH_NULL;
+        slot->event = lh_null;
         slot->status = CNOR_TASK_FAILED;
         return CNOR_SCHEDULER_FAILURE;
     }

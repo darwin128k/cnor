@@ -5,9 +5,9 @@
 #ifndef CNOR_MODULE_SOURCE_H
 #define CNOR_MODULE_SOURCE_H
 
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Read a whole image and finish source access before returning success.
@@ -22,8 +22,8 @@
  * @return true only after a complete nonempty bounded read and source close.
  */
 typedef lh_bool_t (*cnor_module_source_read_fn_t)(void *context, const char *locator,
-                                                  lh_uint8_t *bytes, lh_size_t capacity,
-                                                  lh_size_t *size);
+                                                  lh_u8_t *bytes, lh_usize_t capacity,
+                                                  lh_usize_t *size);
 
 /**
  * @brief Replaceable source descriptor.

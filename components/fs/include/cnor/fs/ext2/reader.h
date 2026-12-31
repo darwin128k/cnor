@@ -6,9 +6,9 @@
 #define CNOR_FS_EXT2_READER_H
 
 #include "cnor/fs/block.h"
-#include "lh/numeric/fixed/types.h"
-#include "lh/size/types.h"
-#include "lh/bool.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/bool.h"
 
 /**
  * @brief Read-only view of one ext2 volume over a block provider.
@@ -22,19 +22,19 @@ struct cnor_fs_ext2_reader
     /**
      * @brief Byte offset of the volume on the block provider.
      */
-    lh_uint64_t base;
+    lh_u64_t base;
     /**
      * @brief Accessible volume length in bytes.
      */
-    lh_uint64_t length;
+    lh_u64_t length;
     /**
      * @brief Disjoint logical-block transfer scratch.
      */
-    lh_uint8_t *scratch;
+    lh_u8_t *scratch;
     /**
      * @brief Accessible scratch size in bytes.
      */
-    lh_size_t scratch_size;
+    lh_usize_t scratch_size;
 };
 /**
  * @brief Alias for one bounded volume view.
@@ -50,7 +50,7 @@ typedef struct cnor_fs_ext2_reader cnor_fs_ext2_reader_t;
  * @return true on complete in-range transfer.
  */
 lh_bool_t
-cnor_fs_ext2_read(const cnor_fs_ext2_reader_t *reader, lh_uint64_t offset, lh_uint8_t *data,
-                  lh_size_t size);
+cnor_fs_ext2_read(const cnor_fs_ext2_reader_t *reader, lh_u64_t offset, lh_u8_t *data,
+                  lh_usize_t size);
 
 #endif /* CNOR_FS_EXT2_READER_H */
