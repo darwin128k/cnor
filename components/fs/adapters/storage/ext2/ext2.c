@@ -11,8 +11,8 @@
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
 #include "lh/size/limits.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 cnor_ext2_slot_t *
 cnor_ext2_open_slot(cnor_ext2_t *volume, lh_uint32_t cookie)

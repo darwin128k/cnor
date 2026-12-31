@@ -7,8 +7,8 @@
 #include "adapters/hardware/x86/interrupt/table.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 /**
  * @brief Policy attached to the supported native gates on the current CPU.

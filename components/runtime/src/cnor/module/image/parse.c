@@ -11,7 +11,7 @@
 #include "lh/memory/bytes.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_uint32_t
 cnor_module_image_requirement(const cnor_module_image_view_t *view, lh_size_t index)

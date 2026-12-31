@@ -5,7 +5,7 @@
 #ifndef CNOR_TASK_YIELD_H
 #define CNOR_TASK_YIELD_H
 
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Suspend the current task until its next execution interval.

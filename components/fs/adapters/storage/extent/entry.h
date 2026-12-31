@@ -6,7 +6,7 @@
 #define CNOR_EXTENT_ENTRY_H
 
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief One volatile directory entry describing a fixed nonoverlapping disk extent.

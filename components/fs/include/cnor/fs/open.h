@@ -7,7 +7,7 @@
 
 #include "cnor/fs/mode.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Open one validated mount-relative path.

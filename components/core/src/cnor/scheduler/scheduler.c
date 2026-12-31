@@ -5,8 +5,8 @@
 #include "cnor/scheduler.h"
 #include "cnor/event.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 lh_bool_t
 cnor_scheduler_init(cnor_scheduler_t *scheduler, cnor_task_slot_t *slots, lh_size_t capacity)

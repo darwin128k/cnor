@@ -5,7 +5,7 @@
 #ifndef CNOR_DB2010_LCD_PROBE_H
 #define CNOR_DB2010_LCD_PROBE_H
 
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Bind and publish the LCD, draw a full frame and an independent padded update.

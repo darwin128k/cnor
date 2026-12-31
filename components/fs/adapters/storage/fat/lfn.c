@@ -6,7 +6,7 @@
 #include "adapters/storage/fat/layout.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_uint8_t
 cnor_fat_lfn_checksum(const lh_uint8_t *entry)

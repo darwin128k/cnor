@@ -9,7 +9,7 @@
 #include "lh/memory/bytes.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Position of a bounded scan over one directory.

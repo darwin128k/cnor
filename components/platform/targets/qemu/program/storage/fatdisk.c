@@ -7,8 +7,8 @@
 #include "lh/size/types.h"
 #include "lh/size/limits.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 /**
  * @brief Logical sector size of the generated disk in bytes.

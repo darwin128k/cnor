@@ -7,7 +7,7 @@
 
 #include "cnor/memory/physical.h"
 #include "targets/qemu/arm/memory/layout.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Run the native unprivileged application through leased LCD and keypad calls.

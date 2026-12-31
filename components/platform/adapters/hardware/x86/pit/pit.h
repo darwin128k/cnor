@@ -7,7 +7,7 @@
 
 #include "cnor/timer/backend.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Program PIT channel zero and unmask IRQ0.

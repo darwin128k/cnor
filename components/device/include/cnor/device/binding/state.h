@@ -6,7 +6,7 @@
 #define CNOR_DEVICE_BINDING_STATE_H
 
 #include "cnor/device/driver.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief One serialized binding, initially zero-initialized.

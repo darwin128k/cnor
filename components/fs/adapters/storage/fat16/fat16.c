@@ -5,7 +5,7 @@
 #include "adapters/storage/fat16/fat16.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_fat16_init(cnor_fat16_t *volume, const cnor_block_t *block, lh_uint64_t base,

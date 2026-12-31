@@ -7,7 +7,7 @@
 #include "lh/memory/bytes.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Validate the entire byte request and sector scratch.

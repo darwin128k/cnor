@@ -8,7 +8,7 @@
 #include "targets/qemu/module/paging/arm.h"
 #include "adapters/hardware/db2010/mstick/register.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_db2010_module_probe(const cnor_boot_info_t *boot, const cnor_qemu_arm_memory_t *layout)

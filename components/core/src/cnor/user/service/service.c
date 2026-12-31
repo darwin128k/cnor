@@ -8,8 +8,8 @@
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/size/limits.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 lh_bool_t
 cnor_user_service_init(cnor_user_service_t *table, cnor_service_registry_t *registry,

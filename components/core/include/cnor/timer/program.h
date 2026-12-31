@@ -6,7 +6,7 @@
 #define CNOR_TIMER_PROGRAM_H
 
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Program periodic hardware events at a requested frequency.

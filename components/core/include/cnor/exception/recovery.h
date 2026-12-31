@@ -6,7 +6,7 @@
 #define CNOR_EXCEPTION_RECOVERY_H
 
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Trusted exact fault address and instruction pair with a known continuation.

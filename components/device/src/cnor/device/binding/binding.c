@@ -6,8 +6,8 @@
 #include "cnor/device.h"
 #include "lh/size/types.h"
 #include "lh/size/limits.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 cnor_binding_status_t
 cnor_device_bind(cnor_device_binding_t *binding, const cnor_device_t *device,

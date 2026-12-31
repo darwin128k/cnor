@@ -6,7 +6,7 @@
 #define CNOR_INPUT_WAIT_H
 
 #include "cnor/input/wait/state.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Attach exclusive readiness notifications to a fresh scheduler binding.

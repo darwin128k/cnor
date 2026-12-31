@@ -7,7 +7,7 @@
 
 #include "cnor/task/slot.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Bounded, serialized round-robin scheduler.

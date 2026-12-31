@@ -6,7 +6,7 @@
 #define CNOR_FS_CLOSE_H
 
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Close one live native open cookie.

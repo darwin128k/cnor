@@ -9,7 +9,7 @@
 #include "cnor/irq/post.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief One native controller with one enabled source for the smoke target.

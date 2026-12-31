@@ -5,7 +5,7 @@
 #ifndef LH_SIZE_TYPES_H
 #define LH_SIZE_TYPES_H
 
-#include "lh/types/compiler.h"
+#include "lh/compiler.h"
 #include "lh/size/limits.h"
 
 /**

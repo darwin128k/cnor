@@ -6,7 +6,7 @@
 #define CNOR_MSTICK_ATTRIBUTES_H
 
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Find the unique bounded system information attribute.

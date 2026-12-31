@@ -9,7 +9,7 @@
 #include "adapters/hardware/arm/process/context.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Enter one prepared user continuation with masked interrupts.

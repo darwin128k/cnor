@@ -7,7 +7,7 @@
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_block_shift(lh_uint32_t bytes, lh_uint32_t *shift)

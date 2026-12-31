@@ -5,7 +5,7 @@
 #include "adapters/storage/fat32/fat32.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_fat32_init(cnor_fat32_t *volume, const cnor_block_t *block, lh_uint64_t base,

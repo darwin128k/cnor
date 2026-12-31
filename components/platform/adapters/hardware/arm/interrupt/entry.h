@@ -7,7 +7,7 @@
 
 #include "cnor/irq/mask/backend.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Install low vectors and the supplied IRQ and abort mode stacks.

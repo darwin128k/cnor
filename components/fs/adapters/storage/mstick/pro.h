@@ -7,7 +7,7 @@
 
 #include "adapters/storage/mstick/transport.h"
 #include "cnor/block.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Caller-owned serialized card state.

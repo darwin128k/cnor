@@ -4,7 +4,7 @@
  */
 #include "cnor/memory/virtual.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_virtual_init(cnor_virtual_t *space, lh_uint32_t page_size,

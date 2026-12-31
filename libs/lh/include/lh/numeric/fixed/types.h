@@ -5,7 +5,7 @@
 #ifndef LH_NUMERIC_FIXED_TYPES_H
 #define LH_NUMERIC_FIXED_TYPES_H
 
-#include "lh/types/compiler.h"
+#include "lh/compiler.h"
 #include "lh/numeric/fixed/limits.h"
 
 /**

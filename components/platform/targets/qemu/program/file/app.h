@@ -5,7 +5,7 @@
 #ifndef CNOR_QEMU_PROGRAM_FILE_APP_H
 #define CNOR_QEMU_PROGRAM_FILE_APP_H
 
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Exercise file open, permissions, transfers, seek and terminal close.

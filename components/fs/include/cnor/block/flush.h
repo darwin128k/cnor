@@ -5,7 +5,7 @@
 #ifndef CNOR_BLOCK_FLUSH_H
 #define CNOR_BLOCK_FLUSH_H
 
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Flush buffered writes within the provider's durability guarantees.

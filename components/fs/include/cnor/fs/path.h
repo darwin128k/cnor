@@ -5,7 +5,7 @@
 #ifndef CNOR_FS_PATH_H
 #define CNOR_FS_PATH_H
 
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Validate a terminated mount-relative path.

@@ -7,7 +7,7 @@
 
 #include "cnor/process/session.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Enter or resume user mode and return after suspension or termination.

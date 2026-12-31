@@ -6,7 +6,7 @@
 #define LH_ELF32_SEGMENT_H
 
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Validated loadable segment.

@@ -4,7 +4,7 @@
  */
 #include "cnor/syscall.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_syscall_init(cnor_syscall_t *calls, const cnor_syscall_entry_t *entries, lh_size_t count)

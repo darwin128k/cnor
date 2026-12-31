@@ -8,7 +8,7 @@
 #include "lh/math.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Test whether an entry is a container, not a regular partition.

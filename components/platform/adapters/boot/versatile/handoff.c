@@ -5,8 +5,8 @@
 #include "adapters/boot/versatile/handoff.h"
 #include "cnor/boot.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 lh_bool_t
 cnor_versatile_handoff(lh_uint64_t ram_size, lh_uint64_t image_end, cnor_memory_range_t *ranges,

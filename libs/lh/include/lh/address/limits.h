@@ -5,7 +5,7 @@
 #ifndef LH_ADDRESS_LIMITS_H
 #define LH_ADDRESS_LIMITS_H
 
-#include "lh/types/compiler.h"
+#include "lh/compiler.h"
 
 /**
  * @brief Largest unsigned pointer-sized integer.

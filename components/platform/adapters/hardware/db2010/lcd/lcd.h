@@ -8,7 +8,7 @@
 #include "cnor/device/driver.h"
 #include "cnor/display.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Caller-owned LCD instance; hardware access stays in the driver.

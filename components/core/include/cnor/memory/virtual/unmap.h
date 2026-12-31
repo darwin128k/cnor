@@ -6,7 +6,7 @@
 #define CNOR_MEMORY_VIRTUAL_UNMAP_H
 
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Remove an existing page mapping and invalidate stale translations.

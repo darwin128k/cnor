@@ -7,7 +7,7 @@
 
 #include "cnor/memory/virtual/mapping.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Inspect an aligned virtual page without accessing its contents.

@@ -7,7 +7,7 @@
 
 #include "cnor/process/preempt/state.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Prepare a preemptible process task before registration.

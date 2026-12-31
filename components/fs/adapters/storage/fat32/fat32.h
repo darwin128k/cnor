@@ -10,7 +10,7 @@
 #include "adapters/storage/fat/fat.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Alias for one shared FAT volume initialized as FAT32.

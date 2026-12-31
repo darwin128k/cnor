@@ -6,8 +6,8 @@
 #include "cnor/event.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 lh_bool_t
 cnor_ipc_channel_init(cnor_ipc_channel_t *channel, cnor_scheduler_t *scheduler,

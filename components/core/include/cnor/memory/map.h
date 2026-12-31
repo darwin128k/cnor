@@ -7,7 +7,7 @@
 
 #include "cnor/memory/range.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Validate a nonempty sorted map of disjoint physical ranges.

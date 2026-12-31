@@ -13,8 +13,8 @@
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
 #include "lh/size/limits.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 cnor_fat_slot_t *
 cnor_fat_open_slot(cnor_fat_t *volume, lh_uint32_t cookie)

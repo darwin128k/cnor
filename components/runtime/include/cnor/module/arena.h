@@ -8,7 +8,7 @@
 #include "cnor/module/arena/backend.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Exclusive reserved code storage, accessed only through its owner.

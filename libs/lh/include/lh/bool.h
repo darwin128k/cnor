@@ -2,8 +2,8 @@
  * @file
  * @brief LH logical type and values.
  */
-#ifndef LH_TYPES_BOOLEAN_H
-#define LH_TYPES_BOOLEAN_H
+#ifndef LH_BOOL_H
+#define LH_BOOL_H
 
 /**
  * @brief C99 logical type, with scalar assignments normalized to zero or one.
@@ -31,4 +31,4 @@ typedef _Bool lh_bool_t;
 
 #endif /* LH_FALSE != 0 || LH_TRUE != 1 */
 
-#endif /* LH_TYPES_BOOLEAN_H */
+#endif /* LH_BOOL_H */

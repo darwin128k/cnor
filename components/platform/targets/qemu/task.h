@@ -7,7 +7,7 @@
 
 #include "cnor/memory/physical.h"
 #include "cnor/task/stack/backend.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Number of tasks in the cooperative demonstration.

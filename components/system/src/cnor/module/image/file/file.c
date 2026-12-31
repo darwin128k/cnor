@@ -6,7 +6,7 @@
 #include "cnor/module/image/file/read.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/null.h"
+#include "lh/null.h"
 
 cnor_status_t
 cnor_module_image_load_file(cnor_module_image_t *image, cnor_module_runtime_t *runtime,

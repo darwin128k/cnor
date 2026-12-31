@@ -12,7 +12,7 @@
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
 #include "lh/size/limits.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Read an exact single-cell property.

@@ -47,7 +47,7 @@
 #include "adapters/hardware/x86/uart.h"
 #include "cnor/kernel.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/null.h"
+#include "lh/null.h"
 
 /**
  * @brief Emit a diagnostic only after the portable lifecycle starts the module.

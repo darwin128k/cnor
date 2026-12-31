@@ -7,7 +7,7 @@
 
 #include "cnor/input/event.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Bounded FIFO state, owned by the input mechanism.

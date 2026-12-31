@@ -5,7 +5,7 @@
 #ifndef CNOR_DEVICE_DRIVER_REMOVE_H
 #define CNOR_DEVICE_DRIVER_REMOVE_H
 
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Quiesce a bound device and release all references to caller-owned storage.

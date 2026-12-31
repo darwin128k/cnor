@@ -7,7 +7,7 @@
 #include "lh/binary.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_ext2_directory_next(const cnor_ext2_reader_t *reader, const cnor_ext2_super_t *super,

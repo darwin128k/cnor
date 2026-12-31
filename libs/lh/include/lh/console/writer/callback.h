@@ -6,7 +6,7 @@
 #define LH_CONSOLE_WRITER_CALLBACK_H
 
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Write bytes through a selected diagnostic output provider.

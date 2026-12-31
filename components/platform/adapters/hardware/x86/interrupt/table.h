@@ -6,7 +6,7 @@
 #define CNOR_X86_INTERRUPT_TABLE_H
 
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Install a flat GDT and the initially empty native IDT.

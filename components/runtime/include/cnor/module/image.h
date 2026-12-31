@@ -10,7 +10,7 @@
 #include "cnor/module/runtime.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Stable caller-owned loaded module; do not copy, move or reinitialize while prepared.

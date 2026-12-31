@@ -7,7 +7,7 @@
 
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Authenticate the complete signed message against an external trust policy.

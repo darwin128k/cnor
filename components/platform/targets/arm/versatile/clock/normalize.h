@@ -7,7 +7,7 @@
 
 #include "targets/arm/versatile/clock/descriptor.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Normalize the board timer and resolve its explicit PL190 phandle.

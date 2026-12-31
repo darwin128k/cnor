@@ -8,7 +8,7 @@
 #include "lh/size/types.h"
 #include "lh/address/types.h"
 #include "lh/address/limits.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_qemu_stack_acquire(cnor_physical_t *physical, cnor_qemu_stack_t *stack)

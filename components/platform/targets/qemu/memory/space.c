@@ -6,8 +6,8 @@
 #include "targets/qemu/memory/layout.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 lh_bool_t
 cnor_qemu_space_probe(cnor_physical_t *physical, cnor_virtual_t *first_space,

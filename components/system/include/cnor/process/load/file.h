@@ -9,7 +9,7 @@
 #include "cnor/vfs.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Read an entire existing ELF file through VFS before using the existing loader.

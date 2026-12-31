@@ -4,7 +4,7 @@
  */
 #include "cnor/exception.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Validate the normalized event shape.

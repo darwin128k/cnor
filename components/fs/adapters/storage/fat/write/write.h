@@ -8,7 +8,7 @@
 #include "adapters/storage/fat/fat.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Initialize an existing, exclusively owned FAT volume for bounded overwrite.

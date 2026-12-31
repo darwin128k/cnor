@@ -6,7 +6,7 @@
 #define CNOR_DISPLAY_H
 
 #include "cnor/display/state.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Validate a rectangular pixel update before calling its provider.

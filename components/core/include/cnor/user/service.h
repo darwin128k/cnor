@@ -8,7 +8,7 @@
 #include "cnor/user/service/state.h"
 #include "cnor/syscall/request.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Initialize fresh stable descriptor storage with trusted grants.

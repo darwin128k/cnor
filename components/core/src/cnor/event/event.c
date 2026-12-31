@@ -3,7 +3,7 @@
  * @brief Coalescing binary event implementation.
  */
 #include "cnor/event.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_event_init(cnor_event_t *event)

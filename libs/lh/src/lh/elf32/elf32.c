@@ -2,7 +2,7 @@
  * @file
  * @brief Decode bounded little-endian ELF32 records without native struct casts.
  */
-#include "lh/types/null.h"
+#include "lh/null.h"
 #include "lh/elf32.h"
 #include "lh/elf32/layout.h"
 #include "lh/binary.h"

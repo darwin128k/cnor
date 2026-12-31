@@ -7,7 +7,7 @@
 
 #include "cnor/memory/virtual.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Verify translations and hardware alias reads and writes while paging is active.

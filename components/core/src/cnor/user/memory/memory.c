@@ -6,7 +6,7 @@
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_user_memory_validate(const cnor_process_pages_t *pages, lh_uint32_t address, lh_size_t size,

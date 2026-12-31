@@ -8,7 +8,7 @@
 #include "cnor/irq.h"
 #include "cnor/irq/post.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Install the IRQ0 gate in the prepared shared descriptor table.

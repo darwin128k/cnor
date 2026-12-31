@@ -6,7 +6,7 @@
 #include "adapters/storage/mstick/format.h"
 #include "lh/binary.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_mstick_system_offset(const lh_uint8_t *sector, lh_uint32_t *offset)

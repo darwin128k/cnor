@@ -7,7 +7,7 @@
 #include "lh/math.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_ext2_read(const cnor_ext2_reader_t *reader, lh_uint64_t offset, lh_uint8_t *data,

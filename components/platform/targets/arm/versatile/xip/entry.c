@@ -9,7 +9,7 @@
 #include "cnor/flash/nor.h"
 #include "cnor/xip.h"
 #include "cnor/kernel.h"
-#include "lh/types/null.h"
+#include "lh/null.h"
 
 /**
  * @brief Writable initialized data, physically placed in RAM.

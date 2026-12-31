@@ -8,8 +8,8 @@
 #include "cnor/service.h"
 #include "cnor/time/source.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 /**
  * @brief Board-provider identity in the probe registry.

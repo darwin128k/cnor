@@ -8,8 +8,8 @@
 #include "cnor/process/load/file.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 /**
  * @brief Maximum test executable file length and pre-provisioned disk extent.

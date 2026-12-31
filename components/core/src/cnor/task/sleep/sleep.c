@@ -7,7 +7,7 @@
 #include "cnor/scheduler.h"
 #include "cnor/time/deadline.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Publish the elapsed sleep notification, without directly dispatching the task.

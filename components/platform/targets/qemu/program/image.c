@@ -9,7 +9,7 @@
 #include "lh/size/types.h"
 #include "lh/address/types.h"
 #include "lh/address/limits.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 #if defined(CNOR_QEMU_USE_FAT16) || defined(CNOR_QEMU_USE_FAT32)
 #    include "targets/qemu/program/storage/fatload.h"
 #elif defined(CNOR_QEMU_USE_VFS)

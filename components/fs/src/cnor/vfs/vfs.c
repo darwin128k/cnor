@@ -9,8 +9,8 @@
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
 #include "lh/size/limits.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 lh_bool_t
 cnor_vfs_init(cnor_vfs_t *vfs, cnor_vfs_mount_t **mounts, lh_size_t capacity)

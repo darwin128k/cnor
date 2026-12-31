@@ -7,7 +7,7 @@
 
 #include "cnor/device/descriptor.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Validate device identity, compatibility and resource names.

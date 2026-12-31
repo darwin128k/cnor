@@ -6,7 +6,7 @@
 #include "targets/qemu/memory/layout.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Exact expected order of the two synchronous events.

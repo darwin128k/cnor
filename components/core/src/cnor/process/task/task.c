@@ -3,7 +3,7 @@
  * @brief Compose user execution with the task resume contract.
  */
 #include "cnor/process/task.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_process_task_init(cnor_process_task_t *task, cnor_space_t *cpu,

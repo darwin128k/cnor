@@ -7,7 +7,7 @@
 
 #include "cnor/process/task/state.h"
 #include "cnor/task/result.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Initialize a caller-owned process task before registration.

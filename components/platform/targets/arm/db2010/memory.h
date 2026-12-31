@@ -7,7 +7,7 @@
 
 #include "cnor/boot/info.h"
 #include "cnor/memory/physical.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Initialize the full external RAM allocator and verify physical reads and writes.

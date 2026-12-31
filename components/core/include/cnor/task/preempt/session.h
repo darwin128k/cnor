@@ -7,7 +7,7 @@
 
 #include "cnor/scheduler/quantum.h"
 #include "cnor/irq/mask/backend.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 struct cnor_preempt_task;
 

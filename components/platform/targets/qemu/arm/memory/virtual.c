@@ -10,7 +10,7 @@
 #include "adapters/hardware/arm/paging/paging.h"
 #include "adapters/hardware/arm/paging/layout.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_qemu_arm_virtual_test(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout)

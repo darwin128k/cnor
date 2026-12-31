@@ -6,7 +6,7 @@
 #define CNOR_EVENT_H
 
 #include "cnor/event/state.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Initialize an empty event.

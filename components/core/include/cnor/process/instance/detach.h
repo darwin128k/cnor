@@ -6,7 +6,7 @@
 #define CNOR_PROCESS_INSTANCE_DETACH_H
 
 #include "cnor/process/image.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Detach process-owned notifications before any private memory is released.

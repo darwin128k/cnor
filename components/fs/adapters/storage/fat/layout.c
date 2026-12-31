@@ -9,7 +9,7 @@
 #include "lh/math.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_uint16_t
 cnor_fat_word(const lh_uint8_t *data)

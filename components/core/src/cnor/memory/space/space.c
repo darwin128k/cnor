@@ -3,8 +3,8 @@
  * @brief Serialize selection through a native address-space operation.
  */
 #include "cnor/memory/space.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 lh_bool_t
 cnor_space_init(cnor_space_t *space, cnor_space_select_fn_t select)

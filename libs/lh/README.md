@@ -27,6 +27,8 @@ The Meson option `lh_tests` controls its hosted tests.
 Use the needed `lh_*` build targets and individual `lh/...` headers.
 Fixed-width integers live in `lh/numeric/fixed/types.h` and
 `lh/numeric/fixed/limits.h`; native sizes and addresses follow the same
-pattern under `lh/size/` and `lh/address/`. Each limits header can be
+pattern under `lh/size/` and `lh/address/`. The logical and null contracts
+are `lh/bool.h` and `lh/null.h`; the ABI adapter is `lh/compiler.h`
+and `lh/compiler/`. Each limits header can be
 included alone. Type headers retain compile-time ABI validation.
 The hosted `lh_elf32_fixture` target is test support only.

@@ -8,7 +8,7 @@
 #include "adapters/hardware/db2010/irq/irq.h"
 #include "cnor/timer.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Board-owned timer and dispatcher storage.

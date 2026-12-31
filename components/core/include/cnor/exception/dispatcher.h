@@ -7,7 +7,7 @@
 
 #include "cnor/exception/handler.h"
 #include "cnor/exception/recovery.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief One serialized exception policy.

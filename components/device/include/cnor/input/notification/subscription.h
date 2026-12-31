@@ -6,7 +6,7 @@
 #define CNOR_INPUT_NOTIFICATION_SUBSCRIPTION_H
 
 #include "cnor/input/notification/notify.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Install or remove the exact notification binding, with delivery masked.

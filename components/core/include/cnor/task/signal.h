@@ -6,7 +6,7 @@
 #define CNOR_TASK_SIGNAL_H
 
 #include "cnor/event/state.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Deliver to a waiting task or preserve a notification for a future waiter.

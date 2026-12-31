@@ -5,7 +5,7 @@
 #ifndef LH_TEXT_H
 #define LH_TEXT_H
 
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 #include "lh/size/types.h"
 
 /**

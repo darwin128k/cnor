@@ -10,8 +10,8 @@
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 #if defined(CNOR_QEMU_USE_SIGNED_MODULE)
 #    include "targets/qemu/module/sign/load.h"
 #    include "cnor/device/catalog.h"

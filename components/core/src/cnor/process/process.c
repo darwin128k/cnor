@@ -4,8 +4,8 @@
  */
 #include "cnor/process.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 lh_bool_t
 cnor_process_init(cnor_process_session_t *session)

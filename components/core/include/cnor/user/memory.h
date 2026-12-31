@@ -10,7 +10,7 @@
 #include "cnor/process/pages.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Preflight every page of a nonempty private user range.

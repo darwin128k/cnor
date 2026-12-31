@@ -5,7 +5,7 @@
 #ifndef LH_SIZE_LIMITS_H
 #define LH_SIZE_LIMITS_H
 
-#include "lh/types/compiler.h"
+#include "lh/compiler.h"
 
 /**
  * @brief Largest native byte count.

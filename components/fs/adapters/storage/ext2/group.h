@@ -8,7 +8,7 @@
 #include "adapters/storage/ext2/reader.h"
 #include "adapters/storage/ext2/superblock.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Positions of the metadata of one block group.

@@ -8,7 +8,7 @@
 #include "cnor/process/enter.h"
 #include "cnor/memory/space.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Initialize an inactive session before its first use.

@@ -6,7 +6,7 @@
 #define CNOR_XIP_H
 
 #include "cnor/xip/state.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Resolve a nonempty executable extent within a trusted stable mapping.

@@ -8,7 +8,7 @@
 #include "adapters/storage/fat/fat.h"
 #include "adapters/storage/fat/name.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Search a fixed root or a finite directory chain for a unique filename.

@@ -7,7 +7,7 @@
 
 #include "cnor/memory/physical.h"
 #include "targets/qemu/arm/memory/layout.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Test independent page-table roots, user execution and scalar IPC.

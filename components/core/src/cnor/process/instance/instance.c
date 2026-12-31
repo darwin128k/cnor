@@ -4,8 +4,8 @@
  */
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 lh_bool_t
 cnor_process_instance_init(cnor_process_instance_t *instance, cnor_process_pages_t *pages,

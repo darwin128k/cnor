@@ -5,8 +5,8 @@
 #include "targets/arm/versatile/module.h"
 #include "targets/qemu/module/paging/arm.h"
 #include "targets/qemu/module/ram.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 lh_bool_t
 cnor_versatile_module_probe(const cnor_boot_info_t *boot, const cnor_qemu_arm_memory_t *layout)

@@ -8,7 +8,7 @@
 #include "cnor/task/stack/backend.h"
 #include "cnor/task/entry.h"
 #include "cnor/task/result.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief One task and its borrowed native execution contexts.

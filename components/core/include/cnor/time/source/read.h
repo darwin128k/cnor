@@ -6,7 +6,7 @@
 #define CNOR_TIME_SOURCE_READ_H
 
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Read delivered logical ticks from a live source.

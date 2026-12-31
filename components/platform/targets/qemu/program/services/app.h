@@ -5,7 +5,7 @@
 #ifndef CNOR_QEMU_PROGRAM_SERVICES_APP_H
 #define CNOR_QEMU_PROGRAM_SERVICES_APP_H
 
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Receive a button press and release, then submit a checked rectangle.

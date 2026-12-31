@@ -7,7 +7,7 @@
 
 #include "cnor/fs/entry.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Read one entry of a directory by its position.

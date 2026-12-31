@@ -6,8 +6,8 @@
 #include "adapters/hardware/arm/exception/layout.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 /**
  * @brief Borrowed synchronous exception policy on the current CPU.

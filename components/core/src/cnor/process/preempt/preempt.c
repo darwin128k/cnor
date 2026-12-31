@@ -5,7 +5,7 @@
 #include "cnor/process/preempt.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/limits.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Account for one acknowledged timer interrupt.

@@ -2,8 +2,8 @@
  * @file
  * @brief LH null pointer constant.
  */
-#ifndef LH_TYPES_NULL_H
-#define LH_TYPES_NULL_H
+#ifndef LH_NULL_H
+#define LH_NULL_H
 
 /**
  * @brief Null pointer constant for C object and function pointers.
@@ -13,4 +13,4 @@
 
 #endif /* LH_NULL */
 
-#endif /* LH_TYPES_NULL_H */
+#endif /* LH_NULL_H */

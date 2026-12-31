@@ -5,7 +5,7 @@
 #ifndef LH_MEMORY_BYTES_H
 #define LH_MEMORY_BYTES_H
 
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 #include "lh/size/types.h"
 #include "lh/numeric/fixed/types.h"
 

@@ -9,7 +9,7 @@
 #include "cnor/memory/virtual/backend.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Initialize one inactive native address space.

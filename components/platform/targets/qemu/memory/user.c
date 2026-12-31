@@ -11,8 +11,8 @@
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 /**
  * @brief One shared code page, two private data pages and one rendezvous page.

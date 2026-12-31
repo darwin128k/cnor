@@ -7,7 +7,7 @@
 
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Copy kernel bytes to a preflighted active writable user range.

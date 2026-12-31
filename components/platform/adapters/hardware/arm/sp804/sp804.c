@@ -6,7 +6,7 @@
 #include "adapters/hardware/arm/sp804/register.h"
 #include "adapters/hardware/mmio.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_sp804_program(void *context, lh_uint32_t frequency_hz)

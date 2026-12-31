@@ -9,7 +9,7 @@
 #include "cnor/task/preempt/session.h"
 #include "cnor/scheduler/state.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Preemptible lifecycle layered on independent stackful execution.

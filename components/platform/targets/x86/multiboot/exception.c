@@ -7,7 +7,7 @@
 #include "targets/qemu/memory/layout.h"
 #include "adapters/hardware/x86/exception/exception.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Accept only the expected supervisor breakpoint.

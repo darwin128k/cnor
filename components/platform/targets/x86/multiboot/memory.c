@@ -9,7 +9,7 @@
 #include "lh/size/types.h"
 #include "lh/address/types.h"
 #include "lh/address/limits.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Linker-defined inclusive base of the live kernel image.

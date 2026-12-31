@@ -2,8 +2,8 @@
  * @file
  * @brief Compiler ABI adapter using target-specific predefined integer types.
  */
-#ifndef LH_TYPES_COMPILER_BUILTIN_H
-#define LH_TYPES_COMPILER_BUILTIN_H
+#ifndef LH_COMPILER_BUILTIN_H
+#define LH_COMPILER_BUILTIN_H
 
 /**
  * @brief Signed 8-bit ABI type.
@@ -133,4 +133,4 @@
 
 #endif /* LH_ABI_UINTPTR_MAX */
 
-#endif /* LH_TYPES_COMPILER_BUILTIN_H */
+#endif /* LH_COMPILER_BUILTIN_H */

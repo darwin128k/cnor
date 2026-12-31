@@ -8,7 +8,7 @@
 #include "adapters/storage/ext2/inode.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Maximum length of one directory entry name in bytes.

@@ -9,7 +9,7 @@
 #include "cnor/device/driver.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Caller-owned exclusive controller and card instance.

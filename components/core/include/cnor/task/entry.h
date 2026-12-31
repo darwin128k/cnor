@@ -6,7 +6,7 @@
 #define CNOR_TASK_ENTRY_H
 
 #include "cnor/task/control.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Execute task code, optionally yielding through its borrowed controls.

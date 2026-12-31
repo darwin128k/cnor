@@ -6,7 +6,7 @@
 #include "lh/math.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_memory_map_validate(const cnor_memory_range_t *ranges, lh_size_t count)

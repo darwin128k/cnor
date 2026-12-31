@@ -10,7 +10,7 @@
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Send the inclusive window boundary command and coordinates.

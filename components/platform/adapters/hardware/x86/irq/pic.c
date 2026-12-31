@@ -7,8 +7,8 @@
 #include "adapters/hardware/x86/irq/register.h"
 #include "adapters/hardware/x86/port.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 /**
  * @brief Active dispatcher for this single-CPU interrupt bridge.

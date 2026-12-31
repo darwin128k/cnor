@@ -9,7 +9,7 @@
 #include "adapters/hardware/arm/paging/paging.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Prepare and activate the isolated identity mapping for a native module.

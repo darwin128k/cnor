@@ -6,7 +6,7 @@
 #define CNOR_QEMU_VIRTUAL_H
 
 #include "cnor/memory/physical.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Activate paging and verify the same RAM through different virtual addresses.

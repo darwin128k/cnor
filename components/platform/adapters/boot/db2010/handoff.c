@@ -5,8 +5,8 @@
 #include "adapters/boot/db2010/handoff.h"
 #include "cnor/boot.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 lh_bool_t
 cnor_db2010_handoff(lh_uint64_t image_end, cnor_memory_range_t *ranges, cnor_boot_info_t *boot)

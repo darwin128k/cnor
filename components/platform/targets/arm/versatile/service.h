@@ -6,7 +6,7 @@
 #define CNOR_VERSATILE_SERVICE_H
 
 #include "targets/arm/versatile/clock.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Publish, acquire, read and withdraw a live timer service.

@@ -6,7 +6,7 @@
 #define CNOR_PROCESS_INSTANCE_H
 
 #include "cnor/process/instance/state.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Transfer loaded-page reclamation responsibility to one process instance.

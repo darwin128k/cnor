@@ -6,8 +6,8 @@
 #include "lh/math.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 lh_bool_t
 cnor_deadline_init(cnor_deadline_queue_t *queue, cnor_deadline_slot_t *slots, lh_size_t capacity,

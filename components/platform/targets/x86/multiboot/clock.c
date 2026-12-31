@@ -9,7 +9,7 @@
 #include "adapters/hardware/x86/irq/register.h"
 #include "adapters/hardware/x86/pit/pit.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/null.h"
+#include "lh/null.h"
 
 /**
  * @brief Count one delivered timer event.

@@ -8,7 +8,7 @@
 #include "targets/qemu/arm/memory/root.h"
 #include "cnor/memory/virtual.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Prepared board-specific identity regions and native root storage.

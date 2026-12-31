@@ -5,7 +5,7 @@
 #include "cnor/process/load/file.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_process_load_elf_file(cnor_process_pages_t *pages, cnor_vfs_file_t *file, lh_uint8_t *scratch,

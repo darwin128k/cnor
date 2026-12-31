@@ -4,7 +4,7 @@
  */
 #include "cnor/scheduler/quantum.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_quantum_init(cnor_quantum_t *quantum, lh_uint32_t ticks)

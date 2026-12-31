@@ -7,7 +7,7 @@
 
 #include "adapters/storage/fat/fat.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Test whether a cluster references an accessible data region.

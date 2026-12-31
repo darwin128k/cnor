@@ -5,7 +5,7 @@
 #include "cnor/ipc.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_ipc_init(cnor_ipc_t *mailbox, lh_uint32_t receiver, cnor_ipc_message_t *slots,

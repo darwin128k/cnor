@@ -2,8 +2,8 @@
  * @file
  * @brief Compiler ABI adapter for the Microsoft Windows data model.
  */
-#ifndef LH_TYPES_COMPILER_MSVC_H
-#define LH_TYPES_COMPILER_MSVC_H
+#ifndef LH_COMPILER_MSVC_H
+#define LH_COMPILER_MSVC_H
 
 #if !defined(_MSC_VER) || !defined(_WIN32)
 #    error "LH Microsoft ABI adapter requires the Microsoft Windows C ABI"
@@ -174,4 +174,4 @@
 
 #endif /* LH_ABI_UINTPTR_MAX */
 
-#endif /* LH_TYPES_COMPILER_MSVC_H */
+#endif /* LH_COMPILER_MSVC_H */

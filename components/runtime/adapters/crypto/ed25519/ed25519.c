@@ -6,7 +6,7 @@
 #include "monocypher-ed25519.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Reject obviously invalid unprovisioned public key encodings.

@@ -5,7 +5,7 @@
 #ifndef LH_ADDRESS_TYPES_H
 #define LH_ADDRESS_TYPES_H
 
-#include "lh/types/compiler.h"
+#include "lh/compiler.h"
 #include "lh/address/limits.h"
 
 /**

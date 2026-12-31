@@ -8,7 +8,7 @@
 #include "cnor/block.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Read an exact byte range across one or more logical blocks.

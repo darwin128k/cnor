@@ -7,7 +7,7 @@
 
 #include "cnor/boot/info.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Required number of normalized direct-load memory ranges.

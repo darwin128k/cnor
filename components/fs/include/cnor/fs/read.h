@@ -7,7 +7,7 @@
 
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Read bytes from a live native open cookie at an explicit offset.

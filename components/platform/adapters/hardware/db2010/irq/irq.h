@@ -8,7 +8,7 @@
 #include "cnor/irq.h"
 #include "cnor/irq/post.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Normalized local TIMER1 source identifier.

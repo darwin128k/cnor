@@ -8,7 +8,7 @@
 #include "cnor/module/descriptor.h"
 #include "cnor/module/image/view.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Stage code and produce the typed callbacks for a validated image.

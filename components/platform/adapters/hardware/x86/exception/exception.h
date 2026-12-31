@@ -7,7 +7,7 @@
 
 #include "cnor/exception.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Attach a policy and install supported native gates.

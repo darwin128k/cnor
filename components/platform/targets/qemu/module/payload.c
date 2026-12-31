@@ -3,8 +3,8 @@
  * @brief Independent position-independent native C99 module, not linked to the kernel.
  */
 #include "targets/qemu/module/fixture.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 /**
  * @brief Bind the synthetic device using code in the separately loaded image.

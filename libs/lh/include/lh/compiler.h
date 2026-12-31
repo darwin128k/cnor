@@ -2,8 +2,8 @@
  * @file
  * @brief Select an explicit compiler ABI without including a standard library header.
  */
-#ifndef LH_TYPES_COMPILER_H
-#define LH_TYPES_COMPILER_H
+#ifndef LH_COMPILER_H
+#define LH_COMPILER_H
 
 /**
  * @brief Optional build-provided header containing the LH_ABI type and limit macros.
@@ -17,9 +17,9 @@
         defined(__PTRDIFF_TYPE__) && defined(__INTPTR_TYPE__) && defined(__UINTPTR_TYPE__) &&      \
         defined(__SIZE_MAX__) && defined(__PTRDIFF_MAX__) && defined(__INTPTR_MAX__) &&            \
         defined(__UINTPTR_MAX__)
-#        define LH_TYPES_ABI_HEADER "lh/types/compiler/builtin.h"
+#        define LH_TYPES_ABI_HEADER "lh/compiler/builtin.h"
 #    elif defined(_MSC_VER) && defined(_WIN32)
-#        define LH_TYPES_ABI_HEADER "lh/types/compiler/msvc.h"
+#        define LH_TYPES_ABI_HEADER "lh/compiler/msvc.h"
 #    else
 #        error "LH needs an explicit compiler ABI adapter"
 
@@ -28,4 +28,4 @@
 #endif /* LH_TYPES_ABI_HEADER */
 #include LH_TYPES_ABI_HEADER
 
-#endif /* LH_TYPES_COMPILER_H */
+#endif /* LH_COMPILER_H */

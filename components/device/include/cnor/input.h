@@ -8,7 +8,7 @@
 #include "cnor/input/state.h"
 #include "cnor/input/status.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Bind caller-owned storage to a fresh input queue.

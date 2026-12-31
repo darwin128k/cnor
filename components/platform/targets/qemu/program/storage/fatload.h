@@ -8,7 +8,7 @@
 #include "cnor/process/load.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Load the separate ELF fixture from an independently prepared read-only FAT image.

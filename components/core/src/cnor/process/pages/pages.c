@@ -5,7 +5,7 @@
 #include "cnor/process/pages.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_process_pages_init(cnor_process_pages_t *pages, cnor_physical_t *physical,

@@ -9,7 +9,7 @@
 #include "cnor/syscall/request.h"
 #include "cnor/syscall/result.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Initialize fresh stable descriptor slots and immutable exact-path policy.

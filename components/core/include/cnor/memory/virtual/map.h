@@ -6,7 +6,7 @@
 #define CNOR_MEMORY_VIRTUAL_MAP_H
 
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Install a readable page without replacing an existing translation.

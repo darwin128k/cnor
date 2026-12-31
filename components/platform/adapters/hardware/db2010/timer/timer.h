@@ -7,7 +7,7 @@
 
 #include "cnor/timer/backend.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Program periodic TIMER1 using an exact divisor of model clock.

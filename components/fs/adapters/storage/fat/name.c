@@ -7,7 +7,7 @@
 #include "lh/text/utf16.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief ASCII delete character is not a permitted FAT filename unit.

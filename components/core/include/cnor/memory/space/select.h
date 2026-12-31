@@ -5,7 +5,7 @@
 #ifndef CNOR_MEMORY_SPACE_SELECT_H
 #define CNOR_MEMORY_SPACE_SELECT_H
 
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Replace the active address space on this CPU.

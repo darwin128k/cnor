@@ -7,7 +7,7 @@
 #include "adapters/hardware/x86/port.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 void
 cnor_x86_uart_init(cnor_x86_uart_t *uart)

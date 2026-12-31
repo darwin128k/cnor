@@ -10,7 +10,7 @@
 #include "cnor/memory/virtual.h"
 #include "targets/qemu/module/pages.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Native protection context for one exclusive mapped page.

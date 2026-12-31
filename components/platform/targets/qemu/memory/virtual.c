@@ -7,7 +7,7 @@
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_qemu_virtual_probe(cnor_virtual_t *space, lh_uint64_t first, lh_uint64_t second)

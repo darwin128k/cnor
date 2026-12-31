@@ -5,7 +5,7 @@
 #include "cnor/input.h"
 #include "lh/size/types.h"
 #include "lh/size/limits.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_input_init(cnor_input_t *input, cnor_input_event_t *slots, lh_size_t capacity)

@@ -13,8 +13,8 @@
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/size/limits.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 cnor_device_catalog_status_t
 cnor_device_catalog_select(const cnor_device_t *device, const cnor_device_catalog_entry_t *entries,

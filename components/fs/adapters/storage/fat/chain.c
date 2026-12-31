@@ -6,7 +6,7 @@
 #include "adapters/storage/fat/layout.h"
 #include "adapters/storage/fat/format.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_fat_valid_cluster(const cnor_fat_t *volume, lh_uint32_t cluster)

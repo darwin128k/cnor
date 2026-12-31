@@ -7,7 +7,7 @@
 
 #include "cnor/syscall/entry.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Serialized system call table and dispatch guard.

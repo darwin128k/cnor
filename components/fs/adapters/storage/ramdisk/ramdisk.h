@@ -8,7 +8,7 @@
 #include "cnor/block.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Caller-owned RAM disk; media bytes are not owned by the driver.

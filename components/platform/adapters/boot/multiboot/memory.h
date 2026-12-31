@@ -10,7 +10,7 @@
 #include "cnor/memory/range.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Read an unaligned 32-bit little-endian value.

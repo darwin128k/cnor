@@ -9,7 +9,7 @@
 #include "adapters/boot/multiboot/storage.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Translate the trusted i386 loader handoff into the portable contract.

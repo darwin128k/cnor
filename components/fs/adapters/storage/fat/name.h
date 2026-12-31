@@ -8,7 +8,7 @@
 #include "adapters/storage/fat/format.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief One validated path component in UTF-16 units and optional ASCII 8.3 form.

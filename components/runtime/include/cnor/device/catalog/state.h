@@ -8,7 +8,7 @@
 #include "cnor/device/binding/state.h"
 #include "cnor/module/image.h"
 #include "cnor/module/resolver/state.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Caller-owned instance, not copyable or movable while owned.

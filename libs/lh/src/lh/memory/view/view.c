@@ -2,7 +2,7 @@
  * @file
  * @brief Validate byte subranges before forming pointers.
  */
-#include "lh/types/null.h"
+#include "lh/null.h"
 #include "lh/memory/view.h"
 #include "lh/math.h"
 

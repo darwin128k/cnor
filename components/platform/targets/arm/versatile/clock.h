@@ -14,7 +14,7 @@
 #include "adapters/hardware/arm/pl190/pl190.h"
 #include "adapters/hardware/arm/pl190/register.h"
 #include "adapters/hardware/arm/sp804/sp804.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Caller-owned ARM timer integration state.

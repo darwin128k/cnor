@@ -7,7 +7,7 @@
 
 #include "cnor/module/descriptor.h"
 #include "cnor/service/registry.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Independent serialized module namespace.

@@ -53,7 +53,8 @@ Read before changing the project. These are design constraints, not just style.
   owns a separate `limits.h`; include it directly when using its constants.
   A type header validates its own ABI with the corresponding limits. A
   limits header must not import type declarations. Keep compiler ABI
-  mapping in its dedicated adapter; do not
+  mapping in its dedicated `lh/compiler.h` and `lh/compiler/` adapter.
+  Keep the simple `lh/bool.h` and `lh/null.h` contracts at the LH root; do not
   redefine standard C names. Migrate other projects separately, preserving
   source and binary calling contracts. Hosted tests may use standard headers
   as independent ABI references.

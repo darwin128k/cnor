@@ -6,7 +6,7 @@
 #include "cnor/module/image/file/read.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_device_catalog_file_close(cnor_device_catalog_file_t *source)

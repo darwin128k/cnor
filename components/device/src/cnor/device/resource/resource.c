@@ -4,7 +4,7 @@
  */
 #include "cnor/device/resource.h"
 #include "lh/numeric/fixed/limits.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_resource_validate(const cnor_resource_t *resource)

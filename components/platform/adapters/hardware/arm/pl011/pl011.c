@@ -7,7 +7,7 @@
 #include "adapters/hardware/mmio.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 void
 cnor_pl011_init(cnor_pl011_t *uart, lh_uint32_t integer, lh_uint32_t fraction)

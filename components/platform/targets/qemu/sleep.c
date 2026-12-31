@@ -9,7 +9,7 @@
 #include "cnor/task/sleep.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Shared logical deadline clock and completion observations.

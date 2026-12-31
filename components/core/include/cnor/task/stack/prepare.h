@@ -7,7 +7,7 @@
 
 #include "cnor/task/stack/bootstrap.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Prepare a suspended native context to invoke the bootstrap.

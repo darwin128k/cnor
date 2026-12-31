@@ -4,7 +4,7 @@
  */
 #include "targets/qemu/arm/memory/layout.h"
 #include "targets/qemu/memory/virtual.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_qemu_arm_map_kernel(cnor_virtual_t *space, const cnor_qemu_arm_memory_t *layout)

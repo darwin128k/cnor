@@ -9,8 +9,8 @@
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
 #include "lh/address/types.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 lh_bool_t
 cnor_multiboot_handoff(lh_uint32_t magic, lh_uint32_t information, cnor_memory_range_t *ranges,

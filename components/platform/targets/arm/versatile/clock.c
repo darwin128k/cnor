@@ -13,7 +13,7 @@
 #include "lh/size/types.h"
 #include "lh/address/types.h"
 #include "lh/address/limits.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Observe the deadline reached by actual IRQ notifications.

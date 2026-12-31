@@ -8,7 +8,7 @@
 #include "cnor/process.h"
 #include "cnor/memory/physical.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Load the separately linked executable twice and schedule both private processes.

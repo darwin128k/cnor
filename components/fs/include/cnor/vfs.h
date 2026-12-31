@@ -8,7 +8,7 @@
 #include "cnor/vfs/state.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Initialize an empty serialized VFS namespace.

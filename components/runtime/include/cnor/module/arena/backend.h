@@ -5,7 +5,7 @@
 #ifndef CNOR_MODULE_ARENA_BACKEND_H
 #define CNOR_MODULE_ARENA_BACKEND_H
 
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Minimum enforced protection for a reserved native code arena.

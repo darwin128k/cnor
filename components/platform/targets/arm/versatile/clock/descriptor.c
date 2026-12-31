@@ -4,7 +4,7 @@
  */
 #include "targets/arm/versatile/clock/descriptor.h"
 #include "targets/arm/versatile/layout.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Most specific timer compatibility.

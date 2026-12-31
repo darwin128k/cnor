@@ -8,7 +8,7 @@
 #include "cnor/memory/virtual.h"
 #include "cnor/exception.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Attach a native exception policy for the lifetime of the probe.

@@ -9,7 +9,7 @@
 #include "cnor/scheduler/result.h"
 #include "cnor/scheduler/wait.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Initialize an empty scheduler without allocating storage.

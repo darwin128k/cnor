@@ -7,7 +7,7 @@
 
 #include "cnor/task/stack/state.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Initialize a task on caller-owned stack and native context storage.

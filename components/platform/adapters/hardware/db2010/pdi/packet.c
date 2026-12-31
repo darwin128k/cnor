@@ -5,7 +5,7 @@
 #include "adapters/hardware/db2010/pdi/packet.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 lh_bool_t
 cnor_db2010_pdi_pack(cnor_db2010_pdi_packet_t *packet, const lh_uint8_t *bytes, lh_size_t count,

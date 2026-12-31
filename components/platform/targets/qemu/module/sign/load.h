@@ -11,7 +11,7 @@
 #include "targets/qemu/module/provider/fixture.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Reject tampered and unsigned images, then load the genuine signed file.

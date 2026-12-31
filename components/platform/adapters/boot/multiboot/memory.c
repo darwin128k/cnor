@@ -8,8 +8,8 @@
 #include "lh/binary.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
-#include "lh/types/null.h"
+#include "lh/bool.h"
+#include "lh/null.h"
 
 lh_uint32_t
 cnor_multiboot_read_u32(const lh_uint8_t *data)

@@ -10,7 +10,7 @@
 #include "cnor/process/image.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/types/boolean.h"
+#include "lh/bool.h"
 
 /**
  * @brief Load a bounded static ELF32 image and separate guarded stack.
