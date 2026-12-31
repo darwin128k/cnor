@@ -128,6 +128,12 @@ Read before changing the project. These are design constraints, not just style.
   failure cases where applicable. A field, enum value, constant or
   typedef also receives an explicit brief; declarations and definitions
   share one authoritative API description in the declaration header.
+- Every documented typedef has an explicit `@typedef` with its exact
+  declaration, and every documented macro has `@def` with its exact name
+  (and parameters for function-like macros). Keep `@brief` in the same
+  block. `@define` is not a Doxygen command; do not use it. Header guard
+  macros are not API constants. Keep tags consistent with the declaration
+  and validate the generated documentation.
 - Do not use blanket boilerplate to silence warnings. Run Doxygen with
   missing documentation and parameter warnings enabled and warnings as
   errors. A new public contract is not done until its docs and tests pass.

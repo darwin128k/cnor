@@ -62,6 +62,13 @@ freestanding C99 library and must remain usable outside its parent repository.
   non-void results. Document fields, typedefs and constants. Keep descriptions
   meaningful, and break prose at natural clause boundaries, not arbitrarily.
 
+- Every documented typedef has an explicit `@typedef` with its exact
+  declaration, and every documented macro has `@def` with its exact name
+  (and parameters for function-like macros). Keep `@brief` in the same
+  block. `@define` is not a Doxygen command; do not use it. Header guard
+  macros are not API constants. Keep tags consistent with the declaration
+  and validate the generated documentation.
+
 ## Verification
 
 - Test each mechanism using plain C99 and CTest; the optional Meson targets
