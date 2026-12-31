@@ -45,7 +45,7 @@ cnor_sys_user_file_lib = static_library('cnor_sys_user_file',
     include_directories: [cnor_inc_include],
     dependencies: [
         lh_dep,
-        cnor_user_memory_dep,
+        cnor_user_memory_string_dep,
         cnor_fs_vfs_dep,
         cnor_fs_path_dep,
     ],
@@ -55,10 +55,34 @@ cnor_sys_user_file_dep = declare_dependency(
     include_directories: [cnor_inc_include],
     dependencies: [
         lh_dep,
-        cnor_user_memory_dep,
+        cnor_user_memory_string_dep,
         cnor_fs_vfs_dep,
         cnor_fs_path_dep,
     ],
+)
+
+cnor_sys_process_launch_lib = static_library('cnor_sys_process_launch',
+    'src/cnor/sys/process/launch/launch.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_process_instance_dep, cnor_scheduler_dep],
+)
+cnor_sys_process_launch_dep = declare_dependency(
+    link_with: cnor_sys_process_launch_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_process_instance_dep, cnor_scheduler_dep],
+)
+
+cnor_sys_user_process_lib = static_library('cnor_sys_user_process',
+    'src/cnor/sys/user/process/process.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_sys_process_launch_dep, cnor_user_memory_string_dep, cnor_fs_path_dep],
+)
+cnor_sys_user_process_dep = declare_dependency(
+    link_with: cnor_sys_user_process_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_sys_process_launch_dep, cnor_user_memory_string_dep, cnor_fs_path_dep],
 )
 
 cnor_sys_module_image_file_lib = static_library('cnor_sys_module_image_file',
@@ -115,6 +139,11 @@ cnor_sys_process_load_tests_exe = executable('cnor_sys_process_load_tests',
         cnor_fs_ramdisk_dep,
         cnor_fs_extent_dep,
     ],
+)
+
+cnor_sys_user_process_tests_exe = executable('cnor_sys_user_process_tests',
+    'tests/src/cnor/sys/user/process.c',
+    dependencies: [cnor_sys_user_process_dep],
 )
 
 test('sys.dev_catalog.selection', cnor_sys_dev_catalog_tests_exe, args: ['selection'])
@@ -186,3 +215,18 @@ test('sys.process_load.file_short', cnor_sys_process_load_tests_exe, args: ['fil
 test('sys.process_load.file_capacity', cnor_sys_process_load_tests_exe, args: ['file_capacity'])
 test('sys.process_load.file_eof', cnor_sys_process_load_tests_exe, args: ['file_eof'])
 test('sys.process_load.file_bad', cnor_sys_process_load_tests_exe, args: ['file_bad'])
+test('sys.user_process.run', cnor_sys_user_process_tests_exe, args: ['run'])
+test('sys.user_process.rights', cnor_sys_user_process_tests_exe, args: ['rights'])
+test('sys.user_process.token', cnor_sys_user_process_tests_exe, args: ['token'])
+test('sys.user_process.wait', cnor_sys_user_process_tests_exe, args: ['wait'])
+test('sys.user_process.blocked', cnor_sys_user_process_tests_exe, args: ['blocked'])
+test('sys.user_process.fault', cnor_sys_user_process_tests_exe, args: ['fault'])
+test('sys.user_process.failed', cnor_sys_user_process_tests_exe, args: ['failed'])
+test('sys.user_process.cancelled', cnor_sys_user_process_tests_exe, args: ['cancelled'])
+test('sys.user_process.full', cnor_sys_user_process_tests_exe, args: ['full'])
+test('sys.user_process.orphan', cnor_sys_user_process_tests_exe, args: ['orphan'])
+test('sys.user_process.nested', cnor_sys_user_process_tests_exe, args: ['nested'])
+test('sys.user_process.orphan_retry', cnor_sys_user_process_tests_exe, args: ['orphan_retry'])
+test('sys.user_process.reap_retry', cnor_sys_user_process_tests_exe, args: ['reap_retry'])
+test('sys.user_process.busy', cnor_sys_user_process_tests_exe, args: ['busy'])
+test('sys.user_process.exhaustion', cnor_sys_user_process_tests_exe, args: ['exhaustion'])

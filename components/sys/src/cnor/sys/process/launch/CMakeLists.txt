@@ -1,0 +1,3 @@
+cnor_part(cnor_sys_process_launch launch.c)
+target_link_libraries(cnor_sys_process_launch PUBLIC lh_core)
+target_link_libraries(cnor_sys_process_launch PUBLIC cnor_process_instance cnor_scheduler)

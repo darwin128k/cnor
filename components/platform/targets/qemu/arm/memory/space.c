@@ -9,6 +9,7 @@
 #include "targets/qemu/program/cancel.h"
 #if defined(CNOR_QEMU_USE_VFS)
 #    include "targets/qemu/program/file/probe.h"
+#    include "targets/qemu/program/launch/probe.h"
 
 #endif /* defined(CNOR_QEMU_USE_VFS) */
 #include "cnor/elf32/layout.h"
@@ -68,7 +69,9 @@ cnor_qemu_arm_space_test(cnor_physical_t *physical, const cnor_qemu_arm_memory_t
                                           cnor_arm_process_enter, CNOR_ELF32_MACHINE_ARM, 4u)
 #if defined(CNOR_QEMU_USE_VFS)
            && cnor_qemu_program_file_probe(physical, &image_a, cnor_arm_paging_select,
-                                           cnor_arm_process_enter, CNOR_ELF32_MACHINE_ARM, 4u)
+                                           cnor_arm_process_enter, CNOR_ELF32_MACHINE_ARM, 4u) &&
+           cnor_qemu_program_launch_probe(physical, &image_a, &image_b, cnor_arm_paging_select,
+                                          cnor_arm_process_enter, CNOR_ELF32_MACHINE_ARM, 4u)
 
 #endif /* defined(CNOR_QEMU_USE_VFS) */
         ;

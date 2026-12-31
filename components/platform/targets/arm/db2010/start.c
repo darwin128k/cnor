@@ -157,6 +157,7 @@ cnor_db2010_entry(void)
 #if defined(CNOR_QEMU_USE_VFS)
                      "CNOR DB2010: VFS ELF file load OK\n"
                      "CNOR DB2010: VFS user file ABI OK\n"
+                     "CNOR DB2010: program launch OK\n"
 
 #endif /* defined(CNOR_QEMU_USE_VFS) */
                      ) &&

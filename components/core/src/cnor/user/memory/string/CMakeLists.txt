@@ -1,0 +1,3 @@
+cnor_part(cnor_user_memory_string string.c)
+target_link_libraries(cnor_user_memory_string PUBLIC cnor_user_memory)
+target_link_libraries(cnor_user_memory_string PUBLIC lh_core)

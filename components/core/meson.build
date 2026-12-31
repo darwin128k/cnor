@@ -241,6 +241,18 @@ cnor_user_memory_dep = declare_dependency(
     dependencies: [lh_dep, cnor_process_pages_dep],
 )
 
+cnor_user_memory_string_lib = static_library('cnor_user_memory_string',
+    'src/cnor/user/memory/string/string.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_user_memory_dep],
+)
+cnor_user_memory_string_dep = declare_dependency(
+    link_with: cnor_user_memory_string_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_user_memory_dep],
+)
+
 cnor_ipc_lib = static_library('cnor_ipc',
     'src/cnor/ipc/ipc.c',
     c_args: cnor_part_args,

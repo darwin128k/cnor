@@ -176,13 +176,14 @@
 #    if defined(CNOR_QEMU_USE_FAT32)
 #        define CNOR_X86_VFS_MESSAGE                                                               \
             "CNOR: FAT32 LFN ELF file load OK\nCNOR: VFS ELF file load OK\nCNOR: VFS user file "   \
-            "ABI OK\n"
+            "ABI OK\nCNOR: program launch OK\n"
 #    elif defined(CNOR_QEMU_USE_FAT16)
 #        define CNOR_X86_VFS_MESSAGE                                                               \
             "CNOR: FAT16 ELF file load OK\nCNOR: VFS ELF file load OK\nCNOR: VFS user file ABI "   \
-            "OK\n"
+            "OK\nCNOR: program launch OK\n"
 #    elif defined(CNOR_QEMU_USE_VFS)
-#        define CNOR_X86_VFS_MESSAGE "CNOR: VFS ELF file load OK\nCNOR: VFS user file ABI OK\n"
+#        define CNOR_X86_VFS_MESSAGE                                                               \
+            "CNOR: VFS ELF file load OK\nCNOR: VFS user file ABI OK\nCNOR: program launch OK\n"
 #    else
 #        define CNOR_X86_VFS_MESSAGE ""
 

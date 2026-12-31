@@ -4,6 +4,8 @@
  */
 #include "cnor/sys/user/file.h"
 #include "cnor/sys/user/file/abi.h"
+#include "cnor/user/memory/string.h"
+#include "cnor/user/memory.h"
 #include "cnor/fs/path.h"
 #include "lh/core/bit/endian.h"
 #include "lh/core/util/str/ptr.h"
@@ -93,34 +95,6 @@ slot_of(cnor_sys_user_file_t *table, lh_u32_t token)
 }
 
 /**
- * @brief Read one bounded terminated pathname without accessing unchecked user pages.
- * @param[in] access Trusted copy binding.
- * @param[in] address Untrusted start address.
- * @param[out] path Writable buffer of CNOR_SYS_USER_FILE_PATH_BYTES bytes.
- * @return true only for a complete terminated pathname.
- */
-static lh_bool_t
-copy_path(const cnor_sys_user_file_access_t *access, lh_u32_t address, char *path)
-{
-    for (lh_usize_t i = 0; i < CNOR_SYS_USER_FILE_PATH_BYTES; ++i)
-    {
-        lh_u8_t byte;
-        if (i > LH_U32_T_MAX - address ||
-            !cnor_user_memory_read(access->pages, access->read, access->context,
-                                   address + (lh_u32_t)i, &byte, sizeof(byte)))
-        {
-            return lh_bool_false;
-        }
-        path[i] = (char)byte;
-        if (!byte)
-        {
-            return i != 0;
-        }
-    }
-    return lh_bool_false;
-}
-
-/**
  * @brief Check an exact pathname against the trusted maximum access policy.
  * @param[in] table Initialized file table.
  * @param[in] path Copied canonical file path.
@@ -153,7 +127,9 @@ open_file(cnor_sys_user_file_t *table, lh_u32_t address, lh_u32_t mode)
 {
     cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
     char path[CNOR_SYS_USER_FILE_PATH_BYTES];
-    if (!mode_valid(mode) || !copy_path(table->access, address, path) ||
+    if (!mode_valid(mode) ||
+        !cnor_user_memory_string(table->access->pages, table->access->read, table->access->context,
+                                 address, path, sizeof(path)) ||
         !granted(table, path, (cnor_fs_mode_t)mode))
     {
         return result;

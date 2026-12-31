@@ -191,11 +191,23 @@
 #    define CNOR_QEMU_PROGRAM_FILE 8u
 #endif /* CNOR_QEMU_PROGRAM_FILE */
 /**
+ * @brief Role that writes to its own code at once.
+ */
+#ifndef CNOR_QEMU_PROGRAM_FAULT
+#    define CNOR_QEMU_PROGRAM_FAULT 9u
+#endif /* CNOR_QEMU_PROGRAM_FAULT */
+/**
+ * @brief Role that runs other programs.
+ */
+#ifndef CNOR_QEMU_PROGRAM_LAUNCH
+#    define CNOR_QEMU_PROGRAM_LAUNCH 10u
+#endif /* CNOR_QEMU_PROGRAM_LAUNCH */
+/**
  * @brief Last enabled test role in the selected fixture composition.
  */
 #ifndef CNOR_QEMU_PROGRAM_LAST_ROLE
 #    if defined(CNOR_QEMU_USE_VFS)
-#        define CNOR_QEMU_PROGRAM_LAST_ROLE CNOR_QEMU_PROGRAM_FILE
+#        define CNOR_QEMU_PROGRAM_LAST_ROLE CNOR_QEMU_PROGRAM_LAUNCH
 #    else
 #        define CNOR_QEMU_PROGRAM_LAST_ROLE CNOR_QEMU_PROGRAM_SERVICES
 

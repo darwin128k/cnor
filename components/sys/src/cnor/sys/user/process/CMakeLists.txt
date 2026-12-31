@@ -1,0 +1,3 @@
+cnor_part(cnor_sys_user_process process.c)
+target_link_libraries(cnor_sys_user_process PUBLIC lh_core)
+target_link_libraries(cnor_sys_user_process PUBLIC cnor_sys_process_launch cnor_user_memory_string cnor_fs_path)

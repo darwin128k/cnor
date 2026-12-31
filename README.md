@@ -423,6 +423,17 @@ files. The native `CNOR_QEMU_USE_VFS=ON` fixture executes the same
 unprivileged file round trip on x86 and ARM. See
 [Decision 0040](docs/decisions/0040-user-file-api.md).
 
+## Optional program launch
+
+A process can run other programs from files, wait until they end and read
+their exit codes, but only for the exact paths that it was granted. Each grant
+also fixes what the new process may do itself; nothing is inherited. The system
+call only records a request. The kernel loop creates and removes processes
+between scheduler intervals, and cancels the children of an ended process.
+With `CNOR_QEMU_USE_VFS=ON` the x86 and ARM targets start a first program that
+runs others and report `program launch OK`. See
+[Decision 0113](docs/decisions/0113-program-launch.md).
+
 ## Optional FAT16 and FAT32 filesystem providers
 
 `cnor_fs_fat16` and `cnor_fs_fat32` implement the same `cnor_fs_t` contract

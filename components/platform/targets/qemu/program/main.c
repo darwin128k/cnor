@@ -11,6 +11,7 @@
 #include "lh/core/bool.h"
 #if defined(CNOR_QEMU_USE_VFS)
 #    include "targets/qemu/program/file/app.h"
+#    include "targets/qemu/program/launch/app.h"
 
 #endif /* defined(CNOR_QEMU_USE_VFS) */
 
@@ -35,6 +36,18 @@ finish(lh_u32_t status)
     for (;;)
     {
     }
+}
+
+/**
+ * @brief Provoke a genuine user-mode protection fault in the read-only code.
+ * @param[in] value Word that must not arrive there.
+ */
+static void
+trespass(lh_u32_t value)
+{
+    volatile lh_u32_t *code = (volatile lh_u32_t *)(lh_uaddr_t)CNOR_QEMU_PROGRAM_CODE;
+    *code = value;
+    finish(CNOR_QEMU_PROGRAM_FAILURE);
 }
 
 /**
@@ -83,6 +96,15 @@ cnor_qemu_program_main(void)
     {
         finish(cnor_qemu_program_file_app() ? CNOR_QEMU_PROGRAM_SUCCESS
                                             : CNOR_QEMU_PROGRAM_FAILURE);
+    }
+    if (role == CNOR_QEMU_PROGRAM_FAULT)
+    {
+        trespass(role);
+    }
+    if (role == CNOR_QEMU_PROGRAM_LAUNCH)
+    {
+        finish(cnor_qemu_program_launch_app() ? CNOR_QEMU_PROGRAM_SUCCESS
+                                              : CNOR_QEMU_PROGRAM_FAILURE);
     }
 
 #endif /* defined(CNOR_QEMU_USE_VFS) */
@@ -135,10 +157,7 @@ cnor_qemu_program_main(void)
     }
     if (role == CNOR_QEMU_PROGRAM_SECONDARY)
     {
-        /* Terminate this process through a genuine user-mode protection fault. */
-        volatile lh_u32_t *code = (volatile lh_u32_t *)(lh_uaddr_t)CNOR_QEMU_PROGRAM_CODE;
-        *code = role;
-        finish(CNOR_QEMU_PROGRAM_FAILURE);
+        trespass(role);
     }
     finish(CNOR_QEMU_PROGRAM_SUCCESS);
 }
