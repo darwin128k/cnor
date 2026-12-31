@@ -17,7 +17,7 @@ freestanding C99 library and must remain usable outside its parent repository.
   `lh_config`, `lh_size`, `lh_numeric_fixed`, `lh_addr`, which also owns
   pointer-width configuration, and `lh_bit`. All but `lh_bit` are
   header-only. The independent header-only `lh_compiler` owns compiler
-  ABI and declaration syntax.
+  ABI and declaration syntax under `components/core/compiler`.
   Sized primitives depend on `lh_compiler`, never the reverse.
 - Generic type properties belong to the independently selectable header-only
   `lh_type` under `components/core/type`. It depends only on compiler

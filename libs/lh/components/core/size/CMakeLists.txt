@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.10)
 project(lh_size LANGUAGES C)
 include("../../../cmake/parts.cmake")
 lh_component_tests()
-lh_require(compiler lh_compiler)
+lh_require(core/compiler lh_compiler)
 lh_require(core/type lh_type)
 
 add_library(lh_size INTERFACE)

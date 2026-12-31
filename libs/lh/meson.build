@@ -9,7 +9,7 @@ lh_part_args = meson.get_compiler('c').get_supported_arguments([
 ])
 
 # Components publish only their own public headers and declared dependencies.
-subdir('components/compiler')
+subdir('components/core/compiler')
 subdir('components/core/type')
 subdir('components/core/bool')
 subdir('components/core/null')

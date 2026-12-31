@@ -77,8 +77,9 @@ Read before changing the project. These are design constraints, not just style.
   A type header validates its own ABI with the corresponding limits. A
   limits header must not import type declarations. Keep compiler ABI
   mapping in its dedicated `lh/compiler.h` and `lh/compiler/` adapter.
-  The independent header-only `lh_compiler` owns the ABI adapter and
-  `lh/compiler/attribute/`; sized primitives declare it as a dependency.
+  The independent header-only `lh_compiler` under `components/core/compiler`
+  owns the ABI adapter and `lh/compiler/attribute/`; sized primitives
+  declare it as a dependency.
   Every primitive is its own component under the transparent
   `components/core` folder: `lh_bool`, `lh_null`, `lh_config`, `lh_type`,
   `lh_size`, `lh_numeric_fixed`, `lh_addr` and `lh_bit`. All but `lh_bit`
