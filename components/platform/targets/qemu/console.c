@@ -4,9 +4,7 @@
  */
 #include "targets/qemu/console.h"
 #include "targets/qemu/stack.h"
-#include "cnor/console/input.h"
-#include "cnor/console/reader.h"
-#include "cnor/event.h"
+#include "targets/qemu/console/source.h"
 #include "cnor/scheduler.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
@@ -18,29 +16,9 @@
 struct cnor_qemu_console
 {
     /**
-     * @brief Queue between the serial interrupt and the task.
+     * @brief Queue, notification and reader of the serial port.
      */
-    cnor_console_input_t input;
-    /**
-     * @brief Readable notification of the task.
-     */
-    cnor_event_t readable;
-    /**
-     * @brief Scheduler of the waiting task.
-     */
-    cnor_scheduler_t *scheduler;
-    /**
-     * @brief Native mask that serializes the reader with the interrupt.
-     */
-    const cnor_irq_mask_backend_t *mask;
-    /**
-     * @brief Reader given to the task.
-     */
-    cnor_console_reader_t reader;
-    /**
-     * @brief Whether a notification could not be delivered.
-     */
-    volatile lh_bool_t failed;
+    cnor_qemu_source_t source;
     /**
      * @brief Bytes of the current line.
      */
@@ -54,43 +32,6 @@ struct cnor_qemu_console
  * @brief Alias for the probe state.
  */
 typedef struct cnor_qemu_console cnor_qemu_console_t;
-
-/**
- * @brief Wake the reading task from the serial interrupt.
- * @param[in,out] context Live probe state.
- */
-static void
-notify(void *context)
-{
-    cnor_qemu_console_t *console = context;
-    if (!cnor_scheduler_signal(console->scheduler, &console->readable))
-    {
-        console->failed = lh_bool_true;
-    }
-}
-
-/**
- * @brief Provide queued bytes, serialized with the serial interrupt.
- * @param[in,out] context Live probe state.
- * @param[out] data Writable buffer.
- * @param[in] capacity Buffer size in bytes.
- * @param[out] size Number of delivered bytes.
- * @return Status of the queue.
- */
-static cnor_console_reader_status_t
-provide(void *context, char *data, lh_usize_t capacity, lh_usize_t *size)
-{
-    cnor_qemu_console_t *console = context;
-    lh_bool_t enabled = console->mask->enabled();
-    console->mask->disable();
-    cnor_console_reader_status_t status =
-        cnor_console_input_read(&console->input, data, capacity, size);
-    if (enabled)
-    {
-        console->mask->enable();
-    }
-    return status;
-}
 
 /**
  * @brief Compare the collected line with the expected one.
@@ -130,7 +71,7 @@ read_entry(void *context, const cnor_task_control_t *control)
         char data[CNOR_QEMU_CONSOLE_CHUNK];
         lh_usize_t size = 0;
         cnor_console_reader_status_t status =
-            console->reader.read(console->reader.context, data, sizeof(data), &size);
+            console->source.reader.read(console->source.reader.context, data, sizeof(data), &size);
         if (status == CNOR_CONSOLE_READER_INVALID)
         {
             return lh_bool_false;
@@ -161,7 +102,7 @@ read_entry(void *context, const cnor_task_control_t *control)
             }
         }
         if (status == CNOR_CONSOLE_READER_EMPTY &&
-            !control->wait(control->context, &console->readable))
+            !control->wait(control->context, &console->source.readable))
         {
             return lh_bool_false;
         }
@@ -184,15 +125,9 @@ cnor_qemu_console_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *ru
     cnor_preempt_session_t session;
     cnor_scheduler_t scheduler;
     cnor_qemu_console_t console;
-    console.scheduler = &scheduler;
-    console.mask = runtime->mask;
-    console.reader.read = provide;
-    console.reader.context = &console;
-    console.failed = lh_bool_false;
     console.length = 0;
-    cnor_qemu_sink_t sink = {&console.input, notify, &console};
-    if (!cnor_console_input_init(&console.input, bytes, sizeof(bytes)) ||
-        !cnor_event_init(&console.readable) || !cnor_scheduler_init(&scheduler, &slot, 1u) ||
+    if (!cnor_scheduler_init(&scheduler, &slot, 1u) ||
+        !cnor_qemu_source_init(&console.source, bytes, sizeof(bytes), &scheduler, runtime->mask) ||
         !cnor_preempt_init(&session, runtime->mask, CNOR_QEMU_PREEMPT_TICKS) ||
         !cnor_qemu_stack_acquire(physical, &stack))
     {
@@ -208,7 +143,7 @@ cnor_qemu_console_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *ru
         slot.status == CNOR_TASK_WAITING &&
         cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING &&
         writer->write(writer->context, ready, sizeof(ready) - 1u);
-    lh_bool_t started = ok && serial->start(serial->context, &sink);
+    lh_bool_t started = ok && serial->start(serial->context, &console.source.sink);
     ok = started;
     lh_u32_t idle = 0;
     while (ok && slot.status != CNOR_TASK_COMPLETE)
@@ -224,7 +159,7 @@ cnor_qemu_console_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *ru
         {
             ok = result == CNOR_SCHEDULER_PROGRESS;
         }
-        ok = ok && !console.failed && !runtime->mask->enabled();
+        ok = ok && !console.source.failed && !runtime->mask->enabled();
     }
     if (started)
     {

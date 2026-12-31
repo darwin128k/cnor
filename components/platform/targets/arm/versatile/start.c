@@ -27,6 +27,10 @@
 #    include "targets/arm/versatile/module.h"
 
 #endif /* defined(CNOR_QEMU_USE_DYNAMIC_MODULE) */
+#if defined(CNOR_QEMU_USE_SHELL)
+#    include "targets/arm/versatile/shell.h"
+
+#endif /* defined(CNOR_QEMU_USE_SHELL) */
 #include "targets/arm/versatile/start.h"
 #include "targets/arm/versatile/layout.h"
 #include "targets/arm/versatile/clock.h"
@@ -144,9 +148,17 @@ cnor_arm_versatile_entry(void)
         cnor_qemu_sleep_probe(&physical, runtime) &&
         writer.write(writer.context, CNOR_VERSATILE_SLEEP_MESSAGE,
                      sizeof(CNOR_VERSATILE_SLEEP_MESSAGE) - 1) &&
+#if defined(CNOR_QEMU_USE_SHELL)
+        /* The shell replaces the console probe, which would swallow its input. */
+        cnor_versatile_shell(&physical, &paging, runtime, &serial, &writer) &&
+        writer.write(writer.context, CNOR_VERSATILE_SHELL_MESSAGE,
+                     sizeof(CNOR_VERSATILE_SHELL_MESSAGE) - 1);
+#else
         cnor_qemu_console_probe(&physical, runtime, &serial, &writer) &&
         writer.write(writer.context, CNOR_VERSATILE_CONSOLE_MESSAGE,
                      sizeof(CNOR_VERSATILE_CONSOLE_MESSAGE) - 1);
+
+#endif /* defined(CNOR_QEMU_USE_SHELL) */
 #if defined(CNOR_QEMU_USE_DYNAMIC_MODULE)
     ok = ok && cnor_versatile_module_probe(&boot, &paging) &&
          writer.write(writer.context,

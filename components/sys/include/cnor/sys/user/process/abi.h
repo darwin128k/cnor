@@ -6,8 +6,9 @@
 #define CNOR_SYS_USER_PROCESS_ABI_H
 
 /**
- * @brief Request a program by its terminated user pathname; the second argument
- * must be zero. Returns a token at once, the start itself happens later.
+ * @brief Request a program: address of its terminated pathname and address of a
+ * terminated argument text, or zero for an empty one. Returns a token at once,
+ * the start itself happens later.
  */
 #ifndef CNOR_SYS_USER_PROCESS_RUN
 #    define CNOR_SYS_USER_PROCESS_RUN 0x120u
@@ -31,6 +32,14 @@
 #ifndef CNOR_SYS_USER_PROCESS_COLLECT
 #    define CNOR_SYS_USER_PROCESS_COLLECT 0x123u
 #endif /* CNOR_SYS_USER_PROCESS_COLLECT */
+
+/**
+ * @brief Copy the terminated argument text of the calling program: buffer address
+ * and buffer size. Returns the length of the text.
+ */
+#ifndef CNOR_SYS_USER_PROCESS_ARGUMENT
+#    define CNOR_SYS_USER_PROCESS_ARGUMENT 0x124u
+#endif /* CNOR_SYS_USER_PROCESS_ARGUMENT */
 
 /**
  * @brief State value: the program waits for its start or has not ended.
@@ -68,11 +77,18 @@
 #ifndef CNOR_SYS_USER_PROCESS_PATH_BYTES
 #    define CNOR_SYS_USER_PROCESS_PATH_BYTES 128u
 #endif /* CNOR_SYS_USER_PROCESS_PATH_BYTES */
+/**
+ * @brief Maximum argument byte count including its terminating zero.
+ */
+#ifndef CNOR_SYS_USER_PROCESS_ARGUMENT_BYTES
+#    define CNOR_SYS_USER_PROCESS_ARGUMENT_BYTES 128u
+#endif /* CNOR_SYS_USER_PROCESS_ARGUMENT_BYTES */
 #if CNOR_SYS_USER_PROCESS_RUN != 0x120u || CNOR_SYS_USER_PROCESS_WAIT != 0x121u ||                 \
     CNOR_SYS_USER_PROCESS_STATUS != 0x122u || CNOR_SYS_USER_PROCESS_COLLECT != 0x123u ||           \
     CNOR_SYS_USER_PROCESS_LIVE != 0u || CNOR_SYS_USER_PROCESS_EXITED != 1u ||                      \
     CNOR_SYS_USER_PROCESS_FAULTED != 2u || CNOR_SYS_USER_PROCESS_CANCELLED != 3u ||                \
-    CNOR_SYS_USER_PROCESS_FAILED != 4u || CNOR_SYS_USER_PROCESS_PATH_BYTES != 128u
+    CNOR_SYS_USER_PROCESS_FAILED != 4u || CNOR_SYS_USER_PROCESS_PATH_BYTES != 128u ||              \
+    CNOR_SYS_USER_PROCESS_ARGUMENT != 0x124u || CNOR_SYS_USER_PROCESS_ARGUMENT_BYTES != 128u
 #    error "Incompatible user process ABI"
 
 #endif /* CNOR user process ABI constants */

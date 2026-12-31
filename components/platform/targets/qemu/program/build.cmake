@@ -1,8 +1,7 @@
-# Build a separate native user executable and embed the unmodified ELF as test input.
-function(cnor_user_program kernel arch)
-    set(program "${kernel}_user_elf")
+# Link a freestanding user program at the common user address.
+function(cnor_user_elf program arch)
     set(root "${PROJECT_SOURCE_DIR}/targets/qemu/program")
-    add_executable(${program} "${root}/main.c" "${root}/services/app.c" "${root}/${arch}.S")
+    add_executable(${program} ${ARGN} "${root}/${arch}.S")
     target_include_directories(${program} PRIVATE "${PROJECT_SOURCE_DIR}")
     target_link_libraries(${program} PRIVATE lh_core cnor_core_headers cnor_dev_headers)
     target_compile_options(${program} PRIVATE "$<$<COMPILE_LANGUAGE:C>:-Wall;-Wextra;-Wpedantic;-Werror>")
@@ -16,6 +15,13 @@ function(cnor_user_program kernel arch)
     set_target_properties(${program} PROPERTIES SUFFIX ".elf"
         LINK_FLAGS "${native_flags} -nostdlib -Wl,-T,${root}/link.ld -Wl,--build-id=none -Wl,--no-undefined"
         LINK_DEPENDS "${root}/link.ld")
+endfunction()
+
+# Build a separate native user executable and embed the unmodified ELF as test input.
+function(cnor_user_program kernel arch)
+    set(program "${kernel}_user_elf")
+    set(root "${PROJECT_SOURCE_DIR}/targets/qemu/program")
+    cnor_user_elf(${program} ${arch} "${root}/main.c" "${root}/services/app.c")
     set(embedded "${CMAKE_CURRENT_BINARY_DIR}/user-elf.S")
     add_custom_command(OUTPUT "${embedded}"
         COMMAND "${CMAKE_COMMAND}" "-DCNOR_ELF=$<TARGET_FILE:${program}>"
@@ -26,7 +32,7 @@ function(cnor_user_program kernel arch)
     if(CNOR_QEMU_USE_VFS)
         target_include_directories(${program} PRIVATE "${CNOR_COMPONENTS}/fs/include"
             "${CNOR_COMPONENTS}/sys/include")
-        target_sources(${kernel} PRIVATE "${root}/file/probe.c" "${root}/launch/probe.c")
+        target_sources(${kernel} PRIVATE "${root}/file/probe.c" "${root}/launch/probe.c" "${root}/slot.c")
         target_sources(${program} PRIVATE "${root}/file/app.c" "${root}/launch/app.c")
         target_compile_definitions(${program} PRIVATE CNOR_QEMU_USE_VFS=1)
         target_link_libraries(${kernel} PRIVATE cnor_sys_process_load_file cnor_fs_ramdisk cnor_fs_extent

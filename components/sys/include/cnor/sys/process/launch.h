@@ -35,14 +35,16 @@ cnor_sys_process_launch_init(cnor_sys_process_launch_t *launch, cnor_scheduler_t
  * @param[in,out] launch Initialized launcher.
  * @param[in] owner Non-null address that identifies the requester.
  * @param[in] path Borrowed absolute path, valid until the start or the abandonment.
+ * @param[in] argument Terminated text for the program, copied; NULL means an empty one.
  * @param[in] rights Borrowed policy for the creation, valid equally long, may be NULL.
- * @return Nonzero token, or zero if the input is invalid or no job is unused.
+ * @return Nonzero token, or zero if the input is invalid, the argument is longer
+ * than CNOR_SYS_PROCESS_LAUNCH_ARGUMENT_BYTES or no job is unused.
  *
  * May be called by a running task. Rights are checked by the caller.
  */
 lh_u32_t
 cnor_sys_process_launch_request(cnor_sys_process_launch_t *launch, const void *owner,
-                                const char *path, const void *rights);
+                                const char *path, const char *argument, const void *rights);
 
 /**
  * @brief Find a job of one requester.

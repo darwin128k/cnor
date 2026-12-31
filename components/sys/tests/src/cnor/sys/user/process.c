@@ -201,6 +201,10 @@ struct cnor_test_program
      */
     cnor_process_instance_t instance;
     /**
+     * @brief Checked user memory of this process.
+     */
+    cnor_user_memory_access_t access;
+    /**
      * @brief Launch permissions of this process.
      */
     cnor_sys_user_process_t table;
@@ -408,6 +412,26 @@ read_user(void *context, uint32_t address, uint8_t *data, size_t size)
 }
 
 /**
+ * @brief Write the stack page of a process, which shares its bytes with the code page here.
+ * @param[in,out] context Process storage.
+ * @param[in] address Checked user address.
+ * @param[in] data Kernel bytes.
+ * @param[in] size Checked byte count.
+ * @return true inside the stack page.
+ */
+static lh_bool_t
+write_user(void *context, uint32_t address, const uint8_t *data, size_t size)
+{
+    cnor_test_program_t *program = context;
+    if (address < CNOR_TEST_STACK || address - CNOR_TEST_STACK > sizeof(program->text) - size)
+    {
+        return false;
+    }
+    memcpy(program->text + address - CNOR_TEST_STACK, data, size);
+    return true;
+}
+
+/**
  * @brief Serve exit, yield and the launch system calls.
  * @param[in,out] context Process storage.
  * @param[in] request Scalar request.
@@ -549,12 +573,14 @@ detach(void *context, const cnor_process_image_t *image)
  * @brief Prepare the memory and permissions of one process.
  * @param[in,out] program Storage without a live process.
  * @param[in] policy Trusted policy.
+ * @param[in] argument Borrowed argument text.
  * @return true when both pages are mapped.
  */
 static bool
-prepare(cnor_test_program_t *program, const cnor_test_policy_t *policy)
+prepare(cnor_test_program_t *program, const cnor_test_policy_t *policy, const char *argument)
 {
     program->backend = (cnor_virtual_backend_t){map, unmap, lookup, program};
+    program->access = (cnor_user_memory_access_t){&program->pages, read_user, write_user, program};
     program->role = policy->role;
     program->step = 0;
     strcpy(program->text, policy->count ? policy->grants[0].path : "");
@@ -564,7 +590,7 @@ prepare(cnor_test_program_t *program, const cnor_test_policy_t *policy)
            cnor_process_pages_add(&program->pages, CNOR_TEST_CODE, false, 0, NULL, 0) &&
            cnor_process_pages_add(&program->pages, CNOR_TEST_STACK, true, 0, NULL, 0) &&
            cnor_sys_user_process_init(&program->table, &launch, policy->grants, policy->count,
-                                      &program->pages, read_user, program);
+                                      argument, &program->access);
 }
 
 /**
@@ -572,16 +598,17 @@ prepare(cnor_test_program_t *program, const cnor_test_policy_t *policy)
  * @param[in,out] context Unused, the storage is global.
  * @param[in] slot Process storage index.
  * @param[in] path Permitted path.
+ * @param[in] argument Argument of the job.
  * @param[in] rights Trusted test policy.
  * @return Registered instance, or NULL while the test injects a failure.
  */
 static cnor_process_instance_t *
-start(void *context, size_t slot, const char *path, const void *rights)
+start(void *context, size_t slot, const char *path, const char *argument, const void *rights)
 {
     (void)context;
     cnor_test_program_t *program = &programs[slot];
     if (fail_start || active || slot >= CNOR_TEST_SLOTS || path[0] != '/' ||
-        !prepare(program, rights))
+        !prepare(program, rights, argument))
     {
         return NULL;
     }
@@ -701,7 +728,7 @@ main(int argc, char **argv)
     CHECK(!cnor_sys_process_launch_init(&launch, &scheduler, jobs, 0, start, NULL));
     CHECK(!cnor_sys_process_launch_init(&launch, &scheduler, jobs, CNOR_TEST_SLOTS, NULL, NULL));
     CHECK(cnor_sys_process_launch_init(&launch, &scheduler, jobs, CNOR_TEST_SLOTS, start, NULL));
-    CHECK(prepare(self, &caller));
+    CHECK(prepare(self, &caller, NULL));
 
     if (!strcmp(name, "run"))
     {
@@ -716,29 +743,68 @@ main(int argc, char **argv)
         cnor_syscall_result_t result = call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0);
         CHECK(result.status == CNOR_SYSCALL_OK && result.value == CNOR_TEST_CODE_CHILD);
     }
+    else if (!strcmp(name, "argument"))
+    {
+        enum
+        {
+            offset = 64
+        };
+
+        strcpy(self->text, "/bin/sleep");
+        strcpy(self->text + offset, "one two");
+        cnor_syscall_result_t result =
+            call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, CNOR_TEST_CODE + offset);
+        CHECK(result.status == CNOR_SYSCALL_OK);
+        /* The child sees the text of the request, whatever the parent does afterwards. */
+        strcpy(self->text + offset, "changed");
+        CHECK(cnor_sys_process_launch_serve(&launch));
+        cnor_syscall_request_t request = {CNOR_SYS_USER_PROCESS_ARGUMENT, CNOR_TEST_STACK, 8};
+        result = cnor_sys_user_process_call(&programs[0].table, &request);
+        CHECK(result.status == CNOR_SYSCALL_OK && result.value == 7);
+        CHECK(!strcmp(programs[0].text, "one two"));
+        request.second = 7;
+        CHECK(cnor_sys_user_process_call(&programs[0].table, &request).status ==
+              CNOR_SYSCALL_DENIED);
+        request = (cnor_syscall_request_t){CNOR_SYS_USER_PROCESS_ARGUMENT, CNOR_TEST_CODE, 8};
+        CHECK(cnor_sys_user_process_call(&programs[0].table, &request).status ==
+              CNOR_SYSCALL_DENIED);
+        /* A process without an argument has an empty one. */
+        result = call(CNOR_SYS_USER_PROCESS_ARGUMENT, CNOR_TEST_STACK, 1);
+        CHECK(result.status == CNOR_SYSCALL_OK && !result.value && !self->text[0]);
+        /* Longest text that fits, then one byte more. */
+        strcpy(self->text, "/bin/child");
+        memset(self->text + offset, 'x', CNOR_SYS_USER_PROCESS_ARGUMENT_BYTES);
+        self->text[offset + CNOR_SYS_USER_PROCESS_ARGUMENT_BYTES] = '\0';
+        CHECK(call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, CNOR_TEST_CODE + offset).status ==
+              CNOR_SYSCALL_DENIED);
+        CHECK(!cnor_sys_process_launch_request(&launch, self, "/bin/child", self->text + offset,
+                                               &child));
+        CHECK(call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, CNOR_TEST_CODE + offset + 1).status ==
+              CNOR_SYSCALL_OK);
+    }
     else if (!strcmp(name, "rights"))
     {
         cnor_sys_user_process_t table;
         const cnor_sys_user_process_grant_t twice[] = {{"/bin/a", NULL}, {"/bin/a", NULL}};
         const cnor_sys_user_process_grant_t relative[] = {{"bin/a", NULL}};
         const cnor_sys_user_process_grant_t dotted[] = {{"/bin/../a", NULL}};
-        CHECK(
-            !cnor_sys_user_process_init(&table, &launch, twice, 2, &self->pages, read_user, self));
-        CHECK(!cnor_sys_user_process_init(&table, &launch, relative, 1, &self->pages, read_user,
-                                          self));
-        CHECK(
-            !cnor_sys_user_process_init(&table, &launch, dotted, 1, &self->pages, read_user, self));
-        CHECK(!cnor_sys_user_process_init(&table, &launch, NULL, 1, &self->pages, read_user, self));
+        CHECK(!cnor_sys_user_process_init(&table, &launch, twice, 2, NULL, &self->access));
+        CHECK(!cnor_sys_user_process_init(&table, &launch, relative, 1, NULL, &self->access));
+        CHECK(!cnor_sys_user_process_init(&table, &launch, dotted, 1, NULL, &self->access));
+        CHECK(!cnor_sys_user_process_init(&table, &launch, NULL, 1, NULL, &self->access));
         CHECK(!run("/bin/other") && !run("/bin/chil") && !run("/bin/child/") && !run(""));
         strcpy(self->text, "/bin/child");
         CHECK(call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, 1).status == CNOR_SYSCALL_DENIED);
+        cnor_user_memory_access_t blind = {&self->pages, read_user, NULL, self};
+        CHECK(!cnor_sys_user_process_init(&table, &launch, grants, 1, NULL, &blind));
         CHECK(call(CNOR_SYS_USER_PROCESS_RUN, 0, 0).status == CNOR_SYSCALL_DENIED);
         CHECK(call(CNOR_SYS_USER_PROCESS_RUN, UINT32_MAX, 0).status == CNOR_SYSCALL_DENIED);
-        CHECK(call(CNOR_SYS_USER_PROCESS_COLLECT + 1u, 0, 0).status == CNOR_SYSCALL_UNSUPPORTED);
+        CHECK(call(CNOR_SYS_USER_PROCESS_ARGUMENT + 1u, 0, 0).status == CNOR_SYSCALL_UNSUPPORTED);
         memset(self->text, 'x', sizeof(self->text));
         CHECK(call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, 0).status == CNOR_SYSCALL_DENIED);
         /* A path may end with the last byte before memory of somebody else. */
-        CHECK(cnor_sys_user_process_close_all(&self->table) && prepare(&programs[0], &caller));
+        CHECK(cnor_sys_user_process_close_all(&self->table) &&
+              prepare(&programs[0], &caller, NULL));
         memcpy(programs[0].text + CNOR_TEST_PAGE - sizeof("/bin/child"), "/bin/child",
                sizeof("/bin/child"));
         cnor_syscall_request_t request = {
@@ -752,7 +818,7 @@ main(int argc, char **argv)
     else if (!strcmp(name, "token"))
     {
         cnor_sys_user_process_t other;
-        CHECK(cnor_sys_user_process_init(&other, &launch, NULL, 0, &self->pages, read_user, self));
+        CHECK(cnor_sys_user_process_init(&other, &launch, NULL, 0, NULL, &self->access));
         uint32_t token = run("/bin/child");
         CHECK(token && loop() == CNOR_SCHEDULER_IDLE);
         for (uint32_t number = CNOR_SYS_USER_PROCESS_WAIT; number <= CNOR_SYS_USER_PROCESS_COLLECT;

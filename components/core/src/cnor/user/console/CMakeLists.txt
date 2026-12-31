@@ -1,0 +1,3 @@
+cnor_part(cnor_user_console console.c)
+target_link_libraries(cnor_user_console PUBLIC cnor_user_memory cnor_scheduler)
+target_link_libraries(cnor_user_console PUBLIC lh_core)

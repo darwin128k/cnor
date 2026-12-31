@@ -7,6 +7,7 @@ add_executable(cnor_arm_versatile
     "${PROJECT_SOURCE_DIR}/targets/qemu/arm/memory/layout.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/arm/memory/virtual.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/arm/memory/space.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/arm/memory/roots.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/memory/user.c"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/process/entry.S"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/process/process.c"
@@ -23,6 +24,7 @@ add_executable(cnor_arm_versatile
     runtime.c
     "${PROJECT_SOURCE_DIR}/targets/qemu/wait.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/console.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/console/source.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/sleep.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/preempt.c"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/interrupt/mask.c"
@@ -75,6 +77,7 @@ set(CNOR_QEMU_ARM_EXECUTABLE "" CACHE FILEPATH "Optional ARM QEMU executable for
 add_custom_target(cnor_arm_smoke
     COMMAND "${CMAKE_COMMAND}"
         "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
+        "-DCNOR_SMOKE_SHELL=${CNOR_QEMU_USE_SHELL}"
         "-DCNOR_SMOKE_FAT16=${CNOR_QEMU_USE_FAT16}"
         "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
         "-DCNOR_SMOKE_DYNAMIC_MODULE=${CNOR_QEMU_USE_DYNAMIC_MODULE}"
@@ -89,6 +92,18 @@ add_custom_target(cnor_arm_smoke
 
 include("${PROJECT_SOURCE_DIR}/targets/qemu/program/build.cmake")
 cnor_user_program(cnor_arm_versatile arm)
+
+if(CNOR_QEMU_USE_SHELL)
+    include("${PROJECT_SOURCE_DIR}/targets/qemu/shell/build.cmake")
+    cnor_qemu_shell_build(cnor_arm_versatile arm)
+    target_sources(cnor_arm_versatile PRIVATE shell.c)
+    # Talk to the shell from this terminal; its exit command ends QEMU.
+    add_custom_target(cnor_arm_shell
+        COMMAND "${CMAKE_COMMAND}" -DCNOR_INTERACTIVE=ON "-DCNOR_SMOKE_TARGET=arm"
+            "-DCNOR_ELF=$<TARGET_FILE:cnor_arm_versatile>" "-DCNOR_QEMU=${CNOR_QEMU_ARM_EXECUTABLE}"
+            -P "${CNOR_REPO_ROOT}/tools/check-qemu.cmake"
+        DEPENDS cnor_arm_versatile USES_TERMINAL VERBATIM)
+endif()
 
 if(CNOR_QEMU_USE_DYNAMIC_MODULE)
     include("${PROJECT_SOURCE_DIR}/targets/qemu/module/build.cmake")

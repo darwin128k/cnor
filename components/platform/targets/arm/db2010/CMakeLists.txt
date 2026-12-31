@@ -5,6 +5,7 @@ add_executable(cnor_arm_db2010
     "${PROJECT_SOURCE_DIR}/targets/qemu/arm/memory/layout.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/arm/memory/virtual.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/arm/memory/space.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/arm/memory/roots.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/memory/virtual.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/memory/fault.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/memory/space.c"

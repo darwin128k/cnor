@@ -5,6 +5,7 @@
 #include "cnor/sys/user/process.h"
 #include "cnor/sys/user/process/abi.h"
 #include "cnor/sys/process/launch.h"
+#include "cnor/user/memory.h"
 #include "cnor/user/memory/string.h"
 #include "cnor/fs/path.h"
 #include "lh/core/util/str/ptr.h"
@@ -17,11 +18,10 @@
 lh_bool_t
 cnor_sys_user_process_init(cnor_sys_user_process_t *table, cnor_sys_process_launch_t *launch,
                            const cnor_sys_user_process_grant_t *grants, lh_usize_t count,
-                           const cnor_process_pages_t *pages, cnor_user_read_fn_t read,
-                           void *context)
+                           const char *argument, const cnor_user_memory_access_t *access)
 {
     if (!table || !launch || (!grants && count) || count > LH_USIZE_T_MAX / sizeof(*grants) ||
-        !pages || !read)
+        !access || !access->pages || !access->read || !access->write)
     {
         return lh_bool_false;
     }
@@ -43,9 +43,8 @@ cnor_sys_user_process_init(cnor_sys_user_process_t *table, cnor_sys_process_laun
     table->launch = launch;
     table->grants = grants;
     table->count = count;
-    table->pages = pages;
-    table->read = read;
-    table->context = context;
+    table->argument = argument ? argument : "";
+    table->access = access;
     table->sealed = lh_bool_false;
     return lh_bool_true;
 }
@@ -54,15 +53,21 @@ cnor_sys_user_process_init(cnor_sys_user_process_t *table, cnor_sys_process_laun
  * @brief Request one explicitly permitted program.
  * @param[in,out] table Initialized binding.
  * @param[in] address Untrusted pathname address.
+ * @param[in] text Untrusted argument address, or zero.
  * @return Scalar status and token.
  */
 static cnor_syscall_result_t
-run(cnor_sys_user_process_t *table, lh_u32_t address)
+run(cnor_sys_user_process_t *table, lh_u32_t address, lh_u32_t text)
 {
     cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
     char path[CNOR_SYS_USER_PROCESS_PATH_BYTES];
-    if (!cnor_user_memory_string(table->pages, table->read, table->context, address, path,
-                                 sizeof(path)))
+    char argument[CNOR_SYS_USER_PROCESS_ARGUMENT_BYTES];
+    argument[0] = '\0';
+    const cnor_user_memory_access_t *access = table->access;
+    if (!cnor_user_memory_string(access->pages, access->read, access->context, address, path,
+                                 sizeof(path)) ||
+        (text && !cnor_user_memory_string(access->pages, access->read, access->context, text,
+                                          argument, sizeof(argument))))
     {
         return result;
     }
@@ -72,11 +77,38 @@ run(cnor_sys_user_process_t *table, lh_u32_t address)
         if (lh_str_ptr_equals(grant->path, path, lh_bool_false))
         {
             /* The request keeps the trusted path, never the copy of the user one. */
-            result.value =
-                cnor_sys_process_launch_request(table->launch, table, grant->path, grant->rights);
+            result.value = cnor_sys_process_launch_request(table->launch, table, grant->path,
+                                                           argument, grant->rights);
             result.status = result.value ? CNOR_SYSCALL_OK : CNOR_SYSCALL_UNAVAILABLE;
             break;
         }
+    }
+    return result;
+}
+
+/**
+ * @brief Copy the argument of the calling program into its own memory.
+ * @param[in] table Initialized binding.
+ * @param[in] address Untrusted buffer address.
+ * @param[in] capacity Untrusted buffer size.
+ * @return Scalar status and text length.
+ */
+static cnor_syscall_result_t
+argument_of(const cnor_sys_user_process_t *table, lh_u32_t address, lh_u32_t capacity)
+{
+    cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
+    const cnor_user_memory_access_t *access = table->access;
+    lh_u32_t length = 0;
+    while (table->argument[length])
+    {
+        ++length;
+    }
+    if (length < capacity &&
+        cnor_user_memory_write(access->pages, access->write, access->context, address,
+                               (const lh_u8_t *)table->argument, (lh_usize_t)length + 1u))
+    {
+        result.status = CNOR_SYSCALL_OK;
+        result.value = length;
     }
     return result;
 }
@@ -115,18 +147,22 @@ cnor_sys_user_process_call(void *context, const cnor_syscall_request_t *request)
         return result;
     }
     if (request->number < CNOR_SYS_USER_PROCESS_RUN ||
-        request->number > CNOR_SYS_USER_PROCESS_COLLECT)
+        request->number > CNOR_SYS_USER_PROCESS_ARGUMENT)
     {
         result.status = CNOR_SYSCALL_UNSUPPORTED;
         return result;
     }
+    if (request->number == CNOR_SYS_USER_PROCESS_RUN)
+    {
+        return run(table, request->first, request->second);
+    }
+    if (request->number == CNOR_SYS_USER_PROCESS_ARGUMENT)
+    {
+        return argument_of(table, request->first, request->second);
+    }
     if (request->second)
     {
         return result;
-    }
-    if (request->number == CNOR_SYS_USER_PROCESS_RUN)
-    {
-        return run(table, request->first);
     }
     const cnor_sys_process_launch_job_t *job =
         cnor_sys_process_launch_find(table->launch, table, request->first);

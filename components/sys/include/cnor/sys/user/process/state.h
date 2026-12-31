@@ -1,14 +1,13 @@
 /**
  * @file
- * @brief Launch permissions and checked pathname access of one process.
+ * @brief Launch permissions and argument of one process.
  */
 #ifndef CNOR_SYS_USER_PROCESS_STATE_H
 #define CNOR_SYS_USER_PROCESS_STATE_H
 
 #include "cnor/sys/user/process/grant.h"
 #include "cnor/sys/process/launch/state.h"
-#include "cnor/process/pages.h"
-#include "cnor/user/memory/read.h"
+#include "cnor/user/memory/access.h"
 #include "lh/core/size.h"
 #include "lh/core/bool.h"
 
@@ -30,17 +29,13 @@ struct cnor_sys_user_process
      */
     lh_usize_t count;
     /**
-     * @brief Borrowed private page set of the process.
+     * @brief Borrowed terminated argument of this process.
      */
-    const cnor_process_pages_t *pages;
+    const char *argument;
     /**
-     * @brief Native reader for checked user addresses.
+     * @brief Checked user memory.
      */
-    cnor_user_read_fn_t read;
-    /**
-     * @brief Borrowed state of the reader.
-     */
-    void *context;
+    const cnor_user_memory_access_t *access;
     /**
      * @brief Terminal detach has begun.
      */

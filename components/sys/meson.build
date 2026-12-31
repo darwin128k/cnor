@@ -85,6 +85,18 @@ cnor_sys_user_process_dep = declare_dependency(
     dependencies: [lh_dep, cnor_sys_process_launch_dep, cnor_user_memory_string_dep, cnor_fs_path_dep],
 )
 
+cnor_sys_user_directory_lib = static_library('cnor_sys_user_directory',
+    'src/cnor/sys/user/directory/directory.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_user_memory_string_dep, cnor_fs_vfs_dep, cnor_fs_path_dep],
+)
+cnor_sys_user_directory_dep = declare_dependency(
+    link_with: cnor_sys_user_directory_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_user_memory_string_dep, cnor_fs_vfs_dep, cnor_fs_path_dep],
+)
+
 cnor_sys_module_image_file_lib = static_library('cnor_sys_module_image_file',
     'src/cnor/sys/module/image/file/file.c',
     c_args: cnor_part_args,
@@ -139,6 +151,11 @@ cnor_sys_process_load_tests_exe = executable('cnor_sys_process_load_tests',
         cnor_fs_ramdisk_dep,
         cnor_fs_extent_dep,
     ],
+)
+
+cnor_sys_user_directory_tests_exe = executable('cnor_sys_user_directory_tests',
+    'tests/src/cnor/sys/user/directory.c',
+    dependencies: [cnor_sys_user_directory_dep, cnor_fs_ramdisk_dep, cnor_fs_extent_dep],
 )
 
 cnor_sys_user_process_tests_exe = executable('cnor_sys_user_process_tests',
@@ -230,3 +247,9 @@ test('sys.user_process.orphan_retry', cnor_sys_user_process_tests_exe, args: ['o
 test('sys.user_process.reap_retry', cnor_sys_user_process_tests_exe, args: ['reap_retry'])
 test('sys.user_process.busy', cnor_sys_user_process_tests_exe, args: ['busy'])
 test('sys.user_process.exhaustion', cnor_sys_user_process_tests_exe, args: ['exhaustion'])
+test('sys.user_process.argument', cnor_sys_user_process_tests_exe, args: ['argument'])
+test('sys.user_directory.list', cnor_sys_user_directory_tests_exe, args: ['list'])
+test('sys.user_directory.end', cnor_sys_user_directory_tests_exe, args: ['end'])
+test('sys.user_directory.rights', cnor_sys_user_directory_tests_exe, args: ['rights'])
+test('sys.user_directory.bounds', cnor_sys_user_directory_tests_exe, args: ['bounds'])
+test('sys.user_directory.invalid', cnor_sys_user_directory_tests_exe, args: ['invalid'])

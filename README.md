@@ -434,6 +434,25 @@ With `CNOR_QEMU_USE_VFS=ON` the x86 and ARM targets start a first program that
 runs others and report `program launch OK`. See
 [Decision 0113](docs/decisions/0113-program-launch.md).
 
+## Optional command shell
+
+With `CNOR_QEMU_USE_SHELL=ON` the kernel ends its self-tests by starting a
+command shell, an ordinary unprivileged program. It lists directories, prints
+files and runs other programs with an argument, each only as far as the kernel
+permits. To talk to it from a terminal:
+
+```sh
+cmake -S . -B build-shell -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF \
+    -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_SHELL=ON
+cmake --build build-shell --target cnor_x86_shell
+```
+
+`help` lists the commands and `exit` ends QEMU. For ARM Versatile add the
+toolchain file, select `CNOR_BUILD_ARM_VERSATILE` and use `cnor_arm_shell`. The
+usual smoke targets run a scripted session and check the answers. The files
+belong to the kernel image and are read-only. See
+[Decision 0114](docs/decisions/0114-command-shell.md).
+
 ## Optional FAT16 and FAT32 filesystem providers
 
 `cnor_fs_fat16` and `cnor_fs_fat32` implement the same `cnor_fs_t` contract

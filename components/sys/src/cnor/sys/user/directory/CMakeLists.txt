@@ -1,0 +1,3 @@
+cnor_part(cnor_sys_user_directory directory.c)
+target_link_libraries(cnor_sys_user_directory PUBLIC lh_core)
+target_link_libraries(cnor_sys_user_directory PUBLIC cnor_user_memory_string cnor_fs_vfs cnor_fs_path)

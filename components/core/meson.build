@@ -253,6 +253,18 @@ cnor_user_memory_string_dep = declare_dependency(
     dependencies: [lh_dep, cnor_user_memory_dep],
 )
 
+cnor_user_console_lib = static_library('cnor_user_console',
+    'src/cnor/user/console/console.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_user_memory_dep, cnor_scheduler_dep],
+)
+cnor_user_console_dep = declare_dependency(
+    link_with: cnor_user_console_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_user_memory_dep, cnor_scheduler_dep],
+)
+
 cnor_ipc_lib = static_library('cnor_ipc',
     'src/cnor/ipc/ipc.c',
     c_args: cnor_part_args,
@@ -463,6 +475,11 @@ cnor_ipc_tests_exe = executable('cnor_ipc_tests',
     dependencies: [cnor_ipc_dep],
 )
 
+cnor_user_console_tests_exe = executable('cnor_user_console_tests',
+    'tests/src/cnor/user/console.c',
+    dependencies: [cnor_user_console_dep, cnor_console_input_dep],
+)
+
 cnor_console_tests_exe = executable('cnor_console_tests',
     'tests/src/cnor/console.c',
     dependencies: [cnor_console_input_dep],
@@ -666,3 +683,12 @@ cnor_pixel_tests_exe = executable('cnor_pixel_tests',
     dependencies: [cnor_pixel_dep],
 )
 test('pixel.size', cnor_pixel_tests_exe)
+test('user_console.invalid', cnor_user_console_tests_exe, args: ['invalid'])
+test('user_console.rights', cnor_user_console_tests_exe, args: ['rights'])
+test('user_console.read', cnor_user_console_tests_exe, args: ['read'])
+test('user_console.empty', cnor_user_console_tests_exe, args: ['empty'])
+test('user_console.lost', cnor_user_console_tests_exe, args: ['lost'])
+test('user_console.write', cnor_user_console_tests_exe, args: ['write'])
+test('user_console.chunk', cnor_user_console_tests_exe, args: ['chunk'])
+test('user_console.bounds', cnor_user_console_tests_exe, args: ['bounds'])
+test('user_console.wait', cnor_user_console_tests_exe, args: ['wait'])

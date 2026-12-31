@@ -1,0 +1,318 @@
+/**
+ * @file
+ * @brief Small command interpreter: list and print files, run programs.
+ */
+#include "targets/qemu/shell/program/line.h"
+#include "targets/qemu/shell/program/print.h"
+#include "targets/qemu/shell/program/exit.h"
+#include "targets/qemu/shell/layout.h"
+#include "targets/qemu/program/call.h"
+#include "cnor/fs/mode.h"
+#include "cnor/sys/user/directory/abi.h"
+#include "cnor/sys/user/file/abi.h"
+#include "cnor/sys/user/process/abi.h"
+#include "cnor/syscall/result.h"
+#include "lh/core/bit/endian.h"
+#include "lh/core/util/str/ptr.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/addr.h"
+#include "lh/core/bool.h"
+
+/**
+ * @brief Buffer for one directory entry in bytes.
+ */
+#ifndef CNOR_QEMU_SHELL_ENTRY_BYTES
+#    define CNOR_QEMU_SHELL_ENTRY_BYTES 256u
+#endif /* CNOR_QEMU_SHELL_ENTRY_BYTES */
+/**
+ * @brief Bytes of a file printed at once.
+ */
+#ifndef CNOR_QEMU_SHELL_TRANSFER_BYTES
+#    define CNOR_QEMU_SHELL_TRANSFER_BYTES 128u
+#endif /* CNOR_QEMU_SHELL_TRANSFER_BYTES */
+/**
+ * @brief Size of one word in the system call records, in bytes.
+ */
+#ifndef CNOR_QEMU_SHELL_WORD
+#    define CNOR_QEMU_SHELL_WORD 4u
+#endif /* CNOR_QEMU_SHELL_WORD */
+
+/**
+ * @brief Pass an address as a system call argument.
+ * @param[in] pointer Address in this program.
+ * @return Scalar argument.
+ */
+static lh_u32_t
+address(const void *pointer)
+{
+    return (lh_u32_t)(lh_uaddr_t)pointer;
+}
+
+/**
+ * @brief Issue a call whose value is of no interest.
+ * @param[in] number Call number.
+ * @param[in] first First argument.
+ * @return Common status.
+ */
+static lh_u32_t
+call(lh_u32_t number, lh_u32_t first)
+{
+    lh_u32_t ignored;
+    return cnor_qemu_program_call(number, first, 0, &ignored);
+}
+
+/**
+ * @brief Print the subject of a message and the message.
+ * @param[in] subject Terminated text, such as a path.
+ * @param[in] message Terminated rest of the line.
+ */
+static void
+report(const char *subject, const char *message)
+{
+    cnor_qemu_shell_print(subject);
+    cnor_qemu_shell_print(": ");
+    cnor_qemu_shell_print(message);
+    cnor_qemu_shell_print("\n");
+}
+
+/**
+ * @brief Cut the first word off a text.
+ * @param[in,out] text Text; on return it starts at the next word.
+ * @return Terminated word, possibly empty.
+ */
+static char *
+word(char **text)
+{
+    char *start = *text;
+    while (*start == ' ')
+    {
+        ++start;
+    }
+    char *end = start;
+    while (*end && *end != ' ')
+    {
+        ++end;
+    }
+    *text = end;
+    while (**text == ' ')
+    {
+        ++*text;
+    }
+    *end = '\0';
+    return start;
+}
+
+/**
+ * @brief Print the entries of a directory.
+ * @param[in] path Terminated absolute path.
+ */
+static void
+list(const char *path)
+{
+    static lh_u8_t entry[CNOR_QEMU_SHELL_ENTRY_BYTES];
+    lh_u8_t request[CNOR_SYS_USER_DIRECTORY_REQUEST_BYTES];
+    lh_bit_pack_le32(address(entry), request + CNOR_QEMU_SHELL_WORD);
+    lh_bit_pack_le32(sizeof(entry), request + CNOR_QEMU_SHELL_WORD * 2u);
+    for (lh_u32_t index = 0;; ++index)
+    {
+        lh_u32_t length;
+        lh_bit_pack_le32(index, request);
+        lh_u32_t status = cnor_qemu_program_call(CNOR_SYS_USER_DIRECTORY_READ, address(path),
+                                                 address(request), &length);
+        if (status == CNOR_SYSCALL_UNAVAILABLE)
+        {
+            return;
+        }
+        if (status != CNOR_SYSCALL_OK)
+        {
+            report(path, "not permitted");
+            return;
+        }
+        cnor_qemu_shell_print_bytes((const char *)entry + CNOR_SYS_USER_DIRECTORY_HEADER_BYTES,
+                                    length);
+        if (lh_bit_unpack_le32(entry) == CNOR_SYS_USER_DIRECTORY_DIRECTORY)
+        {
+            cnor_qemu_shell_print("/\n");
+        }
+        else if (lh_bit_unpack_le32(entry + CNOR_QEMU_SHELL_WORD * 2u))
+        {
+            cnor_qemu_shell_print(" over 4 GiB\n");
+        }
+        else
+        {
+            cnor_qemu_shell_print(" ");
+            cnor_qemu_shell_print_number(lh_bit_unpack_le32(entry + CNOR_QEMU_SHELL_WORD));
+            cnor_qemu_shell_print(" bytes\n");
+        }
+    }
+}
+
+/**
+ * @brief Print a file.
+ * @param[in] path Terminated absolute path.
+ */
+static void
+print_file(const char *path)
+{
+    static char data[CNOR_QEMU_SHELL_TRANSFER_BYTES];
+    lh_u8_t transfer[CNOR_SYS_USER_FILE_IO_BYTES];
+    lh_u32_t file, size, status;
+    char last = '\n';
+    if (cnor_qemu_program_call(CNOR_SYS_USER_FILE_OPEN, address(path), CNOR_FS_READ, &file) !=
+        CNOR_SYSCALL_OK)
+    {
+        report(path, "not permitted or missing");
+        return;
+    }
+    lh_bit_pack_le32(address(data), transfer);
+    lh_bit_pack_le32(sizeof(data), transfer + CNOR_QEMU_SHELL_WORD);
+    while ((status = cnor_qemu_program_call(CNOR_SYS_USER_FILE_READ, file, address(transfer),
+                                            &size)) == CNOR_SYSCALL_OK &&
+           size)
+    {
+        cnor_qemu_shell_print_bytes(data, size);
+        last = data[size - 1u];
+    }
+    if (last != '\n')
+    {
+        cnor_qemu_shell_print("\n");
+    }
+    if (status != CNOR_SYSCALL_OK)
+    {
+        report(path, "read error");
+    }
+    (void)call(CNOR_SYS_USER_FILE_CLOSE, file);
+}
+
+/**
+ * @brief Run a program and sleep until it has ended.
+ * @param[in] path Terminated absolute path.
+ * @param[in] argument Terminated argument text, possibly empty.
+ */
+static void
+run(const char *path, const char *argument)
+{
+    lh_u32_t token, state, code;
+    lh_usize_t length = 0;
+    while (argument[length])
+    {
+        ++length;
+    }
+    if (length >= CNOR_SYS_USER_PROCESS_ARGUMENT_BYTES)
+    {
+        report(path, "the text is too long");
+        return;
+    }
+    lh_u32_t status =
+        cnor_qemu_program_call(CNOR_SYS_USER_PROCESS_RUN, address(path), address(argument), &token);
+    if (status != CNOR_SYSCALL_OK)
+    {
+        report(path, status == CNOR_SYSCALL_UNAVAILABLE ? "no room for another program"
+                                                        : "not permitted");
+        return;
+    }
+    if (call(CNOR_SYS_USER_PROCESS_WAIT, token) != CNOR_SYSCALL_OK ||
+        cnor_qemu_program_call(CNOR_SYS_USER_PROCESS_STATUS, token, 0, &state) != CNOR_SYSCALL_OK ||
+        cnor_qemu_program_call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0, &code) != CNOR_SYSCALL_OK)
+    {
+        report(path, "lost");
+        return;
+    }
+    switch (state)
+    {
+    case CNOR_SYS_USER_PROCESS_EXITED:
+        if (code != CNOR_QEMU_SHELL_SUCCESS)
+        {
+            cnor_qemu_shell_print(path);
+            cnor_qemu_shell_print(": exit code ");
+            cnor_qemu_shell_print_number(code);
+            cnor_qemu_shell_print("\n");
+        }
+        return;
+    case CNOR_SYS_USER_PROCESS_FAULTED:
+        report(path, "stopped by a memory fault");
+        return;
+    case CNOR_SYS_USER_PROCESS_CANCELLED:
+        report(path, "cancelled");
+        return;
+    default:
+        report(path, "cannot be started");
+        return;
+    }
+}
+
+/**
+ * @brief Execute one line.
+ * @param[in,out] line Terminated line, cut into words.
+ * @return false when the shell shall end.
+ */
+static lh_bool_t
+execute(char *line)
+{
+    const char *command = word(&line);
+    if (!*command || *command == '#')
+    {
+        return lh_bool_true;
+    }
+    if (lh_str_ptr_equals(command, "exit", lh_bool_false))
+    {
+        return lh_bool_false;
+    }
+    if (lh_str_ptr_equals(command, "help", lh_bool_false))
+    {
+        cnor_qemu_shell_print("help                  show this list\n"
+                              "ls [directory]        list files, " CNOR_QEMU_SHELL_ROOT
+                              " by default\n"
+                              "cat file              print a file\n"
+                              "run program [text]    run a program and wait for it\n"
+                              "exit                  end the shell\n");
+        return lh_bool_true;
+    }
+    const char *path = word(&line);
+    if (lh_str_ptr_equals(command, "ls", lh_bool_false))
+    {
+        list(*path ? path : CNOR_QEMU_SHELL_ROOT);
+    }
+    else if (lh_str_ptr_equals(command, "cat", lh_bool_false) && *path)
+    {
+        print_file(path);
+    }
+    else if (lh_str_ptr_equals(command, "run", lh_bool_false) && *path)
+    {
+        run(path, line);
+    }
+    else
+    {
+        report(command, "unknown command or missing path, try help");
+    }
+    return lh_bool_true;
+}
+
+void
+cnor_qemu_program_main(void)
+{
+    static char line[CNOR_QEMU_SHELL_LINE_BYTES];
+    cnor_qemu_shell_print("CNOR shell, try help\n");
+    for (;;)
+    {
+        cnor_qemu_shell_print("cnor> ");
+        switch (cnor_qemu_shell_line_read(line))
+        {
+        case CNOR_QEMU_SHELL_LINE_READY:
+            if (!execute(line))
+            {
+                cnor_qemu_shell_exit(CNOR_QEMU_SHELL_SUCCESS);
+            }
+            break;
+        case CNOR_QEMU_SHELL_LINE_LONG:
+            report("line dropped", "too long");
+            break;
+        case CNOR_QEMU_SHELL_LINE_LOST:
+            report("line dropped", "some input was lost");
+            break;
+        default:
+            cnor_qemu_shell_exit(CNOR_QEMU_SHELL_FAILURE);
+        }
+    }
+}

@@ -17,16 +17,15 @@
  * @param[in,out] launch Initialized borrowed launcher.
  * @param[in] grants Borrowed immutable permissions, NULL only when count is zero.
  * @param[in] count Number of permissions with distinct canonical absolute paths.
- * @param[in] pages Borrowed private page set of the process.
- * @param[in] read Required native reader.
- * @param[in,out] context Borrowed state of the reader.
+ * @param[in] argument Borrowed terminated argument of this process, such as the
+ * one given to the native creation; NULL means an empty one.
+ * @param[in] access Borrowed checked user memory with reader and writer.
  * @return true on valid input.
  */
 lh_bool_t
 cnor_sys_user_process_init(cnor_sys_user_process_t *table, cnor_sys_process_launch_t *launch,
                            const cnor_sys_user_process_grant_t *grants, lh_usize_t count,
-                           const cnor_process_pages_t *pages, cnor_user_read_fn_t read,
-                           void *context);
+                           const char *argument, const cnor_user_memory_access_t *access);
 
 /**
  * @brief Serve one launch system call of the running process.

@@ -29,6 +29,10 @@
 #    include "targets/x86/multiboot/module.h"
 
 #endif /* defined(CNOR_QEMU_USE_DYNAMIC_MODULE) */
+#if defined(CNOR_QEMU_USE_SHELL)
+#    include "targets/x86/multiboot/shell.h"
+
+#endif /* defined(CNOR_QEMU_USE_SHELL) */
 #include "targets/x86/multiboot/start.h"
 #include "targets/x86/multiboot/layout.h"
 #include "targets/x86/multiboot/clock.h"
@@ -156,12 +160,23 @@ cnor_qemu_entry(lh_u32_t magic, lh_u32_t information)
     }
     cnor_qemu_x86_console_t console = {&uart, &clock, lh_null};
     cnor_qemu_serial_t serial = cnor_qemu_x86_console_serial(&console);
+#if defined(CNOR_QEMU_USE_SHELL)
+    /* The shell replaces the console probe, which would swallow its input. */
+    if (status == CNOR_OK && (!cnor_qemu_x86_shell(&physical, runtime, &serial, &writer) ||
+                              !writer.write(writer.context, CNOR_QEMU_SHELL_MESSAGE,
+                                            sizeof(CNOR_QEMU_SHELL_MESSAGE) - 1)))
+    {
+        status = CNOR_START_FAILED;
+    }
+#else
     if (status == CNOR_OK && (!cnor_qemu_console_probe(&physical, runtime, &serial, &writer) ||
                               !writer.write(writer.context, CNOR_QEMU_CONSOLE_MESSAGE,
                                             sizeof(CNOR_QEMU_CONSOLE_MESSAGE) - 1)))
     {
         status = CNOR_START_FAILED;
     }
+
+#endif /* defined(CNOR_QEMU_USE_SHELL) */
 #if defined(CNOR_QEMU_USE_DYNAMIC_MODULE)
     if (status == CNOR_OK &&
         (!cnor_qemu_x86_module_probe(&boot) ||

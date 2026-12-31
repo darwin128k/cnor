@@ -216,6 +216,12 @@
 #ifndef CNOR_VERSATILE_CONSOLE_MESSAGE
 #    define CNOR_VERSATILE_CONSOLE_MESSAGE "CNOR ARM: console input OK\n"
 #endif /* CNOR_VERSATILE_CONSOLE_MESSAGE */
+/**
+ * @brief Notice after the command shell has ended by its exit command.
+ */
+#ifndef CNOR_VERSATILE_SHELL_MESSAGE
+#    define CNOR_VERSATILE_SHELL_MESSAGE "CNOR ARM: shell OK\n"
+#endif /* CNOR_VERSATILE_SHELL_MESSAGE */
 
 /**
  * @brief Bound the deliberate already-pending IRQ idle probe.

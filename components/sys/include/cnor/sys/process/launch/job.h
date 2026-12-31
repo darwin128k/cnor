@@ -11,6 +11,13 @@
 #include "lh/core/numeric/fixed/types.h"
 
 /**
+ * @brief Maximum argument bytes of one program, including the terminating zero.
+ */
+#ifndef CNOR_SYS_PROCESS_LAUNCH_ARGUMENT_BYTES
+#    define CNOR_SYS_PROCESS_LAUNCH_ARGUMENT_BYTES 128u
+#endif /* CNOR_SYS_PROCESS_LAUNCH_ARGUMENT_BYTES */
+
+/**
  * @brief One launch job; never copied while in use, because a waiter refers to its event.
  */
 struct cnor_sys_process_launch_job
@@ -35,6 +42,10 @@ struct cnor_sys_process_launch_job
      * @brief Borrowed policy of the new process, used until it was started.
      */
     const void *rights;
+    /**
+     * @brief Own terminated copy of the argument, readable as long as the program lives.
+     */
+    char argument[CNOR_SYS_PROCESS_LAUNCH_ARGUMENT_BYTES];
     /**
      * @brief Live process, NULL in every other state.
      */

@@ -74,6 +74,52 @@ if(CNOR_SMOKE_VFS)
     endif()
 endif()
 
+# The session of the shell smoke and what must appear in answer to it.
+if(CNOR_SMOKE_SHELL)
+    string(ASCII 127 erase)
+    string(CONCAT session
+        "ls\n"
+        "ls /boot/bin\n"
+        "ls /elsewhere\n"
+        "cat /boot/readme.txt\n"
+        "cat /boot/secret.txt\n"
+        "run /boot/bin/hello CNOR user\n"
+        "run /boot/bin/hellp${erase}o\n"
+        "run /boot/bin/crash\n"
+        "run /boot/bin/shell\n"
+        "nonsense\n"
+        "exit\n")
+    set(transcript
+        "CNOR shell, try help"
+        "cnor> ls\n"
+        "readme.txt "
+        "bin/\n"
+        "cnor> ls /boot/bin\n"
+        "hello "
+        "cnor> ls /elsewhere\n"
+        "/elsewhere: not permitted"
+        "This is CNOR."
+        "exit                            ends the shell and the machine"
+        "/boot/secret.txt: not permitted or missing"
+        "Hello, CNOR user!"
+        "Hello, world!"
+        "writing to read-only code"
+        "/boot/bin/crash: stopped by a memory fault"
+        "/boot/bin/shell: not permitted"
+        "nonsense: unknown command"
+        "cnor> exit\n")
+    if(CNOR_SMOKE_TARGET STREQUAL "x86")
+        set(prefix "CNOR")
+    else()
+        set(prefix "CNOR ARM")
+    endif()
+    list(FIND markers "${prefix}: console input OK" index)
+    list(REMOVE_AT markers ${index})
+    list(INSERT markers ${index} ${transcript} "${prefix}: shell OK")
+else()
+    set(session "cnor console input\n")
+endif()
+
 if(CNOR_SMOKE_FAT16)
     if(CNOR_SMOKE_TARGET STREQUAL "x86")
         list(FIND markers "CNOR: VFS ELF file load OK" index)
@@ -119,11 +165,22 @@ if(NOT CNOR_QEMU)
     message(FATAL_ERROR "Install ${qemu_name} or supply its path with CNOR_QEMU")
 endif()
 
-# The host side of the console probe. QEMU offers the bytes as soon as it starts and
+if(CNOR_INTERACTIVE)
+    message(STATUS "The shell starts after the self-tests; its exit command ends QEMU")
+    execute_process(
+        COMMAND "${CMAKE_COMMAND}" -E env QEMU_AUDIO_DRV=none "${CNOR_QEMU}" ${arguments}
+        RESULT_VARIABLE result)
+    if(NOT result STREQUAL "${expected_exit}")
+        message(FATAL_ERROR "QEMU ended without the exit command: ${result}")
+    endif()
+    return()
+endif()
+
+# The host side of the console probe or of the shell session. QEMU offers the bytes as soon as it starts and
 # holds back what does not fit in the port, so only the first ones can get lost while
 # the guest resets it: a filler line takes that.
 set(input "${elf}.input")
-file(WRITE "${input}" "################################################################\ncnor console input\n")
+file(WRITE "${input}" "################################################################\n${session}")
 
 execute_process(
     COMMAND "${CMAKE_COMMAND}" -E env QEMU_AUDIO_DRV=none
@@ -139,12 +196,17 @@ if(NOT result STREQUAL "${expected_exit}")
     message(FATAL_ERROR "CNOR ${CNOR_SMOKE_TARGET} smoke failed: QEMU result ${result}")
 endif()
 
-set(previous -1)
+if(CNOR_SMOKE_SHELL AND serial MATCHES "must never show this line")
+    message(FATAL_ERROR "The shell printed a file without permission")
+endif()
+set(rest "${serial}")
 foreach(marker IN LISTS markers)
-    string(FIND "${serial}" "${marker}" position)
-    if(position LESS 0 OR position LESS previous)
+    string(FIND "${rest}" "${marker}" position)
+    if(position LESS 0)
         message(FATAL_ERROR "Missing or out-of-order marker: ${marker}")
     endif()
-    set(previous "${position}")
+    string(LENGTH "${marker}" length)
+    math(EXPR position "${position} + ${length}")
+    string(SUBSTRING "${rest}" ${position} -1 rest)
 endforeach()
 message(STATUS "CNOR ${CNOR_SMOKE_TARGET} smoke test passed")

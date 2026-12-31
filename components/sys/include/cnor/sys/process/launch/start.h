@@ -14,6 +14,8 @@
  * @param[in] slot Index of the job, below the launcher capacity. The storage
  * selected by it is free: its previous process was reaped and unregistered.
  * @param[in] path Terminated absolute path of the program.
+ * @param[in] argument Terminated argument, possibly empty; stays readable until
+ * the process was reaped, so the new process may refer to it.
  * @param[in] rights Trusted policy of the new process as given with the request,
  * may be NULL.
  * @return Registered instance, or NULL when nothing was registered.
@@ -22,9 +24,7 @@
  * instance stays valid until the next call with the same slot. If a failed start
  * could not release its pages, the backend keeps them and retries at that call.
  */
-typedef cnor_process_instance_t *(*cnor_sys_process_launch_start_fn_t)(void *context,
-                                                                       lh_usize_t slot,
-                                                                       const char *path,
-                                                                       const void *rights);
+typedef cnor_process_instance_t *(*cnor_sys_process_launch_start_fn_t)(
+    void *context, lh_usize_t slot, const char *path, const char *argument, const void *rights);
 
 #endif /* CNOR_SYS_PROCESS_LAUNCH_START_H */

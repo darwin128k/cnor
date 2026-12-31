@@ -23,6 +23,7 @@ clear(cnor_sys_process_launch_job_t *job)
     job->owner = lh_null;
     job->path = lh_null;
     job->rights = lh_null;
+    job->argument[0] = '\0';
     job->instance = lh_null;
     job->code = 0;
     (void)cnor_event_init(&job->event);
@@ -85,9 +86,32 @@ cnor_sys_process_launch_init(cnor_sys_process_launch_t *launch, cnor_scheduler_t
     return lh_bool_true;
 }
 
+/**
+ * @brief Copy a terminated argument into its job.
+ * @param[out] target Job storage.
+ * @param[in] argument Terminated text, or NULL.
+ * @return false if the text does not fit.
+ */
+static lh_bool_t
+copy_argument(char *target, const char *argument)
+{
+    lh_usize_t i = 0;
+    while (argument && argument[i])
+    {
+        if (i + 1u == CNOR_SYS_PROCESS_LAUNCH_ARGUMENT_BYTES)
+        {
+            return lh_bool_false;
+        }
+        target[i] = argument[i];
+        ++i;
+    }
+    target[i] = '\0';
+    return lh_bool_true;
+}
+
 lh_u32_t
 cnor_sys_process_launch_request(cnor_sys_process_launch_t *launch, const void *owner,
-                                const char *path, const void *rights)
+                                const char *path, const char *argument, const void *rights)
 {
     if (!launch || !owner || !path || !launch->next)
     {
@@ -98,6 +122,10 @@ cnor_sys_process_launch_request(cnor_sys_process_launch_t *launch, const void *o
         cnor_sys_process_launch_job_t *job = &launch->jobs[i];
         if (job->status == CNOR_SYS_PROCESS_LAUNCH_FREE)
         {
+            if (!copy_argument(job->argument, argument))
+            {
+                return 0;
+            }
             job->status = CNOR_SYS_PROCESS_LAUNCH_REQUESTED;
             job->token = launch->next++;
             job->owner = owner;
@@ -230,7 +258,8 @@ cnor_sys_process_launch_serve(cnor_sys_process_launch_t *launch)
             cnor_sys_process_launch_job_t *job = &launch->jobs[i];
             if (job->status == CNOR_SYS_PROCESS_LAUNCH_REQUESTED)
             {
-                job->instance = launch->start(launch->context, i, job->path, job->rights);
+                job->instance =
+                    launch->start(launch->context, i, job->path, job->argument, job->rights);
                 job->path = lh_null;
                 job->rights = lh_null;
                 if (job->instance)

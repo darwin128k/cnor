@@ -168,6 +168,12 @@
 #ifndef CNOR_QEMU_CONSOLE_MESSAGE
 #    define CNOR_QEMU_CONSOLE_MESSAGE "CNOR: console input OK\n"
 #endif /* CNOR_QEMU_CONSOLE_MESSAGE */
+/**
+ * @brief Notice after the command shell has ended by its exit command.
+ */
+#ifndef CNOR_QEMU_SHELL_MESSAGE
+#    define CNOR_QEMU_SHELL_MESSAGE "CNOR: shell OK\n"
+#endif /* CNOR_QEMU_SHELL_MESSAGE */
 
 /**
  * @brief Optional native file-loader proof marker.
