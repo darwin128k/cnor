@@ -6,7 +6,7 @@
 #include "targets/qemu/program/file/layout.h"
 #include "targets/qemu/program/call.h"
 #include "targets/qemu/program/layout.h"
-#include "cnor/user/file/abi.h"
+#include "cnor/sys/user/file/abi.h"
 #include "cnor/fs/mode.h"
 #include "cnor/syscall/result.h"
 #include "lh/numeric/fixed/types.h"
@@ -24,7 +24,7 @@
 static lh_uint32_t
 open(const char *path, cnor_fs_mode_t mode, lh_uint32_t *token)
 {
-    return cnor_qemu_program_call(CNOR_USER_FILE_OPEN, (lh_uint32_t)(lh_uintptr_t)path, mode,
+    return cnor_qemu_program_call(CNOR_SYS_USER_FILE_OPEN, (lh_uint32_t)(lh_uintptr_t)path, mode,
                                   token);
 }
 
@@ -56,26 +56,26 @@ cnor_qemu_program_file_app(void)
     }
     if (open(CNOR_QEMU_FILE_SECRET, CNOR_FS_READ, &ignored) != CNOR_SYSCALL_DENIED ||
         open(CNOR_QEMU_FILE_READONLY, CNOR_FS_WRITE, &ignored) != CNOR_SYSCALL_DENIED ||
-        cnor_qemu_program_call(CNOR_USER_FILE_OPEN, LH_UINT32_MAX, CNOR_FS_READ, &ignored) !=
+        cnor_qemu_program_call(CNOR_SYS_USER_FILE_OPEN, LH_UINT32_MAX, CNOR_FS_READ, &ignored) !=
             CNOR_SYSCALL_DENIED ||
         open(CNOR_QEMU_FILE_READONLY, CNOR_FS_READ, &token) != CNOR_SYSCALL_OK ||
-        transfer(CNOR_USER_FILE_WRITE, token, (lh_uint32_t)(lh_uintptr_t)data, sizeof(data),
+        transfer(CNOR_SYS_USER_FILE_WRITE, token, (lh_uint32_t)(lh_uintptr_t)data, sizeof(data),
                  &ignored) != CNOR_SYSCALL_DENIED ||
-        cnor_qemu_program_call(CNOR_USER_FILE_CLOSE, token, 0, &ignored) != CNOR_SYSCALL_OK ||
+        cnor_qemu_program_call(CNOR_SYS_USER_FILE_CLOSE, token, 0, &ignored) != CNOR_SYSCALL_OK ||
         open(CNOR_QEMU_FILE_PATH, CNOR_FS_READ_WRITE, &token) != CNOR_SYSCALL_OK ||
-        transfer(CNOR_USER_FILE_WRITE, token, (lh_uint32_t)(lh_uintptr_t)data, sizeof(data),
+        transfer(CNOR_SYS_USER_FILE_WRITE, token, (lh_uint32_t)(lh_uintptr_t)data, sizeof(data),
                  &ignored) != CNOR_SYSCALL_OK ||
         ignored != sizeof(data) ||
-        cnor_qemu_program_call(CNOR_USER_FILE_SIZE, token, 0, &ignored) != CNOR_SYSCALL_OK ||
+        cnor_qemu_program_call(CNOR_SYS_USER_FILE_SIZE, token, 0, &ignored) != CNOR_SYSCALL_OK ||
         ignored != sizeof(data) ||
-        cnor_qemu_program_call(CNOR_USER_FILE_SEEK, token, 0, &ignored) != CNOR_SYSCALL_OK)
+        cnor_qemu_program_call(CNOR_SYS_USER_FILE_SEEK, token, 0, &ignored) != CNOR_SYSCALL_OK)
     {
         return LH_FALSE;
     }
     /* Reject read-only code and a wrapping user range without advancing the cursor. */
-    if (transfer(CNOR_USER_FILE_READ, token, CNOR_QEMU_PROGRAM_CODE, sizeof(data), &ignored) !=
+    if (transfer(CNOR_SYS_USER_FILE_READ, token, CNOR_QEMU_PROGRAM_CODE, sizeof(data), &ignored) !=
             CNOR_SYSCALL_DENIED ||
-        transfer(CNOR_USER_FILE_READ, token, LH_UINT32_MAX - 1u, sizeof(data), &ignored) !=
+        transfer(CNOR_SYS_USER_FILE_READ, token, LH_UINT32_MAX - 1u, sizeof(data), &ignored) !=
             CNOR_SYSCALL_DENIED)
     {
         return LH_FALSE;
@@ -84,7 +84,7 @@ cnor_qemu_program_file_app(void)
     {
         data[i] = 0;
     }
-    if (transfer(CNOR_USER_FILE_READ, token, (lh_uint32_t)(lh_uintptr_t)data, sizeof(data),
+    if (transfer(CNOR_SYS_USER_FILE_READ, token, (lh_uint32_t)(lh_uintptr_t)data, sizeof(data),
                  &ignored) != CNOR_SYSCALL_OK ||
         ignored != sizeof(data))
     {
@@ -97,12 +97,12 @@ cnor_qemu_program_file_app(void)
             return LH_FALSE;
         }
     }
-    if (transfer(CNOR_USER_FILE_READ, token, (lh_uint32_t)(lh_uintptr_t)data, sizeof(data),
+    if (transfer(CNOR_SYS_USER_FILE_READ, token, (lh_uint32_t)(lh_uintptr_t)data, sizeof(data),
                  &ignored) != CNOR_SYSCALL_OK ||
         ignored ||
-        cnor_qemu_program_call(CNOR_USER_FILE_CLOSE, token, 0, &ignored) != CNOR_SYSCALL_OK ||
+        cnor_qemu_program_call(CNOR_SYS_USER_FILE_CLOSE, token, 0, &ignored) != CNOR_SYSCALL_OK ||
         open(CNOR_QEMU_FILE_PATH, CNOR_FS_READ, &fresh) != CNOR_SYSCALL_OK || fresh == token ||
-        transfer(CNOR_USER_FILE_READ, token, (lh_uint32_t)(lh_uintptr_t)data, sizeof(data),
+        transfer(CNOR_SYS_USER_FILE_READ, token, (lh_uint32_t)(lh_uintptr_t)data, sizeof(data),
                  &ignored) != CNOR_SYSCALL_DENIED)
     {
         return LH_FALSE;

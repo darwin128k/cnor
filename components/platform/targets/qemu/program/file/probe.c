@@ -8,8 +8,8 @@
 #include "targets/qemu/program/image.h"
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/extent.h"
-#include "cnor/user/file.h"
-#include "cnor/user/file/abi.h"
+#include "cnor/sys/user/file.h"
+#include "cnor/sys/user/file/abi.h"
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
 #include "lh/numeric/fixed/types.h"
@@ -58,7 +58,7 @@ struct cnor_qemu_file_caller
     /**
      * @brief Private file descriptor namespace.
      */
-    cnor_user_file_t files;
+    cnor_sys_user_file_t files;
     /**
      * @brief Trusted selected address-space state.
      */
@@ -140,7 +140,7 @@ call(void *context, const cnor_syscall_request_t *request)
     {
         return (cnor_syscall_result_t){CNOR_SYSCALL_EXIT, CNOR_SYSCALL_OK, request->first};
     }
-    return cnor_user_file_call(&caller->files, request);
+    return cnor_sys_user_file_call(&caller->files, request);
 }
 
 /**
@@ -153,7 +153,7 @@ static lh_bool_t
 detach(void *context, const cnor_process_image_t *image)
 {
     cnor_qemu_file_caller_t *caller = context;
-    return caller->cpu->active != image->native && cnor_user_file_close_all(&caller->files);
+    return caller->cpu->active != image->native && cnor_sys_user_file_close_all(&caller->files);
 }
 
 /**
@@ -178,21 +178,22 @@ run(cnor_physical_t *physical, const cnor_process_image_t *native, cnor_space_se
     cnor_qemu_file_caller_t caller;
     caller.cpu = &cpu;
     caller.native = native->native;
-    cnor_user_file_access_t access = {&pages,  read_user, write_user,
-                                      &caller, scratch,   sizeof(scratch)};
-    static const cnor_user_file_grant_t grants[] = {{CNOR_QEMU_FILE_PATH, CNOR_FS_READ_WRITE},
-                                                    {CNOR_QEMU_FILE_READONLY, CNOR_FS_READ}};
-    cnor_user_file_slot_t handles[CNOR_QEMU_FILE_SLOTS];
+    cnor_sys_user_file_access_t access = {&pages,  read_user, write_user,
+                                          &caller, scratch,   sizeof(scratch)};
+    static const cnor_sys_user_file_grant_t grants[] = {{CNOR_QEMU_FILE_PATH, CNOR_FS_READ_WRITE},
+                                                        {CNOR_QEMU_FILE_READONLY, CNOR_FS_READ}};
+    cnor_sys_user_file_slot_t handles[CNOR_QEMU_FILE_SLOTS];
     cnor_syscall_t calls;
     static const cnor_syscall_entry_t entries[] = {
-        {CNOR_QEMU_PROGRAM_ROLE, call}, {CNOR_QEMU_PROGRAM_EXIT, call}, {CNOR_USER_FILE_OPEN, call},
-        {CNOR_USER_FILE_READ, call},    {CNOR_USER_FILE_WRITE, call},   {CNOR_USER_FILE_SEEK, call},
-        {CNOR_USER_FILE_CLOSE, call},   {CNOR_USER_FILE_SIZE, call}};
+        {CNOR_QEMU_PROGRAM_ROLE, call},   {CNOR_QEMU_PROGRAM_EXIT, call},
+        {CNOR_SYS_USER_FILE_OPEN, call},  {CNOR_SYS_USER_FILE_READ, call},
+        {CNOR_SYS_USER_FILE_WRITE, call}, {CNOR_SYS_USER_FILE_SEEK, call},
+        {CNOR_SYS_USER_FILE_CLOSE, call}, {CNOR_SYS_USER_FILE_SIZE, call}};
     if (!cnor_space_init(&cpu, select) ||
         !cnor_process_pages_init(&pages, physical, native->space, records, CNOR_QEMU_PROGRAM_PAGES,
                                  cnor_qemu_program_fill, LH_NULL) ||
-        !cnor_user_file_init(&caller.files, vfs, grants, sizeof(grants) / sizeof(grants[0]),
-                             handles, CNOR_QEMU_FILE_SLOTS, &access) ||
+        !cnor_sys_user_file_init(&caller.files, vfs, grants, sizeof(grants) / sizeof(grants[0]),
+                                 handles, CNOR_QEMU_FILE_SLOTS, &access) ||
         !cnor_syscall_init(&calls, entries, sizeof(entries) / sizeof(entries[0])))
     {
         return LH_FALSE;

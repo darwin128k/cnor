@@ -5,7 +5,7 @@
 #include "targets/qemu/module/sign/load.h"
 #include "targets/qemu/module/sign/fixture.h"
 #include "adapters/crypto/ed25519/ed25519.h"
-#include "cnor/module/image/file/read.h"
+#include "cnor/sys/module/image/file/read.h"
 #include "cnor/module/image/signed.h"
 #include "cnor/device/catalog.h"
 #include "module-public.h"
@@ -53,12 +53,12 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
     cnor_ed25519_key_t key = {CNOR_QEMU_SIGNED_KEY_ID, CNOR_QEMU_SIGNED_PUBLIC_BYTES};
     cnor_ed25519_trust_t trust;
     cnor_module_verifier_t verifier;
-    static cnor_device_catalog_file_t source;
+    static cnor_sys_dev_catalog_file_t source;
     source.vfs = vfs;
     cnor_module_image_t *image = &catalog->image;
     lh_size_t size;
     if (!cnor_ed25519_init(&verifier, &trust, &key, 1) ||
-        !cnor_device_catalog_file_read(&source, path, scratch, capacity, &size) ||
+        !cnor_sys_dev_catalog_file_read(&source, path, scratch, capacity, &size) ||
         size <= CNOR_MODULE_SIGNED_HEADER_BYTES + CNOR_MODULE_ED25519_SIGNATURE_BYTES)
     {
         return LH_FALSE;
@@ -78,7 +78,7 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
         return LH_FALSE;
     }
     /* Independently authenticate the service provider before using the dependency graph. */
-    if (!cnor_device_catalog_file_read(&source, provider_path, scratch, capacity, &size) ||
+    if (!cnor_sys_dev_catalog_file_read(&source, provider_path, scratch, capacity, &size) ||
         size <= CNOR_MODULE_SIGNED_HEADER_BYTES + CNOR_MODULE_ED25519_SIGNATURE_BYTES ||
         !reject_mutation(image, runtime, scratch, size, size - 1u, provider_backend, provider,
                          base_bindings, &verifier) ||
@@ -96,7 +96,7 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
                                          backend,
                                          context,
                                          bindings};
-    cnor_device_catalog_source_t reader = {cnor_device_catalog_file_read, &source};
+    cnor_device_catalog_source_t reader = {cnor_sys_dev_catalog_file_read, &source};
     /* The complete signature is valid, but the selected policy must also match. */
     ++entry.key;
     if (cnor_device_catalog_attach(catalog, runtime, &device, &entry, 1, &reader, scratch, capacity,

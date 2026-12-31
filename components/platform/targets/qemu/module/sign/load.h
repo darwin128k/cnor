@@ -5,7 +5,7 @@
 #ifndef CNOR_QEMU_MODULE_SIGN_LOAD_H
 #define CNOR_QEMU_MODULE_SIGN_LOAD_H
 
-#include "cnor/device/catalog/file.h"
+#include "cnor/sys/dev/catalog/file.h"
 #include "cnor/device/catalog.h"
 #include "targets/qemu/module/fixture.h"
 #include "targets/qemu/module/provider/fixture.h"

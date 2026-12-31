@@ -32,7 +32,7 @@ Read before changing the project. These are design constraints, not just style.
   its real standalone library subproject under `libs/`. Keep its use optional.
 - Dependency direction: LH knows no other project; core and fs use
   LH independently. Dev may use core, runtime may use dev and
-  core. System owns optional bridges between fs and the kernel or runtime.
+  core. Sys owns optional bridges between fs and the kernel or runtime.
   Platform is the external hardware and boot composition, not a dependency
   of any portable project. Keep the public `cnor/...` include names stable.
 - Keep external boot adapters separate from internal hardware adapters.
@@ -50,7 +50,7 @@ Read before changing the project. These are design constraints, not just style.
   assembly belongs at a hardware boundary. No hosted libc requirement in the
   portable core.
 - LH owns the shared primitive types. Production code in LH,
-  core, fs, dev, runtime, system and native platform code must not include
+  core, fs, dev, runtime, sys and native platform code must not include
   standard library headers. Only hosted tests/tools and the optional external
   cryptography implementation may retain their standard-header dependency;
   the CNOR-facing verifier contract uses LH types. Include the individual
@@ -102,6 +102,10 @@ Read before changing the project. These are design constraints, not just style.
   `cnor_dev_*` and `CNOR_DEV_*`. Its root descriptor is `cnor/dev.h`
   and `cnor_dev_t`. Device catalogs and hardware adapters owned by other
   components are not part of this namespace merely because they use it.
+- The optional system bridges belong to the `sys` component. Its
+  contracts live in `cnor/sys/...` and its targets and identifiers use
+  `cnor_sys_*` / `CNOR_SYS_*`. It consumes other components' contracts
+  without re-owning or renaming them.
 - A directory used only for organization, packaging, discovery or build
   layout must contain a zero-byte `.namespace-ignore` marker. Ignore exactly
   that directory's name when deriving the namespace, not its children.

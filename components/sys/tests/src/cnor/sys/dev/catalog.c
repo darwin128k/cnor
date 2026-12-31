@@ -1,0 +1,483 @@
+/**
+ * @file
+ * @brief Catalog selection, authenticated loading and failure ownership regressions.
+ */
+#include "cnor/device/catalog.h"
+#include "cnor/sys/dev/catalog/file.h"
+#include "cnor/fs/ramdisk.h"
+#include "cnor/fs/extent.h"
+#include "cnor/module/image/signed/format.h"
+#include "cnor/service.h"
+#include <stdio.h>
+#include <string.h>
+#include <stdint.h>
+#include <stdbool.h>
+
+/**
+ * @brief Report a failed assertion at its line.
+ * @param[in] x Test assertion.
+ */
+#ifndef CHECK
+#    define CHECK(x)                                                                               \
+        do                                                                                         \
+        {                                                                                          \
+            if (!(x))                                                                              \
+            {                                                                                      \
+                fprintf(stderr, "%d: %s\n", __LINE__, #x);                                         \
+                return 1;                                                                          \
+            }                                                                                      \
+        } while (0)
+
+#endif /* CHECK */
+/**
+ * @brief Test envelope length with one export and eight code bytes.
+ */
+#ifndef IMAGE_BYTES
+#    define IMAGE_BYTES (CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES + CNOR_MODULE_IMAGE_CAP_BYTES + 8u)
+#endif /* IMAGE_BYTES */
+/**
+ * @brief Test signed envelope length.
+ */
+#ifndef ENVELOPE_BYTES
+#    define ENVELOPE_BYTES (CNOR_MODULE_SIGNED_HEADER_BYTES + IMAGE_BYTES + 1u)
+#endif /* ENVELOPE_BYTES */
+
+/**
+ * @brief Shared fixture with deterministic authentication and injected failures.
+ */
+struct fixture
+{
+    /**
+     * @brief Complete fake signed envelope.
+     */
+    uint8_t bytes[ENVELOPE_BYTES];
+    /**
+     * @brief Count of source reads.
+     */
+    unsigned reads;
+    /**
+     * @brief Count of native stages.
+     */
+    unsigned stages;
+    /**
+     * @brief Count of native releases.
+     */
+    unsigned releases;
+    /**
+     * @brief Count of successful starts.
+     */
+    unsigned starts;
+    /**
+     * @brief Count of stops.
+     */
+    unsigned stops;
+    /**
+     * @brief Count of device probes.
+     */
+    unsigned probes;
+    /**
+     * @brief Count of remove attempts.
+     */
+    unsigned removes;
+    /**
+     * @brief Inject source failure.
+     */
+    bool source_fail;
+    /**
+     * @brief Inject probe failure.
+     */
+    bool probe_fail;
+    /**
+     * @brief Inject remove failure.
+     */
+    bool remove_fail;
+    /**
+     * @brief Inject release failure.
+     */
+    bool release_fail;
+};
+/**
+ * @brief Alias for one test state.
+ */
+typedef struct fixture fixture_t;
+
+/**
+ * @brief Encode a test word.
+ * @param[out] data Four writable bytes.
+ * @param[in] value Test value.
+ */
+static void
+put(uint8_t *data, uint32_t value)
+{
+    for (unsigned i = 0; i < 4; ++i)
+    {
+        data[i] = (uint8_t)(value >> (i * 8));
+    }
+}
+
+/**
+ * @brief Construct a valid test envelope with an exact driver export.
+ * @param[in,out] f Fixture state.
+ */
+static void
+make_image(fixture_t *f)
+{
+    uint8_t *data = f->bytes;
+    put(data, CNOR_MODULE_SIGNED_MAGIC);
+    put(data + CNOR_MODULE_SIGNED_VERSION_OFFSET, CNOR_MODULE_SIGNED_VERSION);
+    put(data + CNOR_MODULE_SIGNED_ALGORITHM_OFFSET, 1);
+    put(data + CNOR_MODULE_SIGNED_KEY_OFFSET, 7);
+    put(data + CNOR_MODULE_SIGNED_IMAGE_OFFSET, IMAGE_BYTES);
+    put(data + CNOR_MODULE_SIGNED_SIGNATURE_OFFSET, 1);
+    data += CNOR_MODULE_SIGNED_HEADER_BYTES;
+    put(data, CNOR_MODULE_IMAGE_MAGIC);
+    put(data + CNOR_MODULE_IMAGE_FORMAT_OFFSET, CNOR_MODULE_IMAGE_BOUND_FORMAT);
+    put(data + CNOR_MODULE_IMAGE_ABI_OFFSET, CNOR_MODULE_VERSION);
+    put(data + CNOR_MODULE_IMAGE_MACHINE_OFFSET, 40);
+    put(data + CNOR_MODULE_IMAGE_ID_OFFSET, 2);
+    put(data + CNOR_MODULE_IMAGE_PAYLOAD_OFFSET, 8);
+    put(data + CNOR_MODULE_IMAGE_STOP_OFFSET, 4);
+    put(data + CNOR_MODULE_IMAGE_EXPORT_COUNT_OFFSET, 1);
+    data += CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES;
+    put(data, 2);
+    put(data + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET, CNOR_DEVICE_DRIVER_VERSION);
+    memcpy(data + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET, CNOR_DEVICE_DRIVER_CONTRACT,
+           sizeof(CNOR_DEVICE_DRIVER_CONTRACT));
+    f->bytes[ENVELOPE_BYTES - 1] = 0x5a;
+}
+
+/**
+ * @brief Return the exact trusted fixture from the selected locator.
+ * @param[in,out] context Fixture state.
+ * @param[in] locator Selected locator.
+ * @param[out] bytes Destination.
+ * @param[in] capacity Destination size.
+ * @param[out] size Exact bytes copied.
+ * @return true on success.
+ */
+static bool
+read_image(void *context, const char *locator, uint8_t *bytes, size_t capacity, size_t *size)
+{
+    fixture_t *f = context;
+    ++f->reads;
+    if (f->source_fail || strcmp(locator, "specific") || capacity < ENVELOPE_BYTES)
+    {
+        return false;
+    }
+    memcpy(bytes, f->bytes, ENVELOPE_BYTES);
+    *size = ENVELOPE_BYTES;
+    return true;
+}
+
+/**
+ * @brief Fake verifier for control-flow tests, not cryptography.
+ * @param[in,out] context Fixture state.
+ * @param[in] algorithm Test algorithm.
+ * @param[in] key Test key.
+ * @param[in] message Complete message.
+ * @param[in] message_size Message length.
+ * @param[in] signature Fake signature.
+ * @param[in] signature_size Fake signature length.
+ * @return true for the expected test message and signature.
+ */
+static bool
+verify(void *context, uint32_t algorithm, uint32_t key, const uint8_t *message, size_t message_size,
+       const uint8_t *signature, size_t signature_size)
+{
+    fixture_t *f = context;
+    return algorithm == 1 && key == 7 && message_size == ENVELOPE_BYTES - 1 &&
+           !memcmp(message, f->bytes, message_size) && signature_size == 1 && *signature == 0x5a;
+}
+
+/**
+ * @brief Record module activation.
+ * @param[in,out] context Fixture state.
+ * @param[in] boot Boot info.
+ * @return Activation result.
+ */
+static cnor_status_t
+start(void *context, const cnor_boot_info_t *boot)
+{
+    if (!boot)
+    {
+        return CNOR_START_FAILED;
+    }
+    ++((fixture_t *)context)->starts;
+    return CNOR_OK;
+}
+
+/**
+ * @brief Record module shutdown.
+ * @param[in,out] context Fixture state.
+ */
+static void
+stop(void *context)
+{
+    ++((fixture_t *)context)->stops;
+}
+
+/**
+ * @brief Simulate native staging.
+ * @param[in,out] context Fixture state.
+ * @param[in] view Validated image.
+ * @param[out] start_fn Start callback.
+ * @param[out] stop_fn Stop callback.
+ * @return true on successful stage.
+ */
+static bool
+stage(void *context, const cnor_module_image_view_t *view, cnor_module_start_fn_t *start_fn,
+      cnor_module_stop_fn_t *stop_fn)
+{
+    ++((fixture_t *)context)->stages;
+    *start_fn = start;
+    *stop_fn = stop;
+    return view->payload_size == 8;
+}
+
+/**
+ * @brief Simulate a retryable native release.
+ * @param[in,out] context Fixture state.
+ * @return true when released.
+ */
+static bool
+release(void *context)
+{
+    fixture_t *f = context;
+    ++f->releases;
+    return !f->release_fail;
+}
+
+/**
+ * @brief Record a driver probe after activation.
+ * @param[in,out] context Fixture state.
+ * @param[in] device Selected device.
+ * @return true when bound.
+ */
+static bool
+probe(void *context, const cnor_dev_t *device)
+{
+    fixture_t *f = context;
+    ++f->probes;
+    return !f->probe_fail && device->id == 1 && f->starts > f->stops;
+}
+
+/**
+ * @brief Record retryable driver removal before module stop.
+ * @param[in,out] context Fixture state.
+ * @return true after removal.
+ */
+static bool
+remove_driver(void *context)
+{
+    fixture_t *f = context;
+    ++f->removes;
+    return !f->remove_fail && f->starts > f->stops;
+}
+
+/**
+ * @brief Simulate a temporary provider close failure.
+ */
+static bool fail_close;
+
+/**
+ * @brief Fail or delegate a provider close.
+ * @param[in,out] context Live extent volume.
+ * @param[in] file Provider file cookie.
+ * @return true after successful close.
+ */
+static bool
+retry_close(void *context, uint32_t file)
+{
+    cnor_fs_extent_t *volume = context;
+    return !fail_close && volume->fs.close(context, file);
+}
+
+/**
+ * @brief Verify bounded file reads and pending source cleanup.
+ * @return Zero for successful assertions.
+ */
+static int
+file_test(void)
+{
+    uint8_t media[128], block_scratch[16], scratch[32];
+    memset(media, 0x5a, sizeof(media));
+    cnor_fs_ramdisk_t disk;
+    CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, false));
+    cnor_fs_extent_entry_t entry = {"driver.cnm", 0, 32, 32, false};
+    cnor_fs_extent_t volume;
+    CHECK(
+        cnor_fs_extent_init(&volume, &disk.block, &entry, 1, block_scratch, sizeof(block_scratch)));
+    cnor_fs_t provider = volume.fs;
+    provider.close = retry_close;
+    cnor_fs_vfs_t vfs;
+    cnor_fs_vfs_mount_t *slots[1], mount = {0};
+    CHECK(cnor_fs_vfs_init(&vfs, slots, 1));
+    CHECK(cnor_fs_vfs_mount(&vfs, &mount, "ram", &provider));
+    cnor_sys_dev_catalog_file_t source = {&vfs, {0}};
+    size_t size = 99;
+    CHECK(!cnor_sys_dev_catalog_file_read(&source, "/ram/driver.cnm", scratch, 31, &size));
+    CHECK(size == 99 && !source.file.mount);
+    fail_close = true;
+    CHECK(!cnor_sys_dev_catalog_file_read(&source, "/ram/driver.cnm", scratch, sizeof(scratch),
+                                          &size));
+    CHECK(size == 99 && source.file.mount && !cnor_fs_vfs_unmount(&mount));
+    CHECK(!cnor_sys_dev_catalog_file_read(&source, "/ram/driver.cnm", scratch, sizeof(scratch),
+                                          &size));
+    fail_close = false;
+    CHECK(cnor_sys_dev_catalog_file_close(&source));
+    CHECK(cnor_sys_dev_catalog_file_read(&source, "/ram/driver.cnm", scratch, sizeof(scratch),
+                                         &size));
+    CHECK(size == sizeof(scratch) && !memcmp(scratch, media, size) && cnor_fs_vfs_unmount(&mount));
+    return 0;
+}
+
+/**
+ * @brief Exercise one catalog behavior.
+ * @param[in] argc Argument count.
+ * @param[in] argv Test selector.
+ * @return Zero for successful assertions.
+ */
+int
+main(int argc, char **argv)
+{
+    CHECK(argc == 2);
+    const char *test = argv[1];
+    if (!strcmp(test, "file"))
+    {
+        return file_test();
+    }
+    fixture_t f = {0};
+    make_image(&f);
+    const char *compatible[] = {"test,specific", "test,generic"};
+    cnor_dev_t device = {1, compatible, 2, NULL, 0};
+    cnor_device_catalog_entry_t entries[] = {
+        {"test,generic", "generic", 3, 1, 7, NULL, NULL, NULL},
+        {"test,specific", "specific", 2, 1, 7, NULL, NULL, NULL}};
+    const cnor_device_catalog_entry_t *selected = NULL;
+    CHECK(cnor_device_catalog_select(&device, entries, 2, &selected) == CNOR_CATALOG_OK);
+    CHECK(selected == &entries[1]);
+    if (!strcmp(test, "selection"))
+    {
+        entries[0] = entries[1];
+        CHECK(cnor_device_catalog_select(&device, entries, 2, &selected) == CNOR_CATALOG_AMBIGUOUS);
+        CHECK(cnor_device_catalog_select(&device, NULL, 0, &selected) == CNOR_CATALOG_NO_MATCH);
+        entries[0].key = 0;
+        CHECK(cnor_device_catalog_select(&device, entries, 2, &selected) == CNOR_CATALOG_INVALID);
+        return 0;
+    }
+    cnor_memory_range_t memory = {4096, 65536, CNOR_MEMORY_AVAILABLE};
+    cnor_boot_info_t boot = {CNOR_BOOT_VERSION, &memory, 1, NULL};
+    cnor_module_runtime_t runtime;
+    const cnor_service_t *slots[3];
+    CHECK(cnor_module_runtime_init(&runtime, slots, 3, &boot));
+    cnor_device_catalog_binding_t instance = {0};
+    cnor_device_catalog_source_t source = {read_image, &f};
+    cnor_module_verifier_t verifier = {verify, &f};
+    cnor_module_image_backend_t backend = {40, 4, stage, release, &f};
+    cnor_dev_driver_t driver = {compatible[0], probe, remove_driver};
+    cnor_service_capability_t exported = {CNOR_DEVICE_DRIVER_CONTRACT, CNOR_DEVICE_DRIVER_VERSION,
+                                          &driver};
+    cnor_module_bindings_t bindings = {NULL, 0, NULL, &exported, 1};
+    entries[1].backend = &backend;
+    entries[1].module_context = &f;
+    entries[1].bindings = &bindings;
+    uint8_t scratch[ENVELOPE_BYTES];
+    cnor_device_catalog_status_t expected = CNOR_CATALOG_OK;
+    if (!strcmp(test, "signer"))
+    {
+        entries[1].key = 8;
+        expected = CNOR_CATALOG_AUTH_FAILED;
+    }
+    else if (!strcmp(test, "identity"))
+    {
+        entries[1].module_id = 4;
+        expected = CNOR_CATALOG_AUTH_FAILED;
+    }
+    else if (!strcmp(test, "signature"))
+    {
+        f.bytes[ENVELOPE_BYTES - 1] = 0;
+        expected = CNOR_CATALOG_AUTH_FAILED;
+    }
+    else if (!strcmp(test, "no_stop"))
+    {
+        put(f.bytes + CNOR_MODULE_SIGNED_HEADER_BYTES + CNOR_MODULE_IMAGE_STOP_OFFSET,
+            CNOR_MODULE_IMAGE_NO_STOP);
+        expected = CNOR_CATALOG_AUTH_FAILED;
+    }
+    else if (!strcmp(test, "source"))
+    {
+        f.source_fail = true;
+        expected = CNOR_CATALOG_SOURCE_FAILED;
+    }
+    else if (!strcmp(test, "missing_export"))
+    {
+        exported.contract = "test.other";
+        uint8_t *record = f.bytes + CNOR_MODULE_SIGNED_HEADER_BYTES +
+                          CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET;
+        memset(record, 0, CNOR_MODULE_IMAGE_CAP_NAME_BYTES);
+        memcpy(record, "test.other", sizeof("test.other"));
+        expected = CNOR_CATALOG_BIND_FAILED;
+    }
+    else if (!strcmp(test, "mismatch"))
+    {
+        driver.compatible = compatible[1];
+        expected = CNOR_CATALOG_BIND_FAILED;
+    }
+    else if (!strcmp(test, "probe"))
+    {
+        f.probe_fail = true;
+        expected = CNOR_CATALOG_BIND_FAILED;
+    }
+    CHECK(cnor_device_catalog_attach(&instance, &runtime, &device, entries, 2, &source, scratch,
+                                     sizeof(scratch), &verifier, &f) == expected);
+    if (expected != CNOR_CATALOG_OK)
+    {
+        CHECK(!instance.self && !instance.image.prepared && !runtime.registry.count &&
+              !runtime.registry.leases);
+        CHECK(f.reads == 1);
+        CHECK(f.starts == f.stops && f.stages == f.releases);
+        if (expected != CNOR_CATALOG_BIND_FAILED || !strcmp(test, "missing_export"))
+        {
+            CHECK(!f.stages && !f.probes);
+        }
+        return 0;
+    }
+    CHECK(f.stages == 1 && f.starts == 1 && f.probes == 1 && instance.binding.driver == &driver);
+    CHECK(cnor_module_image_unload(&instance.image) == CNOR_BUSY);
+    cnor_device_catalog_binding_t other = {0};
+    CHECK(cnor_device_catalog_attach(&other, &runtime, &device, entries, 2, &source, scratch,
+                                     sizeof(scratch), &verifier, &f) == CNOR_CATALOG_BUSY);
+    CHECK(!other.self && f.reads == 1 && f.stages == 1);
+    cnor_device_catalog_binding_t copy = instance;
+    CHECK(cnor_device_catalog_detach(&copy) == CNOR_CATALOG_INVALID);
+    CHECK(cnor_device_catalog_attach(&instance, &runtime, &device, entries, 2, &source, scratch,
+                                     sizeof(scratch), &verifier, &f) == CNOR_CATALOG_BUSY);
+    if (!strcmp(test, "remove_retry"))
+    {
+        f.remove_fail = true;
+        CHECK(cnor_device_catalog_detach(&instance) == CNOR_CATALOG_CLEANUP_FAILED);
+        CHECK(instance.binding.driver && instance.lease.registry && !f.stops);
+        f.remove_fail = false;
+    }
+    if (!strcmp(test, "external_lease"))
+    {
+        cnor_service_lease_t external = {0};
+        CHECK(cnor_module_runtime_acquire(&runtime, 2, &external));
+        CHECK(cnor_device_catalog_detach(&instance) == CNOR_CATALOG_BUSY);
+        CHECK(!instance.binding.driver && instance.image.prepared && !f.stops);
+        CHECK(cnor_service_release(&external));
+    }
+    if (!strcmp(test, "release_retry"))
+    {
+        f.release_fail = true;
+        CHECK(cnor_device_catalog_detach(&instance) == CNOR_CATALOG_CLEANUP_FAILED);
+        CHECK(!instance.binding.driver && instance.image.prepared && f.stops == 1);
+        f.release_fail = false;
+    }
+    CHECK(cnor_device_catalog_detach(&instance) == CNOR_CATALOG_OK);
+    CHECK(!instance.self && !instance.image.prepared && !runtime.registry.count &&
+          !runtime.registry.leases);
+    CHECK(f.starts == 1 && f.stops == 1);
+    CHECK(cnor_device_catalog_detach(&instance) == CNOR_CATALOG_OK);
+    return 0;
+}

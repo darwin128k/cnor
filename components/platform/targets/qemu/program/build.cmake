@@ -25,12 +25,12 @@ function(cnor_user_program kernel arch)
     target_link_libraries(${kernel} PRIVATE cnor_process_load cnor_process_instance)
     if(CNOR_QEMU_USE_VFS)
         target_include_directories(${program} PRIVATE "${CNOR_COMPONENTS}/fs/include"
-            "${CNOR_COMPONENTS}/system/include")
+            "${CNOR_COMPONENTS}/sys/include")
         target_sources(${kernel} PRIVATE "${root}/file/probe.c")
         target_sources(${program} PRIVATE "${root}/file/app.c")
         target_compile_definitions(${program} PRIVATE CNOR_QEMU_USE_VFS=1)
-        target_link_libraries(${kernel} PRIVATE cnor_process_load_file cnor_fs_ramdisk cnor_fs_extent
-            cnor_user_file)
+        target_link_libraries(${kernel} PRIVATE cnor_sys_process_load_file cnor_fs_ramdisk cnor_fs_extent
+            cnor_sys_user_file)
         target_compile_definitions(${kernel} PRIVATE CNOR_QEMU_USE_VFS=1)
         if(CNOR_DB2010_USE_MSTICK AND kernel STREQUAL "cnor_arm_db2010")
             target_sources(${kernel} PRIVATE "${PROJECT_SOURCE_DIR}/targets/arm/db2010/storage/load.c")

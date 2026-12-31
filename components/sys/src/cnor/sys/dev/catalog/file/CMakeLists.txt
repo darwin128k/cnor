@@ -1,0 +1,3 @@
+cnor_part(cnor_sys_dev_catalog_file file.c)
+target_link_libraries(cnor_sys_dev_catalog_file PUBLIC lh_base)
+target_link_libraries(cnor_sys_dev_catalog_file PUBLIC cnor_device_catalog cnor_sys_module_image_read_file)

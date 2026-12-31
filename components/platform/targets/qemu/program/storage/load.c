@@ -5,7 +5,7 @@
 #include "targets/qemu/program/storage/load.h"
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/extent.h"
-#include "cnor/process/load/file.h"
+#include "cnor/sys/process/load/file.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"
@@ -69,8 +69,8 @@ cnor_qemu_program_storage_load(cnor_process_pages_t *pages, const lh_uint8_t *by
     }
     if (ok && cnor_fs_vfs_open(&vfs, "/ram/bin/probe.elf", CNOR_FS_READ, &file))
     {
-        ok =
-            cnor_process_load_elf_file(pages, &file, executable, sizeof(executable), config, image);
+        ok = cnor_sys_process_load_elf_file(pages, &file, executable, sizeof(executable), config,
+                                            image);
         ok = cnor_fs_vfs_close(&file) && ok;
     }
     else

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 
 get_filename_component(root "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
-set(parts core fs dev runtime system platform)
+set(parts core fs dev runtime sys platform)
 set(organization components libs libs/lh/components libs/lh/cmake)
 # All packaging ancestors before the logical lh namespace are excluded.
 file(GLOB_RECURSE lh_headers RELATIVE "${root}" "${root}/libs/lh/components/*.h")
@@ -33,7 +33,7 @@ list(REMOVE_DUPLICATES organization)
 foreach(part IN LISTS parts)
     set(project "components/${part}")
     # Migrated component identities participate in the namespace.
-    if(NOT part STREQUAL "fs" AND NOT part STREQUAL "dev")
+    if(NOT part STREQUAL "fs" AND NOT part STREQUAL "dev" AND NOT part STREQUAL "sys")
         list(APPEND organization "${project}")
     endif()
     foreach(dir include src tests tests/src adapters targets tests/src/adapters)
@@ -113,6 +113,29 @@ foreach(source IN LISTS dev_files)
     string(TOLOWER "${content}" content)
     if(content MATCHES "(^|[^a-z0-9_])cnor_(device|resource|driver|binding|display|input|key|flash_nor|xip|user_device|user_input|user_fill)(_|[^a-z0-9_]|$)")
         message(FATAL_ERROR "DEV identifier lacks the component namespace: ${source}")
+    endif()
+endforeach()
+
+# System's file-backed bridges are sys contracts, not part of core or runtime.
+if(EXISTS "${root}/components/sys/.namespace-ignore")
+    message(FATAL_ERROR "The sys component identity must participate in its namespace")
+endif()
+file(GLOB_RECURSE sys_public RELATIVE "${root}/components/sys/include/cnor"
+    "${root}/components/sys/include/cnor/*.h")
+foreach(header IN LISTS sys_public)
+    if(NOT header MATCHES "^sys/")
+        message(FATAL_ERROR "SYS public header has escaped cnor/sys: ${header}")
+    endif()
+endforeach()
+file(GLOB_RECURSE sys_files LIST_DIRECTORIES false
+    "${root}/components/sys/*.c" "${root}/components/sys/*.h"
+    "${root}/components/sys/*.cmake" "${root}/components/sys/CMakeLists.txt"
+    "${root}/components/sys/meson.build")
+foreach(source IN LISTS sys_files)
+    file(READ "${source}" content)
+    string(TOLOWER "${content}" content)
+    if(content MATCHES "(^|[^a-z0-9_])cnor_(device_catalog_(file|tests)|module_image_(file|read_file|load_file|load_signed_file|signed_file)|module_runtime_tests|process_load_(file|elf_file|tests)|user_file|system)(_|[^a-z0-9_]|$)")
+        message(FATAL_ERROR "SYS identifier lacks the component namespace: ${source}")
     endif()
 endforeach()
 

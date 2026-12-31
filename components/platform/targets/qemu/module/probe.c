@@ -5,7 +5,7 @@
 #include "targets/qemu/module/probe.h"
 #include "targets/qemu/module/fixture.h"
 #include "targets/qemu/module/native.h"
-#include "cnor/module/image/file.h"
+#include "cnor/sys/module/image/file.h"
 #include "cnor/service.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
@@ -152,7 +152,7 @@ load_source(void *context, cnor_fs_vfs_t *vfs)
     {
         return LH_FALSE;
     }
-    lh_bool_t ok = cnor_module_image_load_file_bound(
+    lh_bool_t ok = cnor_sys_module_image_load_file_bound(
                        &image, request->runtime, &file, file_bytes, sizeof(file_bytes),
                        request->backend, request->fixture, request->bindings) == CNOR_OK;
     return cnor_fs_vfs_close(&file) && ok;

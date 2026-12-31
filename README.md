@@ -43,7 +43,7 @@ components/
   fs/           block, filesystem, VFS and portable storage providers
   dev/          resources, driver binding, display, input
   runtime/      native modules, signatures, dependencies and driver catalog
-  system/       optional file-backed bridges between these projects
+  sys/           optional file-backed bridges between these projects
   platform/     boot/hardware adapters and real board test compositions
 ```
 
@@ -119,7 +119,7 @@ it in C. The native x86 and ARM926 profiles require 32 bits; a contrary
 option fails before any kernel code is built. It is not a switch for
 changing the compiler's ABI.
 No standard names are redefined. All six portable projects (LH,
-core, fs, dev, default runtime and system) now compile without standard
+core, fs, dev, default runtime and sys) now compile without standard
 headers, both separately and as one selected build:
 
 ```sh
@@ -133,9 +133,9 @@ cmake -S components/dev -B build-dev-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=
 cmake --build build-dev-no-std
 cmake -S components/runtime -B build-runtime-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-runtime-no-std
-cmake -S components/system -B build-system-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
-cmake --build build-system-no-std
-cmake -S . -B build-portable-no-std -DBUILD_TESTING=OFF -DCNOR_PROJECTS="lh;core;fs;dev;runtime;system" -DCMAKE_C_FLAGS=-nostdinc
+cmake -S components/sys -B build-sys-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+cmake --build build-sys-no-std
+cmake -S . -B build-portable-no-std -DBUILD_TESTING=OFF -DCNOR_PROJECTS="lh;core;fs;dev;runtime;sys" -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-portable-no-std
 ```
 
@@ -454,6 +454,12 @@ using the existing ELF loader. Normal core-only builds still omit storage
 and VFS. See [Decision 0039](docs/decisions/0039-block-vfs.md).
 
 ## Optional user file descriptors
+The optional system integration component is named `sys`.
+Its file-backed process, module, device catalog and user-file bridges
+own the `cnor/sys/` namespace and `cnor_sys_*` target and C symbols.
+They consume core, FS, dev and runtime contracts without renaming them.
+See [Decision 0089](docs/decisions/0089-sys-component-namespace.md).
+
 
 A process can open files only by its explicit canonical-path access grants.
 The separate user file namespace exposes `open/read/write/seek/size/close`
@@ -534,7 +540,7 @@ be stopped while a dependent or live lease remains.
 
 `cnor_module_image` validates a pointer-free native container,
 compatible machine and module ABI, then uses a replaceable executable
-staging backend. The optional `cnor_module_image_file` reads a bounded
+staging backend. The optional `cnor_sys_module_image_file` reads a bounded
 trusted module from any VFS provider. The file and the mount are not
 retained by the active module. Version one accepts position-independent,
 import-free code only: no arbitrary ELF relocation, external symbol
@@ -584,7 +590,7 @@ entries by the device's ordered `compatible` strings. Each rule owns the
 allowed module identity, signing key and native binding plan. It authenticates
 the complete image before staging and leases the exact `cnor.device.driver`
 capability through device removal. The source interface is independent
-of VFS; `cnor_device_catalog_file` is an optional complete-file adapter.
+of VFS; `cnor_sys_dev_catalog_file` is an optional complete-file adapter.
 Built-in drivers and the core do not require a catalog, filesystem or
 cryptographic implementation. See [Decision 0048](docs/decisions/0048-driver-catalog.md).
 

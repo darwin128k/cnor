@@ -92,7 +92,7 @@ function(cnor_qemu_module_build kernel arch embed)
         target_sources(${kernel} PRIVATE "${root}/sign/load.c")
         target_include_directories(${kernel} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
         target_compile_definitions(${kernel} PRIVATE CNOR_QEMU_USE_SIGNED_MODULE=1)
-        target_link_libraries(${kernel} PRIVATE cnor_module_image_signed_file cnor_module_ed25519 cnor_device_catalog_file)
+        target_link_libraries(${kernel} PRIVATE cnor_sys_module_image_signed_file cnor_module_ed25519 cnor_sys_dev_catalog_file)
         # Discard unused upstream algorithms, notably their unrelated runtime support.
         set_property(TARGET ${kernel} APPEND_STRING PROPERTY LINK_FLAGS " -Wl,--gc-sections")
     endif()
@@ -100,7 +100,7 @@ function(cnor_qemu_module_build kernel arch embed)
     set(CNOR_QEMU_PROVIDER_IMAGE "${provider_signed}" PARENT_SCOPE)
     target_sources(${kernel} PRIVATE "${root}/probe.c" "${root}/native.c" "${root}/${arch}.S")
     # Both signed and unsigned probes share the fixture's driver descriptor.
-    target_link_libraries(${kernel} PRIVATE cnor_module_image_file cnor_module_arena_pool
+    target_link_libraries(${kernel} PRIVATE cnor_sys_module_image_file cnor_module_arena_pool
         cnor_dev_headers)
     if(embed)
         if(arch STREQUAL "x86")

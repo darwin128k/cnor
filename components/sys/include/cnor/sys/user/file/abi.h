@@ -1,0 +1,64 @@
+/**
+ * @file
+ * @brief Scalar user file ABI using bounded little-endian I/O requests.
+ */
+#ifndef CNOR_SYS_USER_FILE_ABI_H
+#define CNOR_SYS_USER_FILE_ABI_H
+
+/**
+ * @brief Open a terminated user pathname with a scalar access mode.
+ */
+#ifndef CNOR_SYS_USER_FILE_OPEN
+#    define CNOR_SYS_USER_FILE_OPEN 0x110u
+#endif /* CNOR_SYS_USER_FILE_OPEN */
+/**
+ * @brief Read through a file token and user I/O descriptor address.
+ */
+#ifndef CNOR_SYS_USER_FILE_READ
+#    define CNOR_SYS_USER_FILE_READ 0x111u
+#endif /* CNOR_SYS_USER_FILE_READ */
+/**
+ * @brief Write through a file token and user I/O descriptor address.
+ */
+#ifndef CNOR_SYS_USER_FILE_WRITE
+#    define CNOR_SYS_USER_FILE_WRITE 0x112u
+#endif /* CNOR_SYS_USER_FILE_WRITE */
+/**
+ * @brief Seek a file token to an absolute unsigned 32-bit byte offset.
+ */
+#ifndef CNOR_SYS_USER_FILE_SEEK
+#    define CNOR_SYS_USER_FILE_SEEK 0x113u
+#endif /* CNOR_SYS_USER_FILE_SEEK */
+/**
+ * @brief Close a file token; the second argument must be zero.
+ */
+#ifndef CNOR_SYS_USER_FILE_CLOSE
+#    define CNOR_SYS_USER_FILE_CLOSE 0x114u
+#endif /* CNOR_SYS_USER_FILE_CLOSE */
+/**
+ * @brief Query size of a live file fitting the 32-bit scalar result.
+ */
+#ifndef CNOR_SYS_USER_FILE_SIZE
+#    define CNOR_SYS_USER_FILE_SIZE 0x115u
+#endif /* CNOR_SYS_USER_FILE_SIZE */
+/**
+ * @brief Maximum pathname byte count including its terminating zero.
+ */
+#ifndef CNOR_SYS_USER_FILE_PATH_BYTES
+#    define CNOR_SYS_USER_FILE_PATH_BYTES 128u
+#endif /* CNOR_SYS_USER_FILE_PATH_BYTES */
+/**
+ * @brief Byte count of two little-endian 32-bit words: buffer address and length.
+ */
+#ifndef CNOR_SYS_USER_FILE_IO_BYTES
+#    define CNOR_SYS_USER_FILE_IO_BYTES 8u
+#endif /* CNOR_SYS_USER_FILE_IO_BYTES */
+#if CNOR_SYS_USER_FILE_OPEN != 0x110u || CNOR_SYS_USER_FILE_READ != 0x111u ||                      \
+    CNOR_SYS_USER_FILE_WRITE != 0x112u || CNOR_SYS_USER_FILE_SEEK != 0x113u ||                     \
+    CNOR_SYS_USER_FILE_CLOSE != 0x114u || CNOR_SYS_USER_FILE_SIZE != 0x115u ||                     \
+    CNOR_SYS_USER_FILE_IO_BYTES != 8u || CNOR_SYS_USER_FILE_PATH_BYTES != 128u
+#    error "Incompatible version-one user file ABI"
+
+#endif /* CNOR user file ABI constants */
+
+#endif /* CNOR_SYS_USER_FILE_ABI_H */

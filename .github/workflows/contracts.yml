@@ -37,7 +37,7 @@ jobs:
             fi
             grep -F 'LH_POINTER_BITS=32 disagrees with the compiler ABI' pointer-mismatch.log
           fi
-          for part in core fs dev runtime system platform; do
+          for part in core fs dev runtime sys platform; do
             cmake -S "components/$part" -B "build-$part-standalone" -DCMAKE_BUILD_TYPE=Release
             cmake --build "build-$part-standalone" --config Release
             ctest --test-dir "build-$part-standalone" -C Release --output-on-failure
@@ -54,9 +54,9 @@ jobs:
           cmake --build build-dev-no-std
           cmake -S components/runtime -B build-runtime-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
           cmake --build build-runtime-no-std
-          cmake -S components/system -B build-system-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
-          cmake --build build-system-no-std
-          cmake -S . -B build-portable-no-std -DBUILD_TESTING=OFF -DCNOR_PROJECTS="lh;core;fs;dev;runtime;system" -DCMAKE_C_FLAGS=-nostdinc
+          cmake -S components/sys -B build-sys-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+          cmake --build build-sys-no-std
+          cmake -S . -B build-portable-no-std -DBUILD_TESTING=OFF -DCNOR_PROJECTS="lh;core;fs;dev;runtime;sys" -DCMAKE_C_FLAGS=-nostdinc
           cmake --build build-portable-no-std
           cmake -S components/platform -B build-platform-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
           cmake --build build-platform-no-std

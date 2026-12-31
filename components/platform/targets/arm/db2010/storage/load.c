@@ -4,7 +4,7 @@
  */
 #include "targets/qemu/program/storage/load.h"
 #include "targets/arm/db2010/storage/mount.h"
-#include "cnor/process/load/file.h"
+#include "cnor/sys/process/load/file.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"
@@ -67,9 +67,10 @@ load_file(void *context, cnor_fs_vfs_t *vfs)
     lh_bool_t opened = cnor_fs_vfs_open(vfs, "/card/long program folder/user process payload.elf",
                                         CNOR_FS_READ, &file);
     lh_uint64_t file_size;
-    lh_bool_t ok = opened && cnor_fs_vfs_size(&file, &file_size) && file_size == request->size &&
-                   cnor_process_load_elf_file(request->pages, &file, executable, sizeof(executable),
-                                              request->config, request->image);
+    lh_bool_t ok =
+        opened && cnor_fs_vfs_size(&file, &file_size) && file_size == request->size &&
+        cnor_sys_process_load_elf_file(request->pages, &file, executable, sizeof(executable),
+                                       request->config, request->image);
     for (lh_size_t i = 0; ok && i < request->size; ++i)
     {
         ok = executable[i] == request->bytes[i];
