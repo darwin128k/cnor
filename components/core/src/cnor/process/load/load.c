@@ -7,8 +7,8 @@
 #include "lh/elf32/layout.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/address/types.h"
-#include "lh/address/limits.h"
+#include "lh/addr/types.h"
+#include "lh/addr/limits.h"
 #include "lh/bool.h"
 #include "lh/null.h"
 

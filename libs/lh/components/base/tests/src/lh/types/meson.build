@@ -2,7 +2,7 @@ lh_types_freestanding_probe_lib = static_library('lh_types_freestanding_probe',
     'freestanding.c',
     '../numeric/fixed/limits.c',
     '../size/limits.c',
-    '../address/limits.c',
+    '../addr/limits.c',
     c_args: lh_part_args + meson.get_compiler('c').get_supported_arguments(['-nostdinc', '/X']),
     include_directories: [lh_base_include],
     dependencies: [
@@ -54,33 +54,33 @@ lh_size_bad_abi = meson.get_compiler('c').compiles('''
 #include "lh/size/types.h"
 int main(void) { return 0; }
 ''', include_directories: lh_base_include)
-lh_address_bad_abi = meson.get_compiler('c').compiles('''
+lh_addr_bad_abi = meson.get_compiler('c').compiles('''
 #ifndef LH_ABI_UINTPTR_TYPE
 #define LH_ABI_UINTPTR_TYPE signed int
 #endif
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 int main(void) { return 0; }
 ''', include_directories: lh_base_include)
 lh_pointer_bad_width = meson.get_compiler('c').compiles('''
 #ifndef LH_POINTER_BITS
 #define LH_POINTER_BITS 1u
 #endif
-#include "lh/address/width.h"
+#include "lh/addr/width.h"
 int main(void) { return 0; }
 ''', include_directories: lh_base_include)
 lh_pointer_forged_actual = meson.get_compiler('c').compiles('''
 #ifndef LH_POINTER_ACTUAL_BITS
 #define LH_POINTER_ACTUAL_BITS 1u
 #endif
-#include "lh/address/width.h"
+#include "lh/addr/width.h"
 int main(void) { return 0; }
 ''', include_directories: lh_base_include)
-if lh_types_bad_octet or lh_types_bad_sign or lh_fixed_bad_limit or lh_size_bad_abi or lh_address_bad_abi or lh_pointer_bad_width or lh_pointer_forged_actual
+if lh_types_bad_octet or lh_types_bad_sign or lh_fixed_bad_limit or lh_size_bad_abi or lh_addr_bad_abi or lh_pointer_bad_width or lh_pointer_forged_actual
     error('LH accepted an incompatible primitive ABI or limit')
 endif
 
 test('types.numeric', lh_types_tests_exe, args: ['numeric'])
 test('types.size', lh_types_tests_exe, args: ['size'])
-test('types.address', lh_types_tests_exe, args: ['address'])
+test('types.addr', lh_types_tests_exe, args: ['addr'])
 test('types.boolean', lh_types_tests_exe, args: ['boolean'])
 test('types.null', lh_types_tests_exe, args: ['null'])

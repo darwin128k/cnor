@@ -5,7 +5,7 @@
 #include "targets/qemu/memory/fault.h"
 #include "targets/qemu/memory/layout.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 #include "lh/bool.h"
 
 /**

@@ -2,12 +2,12 @@
  * @file
  * @brief Native pointer-sized integer types and ABI checks.
  */
-#ifndef LH_ADDRESS_TYPES_H
-#define LH_ADDRESS_TYPES_H
+#ifndef LH_ADDR_TYPES_H
+#define LH_ADDR_TYPES_H
 
 #include "lh/compiler.h"
-#include "lh/address/limits.h"
-#include "lh/address/width.h"
+#include "lh/addr/limits.h"
+#include "lh/addr/width.h"
 
 /**
  * @brief Unsigned integer capable of an object-pointer round trip.
@@ -37,4 +37,4 @@ typedef char
                                 ? 1
                                 : -1];
 
-#endif /* LH_ADDRESS_TYPES_H */
+#endif /* LH_ADDR_TYPES_H */

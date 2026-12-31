@@ -7,7 +7,7 @@
 
 #include "targets/qemu/arm/memory/root.h"
 #include "cnor/memory/virtual.h"
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 #include "lh/bool.h"
 
 /**

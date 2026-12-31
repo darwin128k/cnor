@@ -2,8 +2,8 @@
  * @file
  * @brief Expected and actual object-pointer width of the compiler ABI.
  */
-#ifndef LH_ADDRESS_WIDTH_H
-#define LH_ADDRESS_WIDTH_H
+#ifndef LH_ADDR_WIDTH_H
+#define LH_ADDR_WIDTH_H
 
 #include "lh/numeric/fixed/limits.h"
 
@@ -42,14 +42,14 @@
 #endif /* LH_POINTER_ACTUAL_BITS */
 
 /**
- * @typedef char lh_address_check_pointer_bits_t[(LH_POINTER_ACTUAL_BITS == sizeof(void *) * LH_CHAR_BITS && (LH_POINTER_BITS == LH_POINTER_BITS_AUTO || LH_POINTER_BITS == LH_POINTER_ACTUAL_BITS)) ? 1 : -1]
+ * @typedef char lh_addr_check_pointer_bits_t[(LH_POINTER_ACTUAL_BITS == sizeof(void *) * LH_CHAR_BITS && (LH_POINTER_BITS == LH_POINTER_BITS_AUTO || LH_POINTER_BITS == LH_POINTER_ACTUAL_BITS)) ? 1 : -1]
  * @brief Reject an expected width or reported actual width that disagrees with the compiler.
  */
 typedef char
-    lh_address_check_pointer_bits_t[(LH_POINTER_ACTUAL_BITS == sizeof(void *) * LH_CHAR_BITS &&
-                                     (LH_POINTER_BITS == LH_POINTER_BITS_AUTO ||
-                                      LH_POINTER_BITS == LH_POINTER_ACTUAL_BITS))
-                                        ? 1
-                                        : -1];
+    lh_addr_check_pointer_bits_t[(LH_POINTER_ACTUAL_BITS == sizeof(void *) * LH_CHAR_BITS &&
+                                  (LH_POINTER_BITS == LH_POINTER_BITS_AUTO ||
+                                   LH_POINTER_BITS == LH_POINTER_ACTUAL_BITS))
+                                     ? 1
+                                     : -1];
 
-#endif /* LH_ADDRESS_WIDTH_H */
+#endif /* LH_ADDR_WIDTH_H */

@@ -11,7 +11,7 @@
 #include "cnor/input/source.h"
 #include "cnor/input/notification.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 #include "lh/bool.h"
 
 /**

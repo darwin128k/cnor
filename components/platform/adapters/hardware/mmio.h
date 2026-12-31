@@ -6,7 +6,7 @@
 #define CNOR_HARDWARE_MMIO_H
 
 #include "lh/numeric/fixed/types.h"
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 
 /**
  * @brief Read an accessible, aligned 32-bit device register.

@@ -7,7 +7,7 @@
 #include "targets/qemu/program/services/app.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 #include "lh/bool.h"
 #if defined(CNOR_QEMU_USE_VFS)
 #    include "targets/qemu/program/file/app.h"

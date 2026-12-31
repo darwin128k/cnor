@@ -7,8 +7,8 @@
 #include "cnor/process/load.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
-#include "lh/address/types.h"
-#include "lh/address/limits.h"
+#include "lh/addr/types.h"
+#include "lh/addr/limits.h"
 #include "lh/bool.h"
 #if defined(CNOR_QEMU_USE_FAT16) || defined(CNOR_QEMU_USE_FAT32)
 #    include "targets/qemu/program/storage/fatload.h"

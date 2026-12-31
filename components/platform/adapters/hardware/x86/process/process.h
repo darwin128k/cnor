@@ -8,7 +8,7 @@
 #include "cnor/process.h"
 #include "adapters/hardware/x86/process/context.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 #include "lh/bool.h"
 
 /**

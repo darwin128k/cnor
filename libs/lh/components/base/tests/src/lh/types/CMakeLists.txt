@@ -1,6 +1,6 @@
 lh_part(lh_types_freestanding_probe freestanding.c
     ../numeric/fixed/limits.c ../size/limits.c
-    ../address/limits.c)
+    ../addr/limits.c)
 target_link_libraries(lh_types_freestanding_probe PRIVATE lh_base)
 if(MSVC)
     target_compile_options(lh_types_freestanding_probe PRIVATE /X)
@@ -9,7 +9,7 @@ elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_executable(lh_types_tests test.c)
 target_link_libraries(lh_types_tests PRIVATE lh_base)
-foreach(case numeric size address boolean null)
+foreach(case numeric size addr boolean null)
     add_test(NAME types.${case} COMMAND lh_types_tests ${case})
 endforeach()
 include(CheckCSourceCompiles)
@@ -46,26 +46,26 @@ check_c_source_compiles("
 #ifndef LH_ABI_UINTPTR_TYPE
 #define LH_ABI_UINTPTR_TYPE signed int
 #endif
-#include \"lh/address/types.h\"
+#include \"lh/addr/types.h\"
 int main(void) { return 0; }
-" LH_ADDRESS_BAD_ABI_ACCEPTED)
+" LH_ADDR_BAD_ABI_ACCEPTED)
 check_c_source_compiles("
 #ifndef LH_POINTER_BITS
 #define LH_POINTER_BITS 1u
 #endif
-#include \"lh/address/width.h\"
+#include \"lh/addr/width.h\"
 int main(void) { return 0; }
 " LH_POINTER_BAD_WIDTH_ACCEPTED)
 check_c_source_compiles("
 #ifndef LH_POINTER_ACTUAL_BITS
 #define LH_POINTER_ACTUAL_BITS 1u
 #endif
-#include \"lh/address/width.h\"
+#include \"lh/addr/width.h\"
 int main(void) { return 0; }
 " LH_POINTER_FORGED_ACTUAL_ACCEPTED)
 unset(CMAKE_REQUIRED_INCLUDES)
 if(LH_TYPES_BAD_ABI_ACCEPTED OR LH_TYPES_BAD_SIGN_ACCEPTED OR LH_FIXED_BAD_LIMIT_ACCEPTED
-        OR LH_SIZE_BAD_ABI_ACCEPTED OR LH_ADDRESS_BAD_ABI_ACCEPTED
+        OR LH_SIZE_BAD_ABI_ACCEPTED OR LH_ADDR_BAD_ABI_ACCEPTED
         OR LH_POINTER_BAD_WIDTH_ACCEPTED OR LH_POINTER_FORGED_ACTUAL_ACCEPTED)
     message(FATAL_ERROR "LH accepted an incompatible primitive ABI or limit")
 endif()

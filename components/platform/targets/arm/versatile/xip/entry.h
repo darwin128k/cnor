@@ -5,7 +5,7 @@
 #ifndef CNOR_ARM_VERSATILE_XIP_ENTRY_H
 #define CNOR_ARM_VERSATILE_XIP_ENTRY_H
 
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 #include "lh/numeric/fixed/types.h"
 
 /**

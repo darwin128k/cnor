@@ -6,11 +6,11 @@
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
 #include "lh/size/limits.h"
-#include "lh/address/types.h"
-#include "lh/address/limits.h"
+#include "lh/addr/types.h"
+#include "lh/addr/limits.h"
 #include "lh/bool.h"
 #include "lh/null.h"
-#include "lh/address/width.h"
+#include "lh/addr/width.h"
 #include <limits.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -113,7 +113,7 @@ main(int argc, char **argv)
         lh_ptrdiff_t difference = &bytes[0] - &bytes[7];
         CHECK(size == 8 && difference == -7);
     }
-    else if (!strcmp(argv[1], "address"))
+    else if (!strcmp(argv[1], "addr"))
     {
         CHECK(LH_UINTPTR_MAX == UINTPTR_MAX && LH_INTPTR_MAX == INTPTR_MAX &&
               LH_INTPTR_MIN == INTPTR_MIN);

@@ -6,7 +6,7 @@
 #include "targets/qemu/memory/layout.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 #include "lh/bool.h"
 
 lh_bool_t

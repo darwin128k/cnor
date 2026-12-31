@@ -6,7 +6,7 @@
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/size/limits.h"
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 #include "lh/bool.h"
 #include "lh/null.h"
 

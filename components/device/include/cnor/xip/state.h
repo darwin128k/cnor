@@ -5,7 +5,7 @@
 #ifndef CNOR_XIP_STATE_H
 #define CNOR_XIP_STATE_H
 
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 #include "lh/size/types.h"
 
 /**

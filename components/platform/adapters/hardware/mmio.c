@@ -4,7 +4,7 @@
  */
 #include "adapters/hardware/mmio.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 
 lh_uint32_t
 cnor_mmio_read32(lh_uintptr_t address)

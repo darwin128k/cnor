@@ -6,7 +6,7 @@
 #define CNOR_ARM_SP804_H
 
 #include "lh/numeric/fixed/types.h"
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 #include "lh/bool.h"
 
 /**

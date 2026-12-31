@@ -17,7 +17,7 @@
 #include "adapters/hardware/arm/paging/paging.h"
 #include "adapters/hardware/arm/paging/layout.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 #include "lh/bool.h"
 #include "lh/null.h"
 

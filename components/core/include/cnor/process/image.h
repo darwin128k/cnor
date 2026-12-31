@@ -7,7 +7,7 @@
 
 #include "cnor/memory/virtual.h"
 #include "cnor/process/interrupt.h"
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 
 /**
  * @brief One prepared user-mode image with a distinct native address space.

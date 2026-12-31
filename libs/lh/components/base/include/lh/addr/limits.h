@@ -2,8 +2,8 @@
  * @file
  * @brief Native pointer-sized integer limits.
  */
-#ifndef LH_ADDRESS_LIMITS_H
-#define LH_ADDRESS_LIMITS_H
+#ifndef LH_ADDR_LIMITS_H
+#define LH_ADDR_LIMITS_H
 
 #include "lh/compiler.h"
 
@@ -28,4 +28,4 @@
 #    define LH_INTPTR_MIN (-LH_INTPTR_MAX - 1)
 #endif /* LH_INTPTR_MIN */
 
-#endif /* LH_ADDRESS_LIMITS_H */
+#endif /* LH_ADDR_LIMITS_H */

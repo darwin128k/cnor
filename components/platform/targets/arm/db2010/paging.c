@@ -8,7 +8,7 @@
 #include "adapters/hardware/db2010/irq/register.h"
 #include "adapters/hardware/db2010/timer/register.h"
 #include "lh/numeric/fixed/types.h"
-#include "lh/address/types.h"
+#include "lh/addr/types.h"
 /**
  * @brief Inclusive linked image address.
  */

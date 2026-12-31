@@ -2,7 +2,7 @@
  * @file
  * @brief Volatile byte reads from an already mapped NOR array.
  */
-#include "lh/address/limits.h"
+#include "lh/addr/limits.h"
 #include "adapters/hardware/flash/nor/mapped/mapped.h"
 
 /**

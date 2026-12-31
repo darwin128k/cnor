@@ -54,7 +54,7 @@ Read before changing the project. These are design constraints, not just style.
   standard library headers. Only hosted tests/tools and the optional external
   cryptography implementation may retain their standard-header dependency;
   the CNOR-facing verifier contract uses LH types. Include the individual
-  `lh/numeric/fixed/types.h`, `lh/size/types.h`, `lh/address/types.h` or
+  `lh/numeric/fixed/types.h`, `lh/size/types.h`, `lh/addr/types.h` or
   other required type headers, not a types umbrella. Each primitive family
   owns a separate `limits.h`; include it directly when using its constants.
   A type header validates its own ABI with the corresponding limits. A
@@ -78,6 +78,12 @@ Read before changing the project. These are design constraints, not just style.
   snake_case; type aliases end in `_t`.
 - Use lowercase, preferably single-word directory names. Represent hierarchy
   through directories, not flattened folder names joined by underscores.
+- Prefer established, unambiguous systems abbreviations such as `addr`,
+  `irq`, `fs`, `ipc`, `mmu` and `bool`. Use the same abbreviation in
+  the logical directory, module and corresponding identifier namespace.
+  Use the full word if no common abbreviation is clear; do not invent
+  opaque contractions. Preserve established ABI names unless a migration
+  has been agreed.
 - Every semantic directory below a project contributes an ordered namespace
   segment to the public C symbol prefix and the module/library name. The
   logical root namespace is `cnor` for CNOR, including adapters, and `lh`
