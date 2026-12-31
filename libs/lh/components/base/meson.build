@@ -10,7 +10,7 @@ endif
 if not meson.get_compiler('c').compiles(
     lh_pointer_probe,
     include_directories: lh_base_include,
-    dependencies: lh_compiler_dep,
+    dependencies: [lh_compiler_dep, lh_base_type_dep],
     args: lh_pointer_args,
     name: 'LH expected object-pointer width',
 )
@@ -19,7 +19,7 @@ endif
 
 lh_base_dep = declare_dependency(
     include_directories: lh_base_include,
-    dependencies: lh_compiler_dep,
+    dependencies: [lh_compiler_dep, lh_base_type_dep],
     compile_args: lh_pointer_args,
 )
 

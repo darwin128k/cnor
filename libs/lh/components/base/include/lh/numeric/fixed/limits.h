@@ -5,17 +5,20 @@
 #ifndef LH_NUMERIC_FIXED_LIMITS_H
 #define LH_NUMERIC_FIXED_LIMITS_H
 
+#include "lh/compiler/byte.h"
+
 /**
+ * @def LH_CHAR_BITS
  * @brief Required number of bits in a byte.
  */
 #ifndef LH_CHAR_BITS
-#    define LH_CHAR_BITS 8u
+#    define LH_CHAR_BITS LH_COMPILER_BYTE_BITS
 #endif /* LH_CHAR_BITS */
 
-#if LH_CHAR_BITS != 8u
+#if LH_CHAR_BITS != 8u || LH_CHAR_BITS != LH_COMPILER_BYTE_BITS
 #    error "LH requires eight-bit bytes"
 
-#endif /* LH_CHAR_BITS != 8u */
+#endif /* LH_CHAR_BITS != 8u || LH_CHAR_BITS != LH_COMPILER_BYTE_BITS */
 
 /**
  * @brief Bit width of the 8-bit integer types.

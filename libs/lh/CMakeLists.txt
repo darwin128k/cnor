@@ -12,6 +12,7 @@ endif()
 # Components own public include paths, sources, tests and dependencies.
 set_property(GLOBAL PROPERTY LH_PROJECT_CONFIGURED TRUE)
 lh_add_component(compiler lh_compiler)
+lh_add_component(base/type lh_base_type)
 lh_add_component(base lh_base)
 lh_add_component(console/writer lh_console_writer)
 lh_add_component(pixel/format lh_pixel_format)

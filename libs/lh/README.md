@@ -33,6 +33,11 @@ and `lh/compiler/`. Each limits header can be
 included alone. Type headers retain compile-time ABI validation.
 The hosted `lh_elf32_fixture` target is test support only.
 
+The independent header-only `lh_base_type` component provides generic
+compile-time type properties through `lh/base/type.h`. Its only dependency
+is `lh_compiler`, which reports native byte width. The primitive
+`lh_base` component uses those properties to validate its ABI.
+
 The independent header-only `lh_compiler` component owns compiler ABI
 mapping and syntax; `lh_base` declares a dependency on it.
 `lh/compiler/type.h` identifies GCC, Clang (including clang-cl), MSVC or

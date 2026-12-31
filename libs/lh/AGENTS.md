@@ -16,6 +16,11 @@ freestanding C99 library and must remain usable outside its parent repository.
   configuration form the header-only `lh_base` component; the independent
   header-only `lh_compiler` owns compiler ABI and declaration syntax.
   `lh_base` depends on `lh_compiler`, never the reverse.
+- Generic type properties belong to the independently selectable header-only
+  `lh_base_type` under `components/base/type`. It depends only on compiler
+  facts such as native byte width, not on primitive typedefs, math or bit
+  algorithms. Primitive types may depend on it. Use the exact
+  `lh/base/type.h` contract and the `LH_BASE_TYPE_*` namespace.
 - Keep CMake 3.10 and strict ISO C99 as the reference. Meson is optional and
   mirrors the same library targets and tests; no Python scripts, C++ or Google
   Test are needed. Build and test this directory independently.

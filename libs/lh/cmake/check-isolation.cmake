@@ -25,6 +25,12 @@ add_executable(compiler_only compiler.c)
 target_link_libraries(compiler_only PRIVATE lh_compiler)
 add_executable(compiler_base_header EXCLUDE_FROM_ALL compiler_base.c)
 target_link_libraries(compiler_base_header PRIVATE lh_compiler)
+add_executable(base_type_only base_type.c)
+target_link_libraries(base_type_only PRIVATE lh_base_type)
+add_executable(base_type_base_header EXCLUDE_FROM_ALL base_type_base.c)
+target_link_libraries(base_type_base_header PRIVATE lh_base_type)
+add_executable(base_type_math_header EXCLUDE_FROM_ALL base_type_math.c)
+target_link_libraries(base_type_math_header PRIVATE lh_base_type)
 ]=])
 file(WRITE "${source}/positive.c"
     "#include \"lh/math.h\"\n#include \"lh/size/types.h\"\nint main(void) { return 0; }\n")
@@ -36,6 +42,12 @@ file(WRITE "${source}/compiler.c"
     "#include \"lh/compiler/type.h\"\n#include \"lh/compiler/attribute/unused.h\"\nint main(void) { LH_COMPILER_ATTRIBUTE_UNUSED(LH_COMPILER_TYPE); return 0; }\n")
 file(WRITE "${source}/compiler_base.c"
     "#include \"lh/compiler/type.h\"\n#include \"lh/bool.h\"\nint main(void) { return 0; }\n")
+file(WRITE "${source}/base_type.c"
+    "#include \"lh/base/type.h\"\nint main(void) { return LH_BASE_TYPE_IS_SIGNED(int) ? 0 : 1; }\n")
+file(WRITE "${source}/base_type_base.c"
+    "#include \"lh/base/type.h\"\n#include \"lh/bool.h\"\nint main(void) { return 0; }\n")
+file(WRITE "${source}/base_type_math.c"
+    "#include \"lh/base/type.h\"\n#include \"lh/math.h\"\nint main(void) { return 0; }\n")
 
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DLH_ROOT=${lh_root}" "${source}"
     WORKING_DIRECTORY "${build}" RESULT_VARIABLE configured)
@@ -56,6 +68,21 @@ execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target compiler_
     RESULT_VARIABLE compiler_base OUTPUT_VARIABLE log ERROR_VARIABLE errors)
 if(compiler_base STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/bool[.]h")
     message(FATAL_ERROR "The compiler component leaked base headers")
+endif()
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target base_type_only
+    RESULT_VARIABLE base_type_only)
+if(NOT base_type_only STREQUAL "0")
+    message(FATAL_ERROR "The base type component must build independently")
+endif()
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target base_type_base_header
+    RESULT_VARIABLE base_type_base OUTPUT_VARIABLE log ERROR_VARIABLE errors)
+if(base_type_base STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/bool[.]h")
+    message(FATAL_ERROR "The base type component leaked base headers")
+endif()
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target base_type_math_header
+    RESULT_VARIABLE base_type_math OUTPUT_VARIABLE log ERROR_VARIABLE errors)
+if(base_type_math STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/math[.]h")
+    message(FATAL_ERROR "The base type component leaked math headers")
 endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target unrelated_header
     RESULT_VARIABLE negative OUTPUT_VARIABLE log ERROR_VARIABLE errors)

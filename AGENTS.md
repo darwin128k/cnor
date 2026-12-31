@@ -62,6 +62,9 @@ Read before changing the project. These are design constraints, not just style.
   mapping in its dedicated `lh/compiler.h` and `lh/compiler/` adapter.
   The independent header-only `lh_compiler` owns the ABI adapter and
   `lh/compiler/attribute/`; `lh_base` declares it as a dependency.
+  The independent `lh_base_type` owns `lh/base/type.h` and generic type
+  properties. It consumes only compiler facts, never primitive typedefs,
+  math or bit algorithms; `lh_base` depends on it.
   This layer describes compiler syntax without imposing project policy or
   assuming a hosted runtime. Any future project attribute layer may choose
   guarded defaults from those native contracts; the compiler layer must
