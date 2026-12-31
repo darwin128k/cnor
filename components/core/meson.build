@@ -36,24 +36,33 @@ cnor_memory_physical_lib = static_library('cnor_memory_physical',
     'src/cnor/memory/physical/physical.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_memory_map_dep, lh_base_dep, lh_math_dep],
+    dependencies: [lh_math_align_dep, cnor_memory_map_dep, lh_base_dep, lh_math_dep],
 )
 cnor_memory_physical_dep = declare_dependency(
     link_with: cnor_memory_physical_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_memory_map_dep, lh_base_dep, lh_math_dep],
+    dependencies: [
+        lh_math_align_dep.partial_dependency(links: true, link_args: true),
+        cnor_memory_map_dep,
+        lh_base_dep,
+        lh_math_dep,
+    ],
 )
 
 cnor_memory_virtual_lib = static_library('cnor_memory_virtual',
     'src/cnor/memory/virtual/virtual.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_math_pow2_dep, lh_base_dep],
+    dependencies: [lh_math_pow2_dep, lh_math_align_dep, lh_base_dep],
 )
 cnor_memory_virtual_dep = declare_dependency(
     link_with: cnor_memory_virtual_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_math_pow2_dep.partial_dependency(links: true, link_args: true), lh_base_dep],
+    dependencies: [
+        lh_math_pow2_dep.partial_dependency(links: true, link_args: true),
+        lh_math_align_dep.partial_dependency(links: true, link_args: true),
+        lh_base_dep,
+    ],
 )
 
 cnor_memory_space_lib = static_library('cnor_memory_space',
@@ -107,6 +116,7 @@ cnor_process_pages_lib = static_library('cnor_process_pages',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
     dependencies: [
+        lh_math_align_dep,
         cnor_memory_physical_dep,
         cnor_memory_virtual_dep,
         lh_base_dep,
@@ -116,6 +126,7 @@ cnor_process_pages_dep = declare_dependency(
     link_with: cnor_process_pages_lib,
     include_directories: [cnor_inc_include],
     dependencies: [
+        lh_math_align_dep.partial_dependency(links: true, link_args: true),
         cnor_memory_physical_dep,
         cnor_memory_virtual_dep,
         lh_base_dep,
@@ -128,6 +139,7 @@ cnor_process_load_lib = static_library('cnor_process_load',
     include_directories: [cnor_inc_include],
     dependencies: [
         lh_math_pow2_dep,
+        lh_math_align_dep,
         lh_elf32_dep,
         cnor_process_pages_dep,
         cnor_process_dep,
@@ -139,6 +151,7 @@ cnor_process_load_dep = declare_dependency(
     include_directories: [cnor_inc_include],
     dependencies: [
         lh_math_pow2_dep.partial_dependency(links: true, link_args: true),
+        lh_math_align_dep.partial_dependency(links: true, link_args: true),
         lh_elf32_dep,
         cnor_process_pages_dep,
         cnor_process_dep,
@@ -252,12 +265,16 @@ cnor_user_memory_lib = static_library('cnor_user_memory',
     'src/cnor/user/memory/memory.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_process_pages_dep, lh_base_dep],
+    dependencies: [lh_math_align_dep, cnor_process_pages_dep, lh_base_dep],
 )
 cnor_user_memory_dep = declare_dependency(
     link_with: cnor_user_memory_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_process_pages_dep, lh_base_dep],
+    dependencies: [
+        lh_math_align_dep.partial_dependency(links: true, link_args: true),
+        cnor_process_pages_dep,
+        lh_base_dep,
+    ],
 )
 
 cnor_ipc_lib = static_library('cnor_ipc',

@@ -2,6 +2,7 @@
  * @file
  * @brief Validate executable mapping extent and resolve an aligned native address.
  */
+#include "lh/math/align.h"
 #include "lh/math/pow2.h"
 #include "lh/addr/limits.h"
 #include "cnor/dev/xip.h"
@@ -17,7 +18,7 @@ cnor_dev_xip_locate(const cnor_dev_xip_t *mapping, lh_size_t offset, lh_size_t s
         return LH_FALSE;
     }
     lh_uintptr_t start = mapping->base + offset;
-    if (start & (mapping->alignment - 1u))
+    if (!lh_math_align_is_u64(start, mapping->alignment))
     {
         return LH_FALSE;
     }

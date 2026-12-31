@@ -4,6 +4,7 @@
  */
 #include "cnor/fs/block/bytes.h"
 #include "lh/math.h"
+#include "lh/math/align.h"
 #include "lh/memory/bytes.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
@@ -45,7 +46,7 @@ cnor_fs_block_bytes_read(const cnor_fs_block_t *block, lh_uint64_t offset, lh_ui
     while (size)
     {
         lh_uint64_t first = offset >> shift;
-        lh_size_t inside = (lh_size_t)(offset & (unit - 1u));
+        lh_size_t inside = (lh_size_t)lh_math_align_offset_u64(offset, unit);
         lh_size_t take = unit - inside;
         if (take > size)
         {
@@ -90,7 +91,7 @@ cnor_fs_block_bytes_write(const cnor_fs_block_t *block, lh_uint64_t offset, cons
     while (size)
     {
         lh_uint64_t first = offset >> shift;
-        lh_size_t inside = (lh_size_t)(offset & (unit - 1u));
+        lh_size_t inside = (lh_size_t)lh_math_align_offset_u64(offset, unit);
         lh_size_t take = unit - inside;
         if (take > size)
         {

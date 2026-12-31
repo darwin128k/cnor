@@ -2,6 +2,7 @@
  * @file
  * @brief Strict pointer-free module header and dependency decoding.
  */
+#include "lh/math/align.h"
 #include "lh/math/pow2.h"
 #include "cnor/module/image/parse.h"
 #include "cnor/module/image/format.h"
@@ -130,9 +131,10 @@ cnor_module_image_parse(const lh_uint8_t *bytes, lh_size_t size, lh_uint32_t mac
         return LH_FALSE;
     }
     head += (imports + exports) * CNOR_MODULE_IMAGE_CAP_BYTES;
-    if (!length || length != size - head || start >= length || (start & (alignment - 1u)) ||
+    if (!length || length != size - head || start >= length ||
+        !lh_math_align_is_u64(start, alignment) ||
         (stop != CNOR_MODULE_IMAGE_NO_STOP &&
-         (stop >= length || (stop & (alignment - 1u)) || stop == start)))
+         (stop >= length || !lh_math_align_is_u64(stop, alignment) || stop == start)))
     {
         return LH_FALSE;
     }

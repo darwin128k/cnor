@@ -2,6 +2,7 @@
  * @file
  * @brief Validate page-granular placement, then materialize a static process image.
  */
+#include "lh/math/align.h"
 #include "lh/math/pow2.h"
 #include "cnor/process/load.h"
 #include "lh/elf32.h"
@@ -22,7 +23,8 @@
 static lh_uint64_t
 segment_end(const lh_elf32_segment_t *segment, lh_uint64_t page)
 {
-    return ((lh_uint64_t)segment->address + segment->memory_bytes + page - 1u) & ~(page - 1u);
+    return lh_math_align_down_u64((lh_uint64_t)segment->address + segment->memory_bytes + page - 1u,
+                                  page);
 }
 
 /**
@@ -57,7 +59,7 @@ static lh_bool_t
 load_segment(cnor_process_pages_t *pages, const lh_elf32_t *elf, const lh_elf32_segment_t *segment)
 {
     lh_uint64_t page = pages->page_bytes;
-    lh_uint64_t base = segment->address & ~(page - 1u);
+    lh_uint64_t base = lh_math_align_down_u64(segment->address, page);
     lh_uint64_t end = segment_end(segment, page);
     lh_uint64_t file_end = (lh_uint64_t)segment->address + segment->file_bytes;
     for (lh_uint64_t at = base; at < end; at += page)
@@ -84,7 +86,7 @@ cnor_process_load_elf32(cnor_process_pages_t *pages, const lh_uint8_t *bytes, lh
     if (!pages || pages->count || !pages->page_bytes || !config || !image || !config->native ||
         !config->continuation || !lh_math_pow2_is_u32(config->entry_alignment) ||
         !lh_elf32_open(&elf, bytes, size, config->machine) ||
-        (elf.entry & (config->entry_alignment - 1u)) ||
+        !lh_math_align_is_u64(elf.entry, config->entry_alignment) ||
         (lh_uint32_t)(lh_uintptr_t)elf.entry != elf.entry ||
         config->user_base >= config->user_end || config->user_end > LH_ELF32_ADDRESS_LIMIT ||
         config->stack_base < config->user_base || config->stack_base >= config->user_end ||
@@ -93,16 +95,18 @@ cnor_process_load_elf32(cnor_process_pages_t *pages, const lh_uint8_t *bytes, lh
         return LH_FALSE;
     }
     lh_uint64_t page = pages->page_bytes;
-    lh_uint64_t mask = page - 1u;
     unsigned shift = 0;
     for (lh_uint64_t size = page; size > 1u; size >>= 1u)
     {
         ++shift;
     }
     lh_uint64_t stack_end = config->stack_base + config->stack_bytes;
-    if ((config->user_base & mask) || (config->user_end & mask) || (config->stack_base & mask) ||
-        (config->stack_bytes & mask) || config->stack_base - config->user_base < page ||
-        stack_end > LH_UINTPTR_MAX || (config->stack_bytes >> shift) > pages->capacity)
+    if (!lh_math_align_is_u64(config->user_base, page) ||
+        !lh_math_align_is_u64(config->user_end, page) ||
+        !lh_math_align_is_u64(config->stack_base, page) ||
+        !lh_math_align_is_u64(config->stack_bytes, page) ||
+        config->stack_base - config->user_base < page || stack_end > LH_UINTPTR_MAX ||
+        (config->stack_bytes >> shift) > pages->capacity)
     {
         return LH_FALSE;
     }
@@ -121,11 +125,12 @@ cnor_process_load_elf32(cnor_process_pages_t *pages, const lh_uint8_t *bytes, lh
         {
             continue;
         }
-        lh_uint64_t base = segment.address & ~(page - 1u);
+        lh_uint64_t base = lh_math_align_down_u64(segment.address, page);
         lh_uint64_t end = segment_end(&segment, page);
         lh_uint64_t count = (end - base) >> shift;
-        if ((segment.address & mask) != (segment.offset & mask) || base < previous_end ||
-            end > config->user_end || (base < stack_end && guard < end) ||
+        if (lh_math_align_offset_u64(segment.address, page) !=
+                lh_math_align_offset_u64(segment.offset, page) ||
+            base < previous_end || end > config->user_end || (base < stack_end && guard < end) ||
             count > pages->capacity - needed || !unmapped(pages, base, end))
         {
             return LH_FALSE;

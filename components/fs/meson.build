@@ -19,12 +19,24 @@ cnor_fs_block_bytes_lib = static_library('cnor_fs_block_bytes',
     'src/cnor/fs/block/bytes/bytes.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_fs_block_dep, lh_math_dep, lh_memory_bytes_dep, lh_base_dep],
+    dependencies: [
+        lh_math_align_dep,
+        cnor_fs_block_dep,
+        lh_math_dep,
+        lh_memory_bytes_dep,
+        lh_base_dep,
+    ],
 )
 cnor_fs_block_bytes_dep = declare_dependency(
     link_with: cnor_fs_block_bytes_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_fs_block_dep, lh_math_dep, lh_memory_bytes_dep, lh_base_dep],
+    dependencies: [
+        lh_math_align_dep.partial_dependency(links: true, link_args: true),
+        cnor_fs_block_dep,
+        lh_math_dep,
+        lh_memory_bytes_dep,
+        lh_base_dep,
+    ],
 )
 
 cnor_fs_path_lib = static_library('cnor_fs_path',
@@ -123,6 +135,7 @@ cnor_fs_fat_lib = static_library('cnor_fs_fat',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
     dependencies: [
+        lh_math_align_dep,
         cnor_fs_block_bytes_dep,
         cnor_fs_path_dep,
         lh_binary_dep,
@@ -137,6 +150,7 @@ cnor_fs_fat_dep = declare_dependency(
     link_with: cnor_fs_fat_lib,
     include_directories: [cnor_inc_include],
     dependencies: [
+        lh_math_align_dep.partial_dependency(links: true, link_args: true),
         cnor_fs_block_bytes_dep,
         cnor_fs_path_dep,
         lh_binary_dep,
@@ -152,12 +166,17 @@ cnor_fs_fat_write_lib = static_library('cnor_fs_fat_write',
     'adapters/fat/write/write.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_fs_fat_dep, lh_math_dep, lh_base_dep],
+    dependencies: [lh_math_align_dep, cnor_fs_fat_dep, lh_math_dep, lh_base_dep],
 )
 cnor_fs_fat_write_dep = declare_dependency(
     link_with: cnor_fs_fat_write_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_fs_fat_dep, lh_math_dep, lh_base_dep],
+    dependencies: [
+        lh_math_align_dep.partial_dependency(links: true, link_args: true),
+        cnor_fs_fat_dep,
+        lh_math_dep,
+        lh_base_dep,
+    ],
 )
 
 cnor_fs_fat16_lib = static_library('cnor_fs_fat16',

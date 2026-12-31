@@ -5,6 +5,7 @@
 #include "cnor/memory/physical.h"
 #include "cnor/memory/map.h"
 #include "lh/math.h"
+#include "lh/math/align.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
@@ -65,8 +66,8 @@ cnor_physical_init(cnor_physical_t *state, cnor_physical_page_t *pages, lh_size_
     if (!state || !pages || !config || !lh_math_pow2_shift_u32(config->page_size, &shift) ||
         !config->arena.size ||
         !lh_math_range_u64(LH_UINT64_MAX, config->arena.base, config->arena.size) ||
-        (config->arena.base & (config->page_size - 1u)) ||
-        (config->arena.size & (config->page_size - 1u)) ||
+        !lh_math_align_is_u64(config->arena.base, config->page_size) ||
+        !lh_math_align_is_u64(config->arena.size, config->page_size) ||
         (config->reserved_count && !config->reserved) ||
         !cnor_memory_map_validate(config->map, config->map_count))
     {

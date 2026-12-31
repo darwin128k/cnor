@@ -3,6 +3,7 @@
  * @brief Track allocated frames before any fallible initialization or mapping.
  */
 #include "cnor/process/pages.h"
+#include "lh/math/align.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"
@@ -35,7 +36,7 @@ cnor_process_pages_add(cnor_process_pages_t *pages, lh_uint64_t address, lh_bool
 {
     cnor_virtual_mapping_t old;
     if (!pages || pages->count == pages->capacity || !pages->page_bytes ||
-        (address & (pages->page_bytes - 1u)) || offset > pages->page_bytes ||
+        !lh_math_align_is_u64(address, pages->page_bytes) || offset > pages->page_bytes ||
         count > pages->page_bytes - offset || (count && !source) ||
         cnor_virtual_lookup(pages->space, address, &old))
     {
@@ -73,7 +74,7 @@ cnor_process_pages_owns(const cnor_process_pages_t *pages, lh_uint64_t address)
     {
         return LH_FALSE;
     }
-    lh_uint64_t base = address & ~((lh_uint64_t)pages->page_bytes - 1u);
+    lh_uint64_t base = lh_math_align_down_u64(address, pages->page_bytes);
     for (lh_size_t i = 0; i < pages->count; ++i)
     {
         const cnor_process_page_t *slot = &pages->slots[i];

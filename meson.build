@@ -82,6 +82,7 @@ foreach cnor_project : cnor_project_order
             lh_memory_bytes_dep = lh_project.get_variable('lh_memory_bytes_dep')
             lh_math_dep = lh_project.get_variable('lh_math_dep')
             lh_math_pow2_dep = lh_project.get_variable('lh_math_pow2_dep')
+            lh_math_align_dep = lh_project.get_variable('lh_math_align_dep')
             lh_memory_view_dep = lh_project.get_variable('lh_memory_view_dep')
             lh_text_utf8_dep = lh_project.get_variable('lh_text_utf8_dep')
             lh_text_utf16_dep = lh_project.get_variable('lh_text_utf16_dep')

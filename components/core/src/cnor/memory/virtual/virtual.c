@@ -2,6 +2,7 @@
  * @file
  * @brief Validate portable virtual memory operations and delegate table mechanics.
  */
+#include "lh/math/align.h"
 #include "lh/math/pow2.h"
 #include "cnor/memory/virtual.h"
 #include "lh/numeric/fixed/types.h"
@@ -34,8 +35,8 @@ static lh_bool_t
 map_access(cnor_virtual_t *space, lh_uint64_t virtual_base, lh_uint64_t physical_base,
            lh_bool_t writable, lh_bool_t user)
 {
-    if (!space || (virtual_base & (space->page_size - 1u)) ||
-        (physical_base & (space->page_size - 1u)))
+    if (!space || !lh_math_align_is_u64(virtual_base, space->page_size) ||
+        !lh_math_align_is_u64(physical_base, space->page_size))
     {
         return LH_FALSE;
     }
@@ -60,7 +61,7 @@ cnor_virtual_map_user(cnor_virtual_t *space, lh_uint64_t virtual_base, lh_uint64
 lh_bool_t
 cnor_virtual_unmap(cnor_virtual_t *space, lh_uint64_t virtual_base)
 {
-    if (!space || (virtual_base & (space->page_size - 1u)))
+    if (!space || !lh_math_align_is_u64(virtual_base, space->page_size))
     {
         return LH_FALSE;
     }
@@ -75,10 +76,10 @@ cnor_virtual_lookup(const cnor_virtual_t *space, lh_uint64_t address,
     {
         return LH_FALSE;
     }
-    lh_uint64_t offset = address & (space->page_size - 1u);
+    lh_uint64_t offset = lh_math_align_offset_u64(address, space->page_size);
     cnor_virtual_mapping_t result;
     if (!space->backend->lookup(space->backend->context, address - offset, &result) ||
-        (result.physical & (space->page_size - 1u)))
+        !lh_math_align_is_u64(result.physical, space->page_size))
     {
         return LH_FALSE;
     }

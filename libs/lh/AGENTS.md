@@ -29,6 +29,9 @@ freestanding C99 library and must remain usable outside its parent repository.
   Keep hardware register masks and protocol meanings in their own contracts.
   The independent `lh_math_pow2` predicate owns positive power-of-two checks
   for native size and fixed-width words; consumers declare it privately.
+  The independent `lh_math_align` owns power-of-two alignment tests, offsets
+  and downward rounding. Callers validate the alignment first. Checked upward
+  rounding stays in `lh_math`, because it can overflow.
 - Keep CMake 3.10 and strict ISO C99 as the reference. Meson is optional and
   mirrors the same library targets and tests; no Python scripts, C++ or Google
   Test are needed. Build and test this directory independently.

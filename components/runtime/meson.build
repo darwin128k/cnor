@@ -21,6 +21,7 @@ cnor_module_image_lib = static_library('cnor_module_image',
     include_directories: [cnor_inc_include],
     dependencies: [
         lh_math_pow2_dep,
+        lh_math_align_dep,
         lh_base_dep,
         cnor_module_runtime_dep,
         lh_binary_dep,
@@ -32,6 +33,7 @@ cnor_module_image_dep = declare_dependency(
     include_directories: [cnor_inc_include],
     dependencies: [
         lh_math_pow2_dep.partial_dependency(links: true, link_args: true),
+        lh_math_align_dep.partial_dependency(links: true, link_args: true),
         lh_base_dep,
         cnor_module_runtime_dep,
         lh_binary_dep,

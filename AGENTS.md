@@ -52,6 +52,9 @@ Read before changing the project. These are design constraints, not just style.
   Keep hardware register masks and protocol meanings in their own contracts.
   The independent `lh_math_pow2` predicate owns positive power-of-two checks
   for native size and fixed-width words; consumers declare it privately.
+  The independent `lh_math_align` owns power-of-two alignment tests, offsets
+  and downward rounding. Callers validate the alignment first. Checked upward
+  rounding stays in `lh_math`, because it can overflow.
 - Keep UTF encodings independent of filesystem names and UI policy. Bounded
   views borrow caller-owned storage; they cannot validate arbitrary addresses.
 - Keep platform calls out of portable mechanisms. Use C99; architecture-specific

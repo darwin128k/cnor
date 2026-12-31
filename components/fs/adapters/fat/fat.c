@@ -8,6 +8,7 @@
 #include "cnor/fs/fat/chain.h"
 #include "cnor/fs/fat/directory.h"
 #include "cnor/fs/path.h"
+#include "lh/math/align.h"
 #include "lh/text/utf16.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
@@ -127,7 +128,8 @@ read_file(void *context, lh_uint32_t file, lh_uint64_t offset, lh_uint8_t *data,
     }
     lh_uint32_t available = s->size - (lh_uint32_t)offset;
     lh_size_t take = available < size ? (lh_size_t)available : size;
-    lh_uint32_t within = (lh_uint32_t)offset & (volume->geometry.cluster_bytes - 1u);
+    lh_uint32_t within =
+        (lh_uint32_t)lh_math_align_offset_u64(offset, volume->geometry.cluster_bytes);
     lh_uint32_t cluster;
     if (!cnor_fs_fat_chain_seek(volume, s->first, (lh_uint32_t)offset, &cluster))
     {

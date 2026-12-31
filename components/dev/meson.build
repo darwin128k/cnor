@@ -195,12 +195,16 @@ cnor_dev_xip_lib = static_library('cnor_dev_xip',
     'src/cnor/dev/xip/xip.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_math_pow2_dep, lh_base_dep],
+    dependencies: [lh_math_pow2_dep, lh_math_align_dep, lh_base_dep],
 )
 cnor_dev_xip_dep = declare_dependency(
     link_with: cnor_dev_xip_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_math_pow2_dep.partial_dependency(links: true, link_args: true), lh_base_dep],
+    dependencies: [
+        lh_math_pow2_dep.partial_dependency(links: true, link_args: true),
+        lh_math_align_dep.partial_dependency(links: true, link_args: true),
+        lh_base_dep,
+    ],
 )
 
 cnor_dev_flash_nor_tests_exe = executable('cnor_dev_flash_nor_tests',

@@ -1,0 +1,8 @@
+add_executable(lh_math_align_tests test.c)
+target_link_libraries(lh_math_align_tests PRIVATE lh_math_align)
+if(MSVC)
+    target_compile_options(lh_math_align_tests PRIVATE /X)
+elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(lh_math_align_tests PRIVATE -nostdinc -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME math.align COMMAND lh_math_align_tests)

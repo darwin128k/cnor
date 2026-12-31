@@ -1,3 +1,4 @@
 cnor_part(cnor_user_memory memory.c)
 target_link_libraries(cnor_user_memory PUBLIC cnor_process_pages)
 target_link_libraries(cnor_user_memory PUBLIC lh_base)
+target_link_libraries(cnor_user_memory PRIVATE lh_math_align)

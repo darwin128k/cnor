@@ -3,6 +3,7 @@
  * @brief Preflight each caller-owned user page before copying user bytes.
  */
 #include "cnor/user/memory.h"
+#include "lh/math/align.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
@@ -27,7 +28,7 @@ cnor_user_memory_validate(const cnor_process_pages_t *pages, lh_uint32_t address
         {
             return LH_FALSE;
         }
-        lh_uint64_t next = (cursor & ~((lh_uint64_t)pages->page_bytes - 1u)) + pages->page_bytes;
+        lh_uint64_t next = lh_math_align_down_u64(cursor, pages->page_bytes) + pages->page_bytes;
         if (next > end)
         {
             break;

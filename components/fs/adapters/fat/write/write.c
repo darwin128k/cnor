@@ -6,6 +6,7 @@
 #include "cnor/fs/fat/chain.h"
 #include "cnor/fs/block/bytes.h"
 #include "lh/math.h"
+#include "lh/math/align.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"
@@ -46,7 +47,8 @@ write_file(void *context, lh_uint32_t file, lh_uint64_t offset, const lh_uint8_t
     {
         return LH_FALSE;
     }
-    lh_uint32_t within = (lh_uint32_t)offset & (volume->geometry.cluster_bytes - 1u);
+    lh_uint32_t within =
+        (lh_uint32_t)lh_math_align_offset_u64(offset, volume->geometry.cluster_bytes);
     lh_size_t done = 0;
     while (done < size)
     {
