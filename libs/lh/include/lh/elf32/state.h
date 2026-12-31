@@ -5,8 +5,8 @@
 #ifndef LH_ELF32_STATE_H
 #define LH_ELF32_STATE_H
 
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Validated executable metadata.

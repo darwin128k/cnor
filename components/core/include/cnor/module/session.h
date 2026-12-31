@@ -9,7 +9,7 @@
 #define CNOR_MODULE_SESSION_H
 
 #include "cnor/module/descriptor.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Caller-owned module lifecycle session.

@@ -6,7 +6,7 @@
 #define CNOR_VFS_STATE_H
 
 #include "cnor/vfs/file.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Independent VFS namespace with explicit mount and open-file lifetimes.

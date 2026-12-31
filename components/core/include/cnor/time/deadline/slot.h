@@ -6,7 +6,7 @@
 #define CNOR_TIME_DEADLINE_SLOT_H
 
 #include "cnor/time/deadline/handler.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief One active or empty deadline registration.

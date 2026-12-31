@@ -5,9 +5,10 @@
 #include "targets/qemu/program/image.h"
 #include "targets/qemu/program/layout.h"
 #include "cnor/process/load.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
+#include "lh/address/types.h"
+#include "lh/address/limits.h"
 #include "lh/types/boolean.h"
 #if defined(CNOR_QEMU_USE_FAT16) || defined(CNOR_QEMU_USE_FAT32)
 #    include "targets/qemu/program/storage/fatload.h"

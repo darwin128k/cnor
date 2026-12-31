@@ -2,6 +2,8 @@
  * @file
  * @brief Checked unsigned operations using no division or platform runtime.
  */
+#include "lh/size/limits.h"
+#include "lh/numeric/fixed/limits.h"
 #include "lh/math.h"
 
 lh_bool_t

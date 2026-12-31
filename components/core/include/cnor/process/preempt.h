@@ -6,7 +6,7 @@
 #define CNOR_PROCESS_PREEMPT_H
 
 #include "cnor/process/preempt/state.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

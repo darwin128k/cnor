@@ -4,7 +4,8 @@
  */
 #include "adapters/hardware/arm/exception/exception.h"
 #include "adapters/hardware/arm/exception/layout.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/numeric/fixed/limits.h"
 #include "lh/types/boolean.h"
 #include "lh/types/null.h"
 

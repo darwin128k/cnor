@@ -6,7 +6,7 @@
 #include "targets/qemu/memory/fault.h"
 #include "targets/qemu/memory/layout.h"
 #include "adapters/hardware/x86/exception/exception.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

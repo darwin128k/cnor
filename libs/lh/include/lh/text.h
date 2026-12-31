@@ -6,7 +6,7 @@
 #define LH_TEXT_H
 
 #include "lh/types/boolean.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Compare two nonempty terminated strings exactly.

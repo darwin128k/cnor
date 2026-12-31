@@ -9,7 +9,7 @@
 #include "cnor/process/pages/page.h"
 #include "cnor/memory/physical.h"
 #include "cnor/memory/virtual.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 /**
  * @brief All private data, code and stack frames owned by one process.

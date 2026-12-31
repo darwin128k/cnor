@@ -7,8 +7,8 @@
 
 #include "cnor/module/image.h"
 #include "cnor/vfs.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Read a complete trusted module file and stage it through the image loader.

@@ -6,7 +6,7 @@
 #define CNOR_DEVICE_H
 
 #include "cnor/device/descriptor.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

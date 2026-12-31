@@ -7,8 +7,10 @@
 #include "adapters/storage/ext2/format.h"
 #include "adapters/storage/ext2/inode.h"
 #include "lh/text/utf8.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/numeric/fixed/limits.h"
+#include "lh/size/types.h"
+#include "lh/size/limits.h"
 #include "lh/types/boolean.h"
 #include "lh/types/null.h"
 

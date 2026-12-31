@@ -4,8 +4,8 @@
  */
 #include "adapters/crypto/ed25519/ed25519.h"
 #include "monocypher-ed25519.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

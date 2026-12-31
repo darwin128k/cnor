@@ -6,7 +6,7 @@
  */
 
 #include "cnor/kernel.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 cnor_status_t
 cnor_kernel_enter(const cnor_boot_info_t *boot, cnor_module_session_t *session,

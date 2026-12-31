@@ -5,8 +5,8 @@
 #ifndef CNOR_ARM_SP804_H
 #define CNOR_ARM_SP804_H
 
-#include "lh/types/numeric.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/address/types.h"
 #include "lh/types/boolean.h"
 
 /**

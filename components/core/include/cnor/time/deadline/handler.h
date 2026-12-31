@@ -5,7 +5,7 @@
 #ifndef CNOR_TIME_DEADLINE_HANDLER_H
 #define CNOR_TIME_DEADLINE_HANDLER_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Notify one expired deadline.

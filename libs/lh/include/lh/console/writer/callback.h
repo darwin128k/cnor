@@ -5,7 +5,7 @@
 #ifndef LH_CONSOLE_WRITER_CALLBACK_H
 #define LH_CONSOLE_WRITER_CALLBACK_H
 
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

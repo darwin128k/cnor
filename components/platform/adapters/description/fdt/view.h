@@ -5,8 +5,8 @@
 #ifndef CNOR_FDT_VIEW_H
 #define CNOR_FDT_VIEW_H
 
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Immutable block ranges and root offset after complete validation.

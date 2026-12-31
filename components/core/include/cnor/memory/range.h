@@ -9,7 +9,7 @@
 #define CNOR_MEMORY_RANGE_H
 
 #include "cnor/memory/kind.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Description of one physical memory interval.

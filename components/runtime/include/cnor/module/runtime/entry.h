@@ -7,7 +7,7 @@
 
 #include "cnor/module/runtime/state.h"
 #include "cnor/module/runtime/bindings.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Caller-owned lifecycle identity; never copy or move while attached.

@@ -2,6 +2,7 @@
  * @file
  * @brief Read and write fixed-width integers using byte operations.
  */
+#include "lh/numeric/fixed/limits.h"
 #include "lh/binary.h"
 
 lh_uint16_t

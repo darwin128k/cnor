@@ -6,7 +6,7 @@
 #define CNOR_SCHEDULER_STATE_H
 
 #include "cnor/task/slot.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

@@ -7,8 +7,8 @@
 
 #include "cnor/module/image/backend.h"
 #include "cnor/module/runtime/bindings.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Trusted immutable node in a runtime activation graph.

@@ -5,8 +5,8 @@
 #ifndef LH_TEXT_UTF16_H
 #define LH_TEXT_UTF16_H
 
-#include "lh/types/size.h"
-#include "lh/types/numeric.h"
+#include "lh/size/types.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Decode one complete Unicode scalar, including U+0000.

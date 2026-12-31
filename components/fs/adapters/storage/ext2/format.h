@@ -5,7 +5,7 @@
 #ifndef CNOR_EXT2_FORMAT_H
 #define CNOR_EXT2_FORMAT_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 /**
  * @brief Byte offset of the superblock inside the filesystem.
  */

@@ -5,8 +5,8 @@
 #include "cnor/module/image/signed.h"
 #include "cnor/module/image/signed/format.h"
 #include "lh/binary.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 cnor_status_t
 cnor_module_image_authenticate(const lh_uint8_t *bytes, lh_size_t size,

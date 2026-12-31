@@ -5,7 +5,7 @@
 #ifndef CNOR_IRQ_HANDLER_H
 #define CNOR_IRQ_HANDLER_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Deliver a hardware interrupt source to a registered handler.

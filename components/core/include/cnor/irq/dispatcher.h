@@ -7,7 +7,7 @@
 
 #include "cnor/irq/slot.h"
 #include "cnor/irq/complete.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Interrupt registrations and the backend completion callback.

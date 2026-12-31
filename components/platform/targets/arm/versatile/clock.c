@@ -8,9 +8,11 @@
 #include "adapters/hardware/arm/sp804/register.h"
 #include "cnor/device.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/numeric/fixed/limits.h"
+#include "lh/size/types.h"
+#include "lh/address/types.h"
+#include "lh/address/limits.h"
 #include "lh/types/boolean.h"
 
 /**

@@ -2,6 +2,7 @@
  * @file
  * @brief Validate executable mapping extent and resolve an aligned native address.
  */
+#include "lh/address/limits.h"
 #include "cnor/xip.h"
 
 lh_bool_t

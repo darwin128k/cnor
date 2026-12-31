@@ -6,8 +6,8 @@
 #define CNOR_DB2010_PDI_PACKET_H
 
 #include "adapters/hardware/db2010/pdi/register.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

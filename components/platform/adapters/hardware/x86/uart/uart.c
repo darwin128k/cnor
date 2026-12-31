@@ -5,8 +5,8 @@
 #include "adapters/hardware/x86/uart.h"
 #include "adapters/hardware/x86/uart/register.h"
 #include "adapters/hardware/x86/port.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 void

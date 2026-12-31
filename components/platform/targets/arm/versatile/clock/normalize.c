@@ -8,8 +8,10 @@
 #include "adapters/description/fdt/format.h"
 #include "cnor/device.h"
 #include "lh/text.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/numeric/fixed/limits.h"
+#include "lh/size/types.h"
+#include "lh/size/limits.h"
 #include "lh/types/boolean.h"
 
 /**

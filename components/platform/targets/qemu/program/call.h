@@ -5,7 +5,7 @@
 #ifndef CNOR_QEMU_PROGRAM_CALL_H
 #define CNOR_QEMU_PROGRAM_CALL_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Invoke the test program's native user syscall gate.

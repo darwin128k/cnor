@@ -4,8 +4,8 @@
  */
 #include "cnor/module/image/file.h"
 #include "cnor/module/image/file/read.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/null.h"
 
 cnor_status_t

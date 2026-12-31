@@ -11,8 +11,8 @@
 #include "lh/config.h"
 #include "cnor/memory/range.h"
 #include "cnor/boot/framebuffer.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Version accepted by this boot contract.

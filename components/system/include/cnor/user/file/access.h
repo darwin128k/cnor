@@ -6,8 +6,8 @@
 #define CNOR_USER_FILE_ACCESS_H
 
 #include "cnor/user/memory.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Borrowed active-root copy binding independent of filesystem implementation.

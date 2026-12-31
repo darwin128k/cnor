@@ -3,7 +3,7 @@
  * @brief Validate and dispatch scalar calls through a borrowed immutable table.
  */
 #include "cnor/syscall.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 lh_bool_t

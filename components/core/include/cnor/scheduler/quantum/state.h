@@ -5,7 +5,7 @@
 #ifndef CNOR_SCHEDULER_QUANTUM_STATE_H
 #define CNOR_SCHEDULER_QUANTUM_STATE_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief One discrete budget measured in delivered timer events.

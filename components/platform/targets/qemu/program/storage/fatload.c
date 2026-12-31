@@ -11,8 +11,8 @@
 #endif /* defined(CNOR_QEMU_USE_FAT32) */
 #include "targets/qemu/program/storage/fatdisk.h"
 #include "cnor/process/load/file.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 #include "lh/types/null.h"
 

@@ -6,8 +6,8 @@
 #include "cnor/user/device/abi.h"
 #include "cnor/display.h"
 #include "lh/binary.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 cnor_syscall_result_t
 cnor_user_device_fill(void *context, const void *provider, lh_uint32_t argument)

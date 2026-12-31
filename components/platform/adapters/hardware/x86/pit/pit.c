@@ -5,7 +5,7 @@
 #include "adapters/hardware/x86/pit/pit.h"
 #include "adapters/hardware/x86/irq/register.h"
 #include "adapters/hardware/x86/port.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 lh_bool_t

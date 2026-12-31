@@ -5,8 +5,8 @@
 #include "adapters/hardware/arm/pl011/pl011.h"
 #include "adapters/hardware/arm/pl011/register.h"
 #include "adapters/hardware/mmio.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 void

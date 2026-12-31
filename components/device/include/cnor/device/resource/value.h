@@ -7,7 +7,7 @@
 
 #include "cnor/device/resource/range.h"
 #include "cnor/device/resource/irq.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Interpret only the member selected by the resource kind.

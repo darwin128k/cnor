@@ -5,9 +5,9 @@
 #include "adapters/hardware/arm/process/process.h"
 #include "adapters/hardware/arm/process/layout.h"
 #include "adapters/hardware/arm/exception/layout.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
+#include "lh/address/types.h"
 #include "lh/types/boolean.h"
 #include "lh/types/null.h"
 

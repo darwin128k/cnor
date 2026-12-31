@@ -5,7 +5,7 @@
 #ifndef CNOR_TIMER_PROGRAM_H
 #define CNOR_TIMER_PROGRAM_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

@@ -6,7 +6,7 @@
 #define CNOR_FS_READDIR_H
 
 #include "cnor/fs/entry.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

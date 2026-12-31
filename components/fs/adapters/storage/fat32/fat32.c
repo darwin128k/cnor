@@ -3,8 +3,8 @@
  * @brief FAT32-specific entry point into the common read-only FAT mechanism.
  */
 #include "adapters/storage/fat32/fat32.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 lh_bool_t

@@ -5,7 +5,7 @@
 #ifndef CNOR_FAT_GEOMETRY_H
 #define CNOR_FAT_GEOMETRY_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Byte offsets relative to the beginning of a volume.

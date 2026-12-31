@@ -6,7 +6,7 @@
 #define CNOR_FS_ENTRY_H
 
 #include "cnor/fs/metadata.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Maximum UTF-16 code units in one filesystem name.

@@ -6,7 +6,7 @@
 #include "targets/arm/db2010/layout.h"
 #include "adapters/hardware/db2010/timer/timer.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 #include "lh/types/null.h"
 

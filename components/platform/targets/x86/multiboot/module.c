@@ -7,9 +7,9 @@
 #include "targets/qemu/memory/virtual.h"
 #include "adapters/hardware/x86/paging/paging.h"
 #include "adapters/hardware/x86/paging/layout.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
+#include "lh/address/types.h"
 #include "lh/types/boolean.h"
 
 /**

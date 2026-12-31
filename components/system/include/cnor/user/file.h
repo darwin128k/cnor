@@ -8,7 +8,7 @@
 #include "cnor/user/file/state.h"
 #include "cnor/syscall/request.h"
 #include "cnor/syscall/result.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

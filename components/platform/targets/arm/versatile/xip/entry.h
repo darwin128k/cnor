@@ -5,8 +5,8 @@
 #ifndef CNOR_ARM_VERSATILE_XIP_ENTRY_H
 #define CNOR_ARM_VERSATILE_XIP_ENTRY_H
 
-#include "lh/types/address.h"
-#include "lh/types/numeric.h"
+#include "lh/address/types.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief First byte of actual NOR-resident executable code.

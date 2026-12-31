@@ -6,7 +6,7 @@
 #define CNOR_ARM_INTERRUPT_ENTRY_H
 
 #include "cnor/irq/mask/backend.h"
-#include "lh/types/address.h"
+#include "lh/address/types.h"
 #include "lh/types/boolean.h"
 
 /**

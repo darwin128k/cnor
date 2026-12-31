@@ -6,7 +6,7 @@
 #define CNOR_TIME_SOURCE_H
 
 #include "cnor/time/source/read.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Namespaced service identity for this native interface.

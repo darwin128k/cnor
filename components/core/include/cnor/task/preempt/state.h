@@ -8,7 +8,7 @@
 #include "cnor/task/stack/state.h"
 #include "cnor/task/preempt/session.h"
 #include "cnor/scheduler/state.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

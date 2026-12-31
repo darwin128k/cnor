@@ -3,7 +3,7 @@
  * @brief Validate portable virtual memory operations and delegate table mechanics.
  */
 #include "cnor/memory/virtual.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 lh_bool_t

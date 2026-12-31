@@ -10,8 +10,8 @@
 #include "cnor/device/catalog/state.h"
 #include "cnor/device/catalog/status.h"
 #include "cnor/module/image/signed/verifier.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Select the unique entry with the most specific exact compatible match.

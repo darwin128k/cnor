@@ -3,7 +3,7 @@
  * @brief Timer lifecycle and event delivery without hardware dependencies.
  */
 #include "cnor/timer.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 #include "lh/types/null.h"
 

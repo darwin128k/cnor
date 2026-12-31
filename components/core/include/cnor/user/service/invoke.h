@@ -6,7 +6,7 @@
 #define CNOR_USER_SERVICE_INVOKE_H
 
 #include "cnor/syscall/result.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Invoke one kernel-selected operation on a leased provider.

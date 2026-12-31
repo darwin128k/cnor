@@ -9,7 +9,7 @@
 #define CNOR_BOOT_FRAMEBUFFER_H
 
 #include "lh/pixel/format.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Optional physical framebuffer description.

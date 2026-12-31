@@ -103,7 +103,10 @@ directory when updating from a checkout with the former layout.
 
 The header-only `lh_types` contract defines exact-width integers,
 native sizes, pointer representations, logical type and null constant in
-separate `lh/types/` headers. The compiler ABI adapter supplies the actual
+separate LH numeric, size, address and logical headers. Fixed-width integers,
+native sizes and addresses each have a separate `types.h` and `limits.h`.
+Limits can be included alone; each type header retains its ABI checks.
+The compiler ABI adapter supplies the actual
 underlying C types; an explicit build-provided adapter can support another
 compiler. Incompatible widths, ranges and signedness fail compilation.
 No standard names are redefined. All six portable projects (LH,

@@ -5,7 +5,7 @@
 #include "adapters/storage/mstick/attributes.h"
 #include "adapters/storage/mstick/format.h"
 #include "lh/binary.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 lh_bool_t

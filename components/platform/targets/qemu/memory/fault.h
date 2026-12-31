@@ -7,7 +7,7 @@
 
 #include "cnor/memory/virtual.h"
 #include "cnor/exception.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

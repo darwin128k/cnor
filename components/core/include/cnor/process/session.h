@@ -9,7 +9,7 @@
 #include "cnor/process/image.h"
 #include "cnor/syscall.h"
 #include "cnor/exception/reason.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Kernel-owned user session; native entries forward traps to it.

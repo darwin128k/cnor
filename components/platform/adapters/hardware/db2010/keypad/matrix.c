@@ -3,8 +3,8 @@
  * @brief Board-specific mapping from sensed contacts to generic input keys.
  */
 #include "adapters/hardware/db2010/keypad/matrix.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief W810 matrix keys in physical row and column order.

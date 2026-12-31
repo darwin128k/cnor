@@ -5,7 +5,7 @@
 #ifndef CNOR_DISPLAY_REGION_H
 #define CNOR_DISPLAY_REGION_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Nonempty rectangle in display pixel coordinates.

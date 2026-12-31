@@ -5,7 +5,7 @@
 #ifndef CNOR_QEMU_ARM_SEMIHOST_H
 #define CNOR_QEMU_ARM_SEMIHOST_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief End the virtual ARM smoke test using semihosting.

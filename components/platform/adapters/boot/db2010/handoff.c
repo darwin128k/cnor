@@ -4,7 +4,7 @@
  */
 #include "adapters/boot/db2010/handoff.h"
 #include "cnor/boot.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 #include "lh/types/null.h"
 

@@ -9,8 +9,8 @@
 #include "adapters/storage/ext2/superblock.h"
 #include "cnor/block.h"
 #include "cnor/fs.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

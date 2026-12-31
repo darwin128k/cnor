@@ -9,7 +9,7 @@
 #include "targets/qemu/module/input.h"
 #include "cnor/device/driver.h"
 #include "targets/qemu/module/contracts.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Sentinel set by the module's actual native start callback.

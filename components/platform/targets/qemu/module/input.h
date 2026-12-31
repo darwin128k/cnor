@@ -5,7 +5,7 @@
 #ifndef CNOR_QEMU_MODULE_INPUT_H
 #define CNOR_QEMU_MODULE_INPUT_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Read the current provider value.

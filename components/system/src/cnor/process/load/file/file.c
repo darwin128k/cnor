@@ -3,8 +3,8 @@
  * @brief Compose optional VFS read with the independent ELF32 loader.
  */
 #include "cnor/process/load/file.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 lh_bool_t

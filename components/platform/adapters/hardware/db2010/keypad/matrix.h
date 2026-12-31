@@ -7,7 +7,7 @@
 
 #include "adapters/hardware/db2010/keypad/register.h"
 #include "cnor/input.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Convert active-low contact changes into normalized transitions.

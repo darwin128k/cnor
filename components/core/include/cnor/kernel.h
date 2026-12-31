@@ -9,7 +9,7 @@
 #define CNOR_KERNEL_H
 
 #include "cnor/module.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Activate the supplied kernel modules and return to the adapter.

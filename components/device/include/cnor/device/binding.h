@@ -7,7 +7,7 @@
 
 #include "cnor/device/binding/state.h"
 #include "cnor/device/binding/status.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Activate the unique driver matching the most specific compatible string.

@@ -6,8 +6,8 @@
 #define CNOR_PROCESS_PAGES_H
 
 #include "cnor/process/pages/state.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

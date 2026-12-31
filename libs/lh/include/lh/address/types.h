@@ -1,11 +1,12 @@
 /**
  * @file
- * @brief LH native object-pointer integer representations.
+ * @brief Native pointer-sized integer types and ABI checks.
  */
-#ifndef LH_TYPES_ADDRESS_H
-#define LH_TYPES_ADDRESS_H
+#ifndef LH_ADDRESS_TYPES_H
+#define LH_ADDRESS_TYPES_H
 
 #include "lh/types/compiler.h"
+#include "lh/address/limits.h"
 
 /**
  * @brief Unsigned integer capable of an object-pointer round trip.
@@ -16,30 +17,6 @@ typedef LH_ABI_UINTPTR_TYPE lh_uintptr_t;
  * @brief Signed integer capable of an object-pointer round trip.
  */
 typedef LH_ABI_INTPTR_TYPE lh_intptr_t;
-
-/**
- * @brief Largest unsigned pointer-sized integer.
- */
-#ifndef LH_UINTPTR_MAX
-#    define LH_UINTPTR_MAX LH_ABI_UINTPTR_MAX
-
-#endif /* LH_UINTPTR_MAX */
-
-/**
- * @brief Largest signed pointer-sized integer.
- */
-#ifndef LH_INTPTR_MAX
-#    define LH_INTPTR_MAX LH_ABI_INTPTR_MAX
-
-#endif /* LH_INTPTR_MAX */
-
-/**
- * @brief Smallest signed pointer-sized integer.
- */
-#ifndef LH_INTPTR_MIN
-#    define LH_INTPTR_MIN (-LH_INTPTR_MAX - 1)
-
-#endif /* LH_INTPTR_MIN */
 
 /**
  * @brief Compile-time unsigned address width and maximum check.
@@ -59,4 +36,4 @@ typedef char
                                 ? 1
                                 : -1];
 
-#endif /* LH_TYPES_ADDRESS_H */
+#endif /* LH_ADDRESS_TYPES_H */

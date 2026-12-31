@@ -6,7 +6,7 @@
 #include "cnor/event.h"
 #include "cnor/scheduler.h"
 #include "cnor/time/deadline.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

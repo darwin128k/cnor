@@ -5,7 +5,7 @@
 #ifndef CNOR_TIME_SOURCE_READ_H
 #define CNOR_TIME_SOURCE_READ_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

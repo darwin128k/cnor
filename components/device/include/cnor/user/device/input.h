@@ -6,7 +6,7 @@
 #define CNOR_USER_DEVICE_INPUT_H
 
 #include "cnor/user/service/invoke.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Consume one normalized key event, without exposing native pointers.

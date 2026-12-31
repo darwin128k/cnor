@@ -5,7 +5,7 @@
 #ifndef CNOR_MODULE_ARENA_POOL_LEASE_H
 #define CNOR_MODULE_ARENA_POOL_LEASE_H
 
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 struct cnor_module_arena_pool;
 

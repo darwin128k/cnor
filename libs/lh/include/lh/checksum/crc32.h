@@ -9,8 +9,8 @@
 #ifndef LH_CHECKSUM_CRC32_H
 #define LH_CHECKSUM_CRC32_H
 
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Reflected CRC-32 polynomial in its normal form.

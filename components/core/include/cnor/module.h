@@ -9,7 +9,7 @@
 #define CNOR_MODULE_H
 
 #include "cnor/module/session.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Start selected modules in dependency order.

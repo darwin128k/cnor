@@ -8,8 +8,8 @@
 #include "cnor/module/resolver/state.h"
 #include "cnor/module/source.h"
 #include "cnor/module/image/signed/verifier.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Validate a reachable graph, then activate it in dependency order.

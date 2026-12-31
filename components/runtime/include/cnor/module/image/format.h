@@ -5,7 +5,7 @@
 #ifndef CNOR_MODULE_IMAGE_FORMAT_H
 #define CNOR_MODULE_IMAGE_FORMAT_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/limits.h"
 /**
  * @brief Little-endian image magic bytes CNOR.
  */

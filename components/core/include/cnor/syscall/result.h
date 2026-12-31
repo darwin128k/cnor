@@ -5,7 +5,7 @@
 #ifndef CNOR_SYSCALL_RESULT_H
 #define CNOR_SYSCALL_RESULT_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Whether to return to the user continuation or finish its execution.

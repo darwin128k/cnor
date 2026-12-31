@@ -7,8 +7,8 @@
 
 #include "cnor/user/service/invoke.h"
 #include "cnor/user/memory.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Trusted per-process copy and scratch binding for one display grant.

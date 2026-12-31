@@ -6,7 +6,7 @@
 #define CNOR_MEMORY_VIRTUAL_STATE_H
 
 #include "cnor/memory/virtual/backend.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief One initialized address space backed by caller-selected operations.

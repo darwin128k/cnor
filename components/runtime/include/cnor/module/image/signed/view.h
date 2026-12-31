@@ -5,8 +5,8 @@
 #ifndef CNOR_MODULE_IMAGE_SIGNED_VIEW_H
 #define CNOR_MODULE_IMAGE_SIGNED_VIEW_H
 
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Authenticated view valid only while the original buffer remains immutable.

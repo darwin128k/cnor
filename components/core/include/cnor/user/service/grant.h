@@ -7,7 +7,7 @@
 
 #include "cnor/user/service/invoke.h"
 #include "cnor/user/service/wait.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief One allowed operation on one versioned native service.

@@ -5,7 +5,7 @@
 #ifndef CNOR_IPC_MESSAGE_H
 #define CNOR_IPC_MESSAGE_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Kernel-authenticated sender and scalar payload.

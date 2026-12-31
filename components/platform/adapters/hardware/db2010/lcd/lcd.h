@@ -7,7 +7,7 @@
 
 #include "cnor/device/driver.h"
 #include "cnor/display.h"
-#include "lh/types/address.h"
+#include "lh/address/types.h"
 #include "lh/types/boolean.h"
 
 /**

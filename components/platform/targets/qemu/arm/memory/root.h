@@ -5,8 +5,8 @@
 #ifndef CNOR_QEMU_ARM_MEMORY_ROOT_H
 #define CNOR_QEMU_ARM_MEMORY_ROOT_H
 
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief One aligned native directory and bounded coarse-table pool.

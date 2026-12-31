@@ -7,8 +7,8 @@
 
 #include "cnor/memory/range.h"
 #include "cnor/memory/span.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Policy for selecting pages within one caller-defined physical arena.

@@ -6,8 +6,8 @@
 #define CNOR_IPC_STATE_H
 
 #include "cnor/ipc/message.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Serialized FIFO for one kernel-owned receiver.

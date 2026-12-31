@@ -3,8 +3,8 @@
  * @brief Reuse logical quantum accounting for isolated user mode.
  */
 #include "cnor/process/preempt.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/limits.h"
 #include "lh/types/boolean.h"
 
 /**

@@ -12,7 +12,7 @@
 #include "cnor/device/binding.h"
 #include "cnor/service.h"
 #include "targets/qemu/arm/semihost.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 #include "lh/types/null.h"
 

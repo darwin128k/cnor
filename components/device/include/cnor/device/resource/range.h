@@ -5,7 +5,7 @@
 #ifndef CNOR_DEVICE_RESOURCE_RANGE_H
 #define CNOR_DEVICE_RESOURCE_RANGE_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Nonempty byte range, not a dereferenceable pointer.

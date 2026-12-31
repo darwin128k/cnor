@@ -5,7 +5,7 @@
 #ifndef CNOR_ARM_PROCESS_CONTEXT_H
 #define CNOR_ARM_PROCESS_CONTEXT_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 /**
  * @brief Number of saved user context words.
  */

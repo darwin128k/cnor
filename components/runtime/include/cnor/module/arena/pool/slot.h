@@ -7,8 +7,8 @@
 
 #include "cnor/module/arena.h"
 #include "cnor/module/arena/pool/lease.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief One exclusive region with a region-specific stable protection backend.

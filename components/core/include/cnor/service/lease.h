@@ -6,7 +6,7 @@
 #define CNOR_SERVICE_LEASE_H
 
 #include "cnor/service/capability.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 struct cnor_service_registry;
 

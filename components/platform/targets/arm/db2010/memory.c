@@ -4,8 +4,9 @@
  */
 #include "targets/arm/db2010/memory.h"
 #include "targets/arm/db2010/layout.h"
-#include "lh/types/numeric.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/address/types.h"
+#include "lh/address/limits.h"
 #include "lh/types/boolean.h"
 #include "lh/types/null.h"
 

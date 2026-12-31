@@ -7,7 +7,7 @@
 
 #include "adapters/boot/db2010/layout.h"
 #include "cnor/boot/info.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

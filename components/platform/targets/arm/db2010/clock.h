@@ -7,7 +7,7 @@
 
 #include "adapters/hardware/db2010/irq/irq.h"
 #include "cnor/timer.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

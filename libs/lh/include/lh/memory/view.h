@@ -5,8 +5,8 @@
 #ifndef LH_MEMORY_VIEW_H
 #define LH_MEMORY_VIEW_H
 
-#include "lh/types/size.h"
-#include "lh/types/numeric.h"
+#include "lh/size/types.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Borrow a readable subrange without overflowing its endpoint.

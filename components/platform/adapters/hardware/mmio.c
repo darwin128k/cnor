@@ -3,8 +3,8 @@
  * @brief Volatile access on a native strongly ordered device mapping.
  */
 #include "adapters/hardware/mmio.h"
-#include "lh/types/numeric.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/address/types.h"
 
 lh_uint32_t
 cnor_mmio_read32(lh_uintptr_t address)

@@ -6,8 +6,8 @@
 #define CNOR_MODULE_RUNTIME_BINDINGS_H
 
 #include "cnor/service/capability.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Maximum capability imports or exports per bound module.

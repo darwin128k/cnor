@@ -5,8 +5,8 @@
 #include "adapters/storage/fat/name.h"
 #include "lh/text/utf8.h"
 #include "lh/text/utf16.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

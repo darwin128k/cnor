@@ -5,7 +5,7 @@
 #ifndef LH_PIXEL_H
 #define LH_PIXEL_H
 
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 #include "lh/pixel/format.h"
 
 /**

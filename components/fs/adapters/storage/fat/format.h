@@ -5,7 +5,7 @@
 #ifndef CNOR_FAT_FORMAT_H
 #define CNOR_FAT_FORMAT_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/limits.h"
 /**
  * @brief Minimum boot record bytes.
  */

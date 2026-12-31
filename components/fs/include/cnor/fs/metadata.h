@@ -6,7 +6,7 @@
 #define CNOR_FS_METADATA_H
 
 #include "cnor/fs/kind.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Metadata that every filesystem can report without opening the object.

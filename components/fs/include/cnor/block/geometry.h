@@ -5,7 +5,7 @@
 #ifndef CNOR_BLOCK_GEOMETRY_H
 #define CNOR_BLOCK_GEOMETRY_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Fixed logical block count and bytes per block.

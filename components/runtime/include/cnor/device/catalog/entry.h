@@ -7,7 +7,7 @@
 
 #include "cnor/module/runtime/bindings.h"
 #include "cnor/module/image/backend.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Exact native capability exported by a runtime device driver.

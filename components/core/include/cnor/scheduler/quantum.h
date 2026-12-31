@@ -6,7 +6,7 @@
 #define CNOR_SCHEDULER_QUANTUM_H
 
 #include "cnor/scheduler/quantum/state.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

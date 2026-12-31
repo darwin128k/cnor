@@ -6,8 +6,8 @@
 #define CNOR_DISPLAY_IMAGE_H
 
 #include "lh/pixel/format.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Source pixels beginning at the top-left of the requested region.

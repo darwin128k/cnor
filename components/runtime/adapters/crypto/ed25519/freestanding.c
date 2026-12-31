@@ -2,7 +2,7 @@
  * @file
  * @brief Optional native compiler runtime support for upstream aggregate initialization.
  */
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Fill bytes without a hosted C library.

@@ -6,7 +6,7 @@
 #define CNOR_VERSATILE_CLOCK_NORMALIZE_H
 
 #include "targets/arm/versatile/clock/descriptor.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

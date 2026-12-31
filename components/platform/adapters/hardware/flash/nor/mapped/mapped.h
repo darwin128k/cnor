@@ -6,7 +6,7 @@
 #define CNOR_FLASH_NOR_MAPPED_H
 
 #include "cnor/flash/nor/state.h"
-#include "lh/types/address.h"
+#include "lh/address/types.h"
 
 /**
  * @brief Stable binding of a native NOR array in read-array mode.

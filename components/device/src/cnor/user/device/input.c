@@ -5,7 +5,7 @@
 #include "cnor/user/device/input.h"
 #include "cnor/user/device/abi.h"
 #include "cnor/input/source.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 cnor_syscall_result_t
 cnor_user_device_input(void *context, const void *provider, lh_uint32_t argument)

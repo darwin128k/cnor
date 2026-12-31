@@ -6,7 +6,7 @@
 #define CNOR_EXCEPTION_H
 
 #include "cnor/exception/dispatcher.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

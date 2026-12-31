@@ -7,7 +7,7 @@
 
 #include "cnor/service/descriptor.h"
 #include "cnor/service/lease.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Serialized registry state; callers must use its operations.

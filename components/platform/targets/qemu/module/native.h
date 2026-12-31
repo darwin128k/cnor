@@ -9,7 +9,7 @@
 #include "cnor/module/arena/pool.h"
 #include "cnor/memory/virtual.h"
 #include "targets/qemu/module/pages.h"
-#include "lh/types/address.h"
+#include "lh/address/types.h"
 #include "lh/types/boolean.h"
 
 /**

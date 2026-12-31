@@ -6,7 +6,7 @@
 #define CNOR_VFS_FILE_H
 
 #include "cnor/vfs/mount.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Intrusive live open file, initially zero and never copied.

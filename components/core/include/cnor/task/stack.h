@@ -6,7 +6,7 @@
 #define CNOR_TASK_STACK_H
 
 #include "cnor/task/stack/state.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

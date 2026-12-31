@@ -6,7 +6,8 @@
 #include "adapters/hardware/db2010/irq/register.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
 #include "adapters/hardware/mmio.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/numeric/fixed/limits.h"
 #include "lh/types/boolean.h"
 #include "lh/types/null.h"
 

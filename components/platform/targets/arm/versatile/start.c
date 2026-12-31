@@ -45,8 +45,8 @@
 #include "adapters/hardware/arm/pl011/pl011.h"
 #include "adapters/boot/versatile/handoff.h"
 #include "cnor/kernel.h"
-#include "lh/types/numeric.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/address/types.h"
 #include "lh/types/boolean.h"
 #include "lh/types/null.h"
 

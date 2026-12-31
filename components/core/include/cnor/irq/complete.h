@@ -5,7 +5,7 @@
 #ifndef CNOR_IRQ_COMPLETE_H
 #define CNOR_IRQ_COMPLETE_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Complete service of a delivered interrupt.

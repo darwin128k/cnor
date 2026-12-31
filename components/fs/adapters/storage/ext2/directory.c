@@ -5,8 +5,8 @@
 #include "adapters/storage/ext2/directory.h"
 #include "adapters/storage/ext2/format.h"
 #include "lh/binary.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 lh_bool_t

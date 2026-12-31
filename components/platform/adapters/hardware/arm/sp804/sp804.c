@@ -5,7 +5,7 @@
 #include "adapters/hardware/arm/sp804/sp804.h"
 #include "adapters/hardware/arm/sp804/register.h"
 #include "adapters/hardware/mmio.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 lh_bool_t

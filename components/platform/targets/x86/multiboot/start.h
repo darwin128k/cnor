@@ -5,7 +5,7 @@
 #ifndef CNOR_QEMU_START_H
 #define CNOR_QEMU_START_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Compose the loader adapter, UART backend and portable kernel.

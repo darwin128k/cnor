@@ -7,8 +7,8 @@
 
 #include "cnor/module/image/view.h"
 #include "cnor/module/runtime/bindings.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

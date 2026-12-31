@@ -7,7 +7,7 @@
 
 #include "cnor/user/service/grant.h"
 #include "cnor/service/lease.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief One active descriptor and its pinned capability.

@@ -6,7 +6,7 @@
 #define CNOR_PROCESS_ENTER_H
 
 #include "cnor/process/session.h"
-#include "lh/types/address.h"
+#include "lh/address/types.h"
 #include "lh/types/boolean.h"
 
 /**

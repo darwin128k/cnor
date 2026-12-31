@@ -7,7 +7,7 @@
 #include "targets/qemu/module/probe.h"
 #include "targets/qemu/module/paging/arm.h"
 #include "adapters/hardware/db2010/mstick/register.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 lh_bool_t

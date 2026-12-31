@@ -5,7 +5,7 @@
 #ifndef CNOR_EXCEPTION_RECOVERY_H
 #define CNOR_EXCEPTION_RECOVERY_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

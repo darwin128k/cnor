@@ -5,7 +5,7 @@
 #ifndef LH_ELF32_LAYOUT_H
 #define LH_ELF32_LAYOUT_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/limits.h"
 /**
  * @brief ELF32 file header length in bytes.
  */

@@ -5,7 +5,7 @@
 #ifndef CNOR_MEMORY_SPAN_H
 #define CNOR_MEMORY_SPAN_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Half-open physical byte interval.

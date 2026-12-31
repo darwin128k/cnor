@@ -3,7 +3,7 @@
  * @brief Validate synchronous exception events and guard policy dispatch.
  */
 #include "cnor/exception.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

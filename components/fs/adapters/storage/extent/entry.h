@@ -5,7 +5,7 @@
 #ifndef CNOR_EXTENT_ENTRY_H
 #define CNOR_EXTENT_ENTRY_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

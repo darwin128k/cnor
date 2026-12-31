@@ -6,7 +6,7 @@
 #define CNOR_TIMER_H
 
 #include "cnor/timer/state.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

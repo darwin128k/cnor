@@ -2,9 +2,12 @@
  * @file
  * @brief Verify independent LH primitives against the hosted compiler ABI.
  */
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/numeric/fixed/limits.h"
+#include "lh/size/types.h"
+#include "lh/size/limits.h"
+#include "lh/address/types.h"
+#include "lh/address/limits.h"
 #include "lh/types/boolean.h"
 #include "lh/types/null.h"
 #include <stdbool.h>

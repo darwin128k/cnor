@@ -5,7 +5,7 @@
 #ifndef CNOR_SYSCALL_REQUEST_H
 #define CNOR_SYSCALL_REQUEST_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief System call number and two scalar arguments.

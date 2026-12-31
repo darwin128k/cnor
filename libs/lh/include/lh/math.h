@@ -6,8 +6,8 @@
 #define LH_MATH_H
 
 #include "lh/types/boolean.h"
-#include "lh/types/size.h"
-#include "lh/types/numeric.h"
+#include "lh/size/types.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Check a byte interval without overflowing its exclusive endpoint.

@@ -47,8 +47,13 @@ Read before changing the project. These are design constraints, not just style.
   core, fs, device, runtime, system and native platform code must not include
   standard library headers. Only hosted tests/tools and the optional external
   cryptography implementation may retain their standard-header dependency;
-  the CNOR-facing verifier contract uses LH types. Use individual `lh/types/`
-  headers, not a types umbrella. Keep compiler ABI mapping in its dedicated adapter; do not
+  the CNOR-facing verifier contract uses LH types. Include the individual
+  `lh/numeric/fixed/types.h`, `lh/size/types.h`, `lh/address/types.h` or
+  other required type headers, not a types umbrella. Each primitive family
+  owns a separate `limits.h`; include it directly when using its constants.
+  A type header validates its own ABI with the corresponding limits. A
+  limits header must not import type declarations. Keep compiler ABI
+  mapping in its dedicated adapter; do not
   redefine standard C names. Migrate other projects separately, preserving
   source and binary calling contracts. Hosted tests may use standard headers
   as independent ABI references.

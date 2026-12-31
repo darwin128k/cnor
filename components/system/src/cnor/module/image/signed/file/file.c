@@ -4,8 +4,8 @@
  */
 #include "cnor/module/image/signed/file.h"
 #include "cnor/module/image/file/read.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 cnor_status_t
 cnor_module_image_load_signed_file(cnor_module_image_t *image, cnor_module_runtime_t *runtime,

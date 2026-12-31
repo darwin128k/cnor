@@ -5,8 +5,8 @@
 #ifndef CNOR_XIP_STATE_H
 #define CNOR_XIP_STATE_H
 
-#include "lh/types/address.h"
-#include "lh/types/size.h"
+#include "lh/address/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Fixed executable mapping established by a trusted platform provider.

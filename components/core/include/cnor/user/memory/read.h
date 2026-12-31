@@ -5,8 +5,8 @@
 #ifndef CNOR_USER_MEMORY_READ_H
 #define CNOR_USER_MEMORY_READ_H
 
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

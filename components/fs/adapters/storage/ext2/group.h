@@ -7,7 +7,7 @@
 
 #include "adapters/storage/ext2/reader.h"
 #include "adapters/storage/ext2/superblock.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

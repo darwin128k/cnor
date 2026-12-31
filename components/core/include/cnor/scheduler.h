@@ -8,7 +8,7 @@
 #include "cnor/scheduler/state.h"
 #include "cnor/scheduler/result.h"
 #include "cnor/scheduler/wait.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

@@ -8,7 +8,7 @@
 #include "cnor/event/state.h"
 #include "cnor/scheduler/state.h"
 #include "cnor/time/deadline/queue.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

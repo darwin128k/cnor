@@ -9,8 +9,9 @@
 #include "cnor/user/file/abi.h"
 #include "cnor/fs/mode.h"
 #include "cnor/syscall/result.h"
-#include "lh/types/numeric.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/numeric/fixed/limits.h"
+#include "lh/address/types.h"
 #include "lh/types/boolean.h"
 
 /**

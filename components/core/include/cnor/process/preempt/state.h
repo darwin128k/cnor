@@ -7,7 +7,7 @@
 
 #include "cnor/process/task.h"
 #include "cnor/scheduler/quantum.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Process task composed with the independent timer-budget mechanism.

@@ -5,7 +5,7 @@
 #ifndef CNOR_DEVICE_RESOURCE_IRQ_H
 #define CNOR_DEVICE_RESOURCE_IRQ_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Controller-relative interrupt identity.

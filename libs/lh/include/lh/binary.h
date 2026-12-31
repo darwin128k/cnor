@@ -5,7 +5,7 @@
 #ifndef LH_BINARY_H
 #define LH_BINARY_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Decode an unaligned little-endian 16-bit integer.

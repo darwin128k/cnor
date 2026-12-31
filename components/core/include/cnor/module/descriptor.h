@@ -10,8 +10,8 @@
 
 #include "cnor/module/start/callback.h"
 #include "cnor/module/stop/callback.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Version accepted by the module contract.

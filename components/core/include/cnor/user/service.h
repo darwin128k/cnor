@@ -7,7 +7,7 @@
 
 #include "cnor/user/service/state.h"
 #include "cnor/syscall/request.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

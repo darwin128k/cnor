@@ -4,8 +4,9 @@
  */
 #include "targets/qemu/memory/virtual.h"
 #include "targets/qemu/memory/layout.h"
-#include "lh/types/numeric.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/numeric/fixed/limits.h"
+#include "lh/address/types.h"
 #include "lh/types/boolean.h"
 
 lh_bool_t

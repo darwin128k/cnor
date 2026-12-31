@@ -6,7 +6,7 @@
 #define CNOR_SYSCALL_H
 
 #include "cnor/syscall/state.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

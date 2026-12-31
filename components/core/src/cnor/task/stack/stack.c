@@ -3,7 +3,7 @@
  * @brief Shared stackful task lifecycle using a replaceable native context backend.
  */
 #include "cnor/task/stack.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 #include "lh/types/null.h"
 

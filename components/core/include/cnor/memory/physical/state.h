@@ -7,7 +7,7 @@
 
 #include "cnor/memory/physical/page.h"
 #include "cnor/memory/span.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Live state of one bounded page allocator.

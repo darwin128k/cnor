@@ -5,8 +5,9 @@
 #include "cnor/display.h"
 #include "lh/pixel.h"
 #include "lh/math.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/limits.h"
+#include "lh/size/types.h"
+#include "lh/size/limits.h"
 #include "lh/types/boolean.h"
 
 lh_bool_t

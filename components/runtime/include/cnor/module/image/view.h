@@ -5,8 +5,8 @@
 #ifndef CNOR_MODULE_IMAGE_VIEW_H
 #define CNOR_MODULE_IMAGE_VIEW_H
 
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Normalized pointer-free image metadata and borrowed code bytes.

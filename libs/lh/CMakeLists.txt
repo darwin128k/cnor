@@ -48,7 +48,9 @@ target_include_directories(lh_elf32_fixture PUBLIC "${PROJECT_SOURCE_DIR}/tests/
 target_link_libraries(lh_elf32_fixture PUBLIC lh_types)
 
 if(LH_PROJECT_TESTS)
-    lh_part(lh_types_freestanding_probe tests/src/lh/types/freestanding.c)
+    lh_part(lh_types_freestanding_probe tests/src/lh/types/freestanding.c
+        tests/src/lh/numeric/fixed/limits.c tests/src/lh/size/limits.c
+        tests/src/lh/address/limits.c)
     target_link_libraries(lh_types_freestanding_probe PRIVATE lh_types)
     if(MSVC)
         target_compile_options(lh_types_freestanding_probe PRIVATE /X)
@@ -66,19 +68,41 @@ if(LH_PROJECT_TESTS)
 #ifndef LH_ABI_UINT8_TYPE
 #define LH_ABI_UINT8_TYPE unsigned short
 #endif
-#include \"lh/types/numeric.h\"
+#include \"lh/numeric/fixed/types.h\"
 int main(void) { return 0; }
 " LH_TYPES_BAD_ABI_ACCEPTED)
     check_c_source_compiles("
 #ifndef LH_ABI_UINT32_TYPE
 #define LH_ABI_UINT32_TYPE signed int
 #endif
-#include \"lh/types/numeric.h\"
+#include \"lh/numeric/fixed/types.h\"
 int main(void) { return 0; }
 " LH_TYPES_BAD_SIGN_ACCEPTED)
+    check_c_source_compiles("
+#ifndef LH_INT8_BITS
+#define LH_INT8_BITS 16u
+#endif
+#include \"lh/numeric/fixed/limits.h\"
+int main(void) { return 0; }
+" LH_FIXED_BAD_LIMIT_ACCEPTED)
+    check_c_source_compiles("
+#ifndef LH_ABI_SIZE_TYPE
+#define LH_ABI_SIZE_TYPE signed int
+#endif
+#include \"lh/size/types.h\"
+int main(void) { return 0; }
+" LH_SIZE_BAD_ABI_ACCEPTED)
+    check_c_source_compiles("
+#ifndef LH_ABI_UINTPTR_TYPE
+#define LH_ABI_UINTPTR_TYPE signed int
+#endif
+#include \"lh/address/types.h\"
+int main(void) { return 0; }
+" LH_ADDRESS_BAD_ABI_ACCEPTED)
     unset(CMAKE_REQUIRED_INCLUDES)
-    if(LH_TYPES_BAD_ABI_ACCEPTED OR LH_TYPES_BAD_SIGN_ACCEPTED)
-        message(FATAL_ERROR "LH accepted an incompatible octet type")
+    if(LH_TYPES_BAD_ABI_ACCEPTED OR LH_TYPES_BAD_SIGN_ACCEPTED OR LH_FIXED_BAD_LIMIT_ACCEPTED
+            OR LH_SIZE_BAD_ABI_ACCEPTED OR LH_ADDRESS_BAD_ABI_ACCEPTED)
+        message(FATAL_ERROR "LH accepted an incompatible primitive ABI or limit")
     endif()
     add_executable(lh_binary_tests tests/src/lh/binary/test.c)
     target_link_libraries(lh_binary_tests PRIVATE lh_binary)

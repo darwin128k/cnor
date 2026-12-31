@@ -8,8 +8,8 @@
 #include "adapters/storage/fat32/geometry.h"
 #include "adapters/storage/fat32/slot.h"
 #include "adapters/storage/fat/fat.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

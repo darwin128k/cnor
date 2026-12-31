@@ -8,7 +8,7 @@
 #include "cnor/process/instance/reclaim.h"
 #include "cnor/process/instance/detach.h"
 #include "cnor/process.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Borrowed execution bindings.

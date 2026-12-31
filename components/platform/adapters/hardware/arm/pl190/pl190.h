@@ -7,8 +7,8 @@
 
 #include "cnor/irq.h"
 #include "cnor/irq/post.h"
-#include "lh/types/numeric.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/address/types.h"
 #include "lh/types/boolean.h"
 
 /**

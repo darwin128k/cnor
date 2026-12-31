@@ -5,7 +5,7 @@
 #ifndef CNOR_SERVICE_CAPABILITY_H
 #define CNOR_SERVICE_CAPABILITY_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Immutable contract identity and a borrowed interface object.

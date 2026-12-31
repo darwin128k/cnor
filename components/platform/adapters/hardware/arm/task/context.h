@@ -6,7 +6,7 @@
 #define CNOR_ARM_TASK_CONTEXT_H
 
 #include "cnor/task/stack/backend.h"
-#include "lh/types/address.h"
+#include "lh/address/types.h"
 
 /**
  * @brief Saved native stack pointer containing r4-r11 and LR.

@@ -5,8 +5,8 @@
 #include "targets/arm/versatile/paging.h"
 #include "adapters/hardware/arm/paging/layout.h"
 #include "targets/arm/versatile/layout.h"
-#include "lh/types/numeric.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/address/types.h"
 /**
  * @brief Inclusive linked image address.
  */

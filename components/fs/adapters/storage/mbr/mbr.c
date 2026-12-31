@@ -6,8 +6,8 @@
 #include "adapters/storage/mbr/format.h"
 #include "lh/binary.h"
 #include "lh/math.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

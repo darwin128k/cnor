@@ -6,8 +6,8 @@
 #define LH_MEMORY_BYTES_H
 
 #include "lh/types/boolean.h"
-#include "lh/types/size.h"
-#include "lh/types/numeric.h"
+#include "lh/size/types.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Copy bytes between disjoint ordinary memory ranges.

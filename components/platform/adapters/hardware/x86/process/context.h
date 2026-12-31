@@ -5,7 +5,7 @@
 #ifndef CNOR_X86_PROCESS_CONTEXT_H
 #define CNOR_X86_PROCESS_CONTEXT_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 /**
  * @brief Number of words in the pushad and iret frame.
  */

@@ -5,9 +5,9 @@
 #include "targets/qemu/program/layout.h"
 #include "targets/qemu/program/call.h"
 #include "targets/qemu/program/services/app.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
+#include "lh/address/types.h"
 #include "lh/types/boolean.h"
 #if defined(CNOR_QEMU_USE_VFS)
 #    include "targets/qemu/program/file/app.h"

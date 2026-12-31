@@ -6,7 +6,7 @@
 #define CNOR_X86_PIT_H
 
 #include "cnor/timer/backend.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

@@ -5,7 +5,7 @@
 #include "targets/arm/versatile/runtime.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
 #include "adapters/hardware/arm/pl190/pl190.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 
 void
 cnor_qemu_arm_runtime_init(cnor_qemu_arm_runtime_t *state)

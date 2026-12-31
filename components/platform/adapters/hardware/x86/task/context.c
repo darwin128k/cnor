@@ -4,8 +4,9 @@
  */
 #include "adapters/hardware/x86/task/context.h"
 #include "adapters/hardware/x86/task/layout.h"
-#include "lh/types/size.h"
-#include "lh/types/address.h"
+#include "lh/size/types.h"
+#include "lh/address/types.h"
+#include "lh/address/limits.h"
 #include "lh/types/boolean.h"
 
 /**

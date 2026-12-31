@@ -5,7 +5,7 @@
 #ifndef CNOR_X86_INTERRUPT_TABLE_H
 #define CNOR_X86_INTERRUPT_TABLE_H
 
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 #include "lh/types/boolean.h"
 
 /**

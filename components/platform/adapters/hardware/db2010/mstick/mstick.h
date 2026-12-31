@@ -7,8 +7,8 @@
 
 #include "adapters/storage/mstick/pro.h"
 #include "cnor/device/driver.h"
-#include "lh/types/numeric.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/address/types.h"
 #include "lh/types/boolean.h"
 
 /**

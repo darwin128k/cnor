@@ -6,8 +6,8 @@
 #define CNOR_DEVICE_DESCRIPTOR_H
 
 #include "cnor/device/resource.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief Immutable description supplied by a trusted platform adapter.

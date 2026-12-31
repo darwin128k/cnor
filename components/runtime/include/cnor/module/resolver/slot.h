@@ -7,8 +7,8 @@
 
 #include "cnor/module/image.h"
 #include "cnor/module/resolver/spec.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
 
 /**
  * @brief One stable graph node, initially zero and never moved while owned.

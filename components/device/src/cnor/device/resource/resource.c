@@ -3,7 +3,7 @@
  * @brief Structural resource validation without platform access.
  */
 #include "cnor/device/resource.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/limits.h"
 #include "lh/types/boolean.h"
 
 lh_bool_t

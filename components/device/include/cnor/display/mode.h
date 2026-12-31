@@ -6,7 +6,7 @@
 #define CNOR_DISPLAY_MODE_H
 
 #include "lh/pixel/format.h"
-#include "lh/types/numeric.h"
+#include "lh/numeric/fixed/types.h"
 
 /**
  * @brief Visible display extent and accepted pixel encoding.

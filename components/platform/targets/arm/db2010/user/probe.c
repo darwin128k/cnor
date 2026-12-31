@@ -28,9 +28,9 @@
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
 #include "lh/elf32/layout.h"
-#include "lh/types/numeric.h"
-#include "lh/types/size.h"
-#include "lh/types/address.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/size/types.h"
+#include "lh/address/types.h"
 #include "lh/types/boolean.h"
 #include "lh/types/null.h"
 

@@ -7,7 +7,7 @@
 
 #include "cnor/input/state.h"
 #include "cnor/input/status.h"
-#include "lh/types/size.h"
+#include "lh/size/types.h"
 #include "lh/types/boolean.h"
 
 /**

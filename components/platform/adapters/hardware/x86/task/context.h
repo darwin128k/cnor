@@ -6,7 +6,7 @@
 #define CNOR_X86_TASK_CONTEXT_H
 
 #include "cnor/task/stack/backend.h"
-#include "lh/types/address.h"
+#include "lh/address/types.h"
 
 /**
  * @brief Saved stack pointer for one i386 C calling context.
