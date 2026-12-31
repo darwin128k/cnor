@@ -2,6 +2,7 @@
  * @file
  * @brief Bounded graph preflight, authenticated activation and retryable rollback.
  */
+#include "lh/math/pow2.h"
 #include "cnor/module/resolver.h"
 #include "cnor/module/image/parse.h"
 #include "cnor/module/image/signed.h"
@@ -92,8 +93,7 @@ valid_spec(const cnor_module_resolver_spec_t *spec)
     }
     return spec->locator && spec->locator[0] && spec->algorithm && spec->key && spec->backend &&
            spec->backend->stage && spec->backend->release && spec->backend->machine &&
-           spec->backend->alignment &&
-           !(spec->backend->alignment & (spec->backend->alignment - 1u));
+           lh_math_pow2_is_u32(spec->backend->alignment);
 }
 
 /**

@@ -50,6 +50,8 @@ Read before changing the project. These are design constraints, not just style.
   Extended word-width-aware operations belong to `lh_bit_ops` and consume
   those primitives privately; math/bit must not depend on bit or base.
   Keep hardware register masks and protocol meanings in their own contracts.
+  The independent `lh_math_pow2` predicate owns positive power-of-two checks
+  for native size and fixed-width words; consumers declare it privately.
 - Keep UTF encodings independent of filesystem names and UI policy. Bounded
   views borrow caller-owned storage; they cannot validate arbitrary addresses.
 - Keep platform calls out of portable mechanisms. Use C99; architecture-specific

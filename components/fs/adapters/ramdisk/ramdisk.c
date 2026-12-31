@@ -2,6 +2,7 @@
  * @file
  * @brief RAM disk with no allocation or hosted libc dependency.
  */
+#include "lh/math/pow2.h"
 #include "cnor/fs/ramdisk.h"
 #include "lh/memory/bytes.h"
 #include "lh/numeric/fixed/types.h"
@@ -60,8 +61,7 @@ lh_bool_t
 cnor_fs_ramdisk_init(cnor_fs_ramdisk_t *disk, lh_uint8_t *data, lh_size_t size,
                      lh_uint32_t block_bytes, lh_bool_t writable)
 {
-    if (!disk || !data || !size || !block_bytes || (block_bytes & (block_bytes - 1u)) ||
-        size % block_bytes)
+    if (!disk || !data || !size || !lh_math_pow2_is_u32(block_bytes) || size % block_bytes)
     {
         return LH_FALSE;
     }

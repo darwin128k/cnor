@@ -2,6 +2,7 @@
  * @file
  * @brief Validate page-granular placement, then materialize a static process image.
  */
+#include "lh/math/pow2.h"
 #include "cnor/process/load.h"
 #include "lh/elf32.h"
 #include "lh/elf32/layout.h"
@@ -81,8 +82,7 @@ cnor_process_load_elf32(cnor_process_pages_t *pages, const lh_uint8_t *bytes, lh
 {
     lh_elf32_t elf;
     if (!pages || pages->count || !pages->page_bytes || !config || !image || !config->native ||
-        !config->continuation || !config->entry_alignment ||
-        (config->entry_alignment & (config->entry_alignment - 1u)) ||
+        !config->continuation || !lh_math_pow2_is_u32(config->entry_alignment) ||
         !lh_elf32_open(&elf, bytes, size, config->machine) ||
         (elf.entry & (config->entry_alignment - 1u)) ||
         (lh_uint32_t)(lh_uintptr_t)elf.entry != elf.entry ||

@@ -55,12 +55,17 @@ cnor_fs_ramdisk_lib = static_library('cnor_fs_ramdisk',
     'adapters/ramdisk/ramdisk.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_fs_block_dep, lh_memory_bytes_dep, lh_base_dep],
+    dependencies: [lh_math_pow2_dep, cnor_fs_block_dep, lh_memory_bytes_dep, lh_base_dep],
 )
 cnor_fs_ramdisk_dep = declare_dependency(
     link_with: cnor_fs_ramdisk_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_fs_block_dep, lh_memory_bytes_dep, lh_base_dep],
+    dependencies: [
+        lh_math_pow2_dep.partial_dependency(links: true, link_args: true),
+        cnor_fs_block_dep,
+        lh_memory_bytes_dep,
+        lh_base_dep,
+    ],
 )
 
 cnor_fs_extent_lib = static_library('cnor_fs_extent',
@@ -85,6 +90,7 @@ cnor_fs_ext2_lib = static_library('cnor_fs_ext2',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
     dependencies: [
+        lh_math_pow2_dep,
         cnor_fs_block_bytes_dep,
         cnor_fs_path_dep,
         lh_binary_dep,
@@ -97,6 +103,7 @@ cnor_fs_ext2_dep = declare_dependency(
     link_with: cnor_fs_ext2_lib,
     include_directories: [cnor_inc_include],
     dependencies: [
+        lh_math_pow2_dep.partial_dependency(links: true, link_args: true),
         cnor_fs_block_bytes_dep,
         cnor_fs_path_dep,
         lh_binary_dep,

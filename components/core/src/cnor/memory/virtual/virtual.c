@@ -2,6 +2,7 @@
  * @file
  * @brief Validate portable virtual memory operations and delegate table mechanics.
  */
+#include "lh/math/pow2.h"
 #include "cnor/memory/virtual.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/bool.h"
@@ -10,8 +11,8 @@ lh_bool_t
 cnor_virtual_init(cnor_virtual_t *space, lh_uint32_t page_size,
                   const cnor_virtual_backend_t *backend)
 {
-    if (!space || !page_size || (page_size & (page_size - 1u)) || !backend || !backend->map ||
-        !backend->unmap || !backend->lookup)
+    if (!space || !lh_math_pow2_is_u32(page_size) || !backend || !backend->map || !backend->unmap ||
+        !backend->lookup)
     {
         return LH_FALSE;
     }

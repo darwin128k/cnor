@@ -48,12 +48,12 @@ cnor_memory_virtual_lib = static_library('cnor_memory_virtual',
     'src/cnor/memory/virtual/virtual.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_base_dep],
+    dependencies: [lh_math_pow2_dep, lh_base_dep],
 )
 cnor_memory_virtual_dep = declare_dependency(
     link_with: cnor_memory_virtual_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_base_dep],
+    dependencies: [lh_math_pow2_dep.partial_dependency(links: true, link_args: true), lh_base_dep],
 )
 
 cnor_memory_space_lib = static_library('cnor_memory_space',
@@ -127,6 +127,7 @@ cnor_process_load_lib = static_library('cnor_process_load',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
     dependencies: [
+        lh_math_pow2_dep,
         lh_elf32_dep,
         cnor_process_pages_dep,
         cnor_process_dep,
@@ -137,6 +138,7 @@ cnor_process_load_dep = declare_dependency(
     link_with: cnor_process_load_lib,
     include_directories: [cnor_inc_include],
     dependencies: [
+        lh_math_pow2_dep.partial_dependency(links: true, link_args: true),
         lh_elf32_dep,
         cnor_process_pages_dep,
         cnor_process_dep,

@@ -41,6 +41,12 @@ add_executable(bit_ops_only bit_ops.c)
 target_link_libraries(bit_ops_only PRIVATE lh_bit_ops)
 add_executable(bit_ops_private_header EXCLUDE_FROM_ALL bit_ops_private.c)
 target_link_libraries(bit_ops_private_header PRIVATE lh_bit_ops)
+add_executable(pow2_only pow2.c)
+target_link_libraries(pow2_only PRIVATE lh_math_pow2)
+add_executable(pow2_private_header EXCLUDE_FROM_ALL pow2_private.c)
+target_link_libraries(pow2_private_header PRIVATE lh_math_pow2)
+add_executable(math_pow2_private_header EXCLUDE_FROM_ALL math_pow2_private.c)
+target_link_libraries(math_pow2_private_header PRIVATE lh_math)
 ]=])
 file(WRITE "${source}/positive.c"
     "#include \"lh/math.h\"\n#include \"lh/size/types.h\"\nint main(void) { return 0; }\n")
@@ -69,6 +75,13 @@ file(WRITE "${source}/bit_ops.c"
     "#include \"lh/bit/ops.h\"\nint main(void) { return lh_bit_ops_mask_u32(31u) == 0x80000000u ? 0 : 1; }\n")
 file(WRITE "${source}/bit_ops_private.c"
     "#include \"lh/bit/ops.h\"\n#include \"lh/math/bit.h\"\nint main(void) { return 0; }\n")
+
+file(WRITE "${source}/pow2.c"
+    "#include \"lh/math/pow2.h\"\nint main(void) { return lh_math_pow2_is_u64(8u) ? 0 : 1; }\n")
+file(WRITE "${source}/pow2_private.c"
+    "#include \"lh/math/pow2.h\"\n#include \"lh/math/bit.h\"\nint main(void) { return 0; }\n")
+file(WRITE "${source}/math_pow2_private.c"
+    "#include \"lh/math.h\"\n#include \"lh/math/pow2.h\"\nint main(void) { return 0; }\n")
 
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DLH_ROOT=${lh_root}" "${source}"
     WORKING_DIRECTORY "${build}" RESULT_VARIABLE configured)
@@ -115,18 +128,21 @@ execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target private_h
 if(negative STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/math[.]h")
     message(FATAL_ERROR "The private math dependency leaked into the view consumer")
 endif()
-foreach(probe math_bit_only bit_ops_only)
+foreach(probe math_bit_only bit_ops_only pow2_only)
     execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target ${probe}
         RESULT_VARIABLE positive)
     if(NOT positive STREQUAL "0")
         message(FATAL_ERROR "Independent bit contract failed: ${probe}")
     endif()
 endforeach()
-foreach(probe math_bit_base_header math_bit_extended_header bit_ops_private_header)
+foreach(probe math_bit_base_header math_bit_extended_header bit_ops_private_header
+        pow2_private_header math_pow2_private_header)
     if(probe STREQUAL "math_bit_base_header")
         set(header "lh/bool[.]h")
     elseif(probe STREQUAL "math_bit_extended_header")
         set(header "lh/bit/ops[.]h")
+    elseif(probe STREQUAL "math_pow2_private_header")
+        set(header "lh/math/pow2[.]h")
     else()
         set(header "lh/math/bit[.]h")
     endif()

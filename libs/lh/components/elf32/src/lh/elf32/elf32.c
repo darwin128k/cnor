@@ -2,6 +2,7 @@
  * @file
  * @brief Decode bounded little-endian ELF32 records without native struct casts.
  */
+#include "lh/math/pow2.h"
 #include "lh/null.h"
 #include "lh/elf32.h"
 #include "lh/elf32/layout.h"
@@ -51,7 +52,7 @@ lh_elf32_segment(const lh_elf32_t *image, lh_size_t index, lh_elf32_segment_t *s
         decoded.file_bytes > decoded.memory_bytes ||
         !lh_math_range_u64(image->size, decoded.offset, decoded.file_bytes) ||
         (lh_uint64_t)decoded.address + decoded.memory_bytes > LH_ELF32_ADDRESS_LIMIT ||
-        (align > 1u && ((align & (align - 1u)) ||
+        (align > 1u && (!lh_math_pow2_is_u32(align) ||
                         (decoded.offset & (align - 1u)) != (decoded.address & (align - 1u)))))
     {
         return LH_FALSE;

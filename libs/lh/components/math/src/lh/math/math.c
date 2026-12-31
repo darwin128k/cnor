@@ -2,6 +2,7 @@
  * @file
  * @brief Checked unsigned operations using no division or platform runtime.
  */
+#include "lh/math/pow2.h"
 #include "lh/size/limits.h"
 #include "lh/numeric/fixed/limits.h"
 #include "lh/math.h"
@@ -96,7 +97,7 @@ lh_math_multiply_u64(lh_uint64_t left, lh_uint64_t right, lh_uint64_t *result)
 lh_bool_t
 lh_math_align_up_u64(lh_uint64_t value, lh_uint64_t alignment, lh_uint64_t *result)
 {
-    if (!result || !alignment || (alignment & (alignment - 1u)))
+    if (!result || !lh_math_pow2_is_u64(alignment))
     {
         return LH_FALSE;
     }
@@ -113,7 +114,7 @@ lh_math_align_up_u64(lh_uint64_t value, lh_uint64_t alignment, lh_uint64_t *resu
 lh_bool_t
 lh_math_align_up_size(lh_size_t value, lh_size_t alignment, lh_size_t *result)
 {
-    if (!result || !alignment || (alignment & (alignment - 1u)))
+    if (!result || !lh_math_pow2_is_size(alignment))
     {
         return LH_FALSE;
     }
@@ -130,7 +131,7 @@ lh_math_align_up_size(lh_size_t value, lh_size_t alignment, lh_size_t *result)
 lh_bool_t
 lh_math_pow2_shift_u32(lh_uint32_t value, lh_uint32_t *shift)
 {
-    if (!shift || !value || (value & (value - 1u)))
+    if (!shift || !lh_math_pow2_is_u32(value))
     {
         return LH_FALSE;
     }

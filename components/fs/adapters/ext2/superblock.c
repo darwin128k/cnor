@@ -2,23 +2,13 @@
  * @file
  * @brief Validation of the ext2 superblock.
  */
+#include "lh/math/pow2.h"
 #include "cnor/fs/ext2/superblock.h"
 #include "cnor/fs/ext2/format.h"
 #include "lh/binary.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"
-
-/**
- * @brief Test whether a count is a positive power of two.
- * @param[in] value Count to test.
- * @return true for a positive power of two.
- */
-static lh_bool_t
-power_of_two(lh_uint32_t value)
-{
-    return value && !(value & (value - 1u));
-}
 
 lh_bool_t
 cnor_fs_ext2_super_parse(const lh_uint8_t *data, cnor_fs_ext2_super_t *super)
@@ -47,7 +37,7 @@ cnor_fs_ext2_super_parse(const lh_uint8_t *data, cnor_fs_ext2_super_t *super)
     lh_uint32_t inode_bytes = lh_binary_read_le16(data + CNOR_FS_EXT2_SUPER_INODE_SIZE);
     lh_uint32_t revision = lh_binary_read_le32(data + CNOR_FS_EXT2_SUPER_REVISION);
     if (inode_bytes < CNOR_FS_EXT2_INODE_MIN || inode_bytes > CNOR_FS_EXT2_INODE_MAX ||
-        (inode_bytes & (inode_bytes - 1u)) || (block_bytes % inode_bytes) || revision > 1u)
+        !lh_math_pow2_is_u32(inode_bytes) || (block_bytes % inode_bytes) || revision > 1u)
     {
         return LH_FALSE;
     }
@@ -58,7 +48,7 @@ cnor_fs_ext2_super_parse(const lh_uint8_t *data, cnor_fs_ext2_super_t *super)
     lh_uint32_t inodes_per_group = lh_binary_read_le32(data + CNOR_FS_EXT2_SUPER_INODES_PER_GROUP);
     lh_uint32_t first_inode = lh_binary_read_le32(data + CNOR_FS_EXT2_SUPER_FIRST_INODE);
     if (!inodes_count || !blocks_count || first_data_block >= blocks_count ||
-        !power_of_two(blocks_per_group) || !inodes_per_group ||
+        !lh_math_pow2_is_u32(blocks_per_group) || !inodes_per_group ||
         first_inode < CNOR_FS_EXT2_FIRST_INODE_MIN || first_inode >= inodes_count)
     {
         return LH_FALSE;

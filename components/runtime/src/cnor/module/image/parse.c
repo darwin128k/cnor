@@ -2,6 +2,7 @@
  * @file
  * @brief Strict pointer-free module header and dependency decoding.
  */
+#include "lh/math/pow2.h"
 #include "cnor/module/image/parse.h"
 #include "cnor/module/image/format.h"
 #include "cnor/module/descriptor.h"
@@ -78,8 +79,8 @@ lh_bool_t
 cnor_module_image_parse(const lh_uint8_t *bytes, lh_size_t size, lh_uint32_t machine,
                         lh_uint32_t alignment, cnor_module_image_view_t *view)
 {
-    if (!bytes || !view || size < CNOR_MODULE_IMAGE_HEADER_BYTES || !machine || !alignment ||
-        (alignment & (alignment - 1u)) || lh_binary_read_le32(bytes) != CNOR_MODULE_IMAGE_MAGIC ||
+    if (!bytes || !view || size < CNOR_MODULE_IMAGE_HEADER_BYTES || !machine ||
+        !lh_math_pow2_is_u32(alignment) || lh_binary_read_le32(bytes) != CNOR_MODULE_IMAGE_MAGIC ||
         lh_binary_read_le32(bytes + CNOR_MODULE_IMAGE_ABI_OFFSET) != CNOR_MODULE_VERSION ||
         lh_binary_read_le32(bytes + CNOR_MODULE_IMAGE_MACHINE_OFFSET) != machine)
     {
