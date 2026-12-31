@@ -7,6 +7,13 @@
 #include "targets/qemu/arm/memory/roots.h"
 #include "targets/qemu/shell/host.h"
 #include "lh/core/bool.h"
+#include "lh/core/null.h"
+#if defined(CNOR_QEMU_USE_DISK)
+#    include "targets/qemu/disk.h"
+#    include "adapters/hardware/arm/pl181/pl181.h"
+#    include "cnor/fs/sd/card.h"
+
+#endif /* defined(CNOR_QEMU_USE_DISK) */
 
 lh_bool_t
 cnor_versatile_shell(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout,
@@ -14,9 +21,28 @@ cnor_versatile_shell(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *la
                      const cnor_console_writer_t *writer)
 {
     cnor_qemu_arm_roots_t roots;
-    return cnor_qemu_arm_roots_init(&roots, layout) &&
-           cnor_qemu_arm_roots_map_device(&roots, layout->irq) &&
+    const cnor_fs_t *disk = lh_null;
+    if (!cnor_qemu_arm_roots_init(&roots, layout))
+    {
+        return lh_bool_false;
+    }
+#if defined(CNOR_QEMU_USE_DISK)
+    static cnor_pl181_t slot;
+    static cnor_fs_sd_card_t card;
+    static cnor_qemu_disk_t storage;
+    slot.base = CNOR_VERSATILE_CARD_BASE;
+    if (cnor_pl181_init(&slot) && cnor_fs_sd_card_init(&card, &slot.transport))
+    {
+        disk = cnor_qemu_disk_open(&storage, &card.block);
+    }
+    if (!cnor_qemu_arm_roots_map_device(&roots, CNOR_VERSATILE_CARD_BASE))
+    {
+        return lh_bool_false;
+    }
+
+#endif /* defined(CNOR_QEMU_USE_DISK) */
+    return cnor_qemu_arm_roots_map_device(&roots, layout->irq) &&
            cnor_qemu_arm_roots_map_device(&roots, layout->timer) &&
            cnor_qemu_arm_roots_map_device(&roots, CNOR_VERSATILE_UART_BASE) &&
-           cnor_qemu_shell(physical, &roots.native, runtime, serial, writer);
+           cnor_qemu_shell(physical, &roots.native, runtime, serial, writer, disk);
 }

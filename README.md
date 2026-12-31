@@ -453,6 +453,12 @@ usual smoke targets run a scripted session and check the answers. The files
 under `/boot` belong to the kernel image and are read-only. See
 [Decision 0114](docs/decisions/0114-command-shell.md).
 
+Add `CNOR_QEMU_USE_DISK=ON` for a disk at `/disk` that keeps its files between
+two runs. `write` replaces a file by one line and `append` adds one. The disk is
+an image next to the kernel, `<kernel>.elf.disk.img`; it is created once and kept.
+QEMU presents it as an IDE disk on x86 and as an SD card on ARM. The option needs
+dosfstools and mtools. See [Decision 0116](docs/decisions/0116-native-disks.md).
+
 ## Optional FAT16 and FAT32 filesystem providers
 
 `cnor_fs_fat16` and `cnor_fs_fat32` implement the same `cnor_fs_t` contract

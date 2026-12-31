@@ -9,6 +9,7 @@
 #include "targets/qemu/program/native.h"
 #include "targets/qemu/runtime.h"
 #include "cnor/console/writer.h"
+#include "cnor/fs.h"
 #include "cnor/memory/physical.h"
 #include "lh/core/bool.h"
 
@@ -27,11 +28,13 @@
  * @param[in] runtime Borrowed common runtime binding with IRQs masked.
  * @param[in] serial Board serial receiver, stopped on entry and return.
  * @param[in] writer Console output, usable while either root is active.
+ * @param[in] disk Writable volume to mount at /disk, or NULL if there is none. Its
+ * device must be usable while either root is active.
  * @return true if the shell ended by its exit command and nothing was left behind.
  */
 lh_bool_t
 cnor_qemu_shell(cnor_physical_t *physical, const cnor_qemu_program_native_t *native,
                 const cnor_qemu_runtime_t *runtime, const cnor_qemu_serial_t *serial,
-                const cnor_console_writer_t *writer);
+                const cnor_console_writer_t *writer, const cnor_fs_t *disk);
 
 #endif /* CNOR_QEMU_SHELL_HOST_H */

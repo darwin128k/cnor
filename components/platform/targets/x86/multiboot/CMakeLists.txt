@@ -51,6 +51,13 @@ set_target_properties(cnor_x86_multiboot PROPERTIES SUFFIX ".elf"
     LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/link.ld")
 
 set(CNOR_QEMU_X86_EXECUTABLE "" CACHE FILEPATH "Optional x86 QEMU executable for the smoke target")
+# The disk image of the shell, made by independent tools from this program.
+set(CNOR_DISK_ARGUMENTS)
+if(CNOR_QEMU_USE_DISK)
+    set(CNOR_DISK_ARGUMENTS "-DCNOR_DISK_FAT=32" "-DCNOR_MKFS=${CNOR_MKFS_FAT}"
+        "-DCNOR_MMD=${CNOR_MMD}" "-DCNOR_MCOPY=${CNOR_MCOPY}" "-DCNOR_FSCK=${CNOR_FSCK_FAT}"
+        "-DCNOR_PROGRAM=${CMAKE_CURRENT_BINARY_DIR}/shell-hello.elf")
+endif()
 add_custom_target(cnor_x86_smoke
     COMMAND "${CMAKE_COMMAND}"
         "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
@@ -59,7 +66,7 @@ add_custom_target(cnor_x86_smoke
         "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
         "-DCNOR_SMOKE_DYNAMIC_MODULE=${CNOR_QEMU_USE_DYNAMIC_MODULE}"
         "-DCNOR_SMOKE_SIGNED_MODULE=${CNOR_QEMU_USE_SIGNED_MODULE}"
-        "-DCNOR_SMOKE_TARGET=x86"
+        "-DCNOR_SMOKE_TARGET=x86" ${CNOR_DISK_ARGUMENTS}
         "-DCNOR_ELF=$<TARGET_FILE:cnor_x86_multiboot>"
         "-DCNOR_QEMU=${CNOR_QEMU_X86_EXECUTABLE}"
         -P "${CNOR_REPO_ROOT}/tools/check-qemu.cmake"
@@ -73,9 +80,12 @@ if(CNOR_QEMU_USE_SHELL)
     include("${PROJECT_SOURCE_DIR}/targets/qemu/shell/build.cmake")
     cnor_qemu_shell_build(cnor_x86_multiboot x86)
     target_sources(cnor_x86_multiboot PRIVATE shell.c)
+    if(CNOR_QEMU_USE_DISK)
+        cnor_qemu_shell_disk(cnor_x86_multiboot "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/ata/ata.c")
+    endif()
     # Talk to the shell from this terminal; its exit command ends QEMU.
     add_custom_target(cnor_x86_shell
-        COMMAND "${CMAKE_COMMAND}" -DCNOR_INTERACTIVE=ON "-DCNOR_SMOKE_TARGET=x86"
+        COMMAND "${CMAKE_COMMAND}" -DCNOR_INTERACTIVE=ON "-DCNOR_SMOKE_TARGET=x86" ${CNOR_DISK_ARGUMENTS}
             "-DCNOR_ELF=$<TARGET_FILE:cnor_x86_multiboot>" "-DCNOR_QEMU=${CNOR_QEMU_X86_EXECUTABLE}"
             -P "${CNOR_REPO_ROOT}/tools/check-qemu.cmake"
         DEPENDS cnor_x86_multiboot USES_TERMINAL VERBATIM)

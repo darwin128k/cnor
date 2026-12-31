@@ -74,6 +74,13 @@ set_target_properties(cnor_arm_versatile PROPERTIES SUFFIX ".elf"
     LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/link.ld")
 
 set(CNOR_QEMU_ARM_EXECUTABLE "" CACHE FILEPATH "Optional ARM QEMU executable for the smoke target")
+# The disk image of the shell, made by independent tools from this program.
+set(CNOR_DISK_ARGUMENTS)
+if(CNOR_QEMU_USE_DISK)
+    set(CNOR_DISK_ARGUMENTS "-DCNOR_DISK_FAT=16" "-DCNOR_MKFS=${CNOR_MKFS_FAT}"
+        "-DCNOR_MMD=${CNOR_MMD}" "-DCNOR_MCOPY=${CNOR_MCOPY}" "-DCNOR_FSCK=${CNOR_FSCK_FAT}"
+        "-DCNOR_PROGRAM=${CMAKE_CURRENT_BINARY_DIR}/shell-hello.elf")
+endif()
 add_custom_target(cnor_arm_smoke
     COMMAND "${CMAKE_COMMAND}"
         "-DCNOR_SMOKE_VFS=${CNOR_QEMU_USE_VFS}"
@@ -82,7 +89,7 @@ add_custom_target(cnor_arm_smoke
         "-DCNOR_SMOKE_FAT32=${CNOR_QEMU_USE_FAT32}"
         "-DCNOR_SMOKE_DYNAMIC_MODULE=${CNOR_QEMU_USE_DYNAMIC_MODULE}"
         "-DCNOR_SMOKE_SIGNED_MODULE=${CNOR_QEMU_USE_SIGNED_MODULE}"
-        "-DCNOR_SMOKE_TARGET=arm"
+        "-DCNOR_SMOKE_TARGET=arm" ${CNOR_DISK_ARGUMENTS}
         "-DCNOR_SMOKE_DTB=${CNOR_VERSATILE_USE_DTB}"
         "-DCNOR_ELF=$<TARGET_FILE:cnor_arm_versatile>"
         "-DCNOR_QEMU=${CNOR_QEMU_ARM_EXECUTABLE}"
@@ -97,9 +104,13 @@ if(CNOR_QEMU_USE_SHELL)
     include("${PROJECT_SOURCE_DIR}/targets/qemu/shell/build.cmake")
     cnor_qemu_shell_build(cnor_arm_versatile arm)
     target_sources(cnor_arm_versatile PRIVATE shell.c)
+    if(CNOR_QEMU_USE_DISK)
+        cnor_qemu_shell_disk(cnor_arm_versatile "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/pl181/pl181.c")
+        target_link_libraries(cnor_arm_versatile PRIVATE cnor_fs_sd_card)
+    endif()
     # Talk to the shell from this terminal; its exit command ends QEMU.
     add_custom_target(cnor_arm_shell
-        COMMAND "${CMAKE_COMMAND}" -DCNOR_INTERACTIVE=ON "-DCNOR_SMOKE_TARGET=arm"
+        COMMAND "${CMAKE_COMMAND}" -DCNOR_INTERACTIVE=ON "-DCNOR_SMOKE_TARGET=arm" ${CNOR_DISK_ARGUMENTS}
             "-DCNOR_ELF=$<TARGET_FILE:cnor_arm_versatile>" "-DCNOR_QEMU=${CNOR_QEMU_ARM_EXECUTABLE}"
             -P "${CNOR_REPO_ROOT}/tools/check-qemu.cmake"
         DEPENDS cnor_arm_versatile USES_TERMINAL VERBATIM)

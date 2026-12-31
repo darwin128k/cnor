@@ -20,6 +20,12 @@
 #endif /* CNOR_VERSATILE_UART_BASE */
 
 /**
+ * @brief PL181 native register base of the first card slot.
+ */
+#ifndef CNOR_VERSATILE_CARD_BASE
+#    define CNOR_VERSATILE_CARD_BASE 0x10005000u
+#endif /* CNOR_VERSATILE_CARD_BASE */
+/**
  * @brief PL190 source wired to UART0.
  */
 #ifndef CNOR_VERSATILE_UART_SOURCE

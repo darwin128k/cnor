@@ -19,6 +19,23 @@ cnor_x86_port_write8:
     out %al, %dx
     ret
 .size cnor_x86_port_write8, .-cnor_x86_port_write8
+.global cnor_x86_port_read16
+.type cnor_x86_port_read16,@function
+cnor_x86_port_read16:
+    mov cnor_i386_argument_one(%esp), %dx
+    xor %eax, %eax
+    in %dx, %ax
+    ret
+.size cnor_x86_port_read16, .-cnor_x86_port_read16
+
+.global cnor_x86_port_write16
+.type cnor_x86_port_write16,@function
+cnor_x86_port_write16:
+    mov cnor_i386_argument_one(%esp), %dx
+    mov cnor_i386_argument_two(%esp), %ax
+    out %ax, %dx
+    ret
+.size cnor_x86_port_write16, .-cnor_x86_port_write16
 .global cnor_x86_port_write32
 .type cnor_x86_port_write32,@function
 cnor_x86_port_write32:

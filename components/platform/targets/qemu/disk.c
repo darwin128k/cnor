@@ -1,0 +1,32 @@
+/**
+ * @file
+ * @brief Open a whole disk as a growing FAT volume.
+ */
+#include "targets/qemu/disk.h"
+#include "cnor/fs/fat/create.h"
+#include "cnor/fs/fat/resize.h"
+#include "cnor/fs/fat/write.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
+#include "lh/core/null.h"
+
+const cnor_fs_t *
+cnor_qemu_disk_open(cnor_qemu_disk_t *disk, const cnor_fs_block_t *block)
+{
+    static const cnor_fs_fat_kind_t kinds[] = {CNOR_FS_FAT_KIND_32, CNOR_FS_FAT_KIND_16};
+    lh_u64_t capacity;
+    if (!disk || !cnor_fs_block_capacity(block, &capacity))
+    {
+        return lh_null;
+    }
+    for (lh_usize_t i = 0; i < sizeof(kinds) / sizeof(kinds[0]); ++i)
+    {
+        if (cnor_fs_fat_write_init(&disk->volume, kinds[i], block, 0u, capacity, disk->files,
+                                   CNOR_QEMU_DISK_FILES, disk->scratch, sizeof(disk->scratch)) &&
+            cnor_fs_fat_resize_enable(&disk->volume) && cnor_fs_fat_create_enable(&disk->volume))
+        {
+            return &disk->volume.fs;
+        }
+    }
+    return lh_null;
+}

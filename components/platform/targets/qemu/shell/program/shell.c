@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief Small command interpreter: list and print files, run programs.
+ * @brief Small command interpreter: list, print and write files, run programs.
  */
 #include "targets/qemu/shell/program/line.h"
 #include "targets/qemu/shell/program/print.h"
@@ -186,6 +186,64 @@ print_file(const char *path)
 }
 
 /**
+ * @brief Extend an open file by one text.
+ * @param[in] file Token of a writable file.
+ * @param[in] text Bytes to add.
+ * @param[in] length Number of bytes, at most one line.
+ * @return true if all of them are stored.
+ */
+static lh_bool_t
+extend(lh_u32_t file, const char *text, lh_u32_t length)
+{
+    lh_u8_t transfer[CNOR_SYS_USER_FILE_IO_BYTES];
+    lh_u32_t end, ignored, written;
+    lh_bit_pack_le32(address(text), transfer);
+    lh_bit_pack_le32(length, transfer + CNOR_QEMU_SHELL_WORD);
+    return cnor_qemu_program_call(CNOR_SYS_USER_FILE_SIZE, file, 0, &end) == CNOR_SYSCALL_OK &&
+           cnor_qemu_program_call(CNOR_SYS_USER_FILE_RESIZE, file, end + length, &ignored) ==
+               CNOR_SYSCALL_OK &&
+           cnor_qemu_program_call(CNOR_SYS_USER_FILE_SEEK, file, end, &ignored) ==
+               CNOR_SYSCALL_OK &&
+           cnor_qemu_program_call(CNOR_SYS_USER_FILE_WRITE, file, address(transfer), &written) ==
+               CNOR_SYSCALL_OK &&
+           written == length;
+}
+
+/**
+ * @brief Store one line in a file and create the file if it does not exist.
+ * @param[in] path Terminated absolute path.
+ * @param[in,out] text Terminated line; its terminator becomes a line end.
+ * @param[in] keep Whether the present contents stay in front of the line.
+ */
+static void
+write_file(const char *path, char *text, lh_bool_t keep)
+{
+    lh_u32_t file, ignored;
+    lh_u32_t length = 0;
+    while (text[length])
+    {
+        ++length;
+    }
+    text[length] = '\n';
+    if (cnor_qemu_program_call(CNOR_SYS_USER_FILE_OPEN, address(path), CNOR_FS_WRITE, &file) !=
+            CNOR_SYSCALL_OK &&
+        (call(CNOR_SYS_USER_FILE_CREATE, address(path)) != CNOR_SYSCALL_OK ||
+         cnor_qemu_program_call(CNOR_SYS_USER_FILE_OPEN, address(path), CNOR_FS_WRITE, &file) !=
+             CNOR_SYSCALL_OK))
+    {
+        report(path, "cannot be written");
+        return;
+    }
+    if ((!keep &&
+         cnor_qemu_program_call(CNOR_SYS_USER_FILE_RESIZE, file, 0, &ignored) != CNOR_SYSCALL_OK) ||
+        !extend(file, text, length + 1u))
+    {
+        report(path, "write error");
+    }
+    (void)call(CNOR_SYS_USER_FILE_CLOSE, file);
+}
+
+/**
  * @brief Run a program and sleep until it has ended.
  * @param[in] path Terminated absolute path.
  * @param[in] argument Terminated argument text, possibly empty.
@@ -265,6 +323,8 @@ execute(char *line)
                               "ls [directory]        list files, " CNOR_QEMU_SHELL_ROOT
                               " by default\n"
                               "cat file              print a file\n"
+                              "write file text       replace a file by one line\n"
+                              "append file text      add one line to a file\n"
                               "run program [text]    run a program and wait for it\n"
                               "exit                  end the shell\n");
         return lh_bool_true;
@@ -277,6 +337,14 @@ execute(char *line)
     else if (lh_str_ptr_equals(command, "cat", lh_bool_false) && *path)
     {
         print_file(path);
+    }
+    else if (lh_str_ptr_equals(command, "write", lh_bool_false) && *path)
+    {
+        write_file(path, line, lh_bool_false);
+    }
+    else if (lh_str_ptr_equals(command, "append", lh_bool_false) && *path)
+    {
+        write_file(path, line, lh_bool_true);
     }
     else if (lh_str_ptr_equals(command, "run", lh_bool_false) && *path)
     {

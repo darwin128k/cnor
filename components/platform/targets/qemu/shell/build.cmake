@@ -31,3 +31,10 @@ function(cnor_qemu_shell_build kernel arch)
     target_link_libraries(${kernel} PRIVATE cnor_user_console cnor_sys_user_directory)
     target_compile_definitions(${kernel} PRIVATE CNOR_QEMU_USE_SHELL=1)
 endfunction()
+
+# Add the driver of the native disk and the growing FAT volume on it.
+function(cnor_qemu_shell_disk kernel)
+    target_sources(${kernel} PRIVATE "${PROJECT_SOURCE_DIR}/targets/qemu/disk.c" ${ARGN})
+    target_link_libraries(${kernel} PRIVATE cnor_fs_fat_resize cnor_fs_fat_create cnor_fs_fat_write)
+    target_compile_definitions(${kernel} PRIVATE CNOR_QEMU_USE_DISK=1)
+endfunction()

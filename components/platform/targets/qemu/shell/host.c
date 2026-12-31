@@ -45,6 +45,12 @@
 #    define CNOR_QEMU_SHELL_TICKS 2u
 #endif /* CNOR_QEMU_SHELL_TICKS */
 /**
+ * @brief Volumes that can be mounted: the kernel image and the native disk.
+ */
+#ifndef CNOR_QEMU_SHELL_VOLUMES
+#    define CNOR_QEMU_SHELL_VOLUMES 2u
+#endif /* CNOR_QEMU_SHELL_VOLUMES */
+/**
  * @brief Path of the shell itself.
  */
 #ifndef CNOR_QEMU_SHELL_PROGRAM
@@ -336,17 +342,21 @@ entry(const char *path, const lh_u8_t *start, const lh_u8_t *end)
 lh_bool_t
 cnor_qemu_shell(cnor_physical_t *physical, const cnor_qemu_program_native_t *native,
                 const cnor_qemu_runtime_t *runtime, const cnor_qemu_serial_t *serial,
-                const cnor_console_writer_t *writer)
+                const cnor_console_writer_t *writer, const cnor_fs_t *disk)
 {
     static cnor_qemu_shell_owner_t owner;
-    static const char *const directories[] = {CNOR_QEMU_SHELL_ROOT, CNOR_QEMU_SHELL_ROOT "/bin"};
+    static const char *const directories[] = {CNOR_QEMU_SHELL_ROOT, CNOR_QEMU_SHELL_ROOT "/bin",
+                                              CNOR_QEMU_SHELL_DISK, CNOR_QEMU_SHELL_DISK "/bin"};
     static const cnor_sys_user_file_grant_t files[] = {
-        {CNOR_QEMU_SHELL_ROOT "/readme.txt", CNOR_FS_READ, lh_bool_false}};
+        {CNOR_QEMU_SHELL_ROOT "/readme.txt", CNOR_FS_READ, lh_bool_false},
+        {CNOR_QEMU_SHELL_DISK, CNOR_FS_READ_WRITE, lh_bool_true}};
     /* A program that only prints: no file, no directory, no program, no input. */
     static const cnor_qemu_shell_rights_t plain = {lh_null, 0, lh_null,      0,
                                                    lh_null, 0, lh_bool_false};
     static const cnor_sys_user_process_grant_t programs[] = {
-        {CNOR_QEMU_SHELL_ROOT "/bin/hello", &plain}, {CNOR_QEMU_SHELL_ROOT "/bin/crash", &plain}};
+        {CNOR_QEMU_SHELL_ROOT "/bin/hello", &plain},
+        {CNOR_QEMU_SHELL_ROOT "/bin/crash", &plain},
+        {CNOR_QEMU_SHELL_DISK "/bin/hello", &plain}};
     static const cnor_qemu_shell_rights_t rights = {
         files,       sizeof(files) / sizeof(files[0]),
         directories, sizeof(directories) / sizeof(directories[0]),
@@ -364,6 +374,8 @@ cnor_qemu_shell(cnor_physical_t *physical, const cnor_qemu_program_native_t *nat
                                                  {CNOR_SYS_USER_FILE_SEEK, file_call},
                                                  {CNOR_SYS_USER_FILE_CLOSE, file_call},
                                                  {CNOR_SYS_USER_FILE_SIZE, file_call},
+                                                 {CNOR_SYS_USER_FILE_CREATE, file_call},
+                                                 {CNOR_SYS_USER_FILE_RESIZE, file_call},
                                                  {CNOR_SYS_USER_DIRECTORY_READ, directory_call},
                                                  {CNOR_USER_CONSOLE_READ, console_call},
                                                  {CNOR_USER_CONSOLE_WAIT, console_call},
@@ -374,24 +386,25 @@ cnor_qemu_shell(cnor_physical_t *physical, const cnor_qemu_program_native_t *nat
         entry("bin/shell", cnor_qemu_shell_volume, cnor_qemu_shell_volume_hello),
         entry("bin/hello", cnor_qemu_shell_volume_hello, cnor_qemu_shell_volume_crash),
         entry("bin/crash", cnor_qemu_shell_volume_crash, cnor_qemu_shell_volume_readme)};
-    cnor_fs_ramdisk_t disk;
+    cnor_fs_ramdisk_t image;
     cnor_fs_extent_t volume;
     lh_u8_t sector;
-    cnor_fs_vfs_mount_t mount, *mounted[1];
+    cnor_fs_vfs_mount_t mount, disk_mount, *mounted[CNOR_QEMU_SHELL_VOLUMES];
     cnor_task_slot_t tasks[CNOR_QEMU_PROGRAM_INSTANCES];
     cnor_sys_process_launch_job_t jobs[CNOR_QEMU_PROGRAM_INSTANCES];
 
     mount.owner = lh_null;
+    disk_mount.owner = lh_null;
     owner.writer = writer;
     owner.host.native = native;
     owner.host.ticks = CNOR_QEMU_SHELL_TICKS;
     owner.host.detach = detach;
     if (runtime->mask->enabled() ||
-        !cnor_fs_ramdisk_init(&disk, cnor_qemu_shell_volume,
+        !cnor_fs_ramdisk_init(&image, cnor_qemu_shell_volume,
                               (lh_uaddr_t)cnor_qemu_shell_volume_end -
                                   (lh_uaddr_t)cnor_qemu_shell_volume,
                               1u, lh_bool_false) ||
-        !cnor_fs_extent_init(&volume, &disk.block, entries, sizeof(entries) / sizeof(entries[0]),
+        !cnor_fs_extent_init(&volume, &image.block, entries, sizeof(entries) / sizeof(entries[0]),
                              &sector, sizeof(sector)) ||
         !cnor_space_init(&owner.host.cpu, native->select) ||
         !cnor_syscall_init(&owner.host.calls, calls, sizeof(calls) / sizeof(calls[0])) ||
@@ -404,8 +417,10 @@ cnor_qemu_shell(cnor_physical_t *physical, const cnor_qemu_program_native_t *nat
                                      &owner.host.cpu) ||
         !cnor_qemu_program_slot_init(&owner.processes[1].program, physical, &native->images[1],
                                      &owner.host.cpu) ||
-        !cnor_fs_vfs_init(&owner.host.vfs, mounted, 1u) ||
-        !cnor_fs_vfs_mount(&owner.host.vfs, &mount, CNOR_QEMU_SHELL_MOUNT, &volume.fs))
+        !cnor_fs_vfs_init(&owner.host.vfs, mounted, CNOR_QEMU_SHELL_VOLUMES) ||
+        !cnor_fs_vfs_mount(&owner.host.vfs, &mount, CNOR_QEMU_SHELL_MOUNT, &volume.fs) ||
+        (disk &&
+         !cnor_fs_vfs_mount(&owner.host.vfs, &disk_mount, CNOR_QEMU_SHELL_DISK_MOUNT, disk)))
     {
         return lh_bool_false;
     }
@@ -415,5 +430,6 @@ cnor_qemu_shell(cnor_physical_t *physical, const cnor_qemu_program_native_t *nat
         ok = serve(&owner, runtime, &rights);
         serial->stop(serial->context);
     }
+    ok = (!disk || cnor_fs_vfs_unmount(&disk_mount)) && ok;
     return cnor_fs_vfs_unmount(&mount) && ok;
 }

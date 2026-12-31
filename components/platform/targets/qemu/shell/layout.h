@@ -18,6 +18,18 @@
 #    define CNOR_QEMU_SHELL_ROOT "/" CNOR_QEMU_SHELL_MOUNT
 #endif /* CNOR_QEMU_SHELL_ROOT */
 /**
+ * @brief Mount name of the volume on the native disk, if there is one.
+ */
+#ifndef CNOR_QEMU_SHELL_DISK_MOUNT
+#    define CNOR_QEMU_SHELL_DISK_MOUNT "disk"
+#endif /* CNOR_QEMU_SHELL_DISK_MOUNT */
+/**
+ * @brief Directory of the native disk.
+ */
+#ifndef CNOR_QEMU_SHELL_DISK
+#    define CNOR_QEMU_SHELL_DISK "/" CNOR_QEMU_SHELL_DISK_MOUNT
+#endif /* CNOR_QEMU_SHELL_DISK */
+/**
  * @brief Exit code of a program that did its work.
  */
 #ifndef CNOR_QEMU_SHELL_SUCCESS

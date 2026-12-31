@@ -64,6 +64,22 @@ else()
     message(FATAL_ERROR "CNOR_SMOKE_TARGET must be x86 or arm")
 endif()
 
+# Interactive sessions keep one image; every smoke test starts with a fresh one.
+if(CNOR_DISK_FAT)
+    if(CNOR_INTERACTIVE)
+        set(CNOR_DISK "${elf}.disk.img")
+    else()
+        set(CNOR_DISK "${elf}.smoke.img")
+        set(CNOR_FRESH ON)
+    endif()
+    include("${CMAKE_CURRENT_LIST_DIR}/make-disk.cmake")
+    if(CNOR_SMOKE_TARGET STREQUAL "x86")
+        list(APPEND arguments -drive "file=${CNOR_DISK},format=raw,if=ide,index=0")
+    else()
+        list(APPEND arguments -drive "file=${CNOR_DISK},format=raw,if=sd,index=0")
+    endif()
+endif()
+
 if(CNOR_SMOKE_VFS)
     if(CNOR_SMOKE_TARGET STREQUAL "x86")
         list(FIND markers "CNOR: tasks OK" index)
@@ -87,8 +103,7 @@ if(CNOR_SMOKE_SHELL)
         "run /boot/bin/hellp${erase}o\n"
         "run /boot/bin/crash\n"
         "run /boot/bin/shell\n"
-        "nonsense\n"
-        "exit\n")
+        "nonsense\n")
     set(transcript
         "CNOR shell, try help"
         "cnor> ls\n"
@@ -106,8 +121,27 @@ if(CNOR_SMOKE_SHELL)
         "writing to read-only code"
         "/boot/bin/crash: stopped by a memory fault"
         "/boot/bin/shell: not permitted"
-        "nonsense: unknown command"
-        "cnor> exit\n")
+        "nonsense: unknown command")
+    if(CNOR_DISK_FAT)
+        string(APPEND session
+            "run /disk/bin/hello disk\n"
+            "write /disk/notes.txt wrong\n"
+            "write /disk/notes.txt first line\n"
+            "append /disk/notes.txt second line\n"
+            "cat /disk/notes.txt\n"
+            "ls /disk\n"
+            "write /boot/readme.txt changed\n"
+            "write /disk/missing/file text\n")
+        list(APPEND transcript
+            "Hello, disk!"
+            "cnor> cat /disk/notes.txt\nfirst line\nsecond line\ncnor> ls /disk\n"
+            "bin/\n"
+            "notes.txt 23 bytes\n"
+            "/boot/readme.txt: cannot be written"
+            "/disk/missing/file: cannot be written")
+    endif()
+    string(APPEND session "exit\n")
+    list(APPEND transcript "cnor> exit\n")
     if(CNOR_SMOKE_TARGET STREQUAL "x86")
         set(prefix "CNOR")
     else()
@@ -176,37 +210,58 @@ if(CNOR_INTERACTIVE)
     return()
 endif()
 
-# The host side of the console probe or of the shell session. QEMU offers the bytes as soon as it starts and
-# holds back what does not fit in the port, so only the first ones can get lost while
-# the guest resets it: a filler line takes that.
-set(input "${elf}.input")
-file(WRITE "${input}" "################################################################\n${session}")
-
-execute_process(
-    COMMAND "${CMAKE_COMMAND}" -E env QEMU_AUDIO_DRV=none
-        "${CNOR_QEMU}" ${arguments}
-    INPUT_FILE "${input}"
-    RESULT_VARIABLE result OUTPUT_VARIABLE serial ERROR_VARIABLE diagnostic
-    TIMEOUT 25)
-message("${serial}")
-if(diagnostic)
-    message("${diagnostic}")
-endif()
-if(NOT result STREQUAL "${expected_exit}")
-    message(FATAL_ERROR "CNOR ${CNOR_SMOKE_TARGET} smoke failed: QEMU result ${result}")
-endif()
-
-if(CNOR_SMOKE_SHELL AND serial MATCHES "must never show this line")
-    message(FATAL_ERROR "The shell printed a file without permission")
-endif()
-set(rest "${serial}")
-foreach(marker IN LISTS markers)
-    string(FIND "${rest}" "${marker}" position)
-    if(position LESS 0)
-        message(FATAL_ERROR "Missing or out-of-order marker: ${marker}")
+# Send one session to a fresh QEMU and require its answers in the given order.
+# QEMU offers the bytes as soon as it starts and holds back what does not fit in the
+# port, so only the first ones can get lost while the guest resets it: a filler line
+# takes that.
+function(check_session session)
+    set(input "${elf}.input")
+    file(WRITE "${input}"
+        "################################################################\n${session}")
+    execute_process(
+        COMMAND "${CMAKE_COMMAND}" -E env QEMU_AUDIO_DRV=none
+            "${CNOR_QEMU}" ${arguments}
+        INPUT_FILE "${input}"
+        RESULT_VARIABLE result OUTPUT_VARIABLE serial ERROR_VARIABLE diagnostic
+        TIMEOUT 25)
+    message("${serial}")
+    if(diagnostic)
+        message("${diagnostic}")
     endif()
-    string(LENGTH "${marker}" length)
-    math(EXPR position "${position} + ${length}")
-    string(SUBSTRING "${rest}" ${position} -1 rest)
-endforeach()
+    if(NOT result STREQUAL "${expected_exit}")
+        message(FATAL_ERROR "CNOR ${CNOR_SMOKE_TARGET} smoke failed: QEMU result ${result}")
+    endif()
+    if(CNOR_SMOKE_SHELL AND serial MATCHES "must never show this line")
+        message(FATAL_ERROR "The shell printed a file without permission")
+    endif()
+    set(rest "${serial}")
+    foreach(marker IN LISTS ARGN)
+        string(FIND "${rest}" "${marker}" position)
+        if(position LESS 0)
+            message(FATAL_ERROR "Missing or out-of-order marker: ${marker}")
+        endif()
+        string(LENGTH "${marker}" length)
+        math(EXPR position "${position} + ${length}")
+        string(SUBSTRING "${rest}" ${position} -1 rest)
+    endforeach()
+endfunction()
+
+check_session("${session}" ${markers})
+
+# Start the machine again with the same disk, then let independent tools judge it.
+if(CNOR_DISK_FAT)
+    check_session("cat /disk/notes.txt\nappend /disk/notes.txt after the restart\nexit\n"
+        "cnor> cat /disk/notes.txt\nfirst line\nsecond line\ncnor> append" "cnor> exit\n"
+        "${prefix}: shell OK")
+    execute_process(COMMAND "${CNOR_FSCK}" -n "${CNOR_DISK}" RESULT_VARIABLE result)
+    if(NOT result STREQUAL "0")
+        message(FATAL_ERROR "The disk is damaged: fsck.fat result ${result}")
+    endif()
+    file(REMOVE "${elf}.notes")
+    execute_process(COMMAND "${CNOR_MCOPY}" -i "${CNOR_DISK}" ::/notes.txt "${elf}.notes")
+    file(READ "${elf}.notes" notes)
+    if(NOT notes STREQUAL "first line\nsecond line\nafter the restart\n")
+        message(FATAL_ERROR "The disk holds a different text: ${notes}")
+    endif()
+endif()
 message(STATUS "CNOR ${CNOR_SMOKE_TARGET} smoke test passed")

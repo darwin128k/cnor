@@ -153,6 +153,18 @@ cnor_fs_fat_write_dep = declare_dependency(
     ],
 )
 
+cnor_fs_sd_card_lib = static_library('cnor_fs_sd_card',
+    'adapters/sd/card.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [cnor_fs_block_dep, lh_dep],
+)
+cnor_fs_sd_card_dep = declare_dependency(
+    link_with: cnor_fs_sd_card_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [cnor_fs_block_dep, lh_dep],
+)
+
 cnor_fs_fat_allocation_lib = static_library('cnor_fs_fat_allocation',
     'adapters/fat/allocation/allocation.c',
     c_args: cnor_part_args,
@@ -280,6 +292,11 @@ cnor_fs_mstick_tests_exe = executable('cnor_fs_mstick_tests',
     dependencies: [cnor_fs_mstick_pro_dep],
 )
 
+cnor_fs_sd_tests_exe = executable('cnor_fs_sd_tests',
+    'tests/src/adapters/sd/card.c',
+    dependencies: [cnor_fs_sd_card_dep],
+)
+
 cnor_fs_fat16_tests_exe = executable('cnor_fs_fat16_tests',
     'tests/src/adapters/fat16/test.c',
     dependencies: [cnor_fs_fat16_dep, cnor_fs_vfs_dep, cnor_fs_ramdisk_dep],
@@ -361,6 +378,11 @@ test('fs.mstick.identity', cnor_fs_mstick_tests_exe, args: ['identity'])
 test('fs.mstick.ready_timeout', cnor_fs_mstick_tests_exe, args: ['ready_timeout'])
 test('fs.mstick.transfer_failure', cnor_fs_mstick_tests_exe, args: ['transfer_failure'])
 test('fs.mstick.reject', cnor_fs_mstick_tests_exe, args: ['reject'])
+test('fs.sd.standard', cnor_fs_sd_tests_exe, args: ['standard'])
+test('fs.sd.old', cnor_fs_sd_tests_exe, args: ['old'])
+test('fs.sd.high', cnor_fs_sd_tests_exe, args: ['high'])
+test('fs.sd.absent', cnor_fs_sd_tests_exe, args: ['absent'])
+test('fs.sd.failure', cnor_fs_sd_tests_exe, args: ['failure'])
 test('fs.fat16.geometry', cnor_fs_fat16_tests_exe, args: ['geometry'])
 test('fs.fat16.fragment', cnor_fs_fat16_tests_exe, args: ['fragment'])
 test('fs.fat16.io_failure', cnor_fs_fat16_tests_exe, args: ['io_failure'])
