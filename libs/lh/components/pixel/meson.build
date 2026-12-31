@@ -11,3 +11,7 @@ lh_pixel_dep = declare_dependency(
     include_directories: [lh_pixel_include],
     dependencies: [lh_size_dep, lh_pixel_format_dep],
 )
+
+if get_option('lh_tests')
+    subdir('tests/src/lh/pixel')
+endif

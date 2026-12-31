@@ -5,3 +5,7 @@ lh_component_tests()
 
 add_library(lh_pixel_format INTERFACE)
 target_include_directories(lh_pixel_format INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+
+if(LH_PROJECT_TESTS)
+    add_subdirectory(tests/src/lh/pixel/format)
+endif()

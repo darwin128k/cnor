@@ -8,3 +8,7 @@ lh_require(pixel/format lh_pixel_format)
 lh_part(lh_pixel src/lh/pixel/pixel.c)
 target_link_libraries(lh_pixel PUBLIC lh_size)
 target_link_libraries(lh_pixel PUBLIC lh_pixel_format)
+
+if(LH_PROJECT_TESTS)
+    add_subdirectory(tests/src/lh/pixel)
+endif()

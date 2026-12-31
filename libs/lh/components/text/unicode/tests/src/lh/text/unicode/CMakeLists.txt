@@ -1,0 +1,8 @@
+add_executable(lh_text_unicode_tests test.c)
+target_link_libraries(lh_text_unicode_tests PRIVATE lh_text_unicode)
+if(MSVC)
+    target_compile_options(lh_text_unicode_tests PRIVATE /X)
+elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(lh_text_unicode_tests PRIVATE -nostdinc -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME text.unicode COMMAND lh_text_unicode_tests)
