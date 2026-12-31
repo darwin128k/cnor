@@ -14,16 +14,18 @@ foreach(case numeric size addr boolean null)
 endforeach()
 include(CheckCSourceCompiles)
 set(CMAKE_REQUIRED_INCLUDES "${PROJECT_SOURCE_DIR}/include")
+get_target_property(lh_compiler_probe_include lh_compiler INTERFACE_INCLUDE_DIRECTORIES)
+list(APPEND CMAKE_REQUIRED_INCLUDES ${lh_compiler_probe_include})
 check_c_source_compiles("
-#ifndef LH_ABI_UINT8_TYPE
-#define LH_ABI_UINT8_TYPE unsigned short
+#ifndef LH_COMPILER_ABI_UINT8_TYPE
+#define LH_COMPILER_ABI_UINT8_TYPE unsigned short
 #endif
 #include \"lh/numeric/fixed/types.h\"
 int main(void) { return 0; }
 " LH_TYPES_BAD_ABI_ACCEPTED)
 check_c_source_compiles("
-#ifndef LH_ABI_UINT32_TYPE
-#define LH_ABI_UINT32_TYPE signed int
+#ifndef LH_COMPILER_ABI_UINT32_TYPE
+#define LH_COMPILER_ABI_UINT32_TYPE signed int
 #endif
 #include \"lh/numeric/fixed/types.h\"
 int main(void) { return 0; }
@@ -36,15 +38,15 @@ check_c_source_compiles("
 int main(void) { return 0; }
 " LH_FIXED_BAD_LIMIT_ACCEPTED)
 check_c_source_compiles("
-#ifndef LH_ABI_SIZE_TYPE
-#define LH_ABI_SIZE_TYPE signed int
+#ifndef LH_COMPILER_ABI_SIZE_TYPE
+#define LH_COMPILER_ABI_SIZE_TYPE signed int
 #endif
 #include \"lh/size/types.h\"
 int main(void) { return 0; }
 " LH_SIZE_BAD_ABI_ACCEPTED)
 check_c_source_compiles("
-#ifndef LH_ABI_UINTPTR_TYPE
-#define LH_ABI_UINTPTR_TYPE signed int
+#ifndef LH_COMPILER_ABI_UINTPTR_TYPE
+#define LH_COMPILER_ABI_UINTPTR_TYPE signed int
 #endif
 #include \"lh/addr/types.h\"
 int main(void) { return 0; }

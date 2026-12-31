@@ -32,3 +32,17 @@ are `lh/bool.h` and `lh/null.h`; the ABI adapter is `lh/compiler.h`
 and `lh/compiler/`. Each limits header can be
 included alone. Type headers retain compile-time ABI validation.
 The hosted `lh_elf32_fixture` target is test support only.
+
+The independent header-only `lh_compiler` component owns compiler ABI
+mapping and syntax; `lh_base` declares a dependency on it.
+`lh/compiler/type.h` identifies GCC, Clang (including clang-cl), MSVC or
+an unrecognized compiler without inferring the target ABI. Individual headers
+in `lh/compiler/attribute/` expose native declaration syntax. Check whether
+an extension macro is defined before using it on an unrecognized compiler.
+Thread-local syntax is not a guarantee of thread-local runtime support.
+Project-specific attribute defaults are deliberately separate and have not
+been introduced.
+
+Compiler-owned definitions use the `LH_COMPILER_*` namespace. A custom
+ABI adapter is selected with `LH_COMPILER_ABI_HEADER` and provides
+`LH_COMPILER_ABI_*` type and limit macros.

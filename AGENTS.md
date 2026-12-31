@@ -60,6 +60,12 @@ Read before changing the project. These are design constraints, not just style.
   A type header validates its own ABI with the corresponding limits. A
   limits header must not import type declarations. Keep compiler ABI
   mapping in its dedicated `lh/compiler.h` and `lh/compiler/` adapter.
+  The independent header-only `lh_compiler` owns the ABI adapter and
+  `lh/compiler/attribute/`; `lh_base` declares it as a dependency.
+  This layer describes compiler syntax without imposing project policy or
+  assuming a hosted runtime. Any future project attribute layer may choose
+  guarded defaults from those native contracts; the compiler layer must
+  never depend on that policy.
   Keep the simple `lh/bool.h` and `lh/null.h` contracts at the LH root; do not
   redefine standard C names. Migrate other projects separately, preserving
   source and binary calling contracts. Hosted tests may use standard headers

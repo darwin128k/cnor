@@ -11,12 +11,12 @@
 /**
  * @brief Native unsigned byte count and object size.
  */
-typedef LH_ABI_SIZE_TYPE lh_size_t;
+typedef LH_COMPILER_ABI_SIZE_TYPE lh_size_t;
 
 /**
  * @brief Native signed difference between pointers in the same array.
  */
-typedef LH_ABI_PTRDIFF_TYPE lh_ptrdiff_t;
+typedef LH_COMPILER_ABI_PTRDIFF_TYPE lh_ptrdiff_t;
 
 /**
  * @brief Compile-time native size width and maximum check.

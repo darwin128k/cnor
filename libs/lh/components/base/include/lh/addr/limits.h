@@ -11,14 +11,14 @@
  * @brief Largest unsigned pointer-sized integer.
  */
 #ifndef LH_UINTPTR_MAX
-#    define LH_UINTPTR_MAX LH_ABI_UINTPTR_MAX
+#    define LH_UINTPTR_MAX LH_COMPILER_ABI_UINTPTR_MAX
 #endif /* LH_UINTPTR_MAX */
 
 /**
  * @brief Largest signed pointer-sized integer.
  */
 #ifndef LH_INTPTR_MAX
-#    define LH_INTPTR_MAX LH_ABI_INTPTR_MAX
+#    define LH_INTPTR_MAX LH_COMPILER_ABI_INTPTR_MAX
 #endif /* LH_INTPTR_MAX */
 
 /**

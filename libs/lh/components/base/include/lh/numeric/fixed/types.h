@@ -16,12 +16,12 @@ typedef char lh_types_check_octet_t[((unsigned char)-1 == 0xffu) ? 1 : -1];
 /**
  * @brief Exact signed 8-bit integer.
  */
-typedef LH_ABI_INT8_TYPE lh_int8_t;
+typedef LH_COMPILER_ABI_INT8_TYPE lh_int8_t;
 
 /**
  * @brief Exact unsigned 8-bit integer.
  */
-typedef LH_ABI_UINT8_TYPE lh_uint8_t;
+typedef LH_COMPILER_ABI_UINT8_TYPE lh_uint8_t;
 
 /**
  * @brief Compile-time signed 8-bit width and range check.
@@ -43,12 +43,12 @@ typedef char lh_types_check_uint8_t[(sizeof(lh_uint8_t) * LH_CHAR_BITS == LH_INT
 /**
  * @brief Exact signed 16-bit integer.
  */
-typedef LH_ABI_INT16_TYPE lh_int16_t;
+typedef LH_COMPILER_ABI_INT16_TYPE lh_int16_t;
 
 /**
  * @brief Exact unsigned 16-bit integer.
  */
-typedef LH_ABI_UINT16_TYPE lh_uint16_t;
+typedef LH_COMPILER_ABI_UINT16_TYPE lh_uint16_t;
 
 /**
  * @brief Compile-time signed 16-bit width and range check.
@@ -71,12 +71,12 @@ typedef char lh_types_check_uint16_t[(sizeof(lh_uint16_t) * LH_CHAR_BITS == LH_I
 /**
  * @brief Exact signed 32-bit integer.
  */
-typedef LH_ABI_INT32_TYPE lh_int32_t;
+typedef LH_COMPILER_ABI_INT32_TYPE lh_int32_t;
 
 /**
  * @brief Exact unsigned 32-bit integer.
  */
-typedef LH_ABI_UINT32_TYPE lh_uint32_t;
+typedef LH_COMPILER_ABI_UINT32_TYPE lh_uint32_t;
 
 /**
  * @brief Compile-time signed 32-bit width and range check.
@@ -99,12 +99,12 @@ typedef char lh_types_check_uint32_t[(sizeof(lh_uint32_t) * LH_CHAR_BITS == LH_I
 /**
  * @brief Exact signed 64-bit integer.
  */
-typedef LH_ABI_INT64_TYPE lh_int64_t;
+typedef LH_COMPILER_ABI_INT64_TYPE lh_int64_t;
 
 /**
  * @brief Exact unsigned 64-bit integer.
  */
-typedef LH_ABI_UINT64_TYPE lh_uint64_t;
+typedef LH_COMPILER_ABI_UINT64_TYPE lh_uint64_t;
 
 /**
  * @brief Compile-time signed 64-bit width and range check.

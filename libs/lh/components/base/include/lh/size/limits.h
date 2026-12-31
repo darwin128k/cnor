@@ -11,14 +11,14 @@
  * @brief Largest native byte count.
  */
 #ifndef LH_SIZE_MAX
-#    define LH_SIZE_MAX LH_ABI_SIZE_MAX
+#    define LH_SIZE_MAX LH_COMPILER_ABI_SIZE_MAX
 #endif /* LH_SIZE_MAX */
 
 /**
  * @brief Largest signed pointer difference.
  */
 #ifndef LH_PTRDIFF_MAX
-#    define LH_PTRDIFF_MAX LH_ABI_PTRDIFF_MAX
+#    define LH_PTRDIFF_MAX LH_COMPILER_ABI_PTRDIFF_MAX
 #endif /* LH_PTRDIFF_MAX */
 
 /**

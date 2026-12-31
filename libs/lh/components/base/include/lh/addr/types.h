@@ -12,12 +12,12 @@
 /**
  * @brief Unsigned integer capable of an object-pointer round trip.
  */
-typedef LH_ABI_UINTPTR_TYPE lh_uintptr_t;
+typedef LH_COMPILER_ABI_UINTPTR_TYPE lh_uintptr_t;
 
 /**
  * @brief Signed integer capable of an object-pointer round trip.
  */
-typedef LH_ABI_INTPTR_TYPE lh_intptr_t;
+typedef LH_COMPILER_ABI_INTPTR_TYPE lh_intptr_t;
 
 /**
  * @brief Compile-time unsigned address width and maximum check.

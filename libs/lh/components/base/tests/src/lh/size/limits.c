@@ -12,5 +12,7 @@
 /**
  * @brief The independently included size limits match the ABI provider.
  */
-typedef char lh_test_size_limits_t
-    [(LH_SIZE_MAX == LH_ABI_SIZE_MAX && LH_PTRDIFF_MAX == LH_ABI_PTRDIFF_MAX) ? 1 : -1];
+typedef char lh_test_size_limits_t[(LH_SIZE_MAX == LH_COMPILER_ABI_SIZE_MAX &&
+                                    LH_PTRDIFF_MAX == LH_COMPILER_ABI_PTRDIFF_MAX)
+                                       ? 1
+                                       : -1];

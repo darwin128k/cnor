@@ -21,6 +21,10 @@ add_executable(unrelated_header EXCLUDE_FROM_ALL negative.c)
 target_link_libraries(unrelated_header PRIVATE lh_math)
 add_executable(private_header EXCLUDE_FROM_ALL private.c)
 target_link_libraries(private_header PRIVATE lh_memory_view)
+add_executable(compiler_only compiler.c)
+target_link_libraries(compiler_only PRIVATE lh_compiler)
+add_executable(compiler_base_header EXCLUDE_FROM_ALL compiler_base.c)
+target_link_libraries(compiler_base_header PRIVATE lh_compiler)
 ]=])
 file(WRITE "${source}/positive.c"
     "#include \"lh/math.h\"\n#include \"lh/size/types.h\"\nint main(void) { return 0; }\n")
@@ -28,6 +32,10 @@ file(WRITE "${source}/negative.c"
     "#include \"lh/math.h\"\n#include \"lh/elf32.h\"\nint main(void) { return 0; }\n")
 file(WRITE "${source}/private.c"
     "#include \"lh/memory/view.h\"\n#include \"lh/math.h\"\nint main(void) { return 0; }\n")
+file(WRITE "${source}/compiler.c"
+    "#include \"lh/compiler/type.h\"\n#include \"lh/compiler/attribute/unused.h\"\nint main(void) { LH_COMPILER_ATTRIBUTE_UNUSED(LH_COMPILER_TYPE); return 0; }\n")
+file(WRITE "${source}/compiler_base.c"
+    "#include \"lh/compiler/type.h\"\n#include \"lh/bool.h\"\nint main(void) { return 0; }\n")
 
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DLH_ROOT=${lh_root}" "${source}"
     WORKING_DIRECTORY "${build}" RESULT_VARIABLE configured)
@@ -38,6 +46,16 @@ execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target positive
     RESULT_VARIABLE positive)
 if(NOT positive STREQUAL "0")
     message(FATAL_ERROR "The declared math and primitive headers must be visible")
+endif()
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target compiler_only
+    RESULT_VARIABLE compiler_only)
+if(NOT compiler_only STREQUAL "0")
+    message(FATAL_ERROR "The compiler must build without a base dependency")
+endif()
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target compiler_base_header
+    RESULT_VARIABLE compiler_base OUTPUT_VARIABLE log ERROR_VARIABLE errors)
+if(compiler_base STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/bool[.]h")
+    message(FATAL_ERROR "The compiler component leaked base headers")
 endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target unrelated_header
     RESULT_VARIABLE negative OUTPUT_VARIABLE log ERROR_VARIABLE errors)

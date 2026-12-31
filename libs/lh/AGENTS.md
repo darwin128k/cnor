@@ -12,8 +12,10 @@ freestanding C99 library and must remain usable outside its parent repository.
   Header-only contracts use interface targets, not empty source files.
   Public `lh/...` paths are stable and independent of packaging. No
   library may export another component's include directory directly;
-  link the exact dependency target instead. Primitive types and ABI
-  configuration form the cohesive header-only `lh_base` component.
+  link the exact dependency target instead. Primitive types and pointer-width
+  configuration form the header-only `lh_base` component; the independent
+  header-only `lh_compiler` owns compiler ABI and declaration syntax.
+  `lh_base` depends on `lh_compiler`, never the reverse.
 - Keep CMake 3.10 and strict ISO C99 as the reference. Meson is optional and
   mirrors the same library targets and tests; no Python scripts, C++ or Google
   Test are needed. Build and test this directory independently.
@@ -22,6 +24,13 @@ freestanding C99 library and must remain usable outside its parent repository.
   headers as independent references. Compiler ABI differences belong only in
   the dedicated compiler adapter. Consumers may pass native compiler flags
   through `LH_COMPILE_OPTIONS`; do not infer their environment.
+- Keep compiler facts and project policy separate. `lh/compiler/type.h`
+  identifies the compiler family; `lh/compiler/attribute/` exposes native
+  declaration spellings and portable C equivalents without assuming project
+  policy or a hosted runtime. An unsupported extension remains unavailable,
+  not silently replaced by a weaker implementation. Project-specific
+  attribute defaults, if added later, must be independently guarded and
+  depend on the compiler layer, never the reverse.
 - `LH_POINTER_BITS` (CMake) and `lh_pointer_bits` (Meson) specify the
   expected object-pointer width in bits, with zero meaning automatic.
   Validate explicit values against the actual compiler ABI with its target
