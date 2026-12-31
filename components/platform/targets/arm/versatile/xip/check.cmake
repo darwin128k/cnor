@@ -7,6 +7,17 @@ endif()
 if(NOT CNOR_QEMU)
     message(FATAL_ERROR "Install qemu-system-arm or supply its path with CNOR_QEMU_ARM_EXECUTABLE")
 endif()
+# The short -audio option appeared in QEMU 7.1; older releases need -audiodev.
+execute_process(COMMAND "${CNOR_QEMU}" --version
+    RESULT_VARIABLE status OUTPUT_VARIABLE version)
+if(NOT status STREQUAL "0" OR NOT version MATCHES "version ([0-9]+[.][0-9]+)")
+    message(FATAL_ERROR "Could not determine the QEMU version: ${CNOR_QEMU}")
+endif()
+if(CMAKE_MATCH_1 VERSION_LESS "7.1")
+    set(silent_audio -audiodev none,id=silent)
+else()
+    set(silent_audio -audio none)
+endif()
 if(NOT CNOR_NM)
     message(FATAL_ERROR "ARM cross nm is required; check CMAKE_NM in the toolchain")
 endif()
@@ -45,7 +56,7 @@ function(run_flash image expected marker)
     file(SHA256 "${image}" before)
     set(trace "${image}.trace")
     execute_process(COMMAND "${CNOR_QEMU}" -machine versatilepb -cpu arm926 -m 32M
-        -display none -serial none -monitor none -audio none
+        -display none -serial none -monitor none ${silent_audio}
         -semihosting-config enable=on,target=native
         -drive "if=pflash,format=raw,readonly=on,file=${image}"
         -device "loader,addr=0x${data_address},data=0xdeadbeef,data-len=4"
