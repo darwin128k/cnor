@@ -1,3 +1,3 @@
 cnor_part(cnor_dev_user_input_wait wait.c)
 target_link_libraries(cnor_dev_user_input_wait PUBLIC cnor_dev_input_wait)
-target_link_libraries(cnor_dev_user_input_wait PUBLIC lh_base)
+target_link_libraries(cnor_dev_user_input_wait PUBLIC lh_core)

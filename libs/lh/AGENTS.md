@@ -13,9 +13,9 @@ freestanding C99 library and must remain usable outside its parent repository.
   Public `lh/...` paths are stable and independent of packaging. No
   library may export another component's include directory directly;
   link the exact dependency target instead. Primitive types and pointer-width
-  configuration form the header-only `lh_base` component; the independent
+  configuration form the header-only `lh_core` component; the independent
   header-only `lh_compiler` owns compiler ABI and declaration syntax.
-  `lh_base` depends on `lh_compiler`, never the reverse.
+  `lh_core` depends on `lh_compiler`, never the reverse.
 - Generic type properties belong to the independently selectable header-only
   `lh_base_type` under `components/base/type`. It depends only on compiler
   facts such as native byte width, not on primitive typedefs, math or bit
@@ -78,10 +78,13 @@ freestanding C99 library and must remain usable outside its parent repository.
   has been agreed.
 - Semantic folders contribute ordered namespace segments. A purely
   organizational directory may have an empty `.namespace-ignore`; do not
-  use a marker to hide a semantic naming mismatch. The packaging paths
-  preceding `include/lh/`, `src/lh/` and `tests/src/lh/` are organizational;
-  their names are already represented in the logical paths. Mark them
-  explicitly, never the logical LH namespace.
+  use a marker to hide a semantic naming mismatch. A marker excludes exactly
+  that directory's name. Mark layout directories (`include`, `src`, `tests`),
+  never a component such as `bit` or `math`: its unmarked path must equal
+  the namespace below `include/lh`, `src/lh` and `tests/src/lh`.
+  Only `components/core` is a transparent component. It owns the primitive
+  root contracts (`lh/bool.h`, `lh/size/types.h`); the word core never
+  appears in a C name.
 - Define a named structure or enum first, then its typedef. Separate type
   declarations and limits into `types.h` and `limits.h` where appropriate.
   A limits header can be included alone; its types header retains ABI

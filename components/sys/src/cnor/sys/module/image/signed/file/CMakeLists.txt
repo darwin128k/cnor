@@ -1,3 +1,3 @@
 cnor_part(cnor_sys_module_image_signed_file file.c)
-target_link_libraries(cnor_sys_module_image_signed_file PUBLIC lh_base)
+target_link_libraries(cnor_sys_module_image_signed_file PUBLIC lh_core)
 target_link_libraries(cnor_sys_module_image_signed_file PUBLIC cnor_module_image_signed cnor_sys_module_image_read_file)

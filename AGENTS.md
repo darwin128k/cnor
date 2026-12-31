@@ -78,10 +78,10 @@ Read before changing the project. These are design constraints, not just style.
   limits header must not import type declarations. Keep compiler ABI
   mapping in its dedicated `lh/compiler.h` and `lh/compiler/` adapter.
   The independent header-only `lh_compiler` owns the ABI adapter and
-  `lh/compiler/attribute/`; `lh_base` declares it as a dependency.
+  `lh/compiler/attribute/`; `lh_core` declares it as a dependency.
   The independent `lh_base_type` owns `lh/base/type.h` and generic type
   properties. It consumes only compiler facts, never primitive typedefs,
-  math or bit algorithms; `lh_base` depends on it.
+  math or bit algorithms; `lh_core` depends on it.
   This layer describes compiler syntax without imposing project policy or
   assuming a hosted runtime. Any future project attribute layer may choose
   guarded defaults from those native contracts; the compiler layer must
@@ -138,6 +138,12 @@ Read before changing the project. These are design constraints, not just style.
   A marker never changes includes, targets, dependencies or symbol names;
   it is a visible architectural convention. Keep corresponding markers in
   mirrored include/source/test paths where that organizational directory exists.
+  An unmarked directory always contributes its name. In LH the unmarked
+  component path must equal the namespace below `include/lh`, `src/lh` and
+  `tests/src/lh`: `components/bit/ops` owns `lh/bit/ops.h` and `lh_bit_ops_*`.
+  Only `components/core` is transparent: it owns root contracts such as
+  `lh/bool.h`, and the word core never appears in an LH C name.
+  The namespace check enforces this correspondence.
 - Do not mark a semantic or mixed-use directory merely to hide an existing
   naming mismatch. Preserve established public contracts and record such
   exceptions for a separate, explicit compatibility migration.
@@ -232,7 +238,7 @@ Read before changing the project. These are design constraints, not just style.
 
 ## Configuration and fallbacks
 
-- `libs/lh/components/base/include/lh/config.h` contains only truly shared compile-time settings,
+- `libs/lh/components/core/include/lh/config.h` contains only truly shared compile-time settings,
   their named defaults and compatibility checks. It is not a broad include.
 - Defaults are guarded with `#ifndef`; explicit build settings take precedence.
   Validate incompatible values where the full configuration is visible. A

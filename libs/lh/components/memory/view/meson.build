@@ -6,7 +6,7 @@ lh_memory_view_lib = static_library('lh_memory_view',
     include_directories: [lh_memory_view_include],
     dependencies: [
         lh_math_range_dep,
-        lh_base_dep,
+        lh_core_dep,
     ],
 )
 lh_memory_view_dep = declare_dependency(
@@ -14,7 +14,7 @@ lh_memory_view_dep = declare_dependency(
     include_directories: [lh_memory_view_include],
     dependencies: [
         lh_math_range_dep.partial_dependency(links: true, link_args: true),
-        lh_base_dep,
+        lh_core_dep,
     ],
 )
 

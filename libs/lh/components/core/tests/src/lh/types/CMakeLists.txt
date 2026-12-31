@@ -1,14 +1,14 @@
 lh_part(lh_types_freestanding_probe freestanding.c
     ../numeric/fixed/limits.c ../size/limits.c
     ../addr/limits.c)
-target_link_libraries(lh_types_freestanding_probe PRIVATE lh_base)
+target_link_libraries(lh_types_freestanding_probe PRIVATE lh_core)
 if(MSVC)
     target_compile_options(lh_types_freestanding_probe PRIVATE /X)
 elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(lh_types_freestanding_probe PRIVATE -nostdinc)
 endif()
 add_executable(lh_types_tests test.c)
-target_link_libraries(lh_types_tests PRIVATE lh_base)
+target_link_libraries(lh_types_tests PRIVATE lh_core)
 foreach(case numeric size addr boolean null)
     add_test(NAME types.${case} COMMAND lh_types_tests ${case})
 endforeach()

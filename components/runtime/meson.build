@@ -7,12 +7,12 @@ cnor_module_runtime_lib = static_library('cnor_module_runtime',
     'src/cnor/module/runtime/runtime.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_base_dep, cnor_module_dep, cnor_service_dep, lh_text_dep],
+    dependencies: [lh_core_dep, cnor_module_dep, cnor_service_dep, lh_text_dep],
 )
 cnor_module_runtime_dep = declare_dependency(
     link_with: cnor_module_runtime_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_base_dep, cnor_module_dep, cnor_service_dep, lh_text_dep],
+    dependencies: [lh_core_dep, cnor_module_dep, cnor_service_dep, lh_text_dep],
 )
 
 cnor_module_image_lib = static_library('cnor_module_image',
@@ -22,7 +22,7 @@ cnor_module_image_lib = static_library('cnor_module_image',
     dependencies: [
         lh_math_pow2_dep,
         lh_math_align_dep,
-        lh_base_dep,
+        lh_core_dep,
         cnor_module_runtime_dep,
         lh_binary_dep,
         lh_memory_bytes_dep,
@@ -34,7 +34,7 @@ cnor_module_image_dep = declare_dependency(
     dependencies: [
         lh_math_pow2_dep.partial_dependency(links: true, link_args: true),
         lh_math_align_dep.partial_dependency(links: true, link_args: true),
-        lh_base_dep,
+        lh_core_dep,
         cnor_module_runtime_dep,
         lh_binary_dep,
         lh_memory_bytes_dep,
@@ -45,26 +45,26 @@ cnor_module_image_signed_lib = static_library('cnor_module_image_signed',
     'src/cnor/module/image/signed/signed.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_base_dep, cnor_module_image_dep, lh_binary_dep],
+    dependencies: [lh_core_dep, cnor_module_image_dep, lh_binary_dep],
 )
 cnor_module_image_signed_dep = declare_dependency(
     link_with: cnor_module_image_signed_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_base_dep, cnor_module_image_dep, lh_binary_dep],
+    dependencies: [lh_core_dep, cnor_module_image_dep, lh_binary_dep],
 )
 
 cnor_module_resolver_lib = static_library('cnor_module_resolver',
     'src/cnor/module/resolver/resolver.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_math_pow2_dep, lh_base_dep, cnor_module_image_signed_dep],
+    dependencies: [lh_math_pow2_dep, lh_core_dep, cnor_module_image_signed_dep],
 )
 cnor_module_resolver_dep = declare_dependency(
     link_with: cnor_module_resolver_lib,
     include_directories: [cnor_inc_include],
     dependencies: [
         lh_math_pow2_dep.partial_dependency(links: true, link_args: true),
-        lh_base_dep,
+        lh_core_dep,
         cnor_module_image_signed_dep,
     ],
 )
@@ -74,7 +74,7 @@ cnor_device_catalog_lib = static_library('cnor_device_catalog',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
     dependencies: [
-        lh_base_dep,
+        lh_core_dep,
         cnor_dev_binding_dep,
         cnor_module_image_signed_dep,
         cnor_module_resolver_dep,
@@ -84,7 +84,7 @@ cnor_device_catalog_dep = declare_dependency(
     link_with: cnor_device_catalog_lib,
     include_directories: [cnor_inc_include],
     dependencies: [
-        lh_base_dep,
+        lh_core_dep,
         cnor_dev_binding_dep,
         cnor_module_image_signed_dep,
         cnor_module_resolver_dep,
@@ -95,24 +95,24 @@ cnor_module_arena_lib = static_library('cnor_module_arena',
     'src/cnor/module/arena/arena.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_base_dep, lh_memory_bytes_dep, lh_memory_view_dep],
+    dependencies: [lh_core_dep, lh_memory_bytes_dep, lh_memory_view_dep],
 )
 cnor_module_arena_dep = declare_dependency(
     link_with: cnor_module_arena_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_base_dep, lh_memory_bytes_dep, lh_memory_view_dep],
+    dependencies: [lh_core_dep, lh_memory_bytes_dep, lh_memory_view_dep],
 )
 
 cnor_module_arena_pool_lib = static_library('cnor_module_arena_pool',
     'src/cnor/module/arena/pool/pool.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_base_dep, cnor_module_arena_dep],
+    dependencies: [lh_core_dep, cnor_module_arena_dep],
 )
 cnor_module_arena_pool_dep = declare_dependency(
     link_with: cnor_module_arena_pool_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_base_dep, cnor_module_arena_dep],
+    dependencies: [lh_core_dep, cnor_module_arena_dep],
 )
 
 cnor_module_arena_tests_exe = executable('cnor_module_arena_tests',

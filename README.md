@@ -101,7 +101,7 @@ directory when updating from a checkout with the former layout.
 
 ## Independent LH library
 
-The header-only `lh_base` contract defines exact-width integers,
+The header-only `lh_core` contract defines exact-width integers,
 native sizes, pointer representations, logical type and null constant in
 separate LH numeric, size, address and logical headers. Fixed-width integers,
 native sizes and addresses each have a separate `types.h` and `limits.h`.

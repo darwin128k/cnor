@@ -5,14 +5,14 @@ lh_binary_lib = static_library('lh_binary',
     c_args: lh_part_args,
     include_directories: [lh_binary_include],
     dependencies: [
-        lh_base_dep,
+        lh_core_dep,
     ],
 )
 lh_binary_dep = declare_dependency(
     link_with: lh_binary_lib,
     include_directories: [lh_binary_include],
     dependencies: [
-        lh_base_dep,
+        lh_core_dep,
     ],
 )
 

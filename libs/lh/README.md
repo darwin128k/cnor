@@ -35,10 +35,10 @@ included alone. Type headers retain compile-time ABI validation.
 The independent header-only `lh_base_type` component provides generic
 compile-time type properties through `lh/base/type.h`. Its only dependency
 is `lh_compiler`, which reports native byte width. The primitive
-`lh_base` component uses those properties to validate its ABI.
+`lh_core` component uses those properties to validate its ABI.
 
 The independent header-only `lh_compiler` component owns compiler ABI
-mapping and syntax; `lh_base` declares a dependency on it.
+mapping and syntax; `lh_core` declares a dependency on it.
 `lh/compiler/type.h` identifies GCC, Clang (including clang-cl), MSVC or
 an unrecognized compiler without inferring the target ABI. Individual headers
 in `lh/compiler/attribute/` expose native declaration syntax. Check whether

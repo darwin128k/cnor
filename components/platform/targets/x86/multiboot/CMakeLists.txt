@@ -37,7 +37,7 @@ add_executable(cnor_x86_multiboot
     "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/uart/uart.c"
 )
 target_include_directories(cnor_x86_multiboot PRIVATE "${PROJECT_SOURCE_DIR}")
-target_link_libraries(cnor_x86_multiboot PRIVATE cnor_core lh_base cnor_multiboot cnor_irq cnor_exception cnor_timer cnor_scheduler cnor_quantum cnor_sleep cnor_stack_task cnor_preempt cnor_memory_physical cnor_memory_virtual cnor_memory_space cnor_process_preempt cnor_ipc_channel)
+target_link_libraries(cnor_x86_multiboot PRIVATE cnor_core lh_core cnor_multiboot cnor_irq cnor_exception cnor_timer cnor_scheduler cnor_quantum cnor_sleep cnor_stack_task cnor_preempt cnor_memory_physical cnor_memory_virtual cnor_memory_space cnor_process_preempt cnor_ipc_channel)
 target_compile_options(cnor_x86_multiboot PRIVATE ${CNOR_X86_C_FLAGS} -nostdinc)
 set_target_properties(cnor_x86_multiboot PROPERTIES LINK_FLAGS
     "-m32 -nostdlib -no-pie -Wl,-T,${CMAKE_CURRENT_SOURCE_DIR}/link.ld -Wl,--build-id=none -Wl,--no-undefined")

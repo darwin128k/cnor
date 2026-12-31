@@ -6,7 +6,7 @@ cnor_require(core cnor_core)
 # Consumers of descriptor types do not need the device implementation.
 add_library(cnor_dev_headers INTERFACE)
 target_include_directories(cnor_dev_headers INTERFACE "${PROJECT_SOURCE_DIR}/include")
-target_link_libraries(cnor_dev_headers INTERFACE cnor_core_headers lh_base)
+target_link_libraries(cnor_dev_headers INTERFACE cnor_core_headers lh_core)
 
 add_subdirectory(src/cnor/dev/flash/nor ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/dev/xip ${CNOR_PART_EXCLUDE})

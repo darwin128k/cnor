@@ -1,4 +1,4 @@
-lh_base_include = include_directories('include')
+lh_core_include = include_directories('include')
 
 lh_pointer_bits = get_option('lh_pointer_bits')
 lh_pointer_args = []
@@ -9,7 +9,7 @@ if lh_pointer_bits != 0
 endif
 if not meson.get_compiler('c').compiles(
     lh_pointer_probe,
-    include_directories: lh_base_include,
+    include_directories: lh_core_include,
     dependencies: [lh_compiler_dep, lh_base_type_dep],
     args: lh_pointer_args,
     name: 'LH expected object-pointer width',
@@ -17,8 +17,8 @@ if not meson.get_compiler('c').compiles(
     error('lh_pointer_bits=@0@ disagrees with the compiler ABI'.format(lh_pointer_bits))
 endif
 
-lh_base_dep = declare_dependency(
-    include_directories: lh_base_include,
+lh_core_dep = declare_dependency(
+    include_directories: lh_core_include,
     dependencies: [lh_compiler_dep, lh_base_type_dep],
     compile_args: lh_pointer_args,
 )

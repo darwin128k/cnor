@@ -1,2 +1,2 @@
 cnor_part(cnor_ipc ipc.c)
-target_link_libraries(cnor_ipc PUBLIC lh_base)
+target_link_libraries(cnor_ipc PUBLIC lh_core)
