@@ -104,7 +104,8 @@ LH supplies the primitive types, byte order, CRC-32, UTF-8, alignment, checked
 ranges and arithmetic, string and memory operations. CNOR builds it without its operating-system layer and never edits it.
 See [Decision 0108](docs/decisions/0108-original-lh.md) and
 [Decision 0109](docs/decisions/0109-common-to-lh.md). CNOR links only its foundation:
-[Decision 0110](docs/decisions/0110-lh-core.md).
+[Decision 0110](docs/decisions/0110-lh-core.md) and
+[decision 0111](docs/decisions/0111-lh-components.md).
 
 With GCC and Clang every CNOR part is compiled without standard include paths.
 Only the freestanding headers of the compiler itself, such as `limits.h`, stay
