@@ -1,5 +1,8 @@
 # 0075 — Name the internal project collection components
 
+The temporary Meson dependency-directory override was subsequently removed;
+see [Decision 0076](0076-meson-default-dependency-directory.md).
+
 The seven independently configurable CNOR projects now live in
 `components/`. A component can own implementation libraries, public
 contracts, hosted tests, or native executable compositions. This name

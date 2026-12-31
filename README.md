@@ -80,7 +80,7 @@ header-only device contract explicitly; see
 
 Meson is an alternative entry point for the six portable projects. Configure
 from the repository root; the independent project directories stay under
-`components/`. Meson reserves `external/` for any future wrap dependencies.
+`components/`. No Meson wrap dependencies are required.
 CMake remains the reference build and is required for native platform smoke
 targets and API documentation.
 

@@ -5,16 +5,14 @@
 # independent projects for a Meson toolchain, in the same dependency order,
 # and it builds the same libraries and the same hosted tests.
 #
-# Internal CNOR projects live in components/. Reserve a separate directory
-# for external Meson wrap dependencies, rather than treating CNOR itself as
-# a wrapped dependency. Configure from the repository root.
+# Internal CNOR projects live in components/. Configure from the repository
+# root; no reserved Meson dependency directory needs to be overridden.
 #
 # The platform project is deliberately absent: it is the external hardware and
 # boot composition, not a portable project.
 
 project('cnor', 'c',
     version: '0.1.0',
-    subproject_dir: 'external',
     default_options: [
         'c_std=c99',
         'c_ext=off',
