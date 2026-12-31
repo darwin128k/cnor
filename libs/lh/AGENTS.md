@@ -40,6 +40,9 @@ freestanding C99 library and must remain usable outside its parent repository.
   validation, checked addition and checked multiplication are the separate
   `lh_math_range`, `lh_math_add` and `lh_math_multiply`. There is no
   combined math library or header; link each needed component.
+- Terminated byte strings belong to `lh_str` under `components/str`. The UTF
+  codecs and scalar limits are the separate `lh_str_utf8`, `lh_str_utf16` and
+  `lh_str_unicode` components below it. Link only those that are used.
 - Pixel encodings belong to `lh_draw_pixel` and `lh_draw_pixel_format` under
   `components/draw/pixel`. Later drawing mechanisms own separate components
   beside them; there is no combined draw target.

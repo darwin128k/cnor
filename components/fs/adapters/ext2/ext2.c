@@ -6,7 +6,7 @@
 #include "cnor/fs/ext2/directory.h"
 #include "cnor/fs/ext2/format.h"
 #include "cnor/fs/ext2/inode.h"
-#include "lh/text/utf8.h"
+#include "lh/str/utf8.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
@@ -286,7 +286,7 @@ valid_name(const char *name, lh_size_t length)
     {
         lh_uint32_t scalar;
         lh_size_t used =
-            lh_text_utf8_decode((const lh_uint8_t *)name + offset, length - offset, &scalar);
+            lh_str_utf8_decode((const lh_uint8_t *)name + offset, length - offset, &scalar);
         if (!used)
         {
             return LH_FALSE;

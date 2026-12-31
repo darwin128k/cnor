@@ -7,7 +7,7 @@
 #include "adapters/description/fdt/fdt.h"
 #include "adapters/description/fdt/format.h"
 #include "cnor/dev.h"
-#include "lh/text.h"
+#include "lh/str.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
@@ -68,7 +68,7 @@ available(const cnor_fdt_t *tree, lh_size_t node)
     cnor_fdt_result_t result = cnor_fdt_property(tree, node, "status", &p);
     return result == CNOR_FDT_ABSENT ||
            (result == CNOR_FDT_FOUND && cnor_fdt_strings(&p, &status, 1, &count) &&
-            lh_text_equal(status, "okay"));
+            lh_str_equal(status, "okay"));
 }
 
 lh_bool_t
@@ -94,7 +94,7 @@ cnor_versatile_timer_from_dtb(cnor_versatile_timer_description_t *description, c
         controller.base != CNOR_VERSATILE_VIC_BASE ||
         cnor_fdt_property(&tree, vic, "compatible", &prop) != CNOR_FDT_FOUND ||
         !cnor_fdt_strings(&prop, vic_compatible, CNOR_VERSATILE_TIMER_COMPATIBLES, &vic_count) ||
-        !lh_text_equal(vic_compatible[0], "arm,pl190") ||
+        !lh_str_equal(vic_compatible[0], "arm,pl190") ||
         cnor_fdt_property(&tree, vic, "interrupt-controller", &prop) != CNOR_FDT_FOUND ||
         prop.size || !one_cell(&tree, vic, "#interrupt-cells", &interrupt_cells) ||
         interrupt_cells != 1u || !one_cell(&tree, vic, "phandle", &phandle) || !phandle ||

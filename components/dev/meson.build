@@ -32,7 +32,7 @@ cnor_dev_lib = static_library('cnor_dev',
     include_directories: [cnor_inc_include],
     dependencies: [
         cnor_dev_resource_dep,
-        lh_text_dep,
+        lh_str_dep,
         lh_bool_dep,
         lh_null_dep,
         lh_size_dep,
@@ -44,7 +44,7 @@ cnor_dev_dep = declare_dependency(
     include_directories: [cnor_inc_include],
     dependencies: [
         cnor_dev_resource_dep,
-        lh_text_dep,
+        lh_str_dep,
         lh_bool_dep,
         lh_null_dep,
         lh_size_dep,

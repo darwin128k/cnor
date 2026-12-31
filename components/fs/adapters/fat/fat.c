@@ -9,7 +9,7 @@
 #include "cnor/fs/fat/directory.h"
 #include "cnor/fs/path.h"
 #include "lh/math/align.h"
-#include "lh/text/utf16.h"
+#include "lh/str/utf16.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
@@ -264,7 +264,7 @@ listing_name(const cnor_fs_fat_listing_t *listing, cnor_fs_entry_t *entry)
     lh_size_t length = 0;
     if (listing->long_name)
     {
-        lh_size_t written = lh_text_utf16_to_utf8(
+        lh_size_t written = lh_str_utf16_to_utf8(
             listing->units, listing->count, (lh_uint8_t *)entry->name, CNOR_FS_NAME_BYTES - 1u);
         if (!written)
         {

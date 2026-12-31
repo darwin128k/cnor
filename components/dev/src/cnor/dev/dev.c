@@ -3,7 +3,7 @@
  * @brief Validate and query immutable platform device descriptions.
  */
 #include "cnor/dev.h"
-#include "lh/text.h"
+#include "lh/str.h"
 #include "lh/size/types.h"
 #include "lh/size/limits.h"
 #include "lh/bool.h"
@@ -27,7 +27,7 @@ cnor_dev_validate(const cnor_dev_t *device)
         }
         for (lh_size_t j = 0; j < i; ++j)
         {
-            if (lh_text_equal(device->compatible[i], device->compatible[j]))
+            if (lh_str_equal(device->compatible[i], device->compatible[j]))
             {
                 return LH_FALSE;
             }
@@ -43,7 +43,7 @@ cnor_dev_validate(const cnor_dev_t *device)
         for (lh_size_t j = 0; j < i; ++j)
         {
             if (resource->kind == device->resources[j].kind &&
-                lh_text_equal(resource->name, device->resources[j].name))
+                lh_str_equal(resource->name, device->resources[j].name))
             {
                 return LH_FALSE;
             }
@@ -62,7 +62,7 @@ cnor_dev_compatible_rank(const cnor_dev_t *device, const char *compatible)
     }
     for (lh_size_t i = 0; i < device->compatible_count; ++i)
     {
-        if (lh_text_equal(device->compatible[i], compatible))
+        if (lh_str_equal(device->compatible[i], compatible))
         {
             return i;
         }
@@ -81,7 +81,7 @@ cnor_dev_find_resource(const cnor_dev_t *device, cnor_dev_resource_kind_t kind, 
     for (lh_size_t i = 0; i < device->resource_count; ++i)
     {
         const cnor_dev_resource_t *resource = &device->resources[i];
-        if (resource->kind == kind && lh_text_equal(resource->name, name))
+        if (resource->kind == kind && lh_str_equal(resource->name, name))
         {
             return resource;
         }

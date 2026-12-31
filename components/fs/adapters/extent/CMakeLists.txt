@@ -1,3 +1,3 @@
 cnor_part(cnor_fs_extent extent.c)
-target_link_libraries(cnor_fs_extent PUBLIC cnor_fs_block_bytes cnor_fs_path lh_text)
+target_link_libraries(cnor_fs_extent PUBLIC cnor_fs_block_bytes cnor_fs_path lh_str)
 target_link_libraries(cnor_fs_extent PUBLIC lh_bool lh_null lh_size lh_numeric_fixed)

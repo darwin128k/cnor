@@ -4,7 +4,7 @@
  */
 #include "adapters/description/fdt/fdt.h"
 #include "adapters/description/fdt/format.h"
-#include "lh/text.h"
+#include "lh/str.h"
 #include "lh/bit/endian.h"
 #include "lh/math/align.h"
 #include "lh/math/range.h"
@@ -93,7 +93,7 @@ decode(const cnor_fdt_t *view, lh_size_t pos, token_t *token)
     {
     case CNOR_FDT_BEGIN_NODE:
     {
-        lh_size_t length = lh_text_terminated(view->structure + pos, view->structure_size - pos);
+        lh_size_t length = lh_str_terminated(view->structure + pos, view->structure_size - pos);
         token->name = (const char *)(view->structure + pos);
         if (!length || !advance(view, &pos, length))
         {
@@ -111,7 +111,7 @@ decode(const cnor_fdt_t *view, lh_size_t pos, token_t *token)
         lh_uint32_t name = lh_bit_endian_read_be32(view->structure + pos + CNOR_FDT_CELL_BYTES);
         pos += 2u * CNOR_FDT_CELL_BYTES;
         if (name >= view->strings_size || !view->strings[name] ||
-            !lh_text_terminated(view->strings + name, view->strings_size - name) ||
+            !lh_str_terminated(view->strings + name, view->strings_size - name) ||
             length > view->structure_size - pos)
         {
             return LH_FALSE;
@@ -255,7 +255,7 @@ cnor_fdt_child(const cnor_fdt_t *view, lh_size_t parent, const char *name)
     {
         if (token.kind == CNOR_FDT_BEGIN_NODE)
         {
-            if (!depth && lh_text_equal(token.name, name))
+            if (!depth && lh_str_equal(token.name, name))
             {
                 if (result != LH_SIZE_MAX)
                 {
@@ -297,7 +297,7 @@ cnor_fdt_property(const cnor_fdt_t *view, lh_size_t node, const char *name,
     lh_size_t pos = token.next;
     while (decode(view, pos, &token))
     {
-        if (token.kind == CNOR_FDT_PROP && lh_text_equal(token.name, name))
+        if (token.kind == CNOR_FDT_PROP && lh_str_equal(token.name, name))
         {
             if (found)
             {
@@ -342,7 +342,7 @@ cnor_fdt_strings(const cnor_fdt_property_t *property, const char **strings, lh_s
     lh_size_t pos = 0, used = 0;
     while (pos < property->size)
     {
-        lh_size_t length = lh_text_terminated(property->bytes + pos, property->size - pos);
+        lh_size_t length = lh_str_terminated(property->bytes + pos, property->size - pos);
         if (!length || length == 1u || used == capacity)
         {
             return LH_FALSE;

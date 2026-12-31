@@ -4,7 +4,7 @@
  */
 #include "cnor/fs/vfs.h"
 #include "cnor/fs/path.h"
-#include "lh/text.h"
+#include "lh/str.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
@@ -44,7 +44,7 @@ cnor_fs_vfs_mount(cnor_fs_vfs_t *vfs, cnor_fs_vfs_mount_t *mount, const char *na
     }
     for (lh_size_t i = 0; i < vfs->count; ++i)
     {
-        if (lh_text_equal(vfs->mounts[i]->name, name) || vfs->mounts[i] == mount)
+        if (lh_str_equal(vfs->mounts[i]->name, name) || vfs->mounts[i] == mount)
         {
             return LH_FALSE;
         }

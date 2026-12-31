@@ -7,7 +7,7 @@
 #include "cnor/module/image/parse.h"
 #include "cnor/module/image/format.h"
 #include "cnor/module/descriptor.h"
-#include "lh/text.h"
+#include "lh/str.h"
 #include "cnor/module/runtime.h"
 #include "lh/bit/endian.h"
 #include "lh/memory/bytes.h"
@@ -31,8 +31,8 @@ cnor_module_image_requirement(const cnor_module_image_view_t *view, lh_size_t in
 static lh_bool_t
 valid_name(const lh_uint8_t *name)
 {
-    lh_size_t size = lh_text_terminated(name, CNOR_MODULE_IMAGE_CAP_NAME_BYTES);
-    if (size <= 1u || lh_text_equal((const char *)name, CNOR_MODULE_RUNTIME_CONTRACT))
+    lh_size_t size = lh_str_terminated(name, CNOR_MODULE_IMAGE_CAP_NAME_BYTES);
+    if (size <= 1u || lh_str_equal((const char *)name, CNOR_MODULE_RUNTIME_CONTRACT))
     {
         return LH_FALSE;
     }
@@ -67,8 +67,8 @@ valid_records(const lh_uint8_t *records, lh_size_t imports, lh_size_t exports, l
             const lh_uint8_t *prior = records + j * CNOR_MODULE_IMAGE_CAP_BYTES;
             if (lh_bit_endian_read_le32(prior) == provider &&
                 lh_bit_endian_read_le32(prior + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET) == version &&
-                lh_text_equal((const char *)(prior + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET),
-                              (const char *)name))
+                lh_str_equal((const char *)(prior + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET),
+                             (const char *)name))
             {
                 return LH_FALSE;
             }
@@ -217,7 +217,7 @@ cnor_module_image_matches(const cnor_module_image_view_t *view,
         }
         if (!contract || lh_bit_endian_read_le32(record) != provider ||
             lh_bit_endian_read_le32(record + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET) != version ||
-            !lh_text_equal((const char *)(record + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET), contract))
+            !lh_str_equal((const char *)(record + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET), contract))
         {
             return LH_FALSE;
         }

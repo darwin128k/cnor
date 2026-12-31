@@ -16,7 +16,7 @@ cnor_module_runtime_lib = static_library('cnor_module_runtime',
         lh_addr_dep,
         cnor_module_dep,
         cnor_service_dep,
-        lh_text_dep,
+        lh_str_dep,
     ],
 )
 cnor_module_runtime_dep = declare_dependency(
@@ -31,7 +31,7 @@ cnor_module_runtime_dep = declare_dependency(
         lh_addr_dep,
         cnor_module_dep,
         cnor_service_dep,
-        lh_text_dep,
+        lh_str_dep,
     ],
 )
 

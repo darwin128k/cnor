@@ -40,7 +40,7 @@ Read before changing the project. These are design constraints, not just style.
   board, bootloader or operating system.
 - There is no mandatory FS, UI, network or graphics subsystem. Modules must
   remain replaceable; an absent optional module is a normal situation.
-- Extract genuinely shared byte, text and arithmetic mechanisms into
+- Extract genuinely shared byte, string and arithmetic mechanisms into
   LH. Link only the needed targets. Preserve caller-side extent,
   ownership and protocol checks; do not use ordinary memory helpers for
   volatile device access or cryptographic erasure.
@@ -59,6 +59,9 @@ Read before changing the project. These are design constraints, not just style.
   validation, checked addition and checked multiplication are the separate
   `lh_math_range`, `lh_math_add` and `lh_math_multiply`. There is no
   combined math library or header; link each needed component.
+- Terminated byte strings belong to `lh_str` under `components/str`. The UTF
+  codecs and scalar limits are the separate `lh_str_utf8`, `lh_str_utf16` and
+  `lh_str_unicode` components below it. Link only those that are used.
 - Pixel encodings belong to the LH drawing namespace: `lh_draw_pixel` and
   `lh_draw_pixel_format` under `components/draw/pixel`. Link only these
   components for framebuffers and displays; there is no combined draw target.

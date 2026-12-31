@@ -5,7 +5,7 @@
 #include "cnor/fs/extent.h"
 #include "cnor/fs/block/bytes.h"
 #include "cnor/fs/path.h"
-#include "lh/text.h"
+#include "lh/str.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
@@ -39,7 +39,7 @@ open_file(void *context, const char *path, cnor_fs_mode_t mode, lh_uint32_t *fil
     cnor_fs_extent_t *volume = context;
     for (lh_size_t i = 0; i < volume->count; ++i)
     {
-        if (lh_text_equal(volume->entries[i].path, path))
+        if (lh_str_equal(volume->entries[i].path, path))
         {
             if (mode != CNOR_FS_READ && (!volume->entries[i].writable || !volume->block->write))
             {
@@ -290,7 +290,7 @@ stat_path(void *context, const char *path, cnor_fs_metadata_t *metadata)
     for (lh_size_t i = 0; i < volume->count; ++i)
     {
         const cnor_fs_extent_entry_t *e = &volume->entries[i];
-        if (lh_text_equal(e->path, path))
+        if (lh_str_equal(e->path, path))
         {
             metadata->kind = CNOR_FS_KIND_FILE;
             metadata->size = e->size;
@@ -397,7 +397,7 @@ cnor_fs_extent_init(cnor_fs_extent_t *volume, const cnor_fs_block_t *block,
         for (lh_size_t j = 0; j < i; ++j)
         {
             const cnor_fs_extent_entry_t *other = &entries[j];
-            if (lh_text_equal(e->path, other->path) ||
+            if (lh_str_equal(e->path, other->path) ||
                 (e->offset < other->offset + other->capacity &&
                  other->offset < e->offset + e->capacity))
             {

@@ -3,8 +3,8 @@
  * @brief UTF-8 component decoding and portable short alias normalization.
  */
 #include "cnor/fs/fat/name.h"
-#include "lh/text/utf8.h"
-#include "lh/text/utf16.h"
+#include "lh/str/utf8.h"
+#include "lh/str/utf16.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"
@@ -20,7 +20,7 @@
  * @brief Upper byte bound for one UTF-8 component before unit conversion.
  */
 #ifndef CNOR_FS_FAT_NAME_UTF8_MAX
-#    define CNOR_FS_FAT_NAME_UTF8_MAX (CNOR_FS_FAT_LFN_MAX * LH_TEXT_UTF8_MAX_BYTES)
+#    define CNOR_FS_FAT_NAME_UTF8_MAX (CNOR_FS_FAT_LFN_MAX * LH_STR_UTF8_MAX_BYTES)
 #endif /* CNOR_FS_FAT_NAME_UTF8_MAX */
 
 lh_uint16_t
@@ -157,13 +157,13 @@ cnor_fs_fat_name_parse(const char **path, cnor_fs_fat_name_t *name)
     while (remaining)
     {
         lh_uint32_t scalar;
-        lh_size_t used = lh_text_utf8_decode((const lh_uint8_t *)p, remaining, &scalar);
+        lh_size_t used = lh_str_utf8_decode((const lh_uint8_t *)p, remaining, &scalar);
         if (!used || !permitted(scalar))
         {
             return LH_FALSE;
         }
         lh_size_t units =
-            lh_text_utf16_encode(scalar, name->units + count, CNOR_FS_FAT_LFN_MAX - count);
+            lh_str_utf16_encode(scalar, name->units + count, CNOR_FS_FAT_LFN_MAX - count);
         if (!units)
         {
             return LH_FALSE;

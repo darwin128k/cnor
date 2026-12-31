@@ -1,0 +1,5 @@
+add_executable(lh_str_utf8_tests test.c)
+target_link_libraries(lh_str_utf8_tests PRIVATE lh_str_utf8)
+foreach(case vectors malformed bounds roundtrip)
+    add_test(NAME str.utf8.${case} COMMAND lh_str_utf8_tests ${case})
+endforeach()

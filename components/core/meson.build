@@ -19,12 +19,12 @@ cnor_service_lib = static_library('cnor_service',
     'src/cnor/service/service.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_text_dep, lh_bool_dep, lh_null_dep, lh_size_dep, lh_numeric_fixed_dep],
+    dependencies: [lh_str_dep, lh_bool_dep, lh_null_dep, lh_size_dep, lh_numeric_fixed_dep],
 )
 cnor_service_dep = declare_dependency(
     link_with: cnor_service_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_text_dep, lh_bool_dep, lh_null_dep, lh_size_dep, lh_numeric_fixed_dep],
+    dependencies: [lh_str_dep, lh_bool_dep, lh_null_dep, lh_size_dep, lh_numeric_fixed_dep],
 )
 
 cnor_memory_map_lib = static_library('cnor_memory_map',
