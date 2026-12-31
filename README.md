@@ -4,7 +4,10 @@ CNOR is an experimental, contract-driven, modular operating-system kernel writte
 
 ## Goal
 
-The kernel is the source of truth for reusable mechanisms. Platform-specific implementations connect through explicit contracts; the portable subset can eventually be extracted reproducibly into Legacy Helper (LH), which targets hosted systems. CNOR and LH remain independent projects. The existing LH architecture is a reference for comparison, not an implementation to copy blindly.
+The kernel is the source of truth for its own mechanisms. Platform-specific
+implementations connect through explicit contracts. General mechanisms, useful
+outside a kernel as well, belong to LH, an independent C11 library that CNOR
+uses as a pinned submodule and never edits.
 
 ## Architecture
 
@@ -52,13 +55,13 @@ tests. CNOR links `lh_core`, the foundation of LH. Dependency edges are declared
 targets; filesystem and
 core have no dependency on each other. The file-backed system project
 integrates them only when requested. Native adapters remain at the platform
-boundary. All seven projects can be configured directly; standalone tests
+boundary. All six projects can be configured directly; standalone tests
 only register the selected project's own cases.
 
 Fetch the submodule once before configuring:
 
 ```sh
-git submodule update --init external/lh
+git submodule update --init libs/lh
 
 cmake -S components/core -B build-core
 cmake --build build-core
