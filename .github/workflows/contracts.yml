@@ -15,27 +15,27 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           for part in foundation core fs device runtime system platform; do
-            cmake -S "subprojects/$part" -B "build-$part-standalone" -DCMAKE_BUILD_TYPE=Release
+            cmake -S "components/$part" -B "build-$part-standalone" -DCMAKE_BUILD_TYPE=Release
             cmake --build "build-$part-standalone" --config Release
             ctest --test-dir "build-$part-standalone" -C Release --output-on-failure
           done
           cmake -S . -B build-foundation-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=foundation
           cmake --build build-foundation-only
-          cmake -S subprojects/foundation -B build-foundation-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+          cmake -S components/foundation -B build-foundation-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
           cmake --build build-foundation-no-std
-          cmake -S subprojects/core -B build-core-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+          cmake -S components/core -B build-core-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
           cmake --build build-core-no-std
-          cmake -S subprojects/fs -B build-fs-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+          cmake -S components/fs -B build-fs-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
           cmake --build build-fs-no-std
-          cmake -S subprojects/device -B build-device-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+          cmake -S components/device -B build-device-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
           cmake --build build-device-no-std
-          cmake -S subprojects/runtime -B build-runtime-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+          cmake -S components/runtime -B build-runtime-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
           cmake --build build-runtime-no-std
-          cmake -S subprojects/system -B build-system-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+          cmake -S components/system -B build-system-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
           cmake --build build-system-no-std
           cmake -S . -B build-portable-no-std -DBUILD_TESTING=OFF -DCNOR_PROJECTS="foundation;core;fs;device;runtime;system" -DCMAKE_C_FLAGS=-nostdinc
           cmake --build build-portable-no-std
-          cmake -S subprojects/platform -B build-platform-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+          cmake -S components/platform -B build-platform-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
           cmake --build build-platform-no-std
           cmake -S . -B build-fs-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=fs
           cmake --build build-fs-only

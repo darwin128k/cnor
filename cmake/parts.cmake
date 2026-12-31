@@ -11,7 +11,7 @@ if(CMAKE_C_COMPILER_ID STREQUAL "MSVC" AND MSVC_VERSION GREATER_EQUAL 1928
     set(CNOR_MSVC_C_MODE_SET ON)
 endif()
 get_filename_component(CNOR_REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
-set(CNOR_SUBPROJECTS "${CNOR_REPO_ROOT}/subprojects")
+set(CNOR_COMPONENTS "${CNOR_REPO_ROOT}/components")
 
 function(cnor_part name)
     add_library(${name} STATIC ${ARGN})
@@ -34,7 +34,7 @@ function(cnor_require name target)
     if(NOT TARGET ${target})
         set(CNOR_AGGREGATE_TESTS OFF)
         set(CNOR_SELECTED_PROJECTS OFF)
-        add_subdirectory("${CNOR_SUBPROJECTS}/${name}"
+        add_subdirectory("${CNOR_COMPONENTS}/${name}"
             "${CMAKE_BINARY_DIR}/dependencies/${name}" EXCLUDE_FROM_ALL)
     endif()
 endfunction()

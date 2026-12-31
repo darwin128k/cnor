@@ -5,7 +5,7 @@ Read before changing the project. These are design constraints, not just style.
 ## Architecture
 
 - CNOR is a modular C99 kernel, not a monolithic bundle of services.
-- First isolate complete CMake projects under `subprojects/`. Each project owns
+- First isolate complete CMake projects under `components/`. Each project owns
   its CMake entry point, public headers, implementation and focused tests.
   It can be configured directly and may import only declared sibling projects.
 - Within each project, a folder is an isolation boundary and a namespace.
@@ -17,7 +17,7 @@ Read before changing the project. These are design constraints, not just style.
   definition next to its implementation. Do not add blanket include paths
   from other projects or link unrelated libraries to obtain headers.
 - Keep alternative build entry points and their global options at the root.
-  Meson composes the same internal projects under `subprojects/`; its external
+  Meson composes the same internal projects under `components/`; its external
   wrap dependency directory is `external/`. Keep its use optional.
 - Dependency direction: foundation knows no other project; core and fs use
   foundation independently. Device may use core, runtime may use device and
@@ -151,7 +151,7 @@ Read before changing the project. These are design constraints, not just style.
 
 ## Configuration and fallbacks
 
-- `subprojects/foundation/include/cnor/config.h` contains only truly shared compile-time settings,
+- `components/foundation/include/cnor/config.h` contains only truly shared compile-time settings,
   their named defaults and compatibility checks. It is not a broad include.
 - Defaults are guarded with `#ifndef`; explicit build settings take precedence.
   Validate incompatible values where the full configuration is visible. A

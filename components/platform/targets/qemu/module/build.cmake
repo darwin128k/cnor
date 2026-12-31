@@ -52,10 +52,10 @@ function(cnor_qemu_module_build kernel arch embed)
         endif()
         add_custom_command(OUTPUT "${tool}"
             COMMAND "${CNOR_MODULE_HOST_CC}" -std=c99 -O2 -Wall -Wextra -Werror
-                "-I${PROJECT_SOURCE_DIR}" "-I${CNOR_SUBPROJECTS}/runtime/include"
+                "-I${PROJECT_SOURCE_DIR}" "-I${CNOR_COMPONENTS}/runtime/include"
                 "${root}/sign/envelope.c" -o "${tool}"
             DEPENDS "${root}/sign/envelope.c" "${root}/sign/fixture.h"
-                "${CNOR_SUBPROJECTS}/runtime/include/cnor/module/image/signed/format.h" VERBATIM)
+                "${CNOR_COMPONENTS}/runtime/include/cnor/module/image/signed/format.h" VERBATIM)
         # A distinct native executable exports the service imported by the driver.
         set(provider "${kernel}_native_provider")
         set(provider_link "${CMAKE_CURRENT_BINARY_DIR}/provider-link.ld")

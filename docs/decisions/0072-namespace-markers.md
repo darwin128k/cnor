@@ -1,5 +1,8 @@
 # 0072 — Explicit organizational namespace exclusions
 
+The internal project directory was subsequently renamed to `components/`;
+see [Decision 0075](0075-components-layout.md). The paths below record this decision at the time.
+
 A semantic directory contributes its name to the module/library and public C
 symbol namespace in order. The root is `cnor`. A directory which only organizes
 the project is explicitly marked with a zero-byte `.namespace-ignore` file.

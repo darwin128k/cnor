@@ -1,5 +1,8 @@
 # 0074 — Keep the Meson composition entry point at the root
 
+The internal project directory was subsequently renamed to `components/`;
+see [Decision 0075](0075-components-layout.md). The paths below record this decision at the time.
+
 The root CMake file is the reference composition entry point. Its optional
 Meson counterpart now follows the same layout: `meson.build` and
 `meson_options.txt` live next to `CMakeLists.txt`, not among the internal

@@ -20,10 +20,10 @@ set(assembly_sources)
 foreach(part foundation core fs device runtime system platform)
     foreach(dir include src tests adapters targets)
         file(GLOB_RECURSE part_sources LIST_DIRECTORIES false
-            "${root}/subprojects/${part}/${dir}/*.c" "${root}/subprojects/${part}/${dir}/*.h")
+            "${root}/components/${part}/${dir}/*.c" "${root}/components/${part}/${dir}/*.h")
         list(APPEND sources ${part_sources})
         file(GLOB_RECURSE part_assembly LIST_DIRECTORIES false
-            "${root}/subprojects/${part}/${dir}/*.S")
+            "${root}/components/${part}/${dir}/*.S")
         list(APPEND assembly_sources ${part_assembly})
     endforeach()
 endforeach()

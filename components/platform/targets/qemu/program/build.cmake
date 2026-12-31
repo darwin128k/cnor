@@ -24,8 +24,8 @@ function(cnor_user_program kernel arch)
     target_sources(${kernel} PRIVATE "${embedded}" "${root}/probe.c" "${root}/image.c" "${root}/cancel.c")
     target_link_libraries(${kernel} PRIVATE cnor_process_load cnor_process_instance)
     if(CNOR_QEMU_USE_VFS)
-        target_include_directories(${program} PRIVATE "${CNOR_SUBPROJECTS}/fs/include"
-            "${CNOR_SUBPROJECTS}/system/include")
+        target_include_directories(${program} PRIVATE "${CNOR_COMPONENTS}/fs/include"
+            "${CNOR_COMPONENTS}/system/include")
         target_sources(${kernel} PRIVATE "${root}/file/probe.c")
         target_sources(${program} PRIVATE "${root}/file/app.c")
         target_compile_definitions(${program} PRIVATE CNOR_QEMU_USE_VFS=1)

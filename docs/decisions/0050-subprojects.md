@@ -1,5 +1,8 @@
 # 0050 — Independent CMake projects
 
+The internal project directory was subsequently renamed to `components/`;
+see [Decision 0075](0075-components-layout.md). The paths below record this decision at the time.
+
 ## Decision
 
 An independent library target inside a single global source and include tree is

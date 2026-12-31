@@ -2,9 +2,9 @@ cmake_minimum_required(VERSION 3.10)
 
 get_filename_component(root "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(parts foundation core fs device runtime system platform)
-set(organization subprojects)
+set(organization components)
 foreach(part IN LISTS parts)
-    set(project "subprojects/${part}")
+    set(project "components/${part}")
     list(APPEND organization "${project}")
     foreach(dir include src tests tests/src adapters targets tests/src/adapters)
         if(IS_DIRECTORY "${root}/${project}/${dir}")
@@ -13,18 +13,18 @@ foreach(part IN LISTS parts)
     endforeach()
 endforeach()
 list(APPEND organization
-    subprojects/fs/adapters/storage
-    subprojects/fs/tests/src/adapters/storage
-    subprojects/fs/tests/src/cnor/storage
-    subprojects/platform/adapters/boot
-    subprojects/platform/adapters/description
-    subprojects/platform/adapters/hardware
-    subprojects/platform/targets/arm/db2010/storage
-    subprojects/platform/tests/src/adapters/boot
-    subprojects/platform/tests/src/adapters/description
-    subprojects/platform/tests/src/adapters/hardware
-    subprojects/runtime/adapters/crypto
-    subprojects/runtime/tests/src/adapters/crypto)
+    components/fs/adapters/storage
+    components/fs/tests/src/adapters/storage
+    components/fs/tests/src/cnor/storage
+    components/platform/adapters/boot
+    components/platform/adapters/description
+    components/platform/adapters/hardware
+    components/platform/targets/arm/db2010/storage
+    components/platform/tests/src/adapters/boot
+    components/platform/tests/src/adapters/description
+    components/platform/tests/src/adapters/hardware
+    components/runtime/adapters/crypto
+    components/runtime/tests/src/adapters/crypto)
 foreach(dir IN LISTS organization)
     if(IS_DIRECTORY "${root}/${dir}" AND NOT EXISTS "${root}/${dir}/.namespace-ignore")
         message(FATAL_ERROR "Missing organizational namespace marker: ${dir}")
@@ -33,7 +33,7 @@ endforeach()
 
 # Keep all markers empty, including any organizational directories added later.
 file(GLOB_RECURSE markers LIST_DIRECTORIES false
-    "${root}/subprojects/.namespace-ignore")
+    "${root}/components/.namespace-ignore")
 foreach(marker IN LISTS markers)
     file(READ "${marker}" content LIMIT 1 HEX)
     if(NOT content STREQUAL "")

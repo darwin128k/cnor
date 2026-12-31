@@ -5,7 +5,7 @@
 # independent projects for a Meson toolchain, in the same dependency order,
 # and it builds the same libraries and the same hosted tests.
 #
-# Internal CNOR projects live in subprojects/. Reserve a separate directory
+# Internal CNOR projects live in components/. Reserve a separate directory
 # for external Meson wrap dependencies, rather than treating CNOR itself as
 # a wrapped dependency. Configure from the repository root.
 #
@@ -74,6 +74,6 @@ cnor_part_args = meson.get_compiler('c').get_supported_arguments([
 
 foreach cnor_project : cnor_project_order
     if cnor_selected_projects.contains(cnor_project)
-        subdir('subprojects' / cnor_project)
+        subdir('components' / cnor_project)
     endif
 endforeach

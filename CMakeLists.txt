@@ -34,6 +34,6 @@ if(NOT CNOR_PROJECTS STREQUAL "foundation;core;fs;device;runtime;system;platform
 endif()
 foreach(part IN LISTS known)
     if(part IN_LIST CNOR_PROJECTS)
-        add_subdirectory(subprojects/${part})
+        add_subdirectory(components/${part})
     endif()
 endforeach()

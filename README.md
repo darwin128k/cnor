@@ -36,7 +36,7 @@ The repository is a composition of independently configurable projects, not a
 single global include/source tree:
 
 ```text
-subprojects/
+components/
   foundation/   C99 helpers, pixel formats, ELF32 parsing
   core/         boot, lifecycle, memory, execution, IPC, time
   fs/           block, filesystem, VFS and portable storage providers
@@ -55,11 +55,11 @@ boundary. All seven projects can be configured directly; standalone tests
 only register the selected project's own cases.
 
 ```sh
-cmake -S subprojects/core -B build-core
+cmake -S components/core -B build-core
 cmake --build build-core
 ctest --test-dir build-core --output-on-failure
 
-cmake -S subprojects/fs -B build-fs
+cmake -S components/fs -B build-fs
 cmake --build build-fs
 ctest --test-dir build-fs --output-on-failure
 
@@ -80,7 +80,7 @@ header-only device contract explicitly; see
 
 Meson is an alternative entry point for the six portable projects. Configure
 from the repository root; the independent project directories stay under
-`subprojects/`. Meson reserves `external/` for any future wrap dependencies.
+`components/`. Meson reserves `external/` for any future wrap dependencies.
 CMake remains the reference build and is required for native platform smoke
 targets and API documentation.
 
@@ -91,7 +91,7 @@ meson test -C build-meson
 ```
 
 Select a subset using `-Dcnor_projects=foundation,fs`. Use a fresh build
-directory when switching from the former `subprojects/` entry point.
+directory when updating from a checkout with the former `subprojects/` layout.
 
 ## Portable foundation helpers
 
@@ -105,17 +105,17 @@ core, fs, device, default runtime and system) now compile without standard
 headers, both separately and as one selected build:
 
 ```sh
-cmake -S subprojects/foundation -B build-foundation-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+cmake -S components/foundation -B build-foundation-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-foundation-no-std
-cmake -S subprojects/core -B build-core-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+cmake -S components/core -B build-core-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-core-no-std
-cmake -S subprojects/fs -B build-fs-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+cmake -S components/fs -B build-fs-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-fs-no-std
-cmake -S subprojects/device -B build-device-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+cmake -S components/device -B build-device-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-device-no-std
-cmake -S subprojects/runtime -B build-runtime-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+cmake -S components/runtime -B build-runtime-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-runtime-no-std
-cmake -S subprojects/system -B build-system-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+cmake -S components/system -B build-system-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-system-no-std
 cmake -S . -B build-portable-no-std -DBUILD_TESTING=OFF -DCNOR_PROJECTS="foundation;core;fs;device;runtime;system" -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-portable-no-std
@@ -138,7 +138,7 @@ selectable normalization and device libraries can be built without standard
 include paths, with no native image or hosted tool required:
 
 ```sh
-cmake -S subprojects/platform -B build-platform-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+cmake -S components/platform -B build-platform-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-platform-no-std
 ```
 
