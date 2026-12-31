@@ -367,3 +367,75 @@ cnor_fs_fat_list(const cnor_fs_fat_t *volume, lh_u32_t directory, lh_usize_t ind
     }
     return lh_bool_false;
 }
+
+lh_bool_t
+cnor_fs_fat_directory_empty(const cnor_fs_fat_t *volume, lh_u32_t directory)
+{
+    lh_u32_t clusters;
+    struct cnor_fs_fat_cursor cursor;
+    lh_u8_t record[CNOR_FS_FAT_ENTRY_BYTES];
+    cnor_fs_fat_lfn_t long_name;
+    if (!cnor_fs_fat_chain_length(volume, directory, 0u, &clusters))
+    {
+        return lh_bool_false;
+    }
+    begin(volume, directory, clusters, &cursor);
+    return !next_live(volume, &cursor, record, &long_name) && !cursor.failed;
+}
+
+/**
+ * @brief Compute the volume offset of the record under a scan.
+ * @param[in] cursor Scan position.
+ * @return Offset of the record.
+ */
+static lh_u64_t
+current(const struct cnor_fs_fat_cursor *cursor)
+{
+    return cursor->offset + (lh_u64_t)cursor->index * CNOR_FS_FAT_ENTRY_BYTES;
+}
+
+lh_bool_t
+cnor_fs_fat_directory_erase(const cnor_fs_fat_t *volume, lh_u32_t directory, lh_u64_t address)
+{
+    static const lh_u8_t deleted = CNOR_FS_FAT_DELETED;
+    lh_u32_t clusters = 1u;
+    lh_u32_t position = 0;
+    lh_u32_t start = 0;
+    struct cnor_fs_fat_cursor cursor;
+    if (directory && !cnor_fs_fat_chain_length(volume, directory, 0u, &clusters))
+    {
+        return lh_bool_false;
+    }
+    /* The long name can begin in an earlier cluster, so first count the way to it. */
+    begin(volume, directory, clusters, &cursor);
+    while (current(&cursor) != address)
+    {
+        lh_u8_t entry[CNOR_FS_FAT_ENTRY_BYTES];
+        if (!cnor_fs_fat_read_bytes(volume, current(&cursor), entry, sizeof(entry)) ||
+            !advance(volume, &cursor))
+        {
+            return lh_bool_false;
+        }
+        ++position;
+        if (entry[0] == CNOR_FS_FAT_DELETED ||
+            entry[CNOR_FS_FAT_ATTR_OFFSET] != CNOR_FS_FAT_LFN_ATTR)
+        {
+            start = position;
+        }
+    }
+    if (!cnor_fs_fat_write_bytes(volume, address, &deleted, sizeof(deleted)))
+    {
+        return lh_bool_false;
+    }
+    begin(volume, directory, clusters, &cursor);
+    for (lh_u32_t i = 0; i < position; ++i)
+    {
+        if ((i >= start &&
+             !cnor_fs_fat_write_bytes(volume, current(&cursor), &deleted, sizeof(deleted))) ||
+            !advance(volume, &cursor))
+        {
+            return lh_bool_false;
+        }
+    }
+    return lh_bool_true;
+}

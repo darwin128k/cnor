@@ -3,6 +3,8 @@
  * @brief Interoperability test with an independently formatted FAT16 or FAT32 disk image.
  */
 #include "cnor/fs/fat/create.h"
+#include "cnor/fs/fat/mkdir.h"
+#include "cnor/fs/fat/remove.h"
 #include "cnor/fs/fat/resize.h"
 #include "cnor/fs/fat/write.h"
 #include "cnor/fs/fat16.h"
@@ -148,6 +150,10 @@ grow(cnor_fs_vfs_t *vfs)
     CHECK(cnor_fs_vfs_open(vfs, path, CNOR_FS_WRITE, &file));
     CHECK(cnor_fs_vfs_resize(&file, GROWN_BYTES) && cnor_fs_vfs_resize(&file, 0u));
     CHECK(cnor_fs_vfs_close(&file));
+    CHECK(cnor_fs_vfs_mkdir(vfs, "/disk/made") && cnor_fs_vfs_mkdir(vfs, "/disk/made/inner"));
+    CHECK(cnor_fs_vfs_create(vfs, "/disk/made/inner/file.txt"));
+    CHECK(cnor_fs_vfs_mkdir(vfs, "/disk/gone") && cnor_fs_vfs_remove(vfs, "/disk/gone"));
+    CHECK(cnor_fs_vfs_remove(vfs, "/disk/long folder/long removed file.txt"));
     return 0;
 }
 
@@ -205,7 +211,8 @@ main(int argc, char **argv)
         CHECK(cnor_fs_fat_write_init(&volume, wide ? CNOR_FS_FAT_KIND_32 : CNOR_FS_FAT_KIND_16,
                                      &disk.block, 0, image_size, slots, 2, scratch,
                                      sizeof(scratch)));
-        CHECK(cnor_fs_fat_create_enable(&volume) && cnor_fs_fat_resize_enable(&volume));
+        CHECK(cnor_fs_fat_create_enable(&volume) && cnor_fs_fat_mkdir_enable(&volume) &&
+              cnor_fs_fat_remove_enable(&volume) && cnor_fs_fat_resize_enable(&volume));
         CHECK(cnor_fs_vfs_mount(&vfs, &mount, "disk", &volume.fs));
         CHECK(!grow(&vfs));
         CHECK(cnor_fs_vfs_open(&vfs, path, CNOR_FS_READ_WRITE, &file));

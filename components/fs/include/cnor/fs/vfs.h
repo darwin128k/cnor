@@ -147,6 +147,25 @@ lh_bool_t
 cnor_fs_vfs_create(cnor_fs_vfs_t *vfs, const char *path);
 
 /**
+ * @brief Remove one regular file or one empty directory.
+ * @param[in] vfs Initialized serialized namespace.
+ * @param[in] path Readable terminated absolute path, not a mount itself.
+ * @return true once the entry is gone; false also if the provider cannot remove, or if
+ * the file is open.
+ */
+lh_bool_t
+cnor_fs_vfs_remove(cnor_fs_vfs_t *vfs, const char *path);
+
+/**
+ * @brief Create one empty directory in an existing directory.
+ * @param[in] vfs Initialized serialized namespace.
+ * @param[in] path Readable terminated absolute path that does not exist yet.
+ * @return true once the directory exists; false also if the provider cannot create any.
+ */
+lh_bool_t
+cnor_fs_vfs_mkdir(cnor_fs_vfs_t *vfs, const char *path);
+
+/**
  * @brief Set the length of a tracked writable file.
  * @param[in,out] file Live tracked file with write access.
  * @param[in] size New length in bytes; added bytes read as zero.

@@ -1,0 +1,4 @@
+cnor_part(cnor_fs_fat_entry entry.c)
+target_link_libraries(cnor_fs_fat_entry PUBLIC cnor_fs_fat)
+target_link_libraries(cnor_fs_fat_entry PRIVATE cnor_fs_fat_allocation)
+target_link_libraries(cnor_fs_fat_entry PUBLIC lh_core)

@@ -11,6 +11,8 @@
 #include "cnor/fs/size.h"
 #include "cnor/fs/create.h"
 #include "cnor/fs/resize.h"
+#include "cnor/fs/remove.h"
+#include "cnor/fs/mkdir.h"
 #include "cnor/fs/close.h"
 #include "cnor/fs/stat.h"
 #include "cnor/fs/readdir.h"
@@ -57,6 +59,14 @@ struct cnor_fs
      * @brief Optional length change; null means every file keeps its length.
      */
     cnor_fs_resize_fn_t resize;
+    /**
+     * @brief Optional removal of files and empty directories; null means nothing goes away.
+     */
+    cnor_fs_remove_fn_t remove;
+    /**
+     * @brief Optional directory creation; null means the set of directories is fixed.
+     */
+    cnor_fs_mkdir_fn_t mkdir;
     /**
      * @brief Borrowed provider state.
      */

@@ -423,6 +423,8 @@ cnor_fs_extent_init(cnor_fs_extent_t *volume, const cnor_fs_block_t *block,
     volume->fs.readdir = readdir_path;
     volume->fs.create = lh_null;
     volume->fs.resize = lh_null;
+    volume->fs.remove = lh_null;
+    volume->fs.mkdir = lh_null;
     volume->fs.context = volume;
     return lh_bool_true;
 }

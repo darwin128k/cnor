@@ -319,23 +319,53 @@ cnor_fs_vfs_readdir(cnor_fs_vfs_t *vfs, const char *path, lh_usize_t index, cnor
     return lh_bool_false;
 }
 
-lh_bool_t
-cnor_fs_vfs_create(cnor_fs_vfs_t *vfs, const char *path)
+/**
+ * @brief Find the provider of an entry below a mount.
+ * @param[in] vfs Untrusted namespace.
+ * @param[in] path Untrusted absolute path.
+ * @param[out] name Path of the entry relative to its mount.
+ * @return Provider, or NULL for an invalid path, a missing mount or the mount itself.
+ */
+static const cnor_fs_t *
+provider(const cnor_fs_vfs_t *vfs, const char *path, const char **name)
 {
     if (!vfs || !vfs->mounts || !path || *path != '/' || !cnor_fs_path_valid(path + 1))
     {
-        return lh_bool_false;
+        return lh_null;
     }
     for (lh_usize_t i = 0; i < vfs->count; ++i)
     {
-        const char *name = relative(vfs->mounts[i]->name, path + 1);
-        if (name)
+        *name = relative(vfs->mounts[i]->name, path + 1);
+        if (*name)
         {
-            const cnor_fs_t *fs = vfs->mounts[i]->fs;
-            return *name && fs->create && fs->create(fs->context, name);
+            return **name ? vfs->mounts[i]->fs : lh_null;
         }
     }
-    return lh_bool_false;
+    return lh_null;
+}
+
+lh_bool_t
+cnor_fs_vfs_create(cnor_fs_vfs_t *vfs, const char *path)
+{
+    const char *name;
+    const cnor_fs_t *fs = provider(vfs, path, &name);
+    return fs && fs->create && fs->create(fs->context, name);
+}
+
+lh_bool_t
+cnor_fs_vfs_remove(cnor_fs_vfs_t *vfs, const char *path)
+{
+    const char *name;
+    const cnor_fs_t *fs = provider(vfs, path, &name);
+    return fs && fs->remove && fs->remove(fs->context, name);
+}
+
+lh_bool_t
+cnor_fs_vfs_mkdir(cnor_fs_vfs_t *vfs, const char *path)
+{
+    const char *name;
+    const cnor_fs_t *fs = provider(vfs, path, &name);
+    return fs && fs->mkdir && fs->mkdir(fs->context, name);
 }
 
 lh_bool_t

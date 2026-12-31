@@ -400,6 +400,8 @@ cnor_fs_fat_init(cnor_fs_fat_t *volume, cnor_fs_fat_kind_t kind, const cnor_fs_b
     volume->fs.readdir = readdir_path;
     volume->fs.create = lh_null;
     volume->fs.resize = lh_null;
+    volume->fs.remove = lh_null;
+    volume->fs.mkdir = lh_null;
     volume->fs.context = volume;
     return lh_bool_true;
 }

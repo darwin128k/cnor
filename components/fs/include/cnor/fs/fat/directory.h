@@ -119,4 +119,24 @@ lh_bool_t
 cnor_fs_fat_list(const cnor_fs_fat_t *volume, lh_u32_t directory, lh_usize_t index,
                  cnor_fs_fat_listing_t *listing);
 
+/**
+ * @brief Prove that a directory contains nothing but its links.
+ * @param[in] volume Live volume.
+ * @param[in] directory First cluster of the directory, not the fixed root.
+ * @return true if the whole directory was read and has no entry.
+ */
+lh_bool_t
+cnor_fs_fat_directory_empty(const cnor_fs_fat_t *volume, lh_u32_t directory);
+
+/**
+ * @brief Mark a record and the long name in front of it as deleted.
+ * The record goes first: a long name without its record is ignored by every reader.
+ * @param[in] volume Live writable volume.
+ * @param[in] directory First cluster, or zero for the fixed FAT16 root.
+ * @param[in] address Volume offset of a live record in this directory.
+ * @return true once the record and its long name are marked.
+ */
+lh_bool_t
+cnor_fs_fat_directory_erase(const cnor_fs_fat_t *volume, lh_u32_t directory, lh_u64_t address);
+
 #endif /* CNOR_FS_FAT_DIRECTORY_H */

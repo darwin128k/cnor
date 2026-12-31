@@ -35,6 +35,12 @@ execute_process(COMMAND "${MCOPY}" -i "${image}" "${payload}" "${destination}"
 if(NOT result STREQUAL "0")
     message(FATAL_ERROR "mcopy failed: ${result}")
 endif()
+# CNOR removes this file with its clusters and its long name.
+execute_process(COMMAND "${MCOPY}" -i "${image}" "${payload}" "${directory}/Long Removed File.txt"
+    RESULT_VARIABLE result)
+if(NOT result STREQUAL "0")
+    message(FATAL_ERROR "mcopy failed: ${result}")
+endif()
 execute_process(COMMAND "${PROBE}" "${image}" "${payload}" "${FAT_VARIANT}" RESULT_VARIABLE result)
 if(NOT result STREQUAL "0")
     message(FATAL_ERROR "CNOR FAT16 image test failed: ${result}")
