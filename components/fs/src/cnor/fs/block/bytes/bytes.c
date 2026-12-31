@@ -3,7 +3,7 @@
  * @brief Bounded arbitrary byte ranges over exact logical block operations.
  */
 #include "cnor/fs/block/bytes.h"
-#include "lh/math.h"
+#include "lh/math/range.h"
 #include "lh/math/align.h"
 #include "lh/memory/bytes.h"
 #include "lh/numeric/fixed/types.h"

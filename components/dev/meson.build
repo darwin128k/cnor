@@ -48,12 +48,17 @@ cnor_dev_display_lib = static_library('cnor_dev_display',
     'src/cnor/dev/display/display.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_pixel_dep, lh_math_dep, lh_base_dep],
+    dependencies: [lh_pixel_dep, lh_math_range_dep, lh_math_multiply_dep, lh_base_dep],
 )
 cnor_dev_display_dep = declare_dependency(
     link_with: cnor_dev_display_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_pixel_dep, lh_math_dep, lh_base_dep],
+    dependencies: [
+        lh_pixel_dep,
+        lh_math_range_dep.partial_dependency(links: true, link_args: true),
+        lh_math_multiply_dep.partial_dependency(links: true, link_args: true),
+        lh_base_dep,
+    ],
 )
 
 cnor_dev_input_lib = static_library('cnor_dev_input',

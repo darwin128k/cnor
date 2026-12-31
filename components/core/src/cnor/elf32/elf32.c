@@ -8,7 +8,8 @@
 #include "cnor/elf32.h"
 #include "cnor/elf32/layout.h"
 #include "lh/binary.h"
-#include "lh/math.h"
+#include "lh/math/multiply.h"
+#include "lh/math/range.h"
 #include "lh/memory/view.h"
 
 /**

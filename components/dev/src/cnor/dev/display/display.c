@@ -4,7 +4,8 @@
  */
 #include "cnor/dev/display.h"
 #include "lh/pixel.h"
-#include "lh/math.h"
+#include "lh/math/multiply.h"
+#include "lh/math/range.h"
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
 #include "lh/size/limits.h"

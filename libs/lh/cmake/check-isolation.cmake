@@ -16,9 +16,9 @@ project(lh_isolation LANGUAGES C)
 set(LH_BUILD_TESTS OFF)
 add_subdirectory("${LH_ROOT}" lh EXCLUDE_FROM_ALL)
 add_executable(positive positive.c)
-target_link_libraries(positive PRIVATE lh_math)
+target_link_libraries(positive PRIVATE lh_math_range)
 add_executable(unrelated_header EXCLUDE_FROM_ALL negative.c)
-target_link_libraries(unrelated_header PRIVATE lh_math)
+target_link_libraries(unrelated_header PRIVATE lh_math_range)
 add_executable(private_header EXCLUDE_FROM_ALL private.c)
 target_link_libraries(private_header PRIVATE lh_memory_view)
 add_executable(compiler_only compiler.c)
@@ -45,19 +45,19 @@ add_executable(pow2_only pow2.c)
 target_link_libraries(pow2_only PRIVATE lh_math_pow2)
 add_executable(pow2_private_header EXCLUDE_FROM_ALL pow2_private.c)
 target_link_libraries(pow2_private_header PRIVATE lh_math_pow2)
-add_executable(math_pow2_private_header EXCLUDE_FROM_ALL math_pow2_private.c)
-target_link_libraries(math_pow2_private_header PRIVATE lh_math)
+add_executable(align_pow2_private_header EXCLUDE_FROM_ALL align_pow2_private.c)
+target_link_libraries(align_pow2_private_header PRIVATE lh_math_align)
 add_executable(align_only align.c)
 target_link_libraries(align_only PRIVATE lh_math_align)
-add_executable(align_math_header EXCLUDE_FROM_ALL align_math.c)
-target_link_libraries(align_math_header PRIVATE lh_math_align)
+add_executable(range_multiply_header EXCLUDE_FROM_ALL range_multiply.c)
+target_link_libraries(range_multiply_header PRIVATE lh_math_range)
 ]=])
 file(WRITE "${source}/positive.c"
-    "#include \"lh/math.h\"\n#include \"lh/size/types.h\"\nint main(void) { return 0; }\n")
+    "#include \"lh/math/range.h\"\n#include \"lh/size/types.h\"\nint main(void) { return 0; }\n")
 file(WRITE "${source}/negative.c"
-    "#include \"lh/math.h\"\n#include \"lh/pixel.h\"\nint main(void) { return 0; }\n")
+    "#include \"lh/math/range.h\"\n#include \"lh/pixel.h\"\nint main(void) { return 0; }\n")
 file(WRITE "${source}/private.c"
-    "#include \"lh/memory/view.h\"\n#include \"lh/math.h\"\nint main(void) { return 0; }\n")
+    "#include \"lh/memory/view.h\"\n#include \"lh/math/range.h\"\nint main(void) { return 0; }\n")
 file(WRITE "${source}/compiler.c"
     "#include \"lh/compiler/type.h\"\n#include \"lh/compiler/attribute/unused.h\"\nint main(void) { LH_COMPILER_ATTRIBUTE_UNUSED(LH_COMPILER_TYPE); return 0; }\n")
 file(WRITE "${source}/compiler_base.c"
@@ -67,7 +67,7 @@ file(WRITE "${source}/base_type.c"
 file(WRITE "${source}/base_type_base.c"
     "#include \"lh/base/type.h\"\n#include \"lh/bool.h\"\nint main(void) { return 0; }\n")
 file(WRITE "${source}/base_type_math.c"
-    "#include \"lh/base/type.h\"\n#include \"lh/math.h\"\nint main(void) { return 0; }\n")
+    "#include \"lh/base/type.h\"\n#include \"lh/math/range.h\"\nint main(void) { return 0; }\n")
 
 file(WRITE "${source}/math_bit.c"
     "#include \"lh/math/bit.h\"\nint main(void) { return LH_MATH_BIT_AND(3u, 1u) == 1u ? 0 : 1; }\n")
@@ -84,12 +84,12 @@ file(WRITE "${source}/pow2.c"
     "#include \"lh/math/pow2.h\"\nint main(void) { return lh_math_pow2_is_u64(8u) ? 0 : 1; }\n")
 file(WRITE "${source}/pow2_private.c"
     "#include \"lh/math/pow2.h\"\n#include \"lh/math/bit.h\"\nint main(void) { return 0; }\n")
-file(WRITE "${source}/math_pow2_private.c"
-    "#include \"lh/math.h\"\n#include \"lh/math/pow2.h\"\nint main(void) { return 0; }\n")
+file(WRITE "${source}/align_pow2_private.c"
+    "#include \"lh/math/align.h\"\n#include \"lh/math/pow2.h\"\nint main(void) { return 0; }\n")
 file(WRITE "${source}/align.c"
     "#include \"lh/math/align.h\"\nint main(void) { return lh_math_align_is_u64(8u, 4u) ? 0 : 1; }\n")
-file(WRITE "${source}/align_math.c"
-    "#include \"lh/math/align.h\"\n#include \"lh/math.h\"\nint main(void) { return 0; }\n")
+file(WRITE "${source}/range_multiply.c"
+    "#include \"lh/math/range.h\"\n#include \"lh/math/multiply.h\"\nint main(void) { return 0; }\n")
 
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DLH_ROOT=${lh_root}" "${source}"
     WORKING_DIRECTORY "${build}" RESULT_VARIABLE configured)
@@ -123,7 +123,7 @@ if(base_type_base STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/bool[.]h")
 endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target base_type_math_header
     RESULT_VARIABLE base_type_math OUTPUT_VARIABLE log ERROR_VARIABLE errors)
-if(base_type_math STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/math[.]h")
+if(base_type_math STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/math/range[.]h")
     message(FATAL_ERROR "The base type component leaked math headers")
 endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target unrelated_header
@@ -133,7 +133,7 @@ if(negative STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/pixel[.]h")
 endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target private_header
     RESULT_VARIABLE negative OUTPUT_VARIABLE log ERROR_VARIABLE errors)
-if(negative STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/math[.]h")
+if(negative STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/math/range[.]h")
     message(FATAL_ERROR "The private math dependency leaked into the view consumer")
 endif()
 foreach(probe math_bit_only bit_ops_only pow2_only align_only)
@@ -144,22 +144,22 @@ foreach(probe math_bit_only bit_ops_only pow2_only align_only)
     endif()
 endforeach()
 foreach(probe math_bit_base_header math_bit_extended_header bit_ops_private_header
-        pow2_private_header math_pow2_private_header align_math_header)
+        pow2_private_header align_pow2_private_header range_multiply_header)
     if(probe STREQUAL "math_bit_base_header")
         set(header "lh/bool[.]h")
     elseif(probe STREQUAL "math_bit_extended_header")
         set(header "lh/bit/ops[.]h")
-    elseif(probe STREQUAL "math_pow2_private_header")
+    elseif(probe STREQUAL "align_pow2_private_header")
         set(header "lh/math/pow2[.]h")
-    elseif(probe STREQUAL "align_math_header")
-        set(header "lh/math[.]h")
+    elseif(probe STREQUAL "range_multiply_header")
+        set(header "lh/math/multiply[.]h")
     else()
         set(header "lh/math/bit[.]h")
     endif()
     execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target ${probe}
         RESULT_VARIABLE negative OUTPUT_VARIABLE log ERROR_VARIABLE errors)
     if(negative STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "${header}")
-        message(FATAL_ERROR "Bit dependency leaked: ${probe}")
+        message(FATAL_ERROR "Undeclared math dependency leaked: ${probe}")
     endif()
 endforeach()
 message(STATUS "LH isolation verified: unrelated and private headers are not exposed")

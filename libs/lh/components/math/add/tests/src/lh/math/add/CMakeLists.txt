@@ -1,0 +1,5 @@
+add_executable(lh_math_add_tests test.c)
+target_link_libraries(lh_math_add_tests PRIVATE lh_math_add)
+foreach(case add)
+    add_test(NAME math.${case} COMMAND lh_math_add_tests ${case})
+endforeach()

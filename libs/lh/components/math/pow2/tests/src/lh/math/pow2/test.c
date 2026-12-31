@@ -5,6 +5,7 @@
 #include "lh/math/pow2.h"
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/limits.h"
+#include "lh/null.h"
 
 /**
  * @brief Check all representable powers and adjacent non-powers.
@@ -91,11 +92,35 @@ lh_math_pow2_verify_size(void)
 }
 
 /**
- * @brief Check native and both fixed-width predicates.
+ * @brief Check every exact shift, rejected values and unchanged output.
+ * @return Zero for success.
+ */
+static int
+lh_math_pow2_verify_shift(void)
+{
+    lh_uint32_t shift = 17u;
+    if (lh_math_pow2_shift_u32(0u, &shift) || lh_math_pow2_shift_u32(3u, &shift) || shift != 17u ||
+        lh_math_pow2_shift_u32(1u, LH_NULL))
+    {
+        return 1;
+    }
+    for (lh_uint32_t expected = 0u; expected < 32u; ++expected)
+    {
+        if (!lh_math_pow2_shift_u32((lh_uint32_t)1u << expected, &shift) || shift != expected)
+        {
+            return 2;
+        }
+    }
+    return 0;
+}
+
+/**
+ * @brief Check native and both fixed-width predicates and shifts.
  * @return Zero for success.
  */
 int
 main(void)
 {
-    return lh_math_pow2_verify_u32() || lh_math_pow2_verify_u64() || lh_math_pow2_verify_size();
+    return lh_math_pow2_verify_u32() || lh_math_pow2_verify_u64() || lh_math_pow2_verify_size() ||
+           lh_math_pow2_verify_shift();
 }

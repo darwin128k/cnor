@@ -4,7 +4,7 @@
  */
 #include "lh/null.h"
 #include "lh/memory/view.h"
-#include "lh/math.h"
+#include "lh/math/range.h"
 
 const lh_uint8_t *
 lh_memory_view_read(const void *data, lh_size_t extent, lh_size_t offset, lh_size_t size)

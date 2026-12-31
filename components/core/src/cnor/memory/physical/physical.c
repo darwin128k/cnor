@@ -4,7 +4,8 @@
  */
 #include "cnor/memory/physical.h"
 #include "cnor/memory/map.h"
-#include "lh/math.h"
+#include "lh/math/pow2.h"
+#include "lh/math/range.h"
 #include "lh/math/align.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"

@@ -5,7 +5,7 @@
 #include "cnor/fs/fat/write.h"
 #include "cnor/fs/fat/chain.h"
 #include "cnor/fs/block/bytes.h"
-#include "lh/math.h"
+#include "lh/math/range.h"
 #include "lh/math/align.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"

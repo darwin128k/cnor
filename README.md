@@ -162,8 +162,9 @@ cmake --build build-platform-no-std
 
 The independently buildable LH library provides explicit endian integer
 encoding (`lh_binary`), disjoint byte copy/fill and zero checks
-(`lh_memory_bytes`), checked unsigned ranges, addition and alignment
-(`lh_math`), and bounded string termination (`lh_text`). Existing ELF,
+(`lh_memory_bytes`), interval validation (`lh_math_range`), checked addition
+and multiplication (`lh_math_add`, `lh_math_multiply`), powers of two and
+alignment (`lh_math_pow2`, `lh_math_align`), and bounded string termination (`lh_text`). Existing ELF,
 FAT, MBR, Memory Stick, Multiboot, DTB, native-module, allocator and deadline
 mechanisms reuse these targets instead of local implementations.
 

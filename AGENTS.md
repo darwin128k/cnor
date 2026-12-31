@@ -52,9 +52,11 @@ Read before changing the project. These are design constraints, not just style.
   Keep hardware register masks and protocol meanings in their own contracts.
   The independent `lh_math_pow2` predicate owns positive power-of-two checks
   for native size and fixed-width words; consumers declare it privately.
-  The independent `lh_math_align` owns power-of-two alignment tests, offsets
-  and downward rounding. Callers validate the alignment first. Checked upward
-  rounding stays in `lh_math`, because it can overflow.
+  It also owns their exact binary shifts. The independent `lh_math_align`
+  owns alignment tests, offsets and rounding in both directions. Interval
+  validation, checked addition and checked multiplication are the separate
+  `lh_math_range`, `lh_math_add` and `lh_math_multiply`. There is no
+  combined math library or header; link each needed component.
 - LH holds data and arithmetic mechanisms only. Executable formats, output
   providers and other operating-system concerns belong to CNOR: core owns
   the ELF32 reader (`cnor/elf32.h`) and the diagnostic writer contract

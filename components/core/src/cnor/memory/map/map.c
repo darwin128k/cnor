@@ -3,7 +3,7 @@
  * @brief Independent physical memory map validation.
  */
 #include "cnor/memory/map.h"
-#include "lh/math.h"
+#include "lh/math/add.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"

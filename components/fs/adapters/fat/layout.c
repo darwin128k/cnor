@@ -6,7 +6,7 @@
 #include "cnor/fs/fat/format.h"
 #include "cnor/fs/block/bytes.h"
 #include "lh/binary.h"
-#include "lh/math.h"
+#include "lh/math/range.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"

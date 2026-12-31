@@ -3,7 +3,7 @@
  * @brief Monotonic deadline storage and one-shot dispatch.
  */
 #include "cnor/time/deadline.h"
-#include "lh/math.h"
+#include "lh/math/add.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"

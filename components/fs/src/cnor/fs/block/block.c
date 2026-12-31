@@ -3,7 +3,7 @@
  * @brief Bounds-checked block provider operations.
  */
 #include "cnor/fs/block.h"
-#include "lh/math.h"
+#include "lh/math/pow2.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
 #include "lh/size/types.h"
