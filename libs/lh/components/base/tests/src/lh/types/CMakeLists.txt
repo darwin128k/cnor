@@ -49,8 +49,23 @@ check_c_source_compiles("
 #include \"lh/address/types.h\"
 int main(void) { return 0; }
 " LH_ADDRESS_BAD_ABI_ACCEPTED)
+check_c_source_compiles("
+#ifndef LH_POINTER_BITS
+#define LH_POINTER_BITS 1u
+#endif
+#include \"lh/address/width.h\"
+int main(void) { return 0; }
+" LH_POINTER_BAD_WIDTH_ACCEPTED)
+check_c_source_compiles("
+#ifndef LH_POINTER_ACTUAL_BITS
+#define LH_POINTER_ACTUAL_BITS 1u
+#endif
+#include \"lh/address/width.h\"
+int main(void) { return 0; }
+" LH_POINTER_FORGED_ACTUAL_ACCEPTED)
 unset(CMAKE_REQUIRED_INCLUDES)
 if(LH_TYPES_BAD_ABI_ACCEPTED OR LH_TYPES_BAD_SIGN_ACCEPTED OR LH_FIXED_BAD_LIMIT_ACCEPTED
-        OR LH_SIZE_BAD_ABI_ACCEPTED OR LH_ADDRESS_BAD_ABI_ACCEPTED)
+        OR LH_SIZE_BAD_ABI_ACCEPTED OR LH_ADDRESS_BAD_ABI_ACCEPTED
+        OR LH_POINTER_BAD_WIDTH_ACCEPTED OR LH_POINTER_FORGED_ACTUAL_ACCEPTED)
     message(FATAL_ERROR "LH accepted an incompatible primitive ABI or limit")
 endif()

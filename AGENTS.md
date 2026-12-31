@@ -64,6 +64,11 @@ Read before changing the project. These are design constraints, not just style.
   redefine standard C names. Migrate other projects separately, preserving
   source and binary calling contracts. Hosted tests may use standard headers
   as independent ABI references.
+- Pass native object-pointer width through the LH build option
+  `LH_POINTER_BITS` (0 is automatic). Base checks the requested width
+  against `sizeof(void *)` in the actual target compilation; it never
+  fabricates a pointer type. Core receives the validated interface.
+  Native 32-bit profiles must set 32 and reject conflicting values.
 
 ## Names and files
 

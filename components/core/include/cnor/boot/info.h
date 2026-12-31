@@ -9,6 +9,7 @@
 #define CNOR_BOOT_INFO_H
 
 #include "lh/config.h"
+#include "lh/address/width.h"
 #include "cnor/memory/range.h"
 #include "cnor/boot/framebuffer.h"
 #include "lh/numeric/fixed/types.h"

@@ -10,6 +10,8 @@
 #include "lh/address/limits.h"
 #include "lh/bool.h"
 #include "lh/null.h"
+#include "lh/address/width.h"
+#include <limits.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -115,6 +117,8 @@ main(int argc, char **argv)
     {
         CHECK(LH_UINTPTR_MAX == UINTPTR_MAX && LH_INTPTR_MAX == INTPTR_MAX &&
               LH_INTPTR_MIN == INTPTR_MIN);
+        CHECK(LH_POINTER_ACTUAL_BITS == sizeof(void *) * CHAR_BIT);
+        CHECK(LH_POINTER_BITS == LH_POINTER_BITS_AUTO || LH_POINTER_BITS == LH_POINTER_ACTUAL_BITS);
         lh_uint8_t object = 0x5a;
         lh_uintptr_t address = (lh_uintptr_t)&object;
         lh_intptr_t signed_address = (lh_intptr_t)&object;

@@ -7,6 +7,7 @@
 
 #include "lh/compiler.h"
 #include "lh/address/limits.h"
+#include "lh/address/width.h"
 
 /**
  * @brief Unsigned integer capable of an object-pointer round trip.

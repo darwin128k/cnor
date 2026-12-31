@@ -61,7 +61,21 @@ lh_address_bad_abi = meson.get_compiler('c').compiles('''
 #include "lh/address/types.h"
 int main(void) { return 0; }
 ''', include_directories: lh_base_include)
-if lh_types_bad_octet or lh_types_bad_sign or lh_fixed_bad_limit or lh_size_bad_abi or lh_address_bad_abi
+lh_pointer_bad_width = meson.get_compiler('c').compiles('''
+#ifndef LH_POINTER_BITS
+#define LH_POINTER_BITS 1u
+#endif
+#include "lh/address/width.h"
+int main(void) { return 0; }
+''', include_directories: lh_base_include)
+lh_pointer_forged_actual = meson.get_compiler('c').compiles('''
+#ifndef LH_POINTER_ACTUAL_BITS
+#define LH_POINTER_ACTUAL_BITS 1u
+#endif
+#include "lh/address/width.h"
+int main(void) { return 0; }
+''', include_directories: lh_base_include)
+if lh_types_bad_octet or lh_types_bad_sign or lh_fixed_bad_limit or lh_size_bad_abi or lh_address_bad_abi or lh_pointer_bad_width or lh_pointer_forged_actual
     error('LH accepted an incompatible primitive ABI or limit')
 endif
 

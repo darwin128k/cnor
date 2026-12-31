@@ -22,6 +22,11 @@ freestanding C99 library and must remain usable outside its parent repository.
   headers as independent references. Compiler ABI differences belong only in
   the dedicated compiler adapter. Consumers may pass native compiler flags
   through `LH_COMPILE_OPTIONS`; do not infer their environment.
+- `LH_POINTER_BITS` (CMake) and `lh_pointer_bits` (Meson) specify the
+  expected object-pointer width in bits, with zero meaning automatic.
+  Validate explicit values against the actual compiler ABI with its target
+  flags; reject mismatches at configuration and in the pointer-width contract.
+  This option is never used to define a different C pointer representation.
 - Root CMake and Meson entry points compose components through their
   local `add_subdirectory()` and `subdir()` build definitions. Every
   component can also configure independently with CMake and import only

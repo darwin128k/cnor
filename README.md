@@ -110,6 +110,14 @@ The logical and null contracts live at `lh/bool.h` and `lh/null.h`.
 The `lh/compiler.h` ABI adapter supplies the actual
 underlying C types; an explicit build-provided adapter can support another
 compiler. Incompatible widths, ranges and signedness fail compilation.
+An optional expected object-pointer width can be passed as
+`-DLH_POINTER_BITS=64` in CMake or `-Dlh_pointer_bits=64` when configuring
+LH directly in Meson (`-Dlh:lh_pointer_bits=64` from the CNOR Meson root).
+Zero (the default) imposes no explicit width. The width is verified through
+the actual target compiler flags, and `lh/address/width.h` also validates
+it in C. The native x86 and ARM926 profiles require 32 bits; a contrary
+option fails before any kernel code is built. It is not a switch for
+changing the compiler's ABI.
 No standard names are redefined. All six portable projects (LH,
 core, fs, device, default runtime and system) now compile without standard
 headers, both separately and as one selected build:
