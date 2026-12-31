@@ -18,6 +18,10 @@ jobs:
           cmake -S "$RUNNER_TEMP/lh-standalone" -B build-lh-standalone -DCMAKE_BUILD_TYPE=Release
           cmake --build build-lh-standalone --config Release
           ctest --test-dir build-lh-standalone -C Release --output-on-failure
+          cmake -S "$RUNNER_TEMP/lh-standalone" -B build-lh-module -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-lh-module --config Release --target lh_memory_view_tests
+          ctest --test-dir build-lh-module -C Release -R '^memory_view[.]' --output-on-failure
+          test "$(find build-lh-module -name 'liblh_*.a' -printf '%f\n' | sort)" = "$(printf 'liblh_math.a\nliblh_memory_view.a\n')"
           for part in core fs device runtime system platform; do
             cmake -S "components/$part" -B "build-$part-standalone" -DCMAKE_BUILD_TYPE=Release
             cmake --build "build-$part-standalone" --config Release

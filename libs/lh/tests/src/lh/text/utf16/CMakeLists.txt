@@ -1,0 +1,6 @@
+add_executable(lh_text_utf16_tests test.c)
+target_link_libraries(lh_text_utf16_tests PRIVATE lh_text_utf16)
+foreach(case vectors malformed bounds roundtrip)
+    add_test(NAME text_utf16.${case} COMMAND lh_text_utf16_tests ${case})
+endforeach()
+add_test(NAME text_utf16.transcode COMMAND lh_text_utf16_tests transcode)

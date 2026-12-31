@@ -1,0 +1,5 @@
+add_executable(lh_text_tests test.c)
+target_link_libraries(lh_text_tests PRIVATE lh_text)
+foreach(case terminated equal)
+    add_test(NAME text.${case} COMMAND lh_text_tests ${case})
+endforeach()

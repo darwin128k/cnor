@@ -1,0 +1,5 @@
+add_executable(lh_checksum_crc32_tests test.c)
+target_link_libraries(lh_checksum_crc32_tests PRIVATE lh_checksum_crc32)
+foreach(case vector empty incremental detects null)
+    add_test(NAME checksum_crc32.${case} COMMAND lh_checksum_crc32_tests ${case})
+endforeach()

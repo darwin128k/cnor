@@ -17,6 +17,12 @@ freestanding C99 library and must remain usable outside its parent repository.
   headers as independent references. Compiler ABI differences belong only in
   the dedicated compiler adapter. Consumers may pass native compiler flags
   through `LH_COMPILE_OPTIONS`; do not infer their environment.
+- Root CMake and Meson entry points compose module and test directories
+  with `add_subdirectory()` and `subdir()`. A module owns its build files,
+  source list and dependency targets; its matching test directory owns test
+  executables and cases. Never collect module source files in the root build
+  or compile a different module's implementation directly. Select a module
+  by its library target; its dependencies follow the declared target graph.
 - Each mechanism remains independently selectable. Hosted test fixtures are
   never production dependencies. No global umbrella header or blanket
   include dependencies.
