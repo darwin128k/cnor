@@ -41,9 +41,9 @@ foreach(source IN LISTS lh_named)
         message(FATAL_ERROR
             "Component markers give lh/${expected} but the path declares lh/${named}: ${component}")
     endif()
-    # Without any semantic name, the component is an explicit transparent root.
-    if(expected STREQUAL "" AND NOT component STREQUAL "core")
-        message(FATAL_ERROR "Only the LH core component may be transparent: ${component}")
+    # The core folder groups root contracts; every component still has a name.
+    if(expected STREQUAL "")
+        message(FATAL_ERROR "LH component has no semantic name: ${component}")
     endif()
 endforeach()
 list(REMOVE_DUPLICATES organization)

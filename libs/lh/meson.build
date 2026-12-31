@@ -11,7 +11,12 @@ lh_part_args = meson.get_compiler('c').get_supported_arguments([
 # Components publish only their own public headers and declared dependencies.
 subdir('components/compiler')
 subdir('components/base/type')
-subdir('components/core')
+subdir('components/core/bool')
+subdir('components/core/null')
+subdir('components/core/config')
+subdir('components/core/size')
+subdir('components/core/numeric/fixed')
+subdir('components/core/addr')
 subdir('components/pixel/format')
 subdir('components/binary')
 subdir('components/checksum/crc32')

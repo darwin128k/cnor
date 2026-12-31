@@ -76,7 +76,12 @@ foreach cnor_project : cnor_project_order
         if cnor_project == 'lh'
             lh_project = subproject('lh')
             lh_pixel_format_dep = lh_project.get_variable('lh_pixel_format_dep')
-            lh_core_dep = lh_project.get_variable('lh_core_dep')
+            lh_bool_dep = lh_project.get_variable('lh_bool_dep')
+            lh_null_dep = lh_project.get_variable('lh_null_dep')
+            lh_config_dep = lh_project.get_variable('lh_config_dep')
+            lh_size_dep = lh_project.get_variable('lh_size_dep')
+            lh_numeric_fixed_dep = lh_project.get_variable('lh_numeric_fixed_dep')
+            lh_addr_dep = lh_project.get_variable('lh_addr_dep')
             lh_binary_dep = lh_project.get_variable('lh_binary_dep')
             lh_checksum_crc32_dep = lh_project.get_variable('lh_checksum_crc32_dep')
             lh_memory_bytes_dep = lh_project.get_variable('lh_memory_bytes_dep')

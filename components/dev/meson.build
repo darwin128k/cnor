@@ -5,50 +5,77 @@ cnor_inc_include = include_directories('include')
 
 cnor_dev_headers_dep = declare_dependency(
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_core_headers_dep, lh_core_dep],
+    dependencies: [
+        cnor_core_headers_dep,
+        lh_bool_dep,
+        lh_size_dep,
+        lh_numeric_fixed_dep,
+        lh_addr_dep,
+    ],
 )
 
 cnor_dev_resource_lib = static_library('cnor_dev_resource',
     'src/cnor/dev/resource/resource.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_core_dep],
+    dependencies: [lh_bool_dep, lh_numeric_fixed_dep],
 )
 cnor_dev_resource_dep = declare_dependency(
     link_with: cnor_dev_resource_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_core_dep],
+    dependencies: [lh_bool_dep, lh_numeric_fixed_dep],
 )
 
 cnor_dev_lib = static_library('cnor_dev',
     'src/cnor/dev/dev.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_dev_resource_dep, lh_text_dep, lh_core_dep],
+    dependencies: [
+        cnor_dev_resource_dep,
+        lh_text_dep,
+        lh_bool_dep,
+        lh_null_dep,
+        lh_size_dep,
+        lh_numeric_fixed_dep,
+    ],
 )
 cnor_dev_dep = declare_dependency(
     link_with: cnor_dev_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_dev_resource_dep, lh_text_dep, lh_core_dep],
+    dependencies: [
+        cnor_dev_resource_dep,
+        lh_text_dep,
+        lh_bool_dep,
+        lh_null_dep,
+        lh_size_dep,
+        lh_numeric_fixed_dep,
+    ],
 )
 
 cnor_dev_binding_lib = static_library('cnor_dev_binding',
     'src/cnor/dev/binding/binding.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_dev_dep, lh_core_dep],
+    dependencies: [cnor_dev_dep, lh_bool_dep, lh_null_dep, lh_size_dep, lh_numeric_fixed_dep],
 )
 cnor_dev_binding_dep = declare_dependency(
     link_with: cnor_dev_binding_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_dev_dep, lh_core_dep],
+    dependencies: [cnor_dev_dep, lh_bool_dep, lh_null_dep, lh_size_dep, lh_numeric_fixed_dep],
 )
 
 cnor_dev_display_lib = static_library('cnor_dev_display',
     'src/cnor/dev/display/display.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_pixel_dep, lh_math_range_dep, lh_math_multiply_dep, lh_core_dep],
+    dependencies: [
+        lh_pixel_dep,
+        lh_math_range_dep,
+        lh_math_multiply_dep,
+        lh_bool_dep,
+        lh_size_dep,
+        lh_numeric_fixed_dep,
+    ],
 )
 cnor_dev_display_dep = declare_dependency(
     link_with: cnor_dev_display_lib,
@@ -57,7 +84,9 @@ cnor_dev_display_dep = declare_dependency(
         lh_pixel_dep,
         lh_math_range_dep.partial_dependency(links: true, link_args: true),
         lh_math_multiply_dep.partial_dependency(links: true, link_args: true),
-        lh_core_dep,
+        lh_bool_dep,
+        lh_size_dep,
+        lh_numeric_fixed_dep,
     ],
 )
 
@@ -65,60 +94,74 @@ cnor_dev_input_lib = static_library('cnor_dev_input',
     'src/cnor/dev/input/input.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_core_dep],
+    dependencies: [lh_bool_dep, lh_size_dep],
 )
 cnor_dev_input_dep = declare_dependency(
     link_with: cnor_dev_input_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_core_dep],
+    dependencies: [lh_bool_dep, lh_size_dep],
 )
 
 cnor_dev_input_wait_lib = static_library('cnor_dev_input_wait',
     'src/cnor/dev/input/wait/wait.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_scheduler_dep, lh_core_dep],
+    dependencies: [cnor_scheduler_dep, lh_bool_dep, lh_null_dep, lh_size_dep],
 )
 cnor_dev_input_wait_dep = declare_dependency(
     link_with: cnor_dev_input_wait_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_scheduler_dep, lh_core_dep],
+    dependencies: [cnor_scheduler_dep, lh_bool_dep, lh_null_dep, lh_size_dep],
 )
 
 cnor_dev_user_input_lib = static_library('cnor_dev_user_input',
     'src/cnor/dev/user/input.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_core_headers_dep, cnor_dev_input_dep, lh_core_dep],
+    dependencies: [cnor_core_headers_dep, cnor_dev_input_dep, lh_numeric_fixed_dep],
 )
 cnor_dev_user_input_dep = declare_dependency(
     link_with: cnor_dev_user_input_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_core_headers_dep, cnor_dev_input_dep, lh_core_dep],
+    dependencies: [cnor_core_headers_dep, cnor_dev_input_dep, lh_numeric_fixed_dep],
 )
 
 cnor_dev_user_display_lib = static_library('cnor_dev_user_display',
     'src/cnor/dev/user/display.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_user_memory_dep, cnor_dev_display_dep, lh_core_dep, lh_binary_dep],
+    dependencies: [
+        cnor_user_memory_dep,
+        cnor_dev_display_dep,
+        lh_bool_dep,
+        lh_size_dep,
+        lh_numeric_fixed_dep,
+        lh_binary_dep,
+    ],
 )
 cnor_dev_user_display_dep = declare_dependency(
     link_with: cnor_dev_user_display_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_user_memory_dep, cnor_dev_display_dep, lh_core_dep, lh_binary_dep],
+    dependencies: [
+        cnor_user_memory_dep,
+        cnor_dev_display_dep,
+        lh_bool_dep,
+        lh_size_dep,
+        lh_numeric_fixed_dep,
+        lh_binary_dep,
+    ],
 )
 
 cnor_dev_user_input_wait_lib = static_library('cnor_dev_user_input_wait',
     'src/cnor/dev/user/input/wait/wait.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_dev_input_wait_dep, lh_core_dep],
+    dependencies: [cnor_dev_input_wait_dep, lh_bool_dep, lh_size_dep, lh_numeric_fixed_dep],
 )
 cnor_dev_user_input_wait_dep = declare_dependency(
     link_with: cnor_dev_user_input_wait_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_dev_input_wait_dep, lh_core_dep],
+    dependencies: [cnor_dev_input_wait_dep, lh_bool_dep, lh_size_dep, lh_numeric_fixed_dep],
 )
 
 cnor_dev_tests_exe = executable('cnor_dev_tests',
@@ -188,19 +231,19 @@ cnor_dev_flash_nor_lib = static_library('cnor_dev_flash_nor',
     'src/cnor/dev/flash/nor/nor.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_core_dep],
+    dependencies: [lh_bool_dep, lh_size_dep, lh_numeric_fixed_dep],
 )
 cnor_dev_flash_nor_dep = declare_dependency(
     link_with: cnor_dev_flash_nor_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_core_dep],
+    dependencies: [lh_bool_dep, lh_size_dep, lh_numeric_fixed_dep],
 )
 
 cnor_dev_xip_lib = static_library('cnor_dev_xip',
     'src/cnor/dev/xip/xip.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_math_pow2_dep, lh_math_align_dep, lh_core_dep],
+    dependencies: [lh_math_pow2_dep, lh_math_align_dep, lh_bool_dep, lh_size_dep, lh_addr_dep],
 )
 cnor_dev_xip_dep = declare_dependency(
     link_with: cnor_dev_xip_lib,
@@ -208,7 +251,9 @@ cnor_dev_xip_dep = declare_dependency(
     dependencies: [
         lh_math_pow2_dep.partial_dependency(links: true, link_args: true),
         lh_math_align_dep.partial_dependency(links: true, link_args: true),
-        lh_core_dep,
+        lh_bool_dep,
+        lh_size_dep,
+        lh_addr_dep,
     ],
 )
 

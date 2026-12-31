@@ -1,4 +1,4 @@
 cnor_part(cnor_module_resolver resolver.c)
-target_link_libraries(cnor_module_resolver PUBLIC lh_core)
+target_link_libraries(cnor_module_resolver PUBLIC lh_bool lh_null lh_config lh_size lh_numeric_fixed lh_addr)
 target_link_libraries(cnor_module_resolver PRIVATE lh_math_pow2)
 target_link_libraries(cnor_module_resolver PUBLIC cnor_module_image_signed)

@@ -1,0 +1,7 @@
+lh_part(lh_config_freestanding freestanding.c)
+target_link_libraries(lh_config_freestanding PRIVATE lh_config)
+if(MSVC)
+    target_compile_options(lh_config_freestanding PRIVATE /X)
+elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(lh_config_freestanding PRIVATE -nostdinc)
+endif()

@@ -28,7 +28,7 @@ function(cnor_qemu_module_build kernel arch embed)
     configure_file("${root}/link.ld.in" "${link}" @ONLY)
     add_executable(${program} "${root}/payload.c" "${root}/manifest.S" "${root}/callback/${arch}.S")
     target_include_directories(${program} PRIVATE "${PROJECT_SOURCE_DIR}")
-    target_link_libraries(${program} PRIVATE lh_core cnor_core_headers cnor_dev_headers)
+    target_link_libraries(${program} PRIVATE lh_bool lh_null lh_config lh_size lh_numeric_fixed lh_addr cnor_core_headers cnor_dev_headers)
     target_compile_options(${program} PRIVATE ${flags} -nostdinc -fPIC ${debug_option} -Wall -Wextra -Wpedantic -Werror)
     set_target_properties(${program} PROPERTIES SUFFIX ".elf"
         LINK_FLAGS "${link_flags} -nostdlib -Wl,-T,${link} -Wl,--build-id=none -Wl,--no-undefined"
@@ -66,7 +66,7 @@ function(cnor_qemu_module_build kernel arch embed)
         add_executable(${provider} "${root}/provider/payload.c"
             "${root}/provider/manifest.S" "${root}/provider/${arch}.S")
         target_include_directories(${provider} PRIVATE "${PROJECT_SOURCE_DIR}")
-        target_link_libraries(${provider} PRIVATE lh_core cnor_core_headers)
+        target_link_libraries(${provider} PRIVATE lh_bool lh_null lh_config lh_size lh_numeric_fixed lh_addr cnor_core_headers)
         target_compile_options(${provider} PRIVATE ${flags} -nostdinc -fPIC ${debug_option} -Wall -Wextra -Wpedantic -Werror)
         set_target_properties(${provider} PROPERTIES SUFFIX ".elf"
             LINK_FLAGS "${link_flags} -nostdlib -Wl,-T,${provider_link} -Wl,--build-id=none -Wl,--no-undefined"

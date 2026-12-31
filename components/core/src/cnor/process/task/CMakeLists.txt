@@ -1,3 +1,3 @@
 cnor_part(cnor_process_task task.c)
 target_link_libraries(cnor_process_task PUBLIC cnor_process)
-target_link_libraries(cnor_process_task PUBLIC lh_core)
+target_link_libraries(cnor_process_task PUBLIC lh_bool lh_size lh_numeric_fixed lh_addr)

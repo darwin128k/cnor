@@ -60,7 +60,7 @@ else()
     target_sources(cnor_arm_versatile PRIVATE clock/descriptor.c)
 endif()
 target_include_directories(cnor_arm_versatile PRIVATE "${PROJECT_SOURCE_DIR}")
-target_link_libraries(cnor_arm_versatile PRIVATE cnor_core lh_core cnor_versatile_handoff
+target_link_libraries(cnor_arm_versatile PRIVATE cnor_core lh_bool lh_null lh_config lh_size lh_numeric_fixed lh_addr cnor_versatile_handoff
     cnor_dev_binding cnor_service cnor_irq cnor_exception cnor_timer cnor_memory_physical cnor_memory_virtual cnor_memory_space cnor_process_preempt cnor_ipc_channel cnor_deadline cnor_scheduler cnor_stack_task cnor_preempt cnor_sleep gcc)
 target_compile_options(cnor_arm_versatile PRIVATE ${CNOR_ARM_C_FLAGS} -nostdinc)
 set_target_properties(cnor_arm_versatile PROPERTIES SUFFIX ".elf"

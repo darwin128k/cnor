@@ -1,3 +1,3 @@
 cnor_part(cnor_dev_input_wait wait.c)
 target_link_libraries(cnor_dev_input_wait PUBLIC cnor_scheduler)
-target_link_libraries(cnor_dev_input_wait PUBLIC lh_core)
+target_link_libraries(cnor_dev_input_wait PUBLIC lh_bool lh_null lh_size)

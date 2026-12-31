@@ -30,7 +30,7 @@ add_executable(cnor_arm_db2010
     "${PROJECT_SOURCE_DIR}/targets/qemu/wait.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/sleep.c")
 target_include_directories(cnor_arm_db2010 PRIVATE "${PROJECT_SOURCE_DIR}")
-target_link_libraries(cnor_arm_db2010 PRIVATE cnor_core lh_core cnor_db2010_handoff
+target_link_libraries(cnor_arm_db2010 PRIVATE cnor_core lh_bool lh_null lh_config lh_size lh_numeric_fixed lh_addr cnor_db2010_handoff
     cnor_memory_physical cnor_irq cnor_timer cnor_exception cnor_process_preempt cnor_ipc_channel cnor_scheduler
     cnor_stack_task cnor_preempt cnor_sleep gcc)
 target_compile_options(cnor_arm_db2010 PRIVATE ${CNOR_ARM_C_FLAGS} -nostdinc)

@@ -1,4 +1,4 @@
 cnor_part(cnor_process_load load.c)
 target_link_libraries(cnor_process_load PUBLIC cnor_elf32 cnor_process_pages cnor_process)
 target_link_libraries(cnor_process_load PRIVATE lh_math_pow2 lh_math_align)
-target_link_libraries(cnor_process_load PUBLIC lh_core)
+target_link_libraries(cnor_process_load PUBLIC lh_bool lh_null lh_size lh_numeric_fixed lh_addr)

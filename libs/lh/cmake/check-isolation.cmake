@@ -51,6 +51,10 @@ add_executable(align_only align.c)
 target_link_libraries(align_only PRIVATE lh_math_align)
 add_executable(range_multiply_header EXCLUDE_FROM_ALL range_multiply.c)
 target_link_libraries(range_multiply_header PRIVATE lh_math_range)
+add_executable(size_only size.c)
+target_link_libraries(size_only PRIVATE lh_size)
+add_executable(size_bool_header EXCLUDE_FROM_ALL size_bool.c)
+target_link_libraries(size_bool_header PRIVATE lh_size)
 ]=])
 file(WRITE "${source}/positive.c"
     "#include \"lh/math/range.h\"\n#include \"lh/size/types.h\"\nint main(void) { return 0; }\n")
@@ -88,6 +92,10 @@ file(WRITE "${source}/align_pow2_private.c"
     "#include \"lh/math/align.h\"\n#include \"lh/math/pow2.h\"\nint main(void) { return 0; }\n")
 file(WRITE "${source}/align.c"
     "#include \"lh/math/align.h\"\nint main(void) { return lh_math_align_is_u64(8u, 4u) ? 0 : 1; }\n")
+file(WRITE "${source}/size.c"
+    "#include \"lh/size/types.h\"\nint main(void) { return sizeof(lh_size_t) == sizeof(sizeof(0)) ? 0 : 1; }\n")
+file(WRITE "${source}/size_bool.c"
+    "#include \"lh/size/types.h\"\n#include \"lh/bool.h\"\nint main(void) { return 0; }\n")
 file(WRITE "${source}/range_multiply.c"
     "#include \"lh/math/range.h\"\n#include \"lh/math/multiply.h\"\nint main(void) { return 0; }\n")
 
@@ -136,16 +144,16 @@ execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target private_h
 if(negative STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/math/range[.]h")
     message(FATAL_ERROR "The private math dependency leaked into the view consumer")
 endif()
-foreach(probe math_bit_only bit_ops_only pow2_only align_only)
+foreach(probe math_bit_only bit_ops_only pow2_only align_only size_only)
     execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target ${probe}
         RESULT_VARIABLE positive)
     if(NOT positive STREQUAL "0")
-        message(FATAL_ERROR "Independent math contract failed: ${probe}")
+        message(FATAL_ERROR "Independent contract failed: ${probe}")
     endif()
 endforeach()
 foreach(probe math_bit_base_header math_bit_extended_header bit_ops_private_header
-        pow2_private_header align_pow2_private_header range_multiply_header)
-    if(probe STREQUAL "math_bit_base_header")
+        pow2_private_header align_pow2_private_header range_multiply_header size_bool_header)
+    if(probe STREQUAL "math_bit_base_header" OR probe STREQUAL "size_bool_header")
         set(header "lh/bool[.]h")
     elseif(probe STREQUAL "math_bit_extended_header")
         set(header "lh/bit/ops[.]h")
@@ -159,7 +167,7 @@ foreach(probe math_bit_base_header math_bit_extended_header bit_ops_private_head
     execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target ${probe}
         RESULT_VARIABLE negative OUTPUT_VARIABLE log ERROR_VARIABLE errors)
     if(negative STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "${header}")
-        message(FATAL_ERROR "Undeclared math dependency leaked: ${probe}")
+        message(FATAL_ERROR "Undeclared dependency leaked: ${probe}")
     endif()
 endforeach()
 message(STATUS "LH isolation verified: unrelated and private headers are not exposed")

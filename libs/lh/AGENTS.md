@@ -12,10 +12,12 @@ freestanding C99 library and must remain usable outside its parent repository.
   Header-only contracts use interface targets, not empty source files.
   Public `lh/...` paths are stable and independent of packaging. No
   library may export another component's include directory directly;
-  link the exact dependency target instead. Primitive types and pointer-width
-  configuration form the header-only `lh_core` component; the independent
+  link the exact dependency target instead. Primitive contracts are separate
+  header-only components under `components/core`: `lh_bool`, `lh_null`,
+  `lh_config`, `lh_size`, `lh_numeric_fixed` and `lh_addr`, which also owns
+  pointer-width configuration. The independent
   header-only `lh_compiler` owns compiler ABI and declaration syntax.
-  `lh_core` depends on `lh_compiler`, never the reverse.
+  Sized primitives depend on `lh_compiler`, never the reverse.
 - Generic type properties belong to the independently selectable header-only
   `lh_base_type` under `components/base/type`. It depends only on compiler
   facts such as native byte width, not on primitive typedefs, math or bit
@@ -82,9 +84,9 @@ freestanding C99 library and must remain usable outside its parent repository.
   that directory's name. Mark layout directories (`include`, `src`, `tests`),
   never a component such as `bit` or `math`: its unmarked path must equal
   the namespace below `include/lh`, `src/lh` and `tests/src/lh`.
-  Only `components/core` is a transparent component. It owns the primitive
-  root contracts (`lh/bool.h`, `lh/size/types.h`); the word core never
-  appears in a C name.
+  Only the `components/core` folder is transparent. It groups primitive
+  components such as `core/bool` (`lh/bool.h`) and `core/size`
+  (`lh/size/types.h`); the word core never appears in a target or C name.
 - Define a named structure or enum first, then its typedef. Separate type
   declarations and limits into `types.h` and `limits.h` where appropriate.
   A limits header can be included alone; its types header retains ABI

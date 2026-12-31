@@ -2,7 +2,7 @@ enable_language(ASM)
 add_executable(cnor_arm_versatile_xip entry.c entry.S
     "${PROJECT_SOURCE_DIR}/targets/qemu/arm/semihost.S")
 target_include_directories(cnor_arm_versatile_xip PRIVATE "${PROJECT_SOURCE_DIR}")
-target_link_libraries(cnor_arm_versatile_xip PRIVATE cnor_core lh_core cnor_flash_nor_mapped cnor_dev_xip)
+target_link_libraries(cnor_arm_versatile_xip PRIVATE cnor_core lh_bool lh_null lh_config lh_size lh_numeric_fixed lh_addr cnor_flash_nor_mapped cnor_dev_xip)
 target_compile_options(cnor_arm_versatile_xip PRIVATE ${CNOR_ARM_C_FLAGS}
     $<$<COMPILE_LANGUAGE:C>:-nostdinc>)
 set_target_properties(cnor_arm_versatile_xip PROPERTIES SUFFIX ".elf"

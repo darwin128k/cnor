@@ -78,10 +78,14 @@ Read before changing the project. These are design constraints, not just style.
   limits header must not import type declarations. Keep compiler ABI
   mapping in its dedicated `lh/compiler.h` and `lh/compiler/` adapter.
   The independent header-only `lh_compiler` owns the ABI adapter and
-  `lh/compiler/attribute/`; `lh_core` declares it as a dependency.
+  `lh/compiler/attribute/`; sized primitives declare it as a dependency.
+  Every primitive is its own header-only component under the transparent
+  `components/core` folder: `lh_bool`, `lh_null`, `lh_config`, `lh_size`,
+  `lh_numeric_fixed` and `lh_addr`. Link those whose headers are used;
+  there is no combined primitive target.
   The independent `lh_base_type` owns `lh/base/type.h` and generic type
   properties. It consumes only compiler facts, never primitive typedefs,
-  math or bit algorithms; `lh_core` depends on it.
+  math or bit algorithms; sized primitives depend on it.
   This layer describes compiler syntax without imposing project policy or
   assuming a hosted runtime. Any future project attribute layer may choose
   guarded defaults from those native contracts; the compiler layer must
@@ -91,7 +95,7 @@ Read before changing the project. These are design constraints, not just style.
   source and binary calling contracts. Hosted tests may use standard headers
   as independent ABI references.
 - Pass native object-pointer width through the LH build option
-  `LH_POINTER_BITS` (0 is automatic). Base checks the requested width
+  `LH_POINTER_BITS` (0 is automatic). `lh_addr` checks the requested width
   against `sizeof(void *)` in the actual target compilation; it never
   fabricates a pointer type. Core receives the validated interface.
   Native 32-bit profiles must set 32 and reject conflicting values.
@@ -141,8 +145,8 @@ Read before changing the project. These are design constraints, not just style.
   An unmarked directory always contributes its name. In LH the unmarked
   component path must equal the namespace below `include/lh`, `src/lh` and
   `tests/src/lh`: `components/bit/ops` owns `lh/bit/ops.h` and `lh_bit_ops_*`.
-  Only `components/core` is transparent: it owns root contracts such as
-  `lh/bool.h`, and the word core never appears in an LH C name.
+  Only `components/core` is transparent: `components/core/bool` owns
+  `lh/bool.h`, and the word core never appears in an LH name.
   The namespace check enforces this correspondence.
 - Do not mark a semantic or mixed-use directory merely to hide an existing
   naming mismatch. Preserve established public contracts and record such
@@ -238,7 +242,7 @@ Read before changing the project. These are design constraints, not just style.
 
 ## Configuration and fallbacks
 
-- `libs/lh/components/core/include/lh/config.h` contains only truly shared compile-time settings,
+- `libs/lh/components/core/config/include/lh/config.h` contains only truly shared compile-time settings,
   their named defaults and compatibility checks. It is not a broad include.
 - Defaults are guarded with `#ifndef`; explicit build settings take precedence.
   Validate incompatible values where the full configuration is visible. A

@@ -28,10 +28,10 @@ jobs:
           test "$(find build-lh-view -name 'liblh_*.a' -printf '%f\n' | sort)" = "$(printf 'liblh_math_range.a\nliblh_memory_view.a\n')"
           cmake -DLH_CHECK_DIR="$RUNNER_TEMP/lh-isolation" -P "$RUNNER_TEMP/lh-standalone/cmake/check-isolation.cmake"
           if [ "$RUNNER_ARCH" = X64 ]; then
-            cmake -S "$RUNNER_TEMP/lh-standalone/components/core" -B build-lh-pointer -DLH_POINTER_BITS=64
+            cmake -S "$RUNNER_TEMP/lh-standalone/components/core/addr" -B build-lh-pointer -DLH_POINTER_BITS=64
             cmake --build build-lh-pointer --config Release
             ctest --test-dir build-lh-pointer -C Release --output-on-failure
-            if cmake -S "$RUNNER_TEMP/lh-standalone/components/core" -B build-lh-pointer -DLH_POINTER_BITS=32 > pointer-mismatch.log 2>&1; then
+            if cmake -S "$RUNNER_TEMP/lh-standalone/components/core/addr" -B build-lh-pointer -DLH_POINTER_BITS=32 > pointer-mismatch.log 2>&1; then
               echo "Incorrect 32-bit pointer expectation accepted on x64"
               exit 1
             fi
