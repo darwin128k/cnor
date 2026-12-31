@@ -21,6 +21,12 @@ freestanding C99 library and must remain usable outside its parent repository.
   facts such as native byte width, not on primitive typedefs, math or bit
   algorithms. Primitive types may depend on it. Use the exact
   `lh/base/type.h` contract and the `LH_BASE_TYPE_*` namespace.
+- Native bitwise arithmetic belongs to the standalone header-only
+  `lh_math_bit` component, with the exact `lh/math/bit.h` contract.
+  It preserves C99 promotions and evaluates each operand once.
+  Extended word-width-aware operations belong to `lh_bit_ops` and consume
+  those primitives privately; math/bit must not depend on bit or base.
+  Keep hardware register masks and protocol meanings in their own contracts.
 - Keep CMake 3.10 and strict ISO C99 as the reference. Meson is optional and
   mirrors the same library targets and tests; no Python scripts, C++ or Google
   Test are needed. Build and test this directory independently.

@@ -31,6 +31,16 @@ add_executable(base_type_base_header EXCLUDE_FROM_ALL base_type_base.c)
 target_link_libraries(base_type_base_header PRIVATE lh_base_type)
 add_executable(base_type_math_header EXCLUDE_FROM_ALL base_type_math.c)
 target_link_libraries(base_type_math_header PRIVATE lh_base_type)
+add_executable(math_bit_only math_bit.c)
+target_link_libraries(math_bit_only PRIVATE lh_math_bit)
+add_executable(math_bit_base_header EXCLUDE_FROM_ALL math_bit_base.c)
+target_link_libraries(math_bit_base_header PRIVATE lh_math_bit)
+add_executable(math_bit_extended_header EXCLUDE_FROM_ALL math_bit_extended.c)
+target_link_libraries(math_bit_extended_header PRIVATE lh_math_bit)
+add_executable(bit_ops_only bit_ops.c)
+target_link_libraries(bit_ops_only PRIVATE lh_bit_ops)
+add_executable(bit_ops_private_header EXCLUDE_FROM_ALL bit_ops_private.c)
+target_link_libraries(bit_ops_private_header PRIVATE lh_bit_ops)
 ]=])
 file(WRITE "${source}/positive.c"
     "#include \"lh/math.h\"\n#include \"lh/size/types.h\"\nint main(void) { return 0; }\n")
@@ -48,6 +58,17 @@ file(WRITE "${source}/base_type_base.c"
     "#include \"lh/base/type.h\"\n#include \"lh/bool.h\"\nint main(void) { return 0; }\n")
 file(WRITE "${source}/base_type_math.c"
     "#include \"lh/base/type.h\"\n#include \"lh/math.h\"\nint main(void) { return 0; }\n")
+
+file(WRITE "${source}/math_bit.c"
+    "#include \"lh/math/bit.h\"\nint main(void) { return LH_MATH_BIT_AND(3u, 1u) == 1u ? 0 : 1; }\n")
+file(WRITE "${source}/math_bit_base.c"
+    "#include \"lh/math/bit.h\"\n#include \"lh/bool.h\"\nint main(void) { return 0; }\n")
+file(WRITE "${source}/math_bit_extended.c"
+    "#include \"lh/math/bit.h\"\n#include \"lh/bit/ops.h\"\nint main(void) { return 0; }\n")
+file(WRITE "${source}/bit_ops.c"
+    "#include \"lh/bit/ops.h\"\nint main(void) { return lh_bit_ops_mask_u32(31u) == 0x80000000u ? 0 : 1; }\n")
+file(WRITE "${source}/bit_ops_private.c"
+    "#include \"lh/bit/ops.h\"\n#include \"lh/math/bit.h\"\nint main(void) { return 0; }\n")
 
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DLH_ROOT=${lh_root}" "${source}"
     WORKING_DIRECTORY "${build}" RESULT_VARIABLE configured)
@@ -94,4 +115,25 @@ execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target private_h
 if(negative STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/math[.]h")
     message(FATAL_ERROR "The private math dependency leaked into the view consumer")
 endif()
+foreach(probe math_bit_only bit_ops_only)
+    execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target ${probe}
+        RESULT_VARIABLE positive)
+    if(NOT positive STREQUAL "0")
+        message(FATAL_ERROR "Independent bit contract failed: ${probe}")
+    endif()
+endforeach()
+foreach(probe math_bit_base_header math_bit_extended_header bit_ops_private_header)
+    if(probe STREQUAL "math_bit_base_header")
+        set(header "lh/bool[.]h")
+    elseif(probe STREQUAL "math_bit_extended_header")
+        set(header "lh/bit/ops[.]h")
+    else()
+        set(header "lh/math/bit[.]h")
+    endif()
+    execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target ${probe}
+        RESULT_VARIABLE negative OUTPUT_VARIABLE log ERROR_VARIABLE errors)
+    if(negative STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "${header}")
+        message(FATAL_ERROR "Bit dependency leaked: ${probe}")
+    endif()
+endforeach()
 message(STATUS "LH isolation verified: unrelated and private headers are not exposed")

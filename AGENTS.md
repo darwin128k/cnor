@@ -44,6 +44,12 @@ Read before changing the project. These are design constraints, not just style.
   LH. Link only the needed targets. Preserve caller-side extent,
   ownership and protocol checks; do not use ordinary memory helpers for
   volatile device access or cryptographic erasure.
+- Native bitwise arithmetic belongs to the standalone header-only
+  `lh_math_bit` component, with the exact `lh/math/bit.h` contract.
+  It preserves C99 promotions and evaluates each operand once.
+  Extended word-width-aware operations belong to `lh_bit_ops` and consume
+  those primitives privately; math/bit must not depend on bit or base.
+  Keep hardware register masks and protocol meanings in their own contracts.
 - Keep UTF encodings independent of filesystem names and UI policy. Bounded
   views borrow caller-owned storage; they cannot validate arbitrary addresses.
 - Keep platform calls out of portable mechanisms. Use C99; architecture-specific
