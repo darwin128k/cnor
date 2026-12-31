@@ -49,6 +49,8 @@ Read before changing the project. These are design constraints, not just style.
   It preserves C99 promotions and evaluates each operand once.
   Extended word-width-aware operations belong to `lh_bit` and consume
   those primitives privately; math/bit must not depend on bit or type.
+  Unaligned integer encoding in explicit byte order is the separate
+  `lh_bit_endian` under `components/core/bit/endian`; it does not use `lh_bit`.
   Keep hardware register masks and protocol meanings in their own contracts.
   The independent `lh_math_pow2` predicate owns positive power-of-two checks
   for native size and fixed-width words; consumers declare it privately.
@@ -85,7 +87,8 @@ Read before changing the project. These are design constraints, not just style.
   declare it as a dependency.
   Every primitive is its own component under the transparent
   `components/core` folder: `lh_bool`, `lh_null`, `lh_config`, `lh_type`,
-  `lh_size`, `lh_numeric_fixed`, `lh_addr` and `lh_bit`. All but `lh_bit`
+  `lh_size`, `lh_numeric_fixed`, `lh_addr`, `lh_bit` and
+  `lh_bit_endian`. All but the two bit components
   are header-only. Link those whose headers are used; there is no combined
   primitive target. The independent `lh_type` owns `lh/type.h` and generic
   type properties. It consumes only compiler facts, never primitive typedefs,

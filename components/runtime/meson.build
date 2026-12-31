@@ -49,7 +49,7 @@ cnor_module_image_lib = static_library('cnor_module_image',
         lh_numeric_fixed_dep,
         lh_addr_dep,
         cnor_module_runtime_dep,
-        lh_binary_dep,
+        lh_bit_endian_dep,
         lh_memory_bytes_dep,
     ],
 )
@@ -66,7 +66,7 @@ cnor_module_image_dep = declare_dependency(
         lh_numeric_fixed_dep,
         lh_addr_dep,
         cnor_module_runtime_dep,
-        lh_binary_dep,
+        lh_bit_endian_dep,
         lh_memory_bytes_dep,
     ],
 )
@@ -82,7 +82,7 @@ cnor_module_image_signed_lib = static_library('cnor_module_image_signed',
         lh_numeric_fixed_dep,
         lh_addr_dep,
         cnor_module_image_dep,
-        lh_binary_dep,
+        lh_bit_endian_dep,
     ],
 )
 cnor_module_image_signed_dep = declare_dependency(
@@ -95,7 +95,7 @@ cnor_module_image_signed_dep = declare_dependency(
         lh_numeric_fixed_dep,
         lh_addr_dep,
         cnor_module_image_dep,
-        lh_binary_dep,
+        lh_bit_endian_dep,
     ],
 )
 

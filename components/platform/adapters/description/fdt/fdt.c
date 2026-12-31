@@ -5,7 +5,7 @@
 #include "adapters/description/fdt/fdt.h"
 #include "adapters/description/fdt/format.h"
 #include "lh/text.h"
-#include "lh/binary.h"
+#include "lh/bit/endian.h"
 #include "lh/math/align.h"
 #include "lh/math/range.h"
 #include "lh/memory/bytes.h"
@@ -84,7 +84,7 @@ decode(const cnor_fdt_t *view, lh_size_t pos, token_t *token)
     {
         return LH_FALSE;
     }
-    token->kind = lh_binary_read_be32(cell);
+    token->kind = lh_bit_endian_read_be32(cell);
     pos += CNOR_FDT_CELL_BYTES;
     token->name = LH_NULL;
     token->property.bytes = LH_NULL;
@@ -107,8 +107,8 @@ decode(const cnor_fdt_t *view, lh_size_t pos, token_t *token)
         {
             return LH_FALSE;
         }
-        lh_uint32_t length = lh_binary_read_be32(view->structure + pos);
-        lh_uint32_t name = lh_binary_read_be32(view->structure + pos + CNOR_FDT_CELL_BYTES);
+        lh_uint32_t length = lh_bit_endian_read_be32(view->structure + pos);
+        lh_uint32_t name = lh_bit_endian_read_be32(view->structure + pos + CNOR_FDT_CELL_BYTES);
         pos += 2u * CNOR_FDT_CELL_BYTES;
         if (name >= view->strings_size || !view->strings[name] ||
             !lh_text_terminated(view->strings + name, view->strings_size - name) ||
@@ -140,18 +140,19 @@ lh_bool_t
 cnor_fdt_open(cnor_fdt_t *view, const void *bytes, lh_size_t size)
 {
     const lh_uint8_t *p = bytes;
-    if (!view || !p || size < CNOR_FDT_HEADER_SIZE || lh_binary_read_be32(p) != CNOR_FDT_MAGIC ||
-        lh_binary_read_be32(p + CNOR_FDT_VERSION_OFFSET) != CNOR_FDT_VERSION ||
-        lh_binary_read_be32(p + CNOR_FDT_COMPAT_OFFSET) != CNOR_FDT_COMPAT_VERSION)
+    if (!view || !p || size < CNOR_FDT_HEADER_SIZE ||
+        lh_bit_endian_read_be32(p) != CNOR_FDT_MAGIC ||
+        lh_bit_endian_read_be32(p + CNOR_FDT_VERSION_OFFSET) != CNOR_FDT_VERSION ||
+        lh_bit_endian_read_be32(p + CNOR_FDT_COMPAT_OFFSET) != CNOR_FDT_COMPAT_VERSION)
     {
         return LH_FALSE;
     }
-    lh_uint32_t total = lh_binary_read_be32(p + CNOR_FDT_TOTAL_OFFSET);
-    lh_uint32_t structure = lh_binary_read_be32(p + CNOR_FDT_STRUCT_OFFSET);
-    lh_uint32_t strings = lh_binary_read_be32(p + CNOR_FDT_STRINGS_OFFSET);
-    lh_uint32_t reserve = lh_binary_read_be32(p + CNOR_FDT_RESERVE_OFFSET);
-    lh_uint32_t structure_size = lh_binary_read_be32(p + CNOR_FDT_STRUCT_SIZE_OFFSET);
-    lh_uint32_t strings_size = lh_binary_read_be32(p + CNOR_FDT_STRINGS_SIZE_OFFSET);
+    lh_uint32_t total = lh_bit_endian_read_be32(p + CNOR_FDT_TOTAL_OFFSET);
+    lh_uint32_t structure = lh_bit_endian_read_be32(p + CNOR_FDT_STRUCT_OFFSET);
+    lh_uint32_t strings = lh_bit_endian_read_be32(p + CNOR_FDT_STRINGS_OFFSET);
+    lh_uint32_t reserve = lh_bit_endian_read_be32(p + CNOR_FDT_RESERVE_OFFSET);
+    lh_uint32_t structure_size = lh_bit_endian_read_be32(p + CNOR_FDT_STRUCT_SIZE_OFFSET);
+    lh_uint32_t strings_size = lh_bit_endian_read_be32(p + CNOR_FDT_STRINGS_SIZE_OFFSET);
     if (total > size || total < CNOR_FDT_HEADER_SIZE || reserve < CNOR_FDT_HEADER_SIZE ||
         reserve % CNOR_FDT_RESERVE_ALIGNMENT || reserve > structure ||
         structure % CNOR_FDT_CELL_BYTES || structure > strings || strings > total ||
@@ -164,8 +165,8 @@ cnor_fdt_open(cnor_fdt_t *view, const void *bytes, lh_size_t size)
     for (lh_size_t i = reserve; structure - i >= CNOR_FDT_RESERVE_ENTRY_BYTES;
          i += CNOR_FDT_RESERVE_ENTRY_BYTES)
     {
-        if (!(lh_binary_read_be32(p + i) | lh_binary_read_be32(p + i + 4u) |
-              lh_binary_read_be32(p + i + 8u) | lh_binary_read_be32(p + i + 12u)))
+        if (!(lh_bit_endian_read_be32(p + i) | lh_bit_endian_read_be32(p + i + 4u) |
+              lh_bit_endian_read_be32(p + i + 8u) | lh_bit_endian_read_be32(p + i + 12u)))
         {
             ended = LH_TRUE;
             break;
@@ -326,7 +327,7 @@ cnor_fdt_cell(const cnor_fdt_property_t *property, lh_size_t index, lh_uint32_t 
     {
         return LH_FALSE;
     }
-    *cell = lh_binary_read_be32(property->bytes + index * CNOR_FDT_CELL_BYTES);
+    *cell = lh_bit_endian_read_be32(property->bytes + index * CNOR_FDT_CELL_BYTES);
     return LH_TRUE;
 }
 

@@ -5,7 +5,7 @@
 #include "adapters/boot/multiboot/memory.h"
 #include "adapters/boot/multiboot/layout.h"
 #include "cnor/boot.h"
-#include "lh/binary.h"
+#include "lh/bit/endian.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"
@@ -14,7 +14,7 @@
 lh_uint32_t
 cnor_multiboot_read_u32(const lh_uint8_t *data)
 {
-    return lh_binary_read_le32(data);
+    return lh_bit_endian_read_le32(data);
 }
 
 lh_bool_t
@@ -47,8 +47,8 @@ cnor_multiboot_memory_decode(const lh_uint8_t *data, lh_size_t length, cnor_memo
         }
 
         cnor_memory_range_t range;
-        range.base = lh_binary_read_le64(record + CNOR_MULTIBOOT_ENTRY_BASE_OFFSET);
-        range.size = lh_binary_read_le64(record + CNOR_MULTIBOOT_ENTRY_LENGTH_OFFSET);
+        range.base = lh_bit_endian_read_le64(record + CNOR_MULTIBOOT_ENTRY_BASE_OFFSET);
+        range.size = lh_bit_endian_read_le64(record + CNOR_MULTIBOOT_ENTRY_LENGTH_OFFSET);
         range.kind = cnor_multiboot_read_u32(record + CNOR_MULTIBOOT_ENTRY_TYPE_OFFSET) ==
                              CNOR_MULTIBOOT_MEMORY_AVAILABLE
                          ? CNOR_MEMORY_AVAILABLE

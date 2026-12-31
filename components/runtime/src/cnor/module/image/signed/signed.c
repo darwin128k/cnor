@@ -4,7 +4,7 @@
  */
 #include "cnor/module/image/signed.h"
 #include "cnor/module/image/signed/format.h"
-#include "lh/binary.h"
+#include "lh/bit/endian.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 
@@ -18,16 +18,17 @@ cnor_module_image_authenticate(const lh_uint8_t *bytes, lh_size_t size,
         return CNOR_INVALID;
     }
     if (!bytes || size < CNOR_MODULE_SIGNED_HEADER_BYTES ||
-        lh_binary_read_le32(bytes) != CNOR_MODULE_SIGNED_MAGIC ||
-        lh_binary_read_le32(bytes + CNOR_MODULE_SIGNED_VERSION_OFFSET) !=
+        lh_bit_endian_read_le32(bytes) != CNOR_MODULE_SIGNED_MAGIC ||
+        lh_bit_endian_read_le32(bytes + CNOR_MODULE_SIGNED_VERSION_OFFSET) !=
             CNOR_MODULE_SIGNED_VERSION)
     {
         return CNOR_AUTH_FAILED;
     }
-    lh_uint32_t algorithm = lh_binary_read_le32(bytes + CNOR_MODULE_SIGNED_ALGORITHM_OFFSET);
-    lh_uint32_t key = lh_binary_read_le32(bytes + CNOR_MODULE_SIGNED_KEY_OFFSET);
-    lh_uint32_t length = lh_binary_read_le32(bytes + CNOR_MODULE_SIGNED_IMAGE_OFFSET);
-    lh_uint32_t signature_size = lh_binary_read_le32(bytes + CNOR_MODULE_SIGNED_SIGNATURE_OFFSET);
+    lh_uint32_t algorithm = lh_bit_endian_read_le32(bytes + CNOR_MODULE_SIGNED_ALGORITHM_OFFSET);
+    lh_uint32_t key = lh_bit_endian_read_le32(bytes + CNOR_MODULE_SIGNED_KEY_OFFSET);
+    lh_uint32_t length = lh_bit_endian_read_le32(bytes + CNOR_MODULE_SIGNED_IMAGE_OFFSET);
+    lh_uint32_t signature_size =
+        lh_bit_endian_read_le32(bytes + CNOR_MODULE_SIGNED_SIGNATURE_OFFSET);
     lh_size_t available = size - CNOR_MODULE_SIGNED_HEADER_BYTES;
     if (!algorithm || !key || !length || !signature_size ||
         signature_size > CNOR_MODULE_SIGNED_MAX_SIGNATURE || length > available ||

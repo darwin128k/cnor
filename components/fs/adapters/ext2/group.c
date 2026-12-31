@@ -4,7 +4,7 @@
  */
 #include "cnor/fs/ext2/group.h"
 #include "cnor/fs/ext2/format.h"
-#include "lh/binary.h"
+#include "lh/bit/endian.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"
@@ -30,9 +30,9 @@ cnor_fs_ext2_group_read(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_
     {
         return LH_FALSE;
     }
-    lh_uint32_t block_bitmap = lh_binary_read_le32(bytes);
-    lh_uint32_t inode_bitmap = lh_binary_read_le32(bytes + 4);
-    lh_uint32_t inode_table = lh_binary_read_le32(bytes + 8);
+    lh_uint32_t block_bitmap = lh_bit_endian_read_le32(bytes);
+    lh_uint32_t inode_bitmap = lh_bit_endian_read_le32(bytes + 4);
+    lh_uint32_t inode_table = lh_bit_endian_read_le32(bytes + 8);
     lh_uint64_t table_blocks =
         ((lh_uint64_t)super->inodes_per_group * super->inode_bytes + super->block_bytes - 1u) /
         super->block_bytes;

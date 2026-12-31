@@ -4,7 +4,7 @@
  */
 #include "cnor/fs/ext2/directory.h"
 #include "cnor/fs/ext2/format.h"
-#include "lh/binary.h"
+#include "lh/bit/endian.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"
@@ -37,8 +37,8 @@ cnor_fs_ext2_directory_next(const cnor_fs_ext2_reader_t *reader, const cnor_fs_e
         {
             return LH_FALSE;
         }
-        lh_uint32_t inode = lh_binary_read_le32(header + CNOR_FS_EXT2_DIR_INODE);
-        lh_uint16_t record = lh_binary_read_le16(header + CNOR_FS_EXT2_DIR_RECORD_LENGTH);
+        lh_uint32_t inode = lh_bit_endian_read_le32(header + CNOR_FS_EXT2_DIR_INODE);
+        lh_uint16_t record = lh_bit_endian_read_le16(header + CNOR_FS_EXT2_DIR_RECORD_LENGTH);
         lh_uint8_t name_length = header[CNOR_FS_EXT2_DIR_NAME_LENGTH];
         lh_uint8_t file_type = header[CNOR_FS_EXT2_DIR_FILE_TYPE];
         if (record < CNOR_FS_EXT2_DIR_RECORD_MIN || (record & 3u) ||

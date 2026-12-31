@@ -5,7 +5,7 @@
 #include "cnor/fs/mstick/pro.h"
 #include "cnor/fs/mstick/attributes.h"
 #include "cnor/fs/mstick/format.h"
-#include "lh/binary.h"
+#include "lh/bit/endian.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/size/limits.h"
@@ -54,8 +54,8 @@ read_units(const cnor_fs_mstick_transport_t *transport, lh_uint8_t command, lh_u
 {
     lh_uint8_t packet[CNOR_FS_MSTICK_COMMAND_BYTES];
     packet[0] = command;
-    lh_binary_write_be16(packet + 1, count);
-    lh_binary_write_be32(packet + 1 + sizeof(count), first);
+    lh_bit_endian_write_be16(packet + 1, count);
+    lh_bit_endian_write_be32(packet + 1 + sizeof(count), first);
     if (!transport->exchange(transport->context, CNOR_FS_MSTICK_TPC_EXT_CMD, packet, LH_NULL,
                              sizeof(packet)))
     {

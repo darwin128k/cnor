@@ -5,7 +5,7 @@
 #include "cnor/dev/user/display.h"
 #include "cnor/dev/user/abi.h"
 #include "cnor/dev/display.h"
-#include "lh/binary.h"
+#include "lh/bit/endian.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 
@@ -23,10 +23,11 @@ cnor_dev_user_fill(void *context, const void *provider, lh_uint32_t argument)
         return result;
     }
     cnor_dev_display_region_t region = {
-        lh_binary_read_le32(wire), lh_binary_read_le32(wire + CNOR_DEV_USER_FILL_WORD_BYTES),
-        lh_binary_read_le32(wire + 2u * CNOR_DEV_USER_FILL_WORD_BYTES),
-        lh_binary_read_le32(wire + 3u * CNOR_DEV_USER_FILL_WORD_BYTES)};
-    lh_uint32_t color = lh_binary_read_le32(wire + 4u * CNOR_DEV_USER_FILL_WORD_BYTES);
+        lh_bit_endian_read_le32(wire),
+        lh_bit_endian_read_le32(wire + CNOR_DEV_USER_FILL_WORD_BYTES),
+        lh_bit_endian_read_le32(wire + 2u * CNOR_DEV_USER_FILL_WORD_BYTES),
+        lh_bit_endian_read_le32(wire + 3u * CNOR_DEV_USER_FILL_WORD_BYTES)};
+    lh_uint32_t color = lh_bit_endian_read_le32(wire + 4u * CNOR_DEV_USER_FILL_WORD_BYTES);
     if (!region.width || !region.height || region.x >= display->mode.width ||
         region.y >= display->mode.height || region.width > display->mode.width - region.x ||
         region.height > display->mode.height - region.y || color > CNOR_DEV_USER_FILL_COLOR_MAX ||

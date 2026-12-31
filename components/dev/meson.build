@@ -136,7 +136,7 @@ cnor_dev_user_display_lib = static_library('cnor_dev_user_display',
         lh_bool_dep,
         lh_size_dep,
         lh_numeric_fixed_dep,
-        lh_binary_dep,
+        lh_bit_endian_dep,
     ],
 )
 cnor_dev_user_display_dep = declare_dependency(
@@ -148,7 +148,7 @@ cnor_dev_user_display_dep = declare_dependency(
         lh_bool_dep,
         lh_size_dep,
         lh_numeric_fixed_dep,
-        lh_binary_dep,
+        lh_bit_endian_dep,
     ],
 )
 

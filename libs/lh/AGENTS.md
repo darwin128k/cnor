@@ -15,9 +15,10 @@ freestanding C99 library and must remain usable outside its parent repository.
   link the exact dependency target instead. Primitive contracts are separate
   components under `components/core`: `lh_bool`, `lh_null`, `lh_type`,
   `lh_config`, `lh_size`, `lh_numeric_fixed`, `lh_addr`, which also owns
-  pointer-width configuration, and `lh_bit`. All but `lh_bit` are
-  header-only. The independent header-only `lh_compiler` owns compiler
-  ABI and declaration syntax under `components/core/compiler`.
+  pointer-width configuration, `lh_bit` and `lh_bit_endian`. All but the
+  two bit components are header-only. The independent header-only
+  `lh_compiler` owns compiler ABI and declaration syntax under
+  `components/core/compiler`.
   Sized primitives depend on `lh_compiler`, never the reverse.
 - Generic type properties belong to the independently selectable header-only
   `lh_type` under `components/core/type`. It depends only on compiler
@@ -29,6 +30,8 @@ freestanding C99 library and must remain usable outside its parent repository.
   It preserves C99 promotions and evaluates each operand once.
   Extended word-width-aware operations belong to `lh_bit` and consume
   those primitives privately; math/bit must not depend on bit or type.
+  Unaligned integer encoding in explicit byte order is the separate
+  `lh_bit_endian` under `components/core/bit/endian`; it does not use `lh_bit`.
   Keep hardware register masks and protocol meanings in their own contracts.
   The independent `lh_math_pow2` predicate owns positive power-of-two checks
   for native size and fixed-width words; consumers declare it privately.

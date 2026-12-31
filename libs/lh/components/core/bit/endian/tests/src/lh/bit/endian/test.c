@@ -3,7 +3,7 @@
  * @brief Independent known-byte vectors and unaligned binary encoding tests.
  */
 #include <stdint.h>
-#include "lh/binary.h"
+#include "lh/bit/endian.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -39,44 +39,44 @@ main(int argc, char **argv)
     memset(out, 0xaa, sizeof(out));
     if (!strcmp(argv[1], "read_le"))
     {
-        CHECK(lh_binary_read_le16(le + 1) == UINT16_C(0x9708));
-        CHECK(lh_binary_read_le32(le + 1) == UINT32_C(0x45569708));
-        CHECK(lh_binary_read_le64(le + 1) == UINT64_C(0xf112233445569708));
+        CHECK(lh_bit_endian_read_le16(le + 1) == UINT16_C(0x9708));
+        CHECK(lh_bit_endian_read_le32(le + 1) == UINT32_C(0x45569708));
+        CHECK(lh_bit_endian_read_le64(le + 1) == UINT64_C(0xf112233445569708));
     }
     else if (!strcmp(argv[1], "read_be"))
     {
-        CHECK(lh_binary_read_be16(be + 1) == UINT16_C(0xf112));
-        CHECK(lh_binary_read_be32(be + 1) == UINT32_C(0xf1122334));
-        CHECK(lh_binary_read_be64(be + 1) == UINT64_C(0xf112233445569708));
+        CHECK(lh_bit_endian_read_be16(be + 1) == UINT16_C(0xf112));
+        CHECK(lh_bit_endian_read_be32(be + 1) == UINT32_C(0xf1122334));
+        CHECK(lh_bit_endian_read_be64(be + 1) == UINT64_C(0xf112233445569708));
     }
     else if (!strcmp(argv[1], "write_le"))
     {
-        lh_binary_write_le16(out + 1, UINT16_C(0x9708));
+        lh_bit_endian_write_le16(out + 1, UINT16_C(0x9708));
         CHECK(!memcmp(out + 1, le + 1, 2) && out[3] == 0xaa && out[0] == 0xaa);
-        lh_binary_write_le32(out + 1, UINT32_C(0x45569708));
+        lh_bit_endian_write_le32(out + 1, UINT32_C(0x45569708));
         CHECK(!memcmp(out + 1, le + 1, 4) && out[5] == 0xaa && out[0] == 0xaa);
-        lh_binary_write_le64(out + 1, UINT64_C(0xf112233445569708));
+        lh_bit_endian_write_le64(out + 1, UINT64_C(0xf112233445569708));
         CHECK(!memcmp(out, le, sizeof(out)));
     }
     else if (!strcmp(argv[1], "write_be"))
     {
-        lh_binary_write_be16(out + 1, UINT16_C(0xf112));
+        lh_bit_endian_write_be16(out + 1, UINT16_C(0xf112));
         CHECK(!memcmp(out + 1, be + 1, 2) && out[3] == 0xaa && out[0] == 0xaa);
-        lh_binary_write_be32(out + 1, UINT32_C(0xf1122334));
+        lh_bit_endian_write_be32(out + 1, UINT32_C(0xf1122334));
         CHECK(!memcmp(out + 1, be + 1, 4) && out[5] == 0xaa && out[0] == 0xaa);
-        lh_binary_write_be64(out + 1, UINT64_C(0xf112233445569708));
+        lh_bit_endian_write_be64(out + 1, UINT64_C(0xf112233445569708));
         CHECK(!memcmp(out, be, sizeof(out)));
     }
     else if (!strcmp(argv[1], "limits"))
     {
-        lh_binary_write_le64(out + 1, UINT64_MAX);
-        CHECK(lh_binary_read_be64(out + 1) == UINT64_MAX);
-        CHECK(lh_binary_read_le32(out + 1) == UINT32_MAX);
-        CHECK(lh_binary_read_be16(out + 1) == UINT16_MAX);
-        lh_binary_write_be64(out + 1, 0);
-        CHECK(!lh_binary_read_le64(out + 1));
-        CHECK(!lh_binary_read_be32(out + 1));
-        CHECK(!lh_binary_read_le16(out + 1));
+        lh_bit_endian_write_le64(out + 1, UINT64_MAX);
+        CHECK(lh_bit_endian_read_be64(out + 1) == UINT64_MAX);
+        CHECK(lh_bit_endian_read_le32(out + 1) == UINT32_MAX);
+        CHECK(lh_bit_endian_read_be16(out + 1) == UINT16_MAX);
+        lh_bit_endian_write_be64(out + 1, 0);
+        CHECK(!lh_bit_endian_read_le64(out + 1));
+        CHECK(!lh_bit_endian_read_be32(out + 1));
+        CHECK(!lh_bit_endian_read_le16(out + 1));
         CHECK(out[0] == 0xaa && out[9] == 0xaa);
     }
     else

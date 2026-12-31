@@ -5,7 +5,7 @@
 #include "cnor/sys/user/file.h"
 #include "cnor/sys/user/file/abi.h"
 #include "cnor/fs/path.h"
-#include "lh/binary.h"
+#include "lh/bit/endian.h"
 #include "lh/text.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
@@ -199,8 +199,8 @@ transfer(const cnor_sys_user_file_access_t *access, cnor_fs_vfs_file_t *file, lh
     {
         return result;
     }
-    lh_uint32_t address = lh_binary_read_le32(wire);
-    lh_uint32_t size = lh_binary_read_le32(wire + CNOR_SYS_USER_FILE_IO_BYTES / 2u);
+    lh_uint32_t address = lh_bit_endian_read_le32(wire);
+    lh_uint32_t size = lh_bit_endian_read_le32(wire + CNOR_SYS_USER_FILE_IO_BYTES / 2u);
     if (size > access->capacity ||
         (size && !cnor_user_memory_validate(access->pages, address, size, !writing)))
     {

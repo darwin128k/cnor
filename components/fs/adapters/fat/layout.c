@@ -5,7 +5,7 @@
 #include "cnor/fs/fat/layout.h"
 #include "cnor/fs/fat/format.h"
 #include "cnor/fs/block/bytes.h"
-#include "lh/binary.h"
+#include "lh/bit/endian.h"
 #include "lh/math/range.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
@@ -14,13 +14,13 @@
 lh_uint16_t
 cnor_fs_fat_word(const lh_uint8_t *data)
 {
-    return lh_binary_read_le16(data);
+    return lh_bit_endian_read_le16(data);
 }
 
 lh_uint32_t
 cnor_fs_fat_dword(const lh_uint8_t *data)
 {
-    return lh_binary_read_le32(data);
+    return lh_bit_endian_read_le32(data);
 }
 
 lh_bool_t

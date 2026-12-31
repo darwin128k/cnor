@@ -9,7 +9,7 @@
 #include "cnor/module/descriptor.h"
 #include "lh/text.h"
 #include "cnor/module/runtime.h"
-#include "lh/binary.h"
+#include "lh/bit/endian.h"
 #include "lh/memory/bytes.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
@@ -19,7 +19,7 @@ lh_uint32_t
 cnor_module_image_requirement(const cnor_module_image_view_t *view, lh_size_t index)
 {
     return view && index < view->requires_count
-               ? lh_binary_read_le32(view->requires + index * sizeof(lh_uint32_t))
+               ? lh_bit_endian_read_le32(view->requires + index * sizeof(lh_uint32_t))
                : 0;
 }
 
@@ -53,8 +53,9 @@ valid_records(const lh_uint8_t *records, lh_size_t imports, lh_size_t exports, l
     for (lh_size_t i = 0; i < imports + exports; ++i)
     {
         const lh_uint8_t *record = records + i * CNOR_MODULE_IMAGE_CAP_BYTES;
-        lh_uint32_t provider = lh_binary_read_le32(record);
-        lh_uint32_t version = lh_binary_read_le32(record + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET);
+        lh_uint32_t provider = lh_bit_endian_read_le32(record);
+        lh_uint32_t version =
+            lh_bit_endian_read_le32(record + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET);
         const lh_uint8_t *name = record + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET;
         if (!provider || !version || !valid_name(name) ||
             (i < imports ? provider == id : provider != id))
@@ -64,8 +65,8 @@ valid_records(const lh_uint8_t *records, lh_size_t imports, lh_size_t exports, l
         for (lh_size_t j = 0; j < i; ++j)
         {
             const lh_uint8_t *prior = records + j * CNOR_MODULE_IMAGE_CAP_BYTES;
-            if (lh_binary_read_le32(prior) == provider &&
-                lh_binary_read_le32(prior + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET) == version &&
+            if (lh_bit_endian_read_le32(prior) == provider &&
+                lh_bit_endian_read_le32(prior + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET) == version &&
                 lh_text_equal((const char *)(prior + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET),
                               (const char *)name))
             {
@@ -81,13 +82,14 @@ cnor_module_image_parse(const lh_uint8_t *bytes, lh_size_t size, lh_uint32_t mac
                         lh_uint32_t alignment, cnor_module_image_view_t *view)
 {
     if (!bytes || !view || size < CNOR_MODULE_IMAGE_HEADER_BYTES || !machine ||
-        !lh_math_pow2_is_u32(alignment) || lh_binary_read_le32(bytes) != CNOR_MODULE_IMAGE_MAGIC ||
-        lh_binary_read_le32(bytes + CNOR_MODULE_IMAGE_ABI_OFFSET) != CNOR_MODULE_VERSION ||
-        lh_binary_read_le32(bytes + CNOR_MODULE_IMAGE_MACHINE_OFFSET) != machine)
+        !lh_math_pow2_is_u32(alignment) ||
+        lh_bit_endian_read_le32(bytes) != CNOR_MODULE_IMAGE_MAGIC ||
+        lh_bit_endian_read_le32(bytes + CNOR_MODULE_IMAGE_ABI_OFFSET) != CNOR_MODULE_VERSION ||
+        lh_bit_endian_read_le32(bytes + CNOR_MODULE_IMAGE_MACHINE_OFFSET) != machine)
     {
         return LH_FALSE;
     }
-    lh_uint32_t format = lh_binary_read_le32(bytes + CNOR_MODULE_IMAGE_FORMAT_OFFSET);
+    lh_uint32_t format = lh_bit_endian_read_le32(bytes + CNOR_MODULE_IMAGE_FORMAT_OFFSET);
     lh_size_t header = CNOR_MODULE_IMAGE_HEADER_BYTES;
     lh_size_t imports = 0;
     lh_size_t exports = 0;
@@ -99,9 +101,9 @@ cnor_module_image_parse(const lh_uint8_t *bytes, lh_size_t size, lh_uint32_t mac
             return LH_FALSE;
         }
         lh_uint32_t import_count =
-            lh_binary_read_le32(bytes + CNOR_MODULE_IMAGE_IMPORT_COUNT_OFFSET);
+            lh_bit_endian_read_le32(bytes + CNOR_MODULE_IMAGE_IMPORT_COUNT_OFFSET);
         lh_uint32_t export_count =
-            lh_binary_read_le32(bytes + CNOR_MODULE_IMAGE_EXPORT_COUNT_OFFSET);
+            lh_bit_endian_read_le32(bytes + CNOR_MODULE_IMAGE_EXPORT_COUNT_OFFSET);
         if (import_count > CNOR_MODULE_BINDING_MAX || export_count > CNOR_MODULE_BINDING_MAX)
         {
             return LH_FALSE;
@@ -113,11 +115,11 @@ cnor_module_image_parse(const lh_uint8_t *bytes, lh_size_t size, lh_uint32_t mac
     {
         return LH_FALSE;
     }
-    lh_uint32_t id = lh_binary_read_le32(bytes + CNOR_MODULE_IMAGE_ID_OFFSET);
-    lh_uint32_t count = lh_binary_read_le32(bytes + CNOR_MODULE_IMAGE_REQUIRES_OFFSET);
-    lh_uint32_t length = lh_binary_read_le32(bytes + CNOR_MODULE_IMAGE_PAYLOAD_OFFSET);
-    lh_uint32_t start = lh_binary_read_le32(bytes + CNOR_MODULE_IMAGE_START_OFFSET);
-    lh_uint32_t stop = lh_binary_read_le32(bytes + CNOR_MODULE_IMAGE_STOP_OFFSET);
+    lh_uint32_t id = lh_bit_endian_read_le32(bytes + CNOR_MODULE_IMAGE_ID_OFFSET);
+    lh_uint32_t count = lh_bit_endian_read_le32(bytes + CNOR_MODULE_IMAGE_REQUIRES_OFFSET);
+    lh_uint32_t length = lh_bit_endian_read_le32(bytes + CNOR_MODULE_IMAGE_PAYLOAD_OFFSET);
+    lh_uint32_t start = lh_bit_endian_read_le32(bytes + CNOR_MODULE_IMAGE_START_OFFSET);
+    lh_uint32_t stop = lh_bit_endian_read_le32(bytes + CNOR_MODULE_IMAGE_STOP_OFFSET);
     if (!id || count > CNOR_MODULE_IMAGE_MAX_REQUIRES ||
         count > (size - header) / sizeof(lh_uint32_t))
     {
@@ -143,14 +145,14 @@ cnor_module_image_parse(const lh_uint8_t *bytes, lh_size_t size, lh_uint32_t mac
     = bytes + header;
     for (lh_uint32_t i = 0; i < count; ++i)
     {
-        lh_uint32_t required = lh_binary_read_le32(requires + i * sizeof(lh_uint32_t));
+        lh_uint32_t required = lh_bit_endian_read_le32(requires + i * sizeof(lh_uint32_t));
         if (!required || required == id)
         {
             return LH_FALSE;
         }
         for (lh_uint32_t j = 0; j < i; ++j)
         {
-            if (lh_binary_read_le32(requires + j * sizeof(lh_uint32_t)) == required)
+            if (lh_bit_endian_read_le32(requires + j * sizeof(lh_uint32_t)) == required)
             {
                 return LH_FALSE;
             }
@@ -213,8 +215,8 @@ cnor_module_image_matches(const cnor_module_image_view_t *view,
             version = exported->version;
             contract = exported->contract;
         }
-        if (!contract || lh_binary_read_le32(record) != provider ||
-            lh_binary_read_le32(record + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET) != version ||
+        if (!contract || lh_bit_endian_read_le32(record) != provider ||
+            lh_bit_endian_read_le32(record + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET) != version ||
             !lh_text_equal((const char *)(record + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET), contract))
         {
             return LH_FALSE;

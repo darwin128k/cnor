@@ -8,7 +8,7 @@
  */
 #include "cnor/fs/gpt.h"
 #include "cnor/fs/gpt/format.h"
-#include "lh/binary.h"
+#include "lh/bit/endian.h"
 #include "lh/hash/crc32.h"
 #include "lh/math/multiply.h"
 #include "lh/math/range.h"
@@ -160,7 +160,7 @@ cnor_fs_gpt_read(const cnor_fs_block_t *block, unsigned index, cnor_fs_gpt_parti
 
     /* The protective record must announce a protective partition. */
     if (!cnor_fs_block_read(block, 0, 1, scratch, scratch_size) ||
-        lh_binary_read_le16(scratch + CNOR_FS_GPT_PROTECTIVE_SIGNATURE_OFFSET) !=
+        lh_bit_endian_read_le16(scratch + CNOR_FS_GPT_PROTECTIVE_SIGNATURE_OFFSET) !=
             CNOR_FS_GPT_PROTECTIVE_SIGNATURE ||
         scratch[CNOR_FS_GPT_PROTECTIVE_TYPE_OFFSET] != CNOR_FS_GPT_PROTECTIVE_TYPE)
     {
@@ -174,25 +174,25 @@ cnor_fs_gpt_read(const cnor_fs_block_t *block, unsigned index, cnor_fs_gpt_parti
     }
     if (!lh_memory_bytes_equal(scratch + CNOR_FS_GPT_SIGNATURE_OFFSET, CNOR_FS_GPT_SIGNATURE_VALUE,
                                CNOR_FS_GPT_SIGNATURE_LENGTH) ||
-        lh_binary_read_le32(scratch + CNOR_FS_GPT_REVISION_OFFSET) != CNOR_FS_GPT_REVISION)
+        lh_bit_endian_read_le32(scratch + CNOR_FS_GPT_REVISION_OFFSET) != CNOR_FS_GPT_REVISION)
     {
         return LH_FALSE;
     }
-    lh_uint32_t header_size = lh_binary_read_le32(scratch + CNOR_FS_GPT_HEADER_SIZE_OFFSET);
+    lh_uint32_t header_size = lh_bit_endian_read_le32(scratch + CNOR_FS_GPT_HEADER_SIZE_OFFSET);
     if (header_size < CNOR_FS_GPT_HEADER_MIN_BYTES || header_size > unit ||
         header_crc(scratch, header_size) !=
-            lh_binary_read_le32(scratch + CNOR_FS_GPT_HEADER_CRC_OFFSET))
+            lh_bit_endian_read_le32(scratch + CNOR_FS_GPT_HEADER_CRC_OFFSET))
     {
         return LH_FALSE;
     }
-    lh_uint64_t current = lh_binary_read_le64(scratch + CNOR_FS_GPT_CURRENT_OFFSET);
-    lh_uint64_t backup = lh_binary_read_le64(scratch + CNOR_FS_GPT_BACKUP_OFFSET);
-    lh_uint64_t first_usable = lh_binary_read_le64(scratch + CNOR_FS_GPT_FIRST_USABLE_OFFSET);
-    lh_uint64_t last_usable = lh_binary_read_le64(scratch + CNOR_FS_GPT_LAST_USABLE_OFFSET);
-    lh_uint64_t entries_block = lh_binary_read_le64(scratch + CNOR_FS_GPT_ENTRY_BLOCK_OFFSET);
-    lh_uint32_t entry_count = lh_binary_read_le32(scratch + CNOR_FS_GPT_ENTRY_COUNT_OFFSET);
-    lh_uint32_t entry_size = lh_binary_read_le32(scratch + CNOR_FS_GPT_ENTRY_SIZE_OFFSET);
-    lh_uint32_t entries_crc = lh_binary_read_le32(scratch + CNOR_FS_GPT_ENTRY_CRC_OFFSET);
+    lh_uint64_t current = lh_bit_endian_read_le64(scratch + CNOR_FS_GPT_CURRENT_OFFSET);
+    lh_uint64_t backup = lh_bit_endian_read_le64(scratch + CNOR_FS_GPT_BACKUP_OFFSET);
+    lh_uint64_t first_usable = lh_bit_endian_read_le64(scratch + CNOR_FS_GPT_FIRST_USABLE_OFFSET);
+    lh_uint64_t last_usable = lh_bit_endian_read_le64(scratch + CNOR_FS_GPT_LAST_USABLE_OFFSET);
+    lh_uint64_t entries_block = lh_bit_endian_read_le64(scratch + CNOR_FS_GPT_ENTRY_BLOCK_OFFSET);
+    lh_uint32_t entry_count = lh_bit_endian_read_le32(scratch + CNOR_FS_GPT_ENTRY_COUNT_OFFSET);
+    lh_uint32_t entry_size = lh_bit_endian_read_le32(scratch + CNOR_FS_GPT_ENTRY_SIZE_OFFSET);
+    lh_uint32_t entries_crc = lh_bit_endian_read_le32(scratch + CNOR_FS_GPT_ENTRY_CRC_OFFSET);
     if (current != CNOR_FS_GPT_HEADER_BLOCK || backup <= CNOR_FS_GPT_HEADER_BLOCK ||
         backup >= block->geometry.count || first_usable > last_usable ||
         first_usable <= CNOR_FS_GPT_HEADER_BLOCK || last_usable >= block->geometry.count ||
@@ -216,14 +216,14 @@ cnor_fs_gpt_read(const cnor_fs_block_t *block, unsigned index, cnor_fs_gpt_parti
     if (!cnor_fs_block_read(block, backup, 1, scratch, scratch_size) ||
         !lh_memory_bytes_equal(scratch + CNOR_FS_GPT_SIGNATURE_OFFSET, CNOR_FS_GPT_SIGNATURE_VALUE,
                                CNOR_FS_GPT_SIGNATURE_LENGTH) ||
-        lh_binary_read_le64(scratch + CNOR_FS_GPT_CURRENT_OFFSET) != backup)
+        lh_bit_endian_read_le64(scratch + CNOR_FS_GPT_CURRENT_OFFSET) != backup)
     {
         return LH_FALSE;
     }
-    lh_uint32_t backup_size = lh_binary_read_le32(scratch + CNOR_FS_GPT_HEADER_SIZE_OFFSET);
+    lh_uint32_t backup_size = lh_bit_endian_read_le32(scratch + CNOR_FS_GPT_HEADER_SIZE_OFFSET);
     if (backup_size < CNOR_FS_GPT_HEADER_MIN_BYTES || backup_size > unit ||
         header_crc(scratch, backup_size) !=
-            lh_binary_read_le32(scratch + CNOR_FS_GPT_HEADER_CRC_OFFSET))
+            lh_bit_endian_read_le32(scratch + CNOR_FS_GPT_HEADER_CRC_OFFSET))
     {
         return LH_FALSE;
     }
@@ -240,8 +240,8 @@ cnor_fs_gpt_read(const cnor_fs_block_t *block, unsigned index, cnor_fs_gpt_parti
             return LH_FALSE;
         }
         crc = lh_hash_crc32_update(crc, entry, entry_size);
-        lh_uint64_t first = lh_binary_read_le64(entry + CNOR_FS_GPT_ENTRY_FIRST_OFFSET);
-        lh_uint64_t last = lh_binary_read_le64(entry + CNOR_FS_GPT_ENTRY_LAST_OFFSET);
+        lh_uint64_t first = lh_bit_endian_read_le64(entry + CNOR_FS_GPT_ENTRY_FIRST_OFFSET);
+        lh_uint64_t last = lh_bit_endian_read_le64(entry + CNOR_FS_GPT_ENTRY_LAST_OFFSET);
         if (blank(entry + CNOR_FS_GPT_ENTRY_TYPE_OFFSET))
         {
             /* An unused entry must not reserve any extent. */
@@ -289,8 +289,8 @@ cnor_fs_gpt_read(const cnor_fs_block_t *block, unsigned index, cnor_fs_gpt_parti
     {
         return LH_FALSE;
     }
-    lh_uint64_t first = lh_binary_read_le64(entry + CNOR_FS_GPT_ENTRY_FIRST_OFFSET);
-    lh_uint64_t last = lh_binary_read_le64(entry + CNOR_FS_GPT_ENTRY_LAST_OFFSET);
+    lh_uint64_t first = lh_bit_endian_read_le64(entry + CNOR_FS_GPT_ENTRY_FIRST_OFFSET);
+    lh_uint64_t last = lh_bit_endian_read_le64(entry + CNOR_FS_GPT_ENTRY_LAST_OFFSET);
     lh_uint64_t base = first << shift;
     lh_uint64_t length = (last - first + 1u) << shift;
     if (!lh_math_range_u64(capacity, base, length))
@@ -304,6 +304,6 @@ cnor_fs_gpt_read(const cnor_fs_block_t *block, unsigned index, cnor_fs_gpt_parti
     }
     partition->base = base;
     partition->length = length;
-    partition->attributes = lh_binary_read_le64(entry + CNOR_FS_GPT_ENTRY_ATTRIBUTES_OFFSET);
+    partition->attributes = lh_bit_endian_read_le64(entry + CNOR_FS_GPT_ENTRY_ATTRIBUTES_OFFSET);
     return LH_TRUE;
 }

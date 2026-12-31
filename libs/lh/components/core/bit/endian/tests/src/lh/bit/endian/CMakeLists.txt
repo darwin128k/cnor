@@ -1,0 +1,5 @@
+add_executable(lh_bit_endian_tests test.c)
+target_link_libraries(lh_bit_endian_tests PRIVATE lh_bit_endian)
+foreach(case read_le read_be write_le write_be limits)
+    add_test(NAME bit.endian.${case} COMMAND lh_bit_endian_tests ${case})
+endforeach()

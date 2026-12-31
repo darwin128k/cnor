@@ -5,7 +5,7 @@
 #include "cnor/fs/ext2/inode.h"
 #include "cnor/fs/ext2/group.h"
 #include "cnor/fs/ext2/format.h"
-#include "lh/binary.h"
+#include "lh/bit/endian.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"
@@ -38,14 +38,14 @@ cnor_fs_ext2_inode_read(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_
     {
         return LH_FALSE;
     }
-    lh_uint16_t mode = lh_binary_read_le16(bytes + CNOR_FS_EXT2_INODE_MODE);
-    lh_uint32_t flags = lh_binary_read_le32(bytes + CNOR_FS_EXT2_INODE_FLAGS);
+    lh_uint16_t mode = lh_bit_endian_read_le16(bytes + CNOR_FS_EXT2_INODE_MODE);
+    lh_uint32_t flags = lh_bit_endian_read_le32(bytes + CNOR_FS_EXT2_INODE_FLAGS);
     if (flags & CNOR_FS_EXT2_INODE_REJECTED)
     {
         return LH_FALSE;
     }
-    lh_uint32_t low = lh_binary_read_le32(bytes + CNOR_FS_EXT2_INODE_SIZE);
-    lh_uint32_t high = lh_binary_read_le32(bytes + CNOR_FS_EXT2_INODE_SIZE_HIGH);
+    lh_uint32_t low = lh_bit_endian_read_le32(bytes + CNOR_FS_EXT2_INODE_SIZE);
+    lh_uint32_t high = lh_bit_endian_read_le32(bytes + CNOR_FS_EXT2_INODE_SIZE_HIGH);
     lh_uint64_t size = low;
     if ((mode & CNOR_FS_EXT2_MODE_FORMAT) == CNOR_FS_EXT2_MODE_REGULAR)
     {
@@ -55,11 +55,11 @@ cnor_fs_ext2_inode_read(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_
     inode.mode = mode;
     inode.flags = flags;
     inode.size = size;
-    inode.links = lh_binary_read_le16(bytes + CNOR_FS_EXT2_INODE_LINKS);
+    inode.links = lh_bit_endian_read_le16(bytes + CNOR_FS_EXT2_INODE_LINKS);
     for (lh_size_t i = 0; i < CNOR_FS_EXT2_INODE_BLOCKS; ++i)
     {
         lh_uint32_t block =
-            lh_binary_read_le32(bytes + CNOR_FS_EXT2_INODE_BLOCK + i * sizeof(lh_uint32_t));
+            lh_bit_endian_read_le32(bytes + CNOR_FS_EXT2_INODE_BLOCK + i * sizeof(lh_uint32_t));
         if (block >= super->blocks_count)
         {
             return LH_FALSE;
@@ -94,7 +94,7 @@ pointer(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_super_t *super, 
     {
         return LH_FALSE;
     }
-    lh_uint32_t value = lh_binary_read_le32(bytes);
+    lh_uint32_t value = lh_bit_endian_read_le32(bytes);
     if (value >= super->blocks_count)
     {
         return LH_FALSE;

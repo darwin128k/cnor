@@ -7,7 +7,7 @@
 #include "lh/null.h"
 #include "cnor/elf32.h"
 #include "cnor/elf32/layout.h"
-#include "lh/binary.h"
+#include "lh/bit/endian.h"
 #include "lh/math/multiply.h"
 #include "lh/math/range.h"
 #include "lh/memory/view.h"
@@ -36,16 +36,17 @@ lh_bool_t
 cnor_elf32_segment(const cnor_elf32_t *image, lh_size_t index, cnor_elf32_segment_t *segment)
 {
     const lh_uint8_t *program = header(image, index);
-    if (!program || !segment || lh_binary_read_le32(program + CNOR_ELF32_P_TYPE) != CNOR_ELF32_LOAD)
+    if (!program || !segment ||
+        lh_bit_endian_read_le32(program + CNOR_ELF32_P_TYPE) != CNOR_ELF32_LOAD)
     {
         return LH_FALSE;
     }
-    lh_uint32_t flags = lh_binary_read_le32(program + CNOR_ELF32_P_FLAGS);
-    lh_uint32_t align = lh_binary_read_le32(program + CNOR_ELF32_P_ALIGN);
-    cnor_elf32_segment_t decoded = {lh_binary_read_le32(program + CNOR_ELF32_P_OFFSET),
-                                    lh_binary_read_le32(program + CNOR_ELF32_P_VADDR),
-                                    lh_binary_read_le32(program + CNOR_ELF32_P_FILESZ),
-                                    lh_binary_read_le32(program + CNOR_ELF32_P_MEMSZ),
+    lh_uint32_t flags = lh_bit_endian_read_le32(program + CNOR_ELF32_P_FLAGS);
+    lh_uint32_t align = lh_bit_endian_read_le32(program + CNOR_ELF32_P_ALIGN);
+    cnor_elf32_segment_t decoded = {lh_bit_endian_read_le32(program + CNOR_ELF32_P_OFFSET),
+                                    lh_bit_endian_read_le32(program + CNOR_ELF32_P_VADDR),
+                                    lh_bit_endian_read_le32(program + CNOR_ELF32_P_FILESZ),
+                                    lh_bit_endian_read_le32(program + CNOR_ELF32_P_MEMSZ),
                                     (flags & CNOR_ELF32_FLAG_WRITE) != 0,
                                     (flags & CNOR_ELF32_FLAG_EXECUTE) != 0};
     lh_uint32_t allowed = CNOR_ELF32_FLAG_READ | CNOR_ELF32_FLAG_WRITE | CNOR_ELF32_FLAG_EXECUTE;
@@ -68,21 +69,21 @@ lh_bool_t
 cnor_elf32_open(cnor_elf32_t *image, const lh_uint8_t *bytes, lh_size_t size, lh_uint16_t machine)
 {
     if (!image || !bytes || size < CNOR_ELF32_HEADER_BYTES || !machine ||
-        lh_binary_read_le32(bytes) != CNOR_ELF32_MAGIC ||
+        lh_bit_endian_read_le32(bytes) != CNOR_ELF32_MAGIC ||
         bytes[CNOR_ELF32_CLASS_OFFSET] != CNOR_ELF32_CLASS ||
         bytes[CNOR_ELF32_DATA_OFFSET] != CNOR_ELF32_LITTLE_ENDIAN ||
         bytes[CNOR_ELF32_IDENT_VERSION_OFFSET] != CNOR_ELF32_VERSION ||
-        lh_binary_read_le16(bytes + CNOR_ELF32_TYPE_OFFSET) != CNOR_ELF32_EXECUTABLE ||
-        lh_binary_read_le16(bytes + CNOR_ELF32_MACHINE_OFFSET) != machine ||
-        lh_binary_read_le32(bytes + CNOR_ELF32_VERSION_OFFSET) != CNOR_ELF32_VERSION ||
-        lh_binary_read_le16(bytes + CNOR_ELF32_HEADER_SIZE_OFFSET) != CNOR_ELF32_HEADER_BYTES ||
-        lh_binary_read_le16(bytes + CNOR_ELF32_PROGRAM_SIZE_OFFSET) != CNOR_ELF32_PROGRAM_BYTES)
+        lh_bit_endian_read_le16(bytes + CNOR_ELF32_TYPE_OFFSET) != CNOR_ELF32_EXECUTABLE ||
+        lh_bit_endian_read_le16(bytes + CNOR_ELF32_MACHINE_OFFSET) != machine ||
+        lh_bit_endian_read_le32(bytes + CNOR_ELF32_VERSION_OFFSET) != CNOR_ELF32_VERSION ||
+        lh_bit_endian_read_le16(bytes + CNOR_ELF32_HEADER_SIZE_OFFSET) != CNOR_ELF32_HEADER_BYTES ||
+        lh_bit_endian_read_le16(bytes + CNOR_ELF32_PROGRAM_SIZE_OFFSET) != CNOR_ELF32_PROGRAM_BYTES)
     {
         return LH_FALSE;
     }
-    lh_uint32_t table = lh_binary_read_le32(bytes + CNOR_ELF32_PROGRAM_OFFSET);
-    lh_uint16_t count = lh_binary_read_le16(bytes + CNOR_ELF32_PROGRAM_COUNT_OFFSET);
-    lh_uint32_t entry = lh_binary_read_le32(bytes + CNOR_ELF32_ENTRY_OFFSET);
+    lh_uint32_t table = lh_bit_endian_read_le32(bytes + CNOR_ELF32_PROGRAM_OFFSET);
+    lh_uint16_t count = lh_bit_endian_read_le16(bytes + CNOR_ELF32_PROGRAM_COUNT_OFFSET);
+    lh_uint32_t entry = lh_bit_endian_read_le32(bytes + CNOR_ELF32_ENTRY_OFFSET);
     if (!entry || !count || count > CNOR_ELF32_MAX_PROGRAMS || table < CNOR_ELF32_HEADER_BYTES ||
         table > size || count > (size - table) / CNOR_ELF32_PROGRAM_BYTES)
     {
@@ -93,7 +94,7 @@ cnor_elf32_open(cnor_elf32_t *image, const lh_uint8_t *bytes, lh_size_t size, lh
     lh_uint64_t previous_end = 0;
     for (lh_size_t i = 0; i < count; ++i)
     {
-        if (lh_binary_read_le32(header(&candidate, i) + CNOR_ELF32_P_TYPE) == CNOR_ELF32_NULL)
+        if (lh_bit_endian_read_le32(header(&candidate, i) + CNOR_ELF32_P_TYPE) == CNOR_ELF32_NULL)
         {
             continue;
         }

@@ -1,5 +1,0 @@
-add_executable(lh_binary_tests test.c)
-target_link_libraries(lh_binary_tests PRIVATE lh_binary)
-foreach(case read_le read_be write_le write_be limits)
-    add_test(NAME binary.${case} COMMAND lh_binary_tests ${case})
-endforeach()
