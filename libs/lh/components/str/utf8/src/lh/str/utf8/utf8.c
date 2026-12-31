@@ -16,27 +16,27 @@ lh_str_utf8_decode(const lh_uint8_t *data, lh_size_t size, lh_uint32_t *scalar)
     lh_uint32_t value = data[0];
     lh_uint32_t minimum = 0;
     lh_size_t count = 1u;
-    if (value <= LH_UNICODE_ASCII_MAX)
+    if (value <= LH_STR_UTF8_ASCII_MAX)
     {
         count = 1u;
     }
-    else if (value >= LH_UNICODE_UTF8_TWO_MIN && value <= LH_UNICODE_UTF8_TWO_MAX)
+    else if (value >= LH_STR_UTF8_TWO_MIN && value <= LH_STR_UTF8_TWO_MAX)
     {
-        value &= LH_UNICODE_UTF8_TWO_MASK;
+        value &= LH_STR_UTF8_TWO_MASK;
         count = 2u;
-        minimum = LH_UNICODE_UTF8_TWO_SCALAR;
+        minimum = LH_STR_UTF8_TWO_SCALAR;
     }
-    else if (value >= LH_UNICODE_UTF8_THREE_MIN && value <= LH_UNICODE_UTF8_THREE_MAX)
+    else if (value >= LH_STR_UTF8_THREE_MIN && value <= LH_STR_UTF8_THREE_MAX)
     {
-        value &= LH_UNICODE_UTF8_THREE_MASK;
+        value &= LH_STR_UTF8_THREE_MASK;
         count = 3u;
-        minimum = LH_UNICODE_UTF8_THREE_SCALAR;
+        minimum = LH_STR_UTF8_THREE_SCALAR;
     }
-    else if (value >= LH_UNICODE_UTF8_FOUR_MIN && value <= LH_UNICODE_UTF8_FOUR_MAX)
+    else if (value >= LH_STR_UTF8_FOUR_MIN && value <= LH_STR_UTF8_FOUR_MAX)
     {
-        value &= LH_UNICODE_UTF8_FOUR_MASK;
+        value &= LH_STR_UTF8_FOUR_MASK;
         count = 4u;
-        minimum = LH_UNICODE_UTF16_SUPPLEMENTARY;
+        minimum = LH_STR_UNICODE_UTF16_SUPPLEMENTARY;
     }
     else
     {
@@ -49,14 +49,14 @@ lh_str_utf8_decode(const lh_uint8_t *data, lh_size_t size, lh_uint32_t *scalar)
     for (lh_size_t i = 1u; i < count; ++i)
     {
         lh_uint8_t byte = data[i];
-        if ((byte & LH_UNICODE_UTF8_CONT_MASK) != LH_UNICODE_UTF8_CONT_TAG)
+        if ((byte & LH_STR_UTF8_CONT_MASK) != LH_STR_UTF8_CONT_TAG)
         {
             return 0;
         }
-        value = (value << LH_UNICODE_UTF8_CONT_BITS) | (byte & LH_UNICODE_UTF8_CONT_PAYLOAD);
+        value = (value << LH_STR_UTF8_CONT_BITS) | (byte & LH_STR_UTF8_CONT_PAYLOAD);
     }
-    if (value < minimum || value > LH_UNICODE_MAX ||
-        (value >= LH_UNICODE_SURROGATE_HIGH && value <= LH_UNICODE_SURROGATE_END))
+    if (value < minimum || value > LH_STR_UNICODE_MAX ||
+        (value >= LH_STR_UNICODE_SURROGATE_HIGH && value <= LH_STR_UNICODE_SURROGATE_END))
     {
         return 0;
     }
@@ -67,27 +67,27 @@ lh_str_utf8_decode(const lh_uint8_t *data, lh_size_t size, lh_uint32_t *scalar)
 lh_size_t
 lh_str_utf8_encode(lh_uint32_t scalar, lh_uint8_t *data, lh_size_t capacity)
 {
-    if (!data || scalar > LH_UNICODE_MAX ||
-        (scalar >= LH_UNICODE_SURROGATE_HIGH && scalar <= LH_UNICODE_SURROGATE_END))
+    if (!data || scalar > LH_STR_UNICODE_MAX ||
+        (scalar >= LH_STR_UNICODE_SURROGATE_HIGH && scalar <= LH_STR_UNICODE_SURROGATE_END))
     {
         return 0;
     }
     lh_size_t count = 1u;
     lh_uint8_t prefix = 0;
-    if (scalar >= LH_UNICODE_UTF16_SUPPLEMENTARY)
+    if (scalar >= LH_STR_UNICODE_UTF16_SUPPLEMENTARY)
     {
         count = 4u;
-        prefix = LH_UNICODE_UTF8_FOUR_MIN;
+        prefix = LH_STR_UTF8_FOUR_MIN;
     }
-    else if (scalar >= LH_UNICODE_UTF8_THREE_SCALAR)
+    else if (scalar >= LH_STR_UTF8_THREE_SCALAR)
     {
         count = 3u;
-        prefix = LH_UNICODE_UTF8_THREE_MIN;
+        prefix = LH_STR_UTF8_THREE_MIN;
     }
-    else if (scalar >= LH_UNICODE_UTF8_TWO_SCALAR)
+    else if (scalar >= LH_STR_UTF8_TWO_SCALAR)
     {
         count = 2u;
-        prefix = LH_UNICODE_UTF8_TWO_TAG;
+        prefix = LH_STR_UTF8_TWO_TAG;
     }
     if (capacity < count)
     {
@@ -95,8 +95,8 @@ lh_str_utf8_encode(lh_uint32_t scalar, lh_uint8_t *data, lh_size_t capacity)
     }
     for (lh_size_t i = count - 1u; i; --i)
     {
-        data[i] = (lh_uint8_t)(LH_UNICODE_UTF8_CONT_TAG | (scalar & LH_UNICODE_UTF8_CONT_PAYLOAD));
-        scalar >>= LH_UNICODE_UTF8_CONT_BITS;
+        data[i] = (lh_uint8_t)(LH_STR_UTF8_CONT_TAG | (scalar & LH_STR_UTF8_CONT_PAYLOAD));
+        scalar >>= LH_STR_UTF8_CONT_BITS;
     }
     data[0] = (lh_uint8_t)(prefix | scalar);
     return count;

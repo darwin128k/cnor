@@ -8,14 +8,14 @@
 /**
  * @brief Ten-bit surrogate payload mask.
  */
-#ifndef LH_UNICODE_SURROGATE_MASK
-#    define LH_UNICODE_SURROGATE_MASK 0x3ffu
-#endif /* LH_UNICODE_SURROGATE_MASK */
+#ifndef LH_STR_UTF16_SURROGATE_MASK
+#    define LH_STR_UTF16_SURROGATE_MASK 0x3ffu
+#endif /* LH_STR_UTF16_SURROGATE_MASK */
 /**
  * @brief Number of payload bits per surrogate.
  */
-#ifndef LH_UNICODE_SURROGATE_BITS
-#    define LH_UNICODE_SURROGATE_BITS 10u
-#endif /* LH_UNICODE_SURROGATE_BITS */
+#ifndef LH_STR_UTF16_SURROGATE_BITS
+#    define LH_STR_UTF16_SURROGATE_BITS 10u
+#endif /* LH_STR_UTF16_SURROGATE_BITS */
 
 #endif /* LH_STR_UTF16_FORMAT_H */

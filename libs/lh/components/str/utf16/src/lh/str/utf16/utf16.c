@@ -15,19 +15,20 @@ lh_str_utf16_decode(const lh_uint16_t *data, lh_size_t size, lh_uint32_t *scalar
         return 0;
     }
     lh_uint32_t value = data[0];
-    if (value >= LH_UNICODE_SURROGATE_LOW && value <= LH_UNICODE_SURROGATE_END)
+    if (value >= LH_STR_UNICODE_SURROGATE_LOW && value <= LH_STR_UNICODE_SURROGATE_END)
     {
         return 0;
     }
-    if (value >= LH_UNICODE_SURROGATE_HIGH && value < LH_UNICODE_SURROGATE_LOW)
+    if (value >= LH_STR_UNICODE_SURROGATE_HIGH && value < LH_STR_UNICODE_SURROGATE_LOW)
     {
-        if (size < 2u || data[1] < LH_UNICODE_SURROGATE_LOW || data[1] > LH_UNICODE_SURROGATE_END)
+        if (size < 2u || data[1] < LH_STR_UNICODE_SURROGATE_LOW ||
+            data[1] > LH_STR_UNICODE_SURROGATE_END)
         {
             return 0;
         }
-        *scalar = LH_UNICODE_UTF16_SUPPLEMENTARY +
-                  ((value - LH_UNICODE_SURROGATE_HIGH) << LH_UNICODE_SURROGATE_BITS) +
-                  (data[1] - LH_UNICODE_SURROGATE_LOW);
+        *scalar = LH_STR_UNICODE_UTF16_SUPPLEMENTARY +
+                  ((value - LH_STR_UNICODE_SURROGATE_HIGH) << LH_STR_UTF16_SURROGATE_BITS) +
+                  (data[1] - LH_STR_UNICODE_SURROGATE_LOW);
         return 2u;
     }
     *scalar = value;
@@ -37,12 +38,12 @@ lh_str_utf16_decode(const lh_uint16_t *data, lh_size_t size, lh_uint32_t *scalar
 lh_size_t
 lh_str_utf16_encode(lh_uint32_t scalar, lh_uint16_t *data, lh_size_t capacity)
 {
-    if (!data || !capacity || scalar > LH_UNICODE_MAX ||
-        (scalar >= LH_UNICODE_SURROGATE_HIGH && scalar <= LH_UNICODE_SURROGATE_END))
+    if (!data || !capacity || scalar > LH_STR_UNICODE_MAX ||
+        (scalar >= LH_STR_UNICODE_SURROGATE_HIGH && scalar <= LH_STR_UNICODE_SURROGATE_END))
     {
         return 0;
     }
-    if (scalar < LH_UNICODE_UTF16_SUPPLEMENTARY)
+    if (scalar < LH_STR_UNICODE_UTF16_SUPPLEMENTARY)
     {
         data[0] = (lh_uint16_t)scalar;
         return 1u;
@@ -51,9 +52,10 @@ lh_str_utf16_encode(lh_uint32_t scalar, lh_uint16_t *data, lh_size_t capacity)
     {
         return 0;
     }
-    scalar -= LH_UNICODE_UTF16_SUPPLEMENTARY;
-    data[0] = (lh_uint16_t)(LH_UNICODE_SURROGATE_HIGH + (scalar >> LH_UNICODE_SURROGATE_BITS));
-    data[1] = (lh_uint16_t)(LH_UNICODE_SURROGATE_LOW + (scalar & LH_UNICODE_SURROGATE_MASK));
+    scalar -= LH_STR_UNICODE_UTF16_SUPPLEMENTARY;
+    data[0] =
+        (lh_uint16_t)(LH_STR_UNICODE_SURROGATE_HIGH + (scalar >> LH_STR_UTF16_SURROGATE_BITS));
+    data[1] = (lh_uint16_t)(LH_STR_UNICODE_SURROGATE_LOW + (scalar & LH_STR_UTF16_SURROGATE_MASK));
     return 2u;
 }
 

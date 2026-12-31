@@ -11,14 +11,14 @@
 int
 main(void)
 {
-    unsigned long high = LH_UNICODE_SURROGATE_LOW - LH_UNICODE_SURROGATE_HIGH;
-    unsigned long low = LH_UNICODE_SURROGATE_END - LH_UNICODE_SURROGATE_LOW + 1u;
-    if (LH_UNICODE_SURROGATE_HIGH != 0xd800u || high != 1024u || low != 1024u)
+    unsigned long high = LH_STR_UNICODE_SURROGATE_LOW - LH_STR_UNICODE_SURROGATE_HIGH;
+    unsigned long low = LH_STR_UNICODE_SURROGATE_END - LH_STR_UNICODE_SURROGATE_LOW + 1u;
+    if (LH_STR_UNICODE_SURROGATE_HIGH != 0xd800u || high != 1024u || low != 1024u)
     {
         return 1;
     }
-    if (LH_UNICODE_UTF16_SUPPLEMENTARY != 0x10000u ||
-        LH_UNICODE_MAX != LH_UNICODE_UTF16_SUPPLEMENTARY + high * low - 1u)
+    if (LH_STR_UNICODE_UTF16_SUPPLEMENTARY != 0x10000u ||
+        LH_STR_UNICODE_MAX != LH_STR_UNICODE_UTF16_SUPPLEMENTARY + high * low - 1u)
     {
         return 2;
     }
