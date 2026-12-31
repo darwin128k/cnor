@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief Real separately linked freestanding C99 user executable fixture.
+ * @brief Real separately linked freestanding C11 user executable fixture.
  */
 #include "targets/qemu/program/layout.h"
 #include "targets/qemu/program/call.h"

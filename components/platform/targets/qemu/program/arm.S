@@ -1,4 +1,4 @@
-/* ARM user-mode C99 startup and scalar supervisor call ABI. */
+/* ARM user-mode C11 startup and scalar supervisor call ABI. */
 .syntax unified
 .arm
 .section .text.start,"ax",%progbits

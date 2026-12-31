@@ -77,7 +77,7 @@ struct cnor_qemu_module_fixture
     unsigned removes;
 };
 /**
- * @brief Alias for the test module's C99 calling contract.
+ * @brief Alias for the test module's C11 calling contract.
  */
 typedef struct cnor_qemu_module_fixture cnor_qemu_module_fixture_t;
 

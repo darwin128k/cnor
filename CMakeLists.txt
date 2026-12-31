@@ -9,6 +9,7 @@ endif()
 include(cmake/parts.cmake)
 include(CTest)
 include(cmake/native.cmake)
+include(cmake/submodule.cmake)
 set(CNOR_AGGREGATE_TESTS ${BUILD_TESTING})
 
 # Canonical dependency order also covers a selected subset.

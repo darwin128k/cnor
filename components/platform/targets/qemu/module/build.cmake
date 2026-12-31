@@ -1,4 +1,4 @@
-# Build an independent, position-independent C99 module, never linked into the kernel.
+# Build an independent, position-independent C11 module, never linked into the kernel.
 function(cnor_qemu_module_build kernel arch embed)
     set(root "${PROJECT_SOURCE_DIR}/targets/qemu/module")
     set(program "${kernel}_native_module")
@@ -44,14 +44,14 @@ function(cnor_qemu_module_build kernel arch embed)
         find_program(CNOR_MODULE_HOST_CC NAMES cc gcc clang NO_CMAKE_FIND_ROOT_PATH)
         find_program(CNOR_MODULE_OPENSSL NAMES openssl NO_CMAKE_FIND_ROOT_PATH)
         if(NOT CNOR_MODULE_HOST_CC OR NOT CNOR_MODULE_OPENSSL)
-            message(FATAL_ERROR "Signed module smoke requires a host C99 compiler and OpenSSL")
+            message(FATAL_ERROR "Signed module smoke requires a host C11 compiler and OpenSSL")
         endif()
         set(tool "${CMAKE_CURRENT_BINARY_DIR}/module-envelope")
         if(CMAKE_HOST_WIN32)
             set(tool "${tool}.exe")
         endif()
         add_custom_command(OUTPUT "${tool}"
-            COMMAND "${CNOR_MODULE_HOST_CC}" -std=c99 -O2 -Wall -Wextra -Werror
+            COMMAND "${CNOR_MODULE_HOST_CC}" -std=c11 -O2 -Wall -Wextra -Werror
                 "-I${PROJECT_SOURCE_DIR}" "-I${CNOR_COMPONENTS}/runtime/include"
                 "${root}/sign/envelope.c" -o "${tool}"
             DEPENDS "${root}/sign/envelope.c" "${root}/sign/fixture.h"

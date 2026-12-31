@@ -91,6 +91,16 @@ jobs:
         run: cmake --build build --config Release --target cnor_ed25519_tests
       - if: runner.os == 'Linux'
         run: ctest --test-dir build -C Release -R ed25519.rfc8032 --output-on-failure
+  lh-submodule:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git submodule update --init external/lh
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-multilib gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi
+      - run: cmake -S . -B build-lh-x86 -DCNOR_BUILD_LH_SUBMODULE=ON -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build-lh-x86 --target lh
+      - run: cmake -S . -B build-lh-arm -DCNOR_BUILD_LH_SUBMODULE=ON -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build-lh-arm --target lh
   documentation:
     runs-on: ubuntu-latest
     steps:

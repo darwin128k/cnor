@@ -15,7 +15,7 @@ project('cnor', 'c',
     version: '0.1.0',
     subproject_dir: 'libs',
     default_options: [
-        'c_std=c99',
+        'c_std=c11',
         'c_ext=off',
         'warning_level=1',
     ],
@@ -61,7 +61,7 @@ foreach cnor_project : cnor_selected_projects
     endforeach
 endforeach
 
-# The portable parts are freestanding and strict ISO C99. The hosted test
+# The portable parts are freestanding and strict ISO C11. The hosted test
 # programs keep the ordinary warning set of the toolchain.
 cnor_part_args = meson.get_compiler('c').get_supported_arguments([
     '-ffreestanding',

@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief Independent position-independent native C99 module, not linked to the kernel.
+ * @brief Independent position-independent native C11 module, not linked to the kernel.
  */
 #include "targets/qemu/module/fixture.h"
 #include "lh/bool.h"

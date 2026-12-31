@@ -1,6 +1,6 @@
 # CNOR
 
-CNOR is an experimental, contract-driven, modular operating-system kernel written in ISO C99.
+CNOR is an experimental, contract-driven, modular operating-system kernel written in ISO C11.
 
 ## Goal
 
@@ -200,7 +200,7 @@ cmake --build build-docs --target cnor_docs
 
 See [Decision 0008](docs/decisions/0008-optional-documentation.md) for the documentation component.
 
-Portability baseline: [Decision 0004](docs/decisions/0004-c99.md).
+Portability baseline: [Decision 0107](docs/decisions/0107-lh-submodule-c11.md), ISO C11.
 
 Formatting: [Decision 0005](docs/decisions/0005-formatting.md), clang-format 19.1.7.
 
@@ -316,7 +316,7 @@ zeros BSS and creates a separate guarded stack. Terminal execution removes
 private mappings before releasing the corresponding physical frames, with
 retryable cleanup and an optional native-storage return callback.
 
-All three bare-metal targets now build a separate freestanding C99 ELF
+All three bare-metal targets now build a separate freestanding C11 ELF
 executable, load two private instances, preempt them through the timer,
 observe a normal exit and a genuine user protection fault, then reacquire
 every released frame. See [Decision 0028](docs/decisions/0028-elf32-process-lifetime.md).
@@ -420,7 +420,7 @@ operations read a normalized key event and submit a bounded RGB565 rectangle
 using a checked, fixed-size user memory request. No UI, filesystem, native
 interface pointer or hardware address is exposed.
 
-The optional DB2010 user-service smoke loads the separate C99 ELF in an
+The optional DB2010 user-service smoke loads the separate C11 ELF in an
 ARM user address space; injecting a physical up-key press and release via
 QMP causes the process to change the LCD rectangle to magenta. With
 `CNOR_DB2010_USE_LCD=ON`, `CNOR_DB2010_USE_KEYPAD=ON` and
@@ -549,7 +549,7 @@ resolution or signature verification. It is privileged trusted code,
 not an untrusted extension sandbox.
 
 Enable `CNOR_QEMU_USE_DYNAMIC_MODULE=ON` on x86 or ARM Versatile to
-execute an independently built C99 module from a temporary RAM-backed
+execute an independently built C11 module from a temporary RAM-backed
 file. On the DB2010 card build use `CNOR_DB2010_USE_DYNAMIC_MODULE=ON`
 to read the module from the separate FAT32 Memory Stick itself. The
 original version-one smoke used flat executable memory and instruction

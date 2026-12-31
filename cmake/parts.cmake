@@ -1,10 +1,9 @@
 # Shared build conventions, not a global source or include directory.
-set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
-# MSVC has no C99 mode. Its modern C11 mode supplies the actual C99 _Bool
-# keyword instead of relying on the legacy standard-header compatibility layer.
-# Preserve C99 source and the minimum CMake version.
+# CMake before 3.21 does not pass the C11 mode to MSVC. Request it explicitly
+# and preserve the minimum CMake version.
 if(CMAKE_C_COMPILER_ID STREQUAL "MSVC" AND MSVC_VERSION GREATER_EQUAL 1928
         AND NOT CNOR_MSVC_C_MODE_SET)
     add_compile_options("$<$<COMPILE_LANGUAGE:C>:/std:c11>")

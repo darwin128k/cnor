@@ -4,7 +4,7 @@ Read before changing the project. These are design constraints, not just style.
 
 ## Architecture
 
-- CNOR is a modular C99 kernel, not a monolithic bundle of services.
+- CNOR is a modular C11 kernel, not a monolithic bundle of services.
 - First isolate complete CMake projects under `components/`. Each project owns
   its CMake entry point, public headers, implementation and focused tests.
   It can be configured directly and may import only declared dependencies.
@@ -13,6 +13,12 @@ Read before changing the project. These are design constraints, not just style.
   its own build files, source, headers and tests. It must not depend on CNOR
   files, targets, options, or headers; a consumer may pass compiler options
   through its own documented build input.
+- The `external/lh` submodule pins the original C11 LH. It will replace
+  `libs/lh/`, which stays strict C99 and receives no new mechanisms.
+  Never edit the submodule from CNOR; change LH in its own repository and move
+  the pinned commit. `CNOR_BUILD_LH_SUBMODULE` builds it without its OS layer.
+  Until the migration, no CNOR project may include its headers: both libraries
+  define names such as `lh_bool_t` differently.
 - LH composes its own components under `libs/lh/components/`. Each has
   an independent CMake entry point, its own `include/lh/` tree and only
   the required source and test directories. Public paths and symbols are
@@ -71,7 +77,7 @@ Read before changing the project. These are design constraints, not just style.
   (`cnor/console/writer.h`). Do not move them back to LH.
 - Keep UTF encodings independent of filesystem names and UI policy. Bounded
   views borrow caller-owned storage; they cannot validate arbitrary addresses.
-- Keep platform calls out of portable mechanisms. Use C99; architecture-specific
+- Keep platform calls out of portable mechanisms. Use C11; architecture-specific
   assembly belongs at a hardware boundary. No hosted libc requirement in the
   portable core.
 - LH owns the shared primitive types. Production code in LH,
@@ -181,7 +187,7 @@ Read before changing the project. These are design constraints, not just style.
 
 - Preserve decisions in numbered Markdown documents under `docs/decisions/`. Explain
   what changed, why, boundaries, and measured or tested results.
-- Use plain C99 hosted test programs and CTest; do not require C++ or
+- Use plain C11 hosted test programs and CTest; do not require C++ or
   external unit-test frameworks.
 - Every independent mechanism should have focused tests. Test build and
   compositions too; do not describe host tests as hardware boot tests.
@@ -218,9 +224,9 @@ Read before changing the project. These are design constraints, not just style.
   errors. A new public contract is not done until its docs and tests pass.
 
 
-## C99 and named constants
+## C11 and named constants
 
-- The portable core uses strict ISO C99. No GNU-only extensions, compiler
+- The portable core uses strict ISO C11. No GNU-only extensions, compiler
   pragmas, or `#pragma once`. Native target compositions, user programs
   and native module fixtures compile with standard include paths disabled.
   Hosted tools remain separate from native target code.

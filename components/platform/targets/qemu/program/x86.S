@@ -1,4 +1,4 @@
-/* Ring-three C99 program startup and scalar syscall ABI. */
+/* Ring-three C11 program startup and scalar syscall ABI. */
 .set syscall_vector, 0x80
 .set arg_number, 12
 .set arg_first, 16
