@@ -24,8 +24,9 @@
  * @return true on valid initialization.
  */
 lh_bool_t
-cnor_user_file_init(cnor_user_file_t *table, cnor_vfs_t *vfs, const cnor_user_file_grant_t *grants,
-                    lh_size_t count, cnor_user_file_slot_t *slots, lh_size_t capacity,
+cnor_user_file_init(cnor_user_file_t *table, cnor_fs_vfs_t *vfs,
+                    const cnor_user_file_grant_t *grants, lh_size_t count,
+                    cnor_user_file_slot_t *slots, lh_size_t capacity,
                     const cnor_user_file_access_t *access);
 
 /**

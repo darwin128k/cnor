@@ -1,5 +1,0 @@
-cnor_part(cnor_ext2 ext2.c reader.c superblock.c group.c inode.c directory.c)
-target_include_directories(cnor_ext2 PUBLIC "${PROJECT_SOURCE_DIR}")
-target_link_libraries(cnor_ext2 PUBLIC cnor_block_bytes cnor_fs_path)
-target_link_libraries(cnor_ext2 PRIVATE lh_binary lh_math lh_text_utf8)
-target_link_libraries(cnor_ext2 PUBLIC lh_base)

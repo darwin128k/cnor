@@ -32,7 +32,7 @@
  */
 lh_bool_t
 cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module_runtime_t *runtime,
-                             cnor_vfs_t *vfs, const char *path, lh_uint8_t *scratch,
+                             cnor_fs_vfs_t *vfs, const char *path, lh_uint8_t *scratch,
                              lh_size_t capacity, const cnor_module_image_backend_t *backend,
                              cnor_qemu_module_fixture_t *context,
                              const cnor_module_bindings_t *bindings, const char *provider_path,

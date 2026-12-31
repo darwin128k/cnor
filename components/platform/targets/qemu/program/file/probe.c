@@ -6,8 +6,8 @@
 #include "targets/qemu/program/file/layout.h"
 #include "targets/qemu/program/layout.h"
 #include "targets/qemu/program/image.h"
-#include "adapters/storage/ramdisk/ramdisk.h"
-#include "adapters/storage/extent/extent.h"
+#include "cnor/fs/ramdisk.h"
+#include "cnor/fs/extent.h"
 #include "cnor/user/file.h"
 #include "cnor/user/file/abi.h"
 #include "cnor/process/instance.h"
@@ -169,7 +169,7 @@ detach(void *context, const cnor_process_image_t *image)
  */
 static lh_bool_t
 run(cnor_physical_t *physical, const cnor_process_image_t *native, cnor_space_select_fn_t select,
-    cnor_process_enter_fn_t enter, lh_uint16_t machine, lh_uint32_t alignment, cnor_vfs_t *vfs)
+    cnor_process_enter_fn_t enter, lh_uint16_t machine, lh_uint32_t alignment, cnor_fs_vfs_t *vfs)
 {
     cnor_process_pages_t pages;
     cnor_process_page_t records[CNOR_QEMU_PROGRAM_PAGES];
@@ -238,23 +238,23 @@ cnor_qemu_program_file_probe(cnor_physical_t *physical, const cnor_process_image
                              cnor_space_select_fn_t select, cnor_process_enter_fn_t enter,
                              lh_uint16_t machine, lh_uint32_t alignment)
 {
-    cnor_ramdisk_t disk;
-    cnor_extent_t volume;
-    static cnor_extent_entry_t entries[] = {
+    cnor_fs_ramdisk_t disk;
+    cnor_fs_extent_t volume;
+    static cnor_fs_extent_entry_t entries[] = {
         {"data", 0, CNOR_QEMU_FILE_REGION, 0, LH_TRUE},
         {"secret", CNOR_QEMU_FILE_REGION, CNOR_QEMU_FILE_REGION, 1, LH_TRUE},
         {"readonly", CNOR_QEMU_FILE_REGION * 2u, CNOR_QEMU_FILE_REGION, 1, LH_FALSE}};
     entries[0].size = 0;
     media[CNOR_QEMU_FILE_REGION] = 0x5au;
     media[CNOR_QEMU_FILE_REGION * 2u] = 0x6bu;
-    cnor_vfs_t vfs;
-    cnor_vfs_mount_t mount;
+    cnor_fs_vfs_t vfs;
+    cnor_fs_vfs_mount_t mount;
     mount.owner = LH_NULL;
-    cnor_vfs_mount_t *slots[1];
-    if (!cnor_ramdisk_init(&disk, media, sizeof(media), CNOR_QEMU_FILE_BLOCK, LH_TRUE) ||
-        !cnor_extent_init(&volume, &disk.block, entries, sizeof(entries) / sizeof(entries[0]),
-                          sector, sizeof(sector)) ||
-        !cnor_vfs_init(&vfs, slots, 1) || !cnor_vfs_mount(&vfs, &mount, "ram", &volume.fs))
+    cnor_fs_vfs_mount_t *slots[1];
+    if (!cnor_fs_ramdisk_init(&disk, media, sizeof(media), CNOR_QEMU_FILE_BLOCK, LH_TRUE) ||
+        !cnor_fs_extent_init(&volume, &disk.block, entries, sizeof(entries) / sizeof(entries[0]),
+                             sector, sizeof(sector)) ||
+        !cnor_fs_vfs_init(&vfs, slots, 1) || !cnor_fs_vfs_mount(&vfs, &mount, "ram", &volume.fs))
     {
         return LH_FALSE;
     }
@@ -266,5 +266,5 @@ cnor_qemu_program_file_probe(cnor_physical_t *physical, const cnor_process_image
     {
         ok = ok && media[i] == CNOR_QEMU_FILE_FIRST + i;
     }
-    return cnor_vfs_unmount(&mount) && ok;
+    return cnor_fs_vfs_unmount(&mount) && ok;
 }

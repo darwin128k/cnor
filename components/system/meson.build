@@ -7,12 +7,12 @@ cnor_module_image_read_file_lib = static_library('cnor_module_image_read_file',
     'src/cnor/module/image/file/read.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_base_dep, cnor_vfs_dep, cnor_core_headers_dep],
+    dependencies: [lh_base_dep, cnor_fs_vfs_dep, cnor_core_headers_dep],
 )
 cnor_module_image_read_file_dep = declare_dependency(
     link_with: cnor_module_image_read_file_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_base_dep, cnor_vfs_dep, cnor_core_headers_dep],
+    dependencies: [lh_base_dep, cnor_fs_vfs_dep, cnor_core_headers_dep],
 )
 
 cnor_device_catalog_file_lib = static_library('cnor_device_catalog_file',
@@ -31,12 +31,12 @@ cnor_process_load_file_lib = static_library('cnor_process_load_file',
     'src/cnor/process/load/file/file.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_base_dep, cnor_process_load_dep, cnor_vfs_dep],
+    dependencies: [lh_base_dep, cnor_process_load_dep, cnor_fs_vfs_dep],
 )
 cnor_process_load_file_dep = declare_dependency(
     link_with: cnor_process_load_file_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_base_dep, cnor_process_load_dep, cnor_vfs_dep],
+    dependencies: [lh_base_dep, cnor_process_load_dep, cnor_fs_vfs_dep],
 )
 
 cnor_user_file_lib = static_library('cnor_user_file',
@@ -46,7 +46,7 @@ cnor_user_file_lib = static_library('cnor_user_file',
     dependencies: [
         lh_base_dep,
         cnor_user_memory_dep,
-        cnor_vfs_dep,
+        cnor_fs_vfs_dep,
         cnor_fs_path_dep,
         lh_text_dep,
         lh_binary_dep,
@@ -58,7 +58,7 @@ cnor_user_file_dep = declare_dependency(
     dependencies: [
         lh_base_dep,
         cnor_user_memory_dep,
-        cnor_vfs_dep,
+        cnor_fs_vfs_dep,
         cnor_fs_path_dep,
         lh_text_dep,
         lh_binary_dep,
@@ -99,7 +99,7 @@ cnor_module_image_signed_file_dep = declare_dependency(
 
 cnor_device_catalog_tests_exe = executable('cnor_device_catalog_tests',
     'tests/src/cnor/device/catalog.c',
-    dependencies: [cnor_device_catalog_file_dep, cnor_ramdisk_dep, cnor_extent_dep],
+    dependencies: [cnor_device_catalog_file_dep, cnor_fs_ramdisk_dep, cnor_fs_extent_dep],
 )
 
 cnor_module_runtime_tests_exe = executable('cnor_module_runtime_tests',
@@ -107,14 +107,14 @@ cnor_module_runtime_tests_exe = executable('cnor_module_runtime_tests',
     dependencies: [
         cnor_module_image_file_dep,
         cnor_module_image_signed_file_dep,
-        cnor_ramdisk_dep,
-        cnor_extent_dep,
+        cnor_fs_ramdisk_dep,
+        cnor_fs_extent_dep,
     ],
 )
 
 cnor_user_file_tests_exe = executable('cnor_user_file_tests',
     'tests/src/cnor/user/file.c',
-    dependencies: [cnor_user_file_dep, cnor_ramdisk_dep, cnor_extent_dep],
+    dependencies: [cnor_user_file_dep, cnor_fs_ramdisk_dep, cnor_fs_extent_dep],
 )
 
 cnor_process_load_tests_exe = executable('cnor_process_load_tests',
@@ -124,8 +124,8 @@ cnor_process_load_tests_exe = executable('cnor_process_load_tests',
         cnor_process_load_dep,
         cnor_process_instance_dep,
         cnor_process_load_file_dep,
-        cnor_ramdisk_dep,
-        cnor_extent_dep,
+        cnor_fs_ramdisk_dep,
+        cnor_fs_extent_dep,
     ],
 )
 

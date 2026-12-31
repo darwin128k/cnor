@@ -5,7 +5,7 @@ cnor_project_tests()
 include("${CNOR_REPO_ROOT}/cmake/native.cmake")
 cnor_require(core cnor_core)
 cnor_require(device cnor_device)
-cnor_require(fs cnor_vfs)
+cnor_require(fs cnor_fs_vfs)
 
 add_subdirectory(adapters/hardware/flash/nor/mapped ${CNOR_PART_EXCLUDE})
 add_subdirectory(adapters/description/fdt ${CNOR_PART_EXCLUDE})

@@ -5,7 +5,7 @@
 #ifndef CNOR_DB2010_CARD_VISIT_H
 #define CNOR_DB2010_CARD_VISIT_H
 
-#include "cnor/vfs.h"
+#include "cnor/fs/vfs.h"
 #include "lh/bool.h"
 
 /**
@@ -14,6 +14,6 @@
  * @param[in,out] vfs Borrowed temporary mounted card namespace.
  * @return true on successful operation.
  */
-typedef lh_bool_t (*cnor_db2010_card_visit_fn_t)(void *context, cnor_vfs_t *vfs);
+typedef lh_bool_t (*cnor_db2010_card_visit_fn_t)(void *context, cnor_fs_vfs_t *vfs);
 
 #endif /* CNOR_DB2010_CARD_VISIT_H */

@@ -461,17 +461,17 @@ unprivileged file round trip on x86 and ARM. See
 
 ## Optional FAT16 and FAT32 filesystem providers
 
-`cnor_fat16` and `cnor_fat32` implement the same `cnor_fs_t` contract
-as the extent provider. Both reuse the independent `cnor_fat` mechanism
+`cnor_fs_fat16` and `cnor_fs_fat32` implement the same `cnor_fs_t` contract
+as the extent provider. Both reuse the independent `cnor_fs_fat` mechanism
 for checked geometry, chains, directory lookup and file reads through
-`cnor_block_t`. They support fixed and cluster-based roots, fragmented
+`cnor_fs_block_t`. They support fixed and cluster-based roots, fragmented
 files and VFAT long names using UTF-8 paths, including UTF-16 surrogate
 pairs. ASCII names compare without case sensitivity; non-ASCII units
 compare exactly. Invalid long records do not become aliases.
 
 The default providers remain read-only and need no heap, OS, board or native
 storage driver. The caller supplies partition bounds, transfer scratch and open
-slots. The optional `cnor_fat_write` target exposes `cnor_fat_write_init` for
+slots. The optional `cnor_fs_fat_write` target exposes `cnor_fs_fat_write_init` for
 fixed-length overwrites of regular files on an exclusively owned, independently
 consistency-checked volume. It requires a writable block provider with flush
 and block-aligned volume bounds. It rechecks the exact allocation chain,
@@ -491,10 +491,10 @@ See [Decision 0042](docs/decisions/0042-fat32.md).
 
 ## Optional Memory Stick PRO and MBR discovery
 
-`cnor_mstick_pro` implements read-only Memory Stick PRO storage over a
+`cnor_fs_mstick_pro` implements read-only Memory Stick PRO storage over a
 replaceable synchronous TPC transport. Its native block geometry comes
 from the card's system information attribute, not a configured filesystem.
-`cnor_mbr` independently validates primary partitions on a logical block
+`cnor_fs_mbr` independently validates primary partitions on a logical block
 provider. The W810 DB2010 adapter binds the modeled host FIFO and GPIO
 resources, detects and powers the card, and exposes `cnor.block` without
 any knowledge of FAT or VFS.
@@ -508,6 +508,11 @@ under a long FAT32 path. With no display/keypad options, run
 target also works. `cnor_db2010_mstick_negative` checks empty-slot and
 damaged-MBR rejection. The model's stopped snapshot and image checksum
 verify genuine read activity, zero writes and released card power.
+
+The filesystem component owns the `cnor/fs/` include namespace and
+`cnor_fs_*` target and C symbol prefixes. The provider root remains
+`cnor/fs.h` and `cnor_fs_t`; all block, VFS and storage-adapter
+contracts are isolated beneath it. See [Decision 0087](docs/decisions/0087-fs-component-namespace.md).
 
 No new filesystem dependency enters the core; the transport is polling
 and read-only. Physical phone operation, DMA, card hotplug, USB Mass

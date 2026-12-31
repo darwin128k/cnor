@@ -59,15 +59,15 @@ typedef struct cnor_db2010_elf_request cnor_db2010_elf_request_t;
  * @return true after exact file load and close.
  */
 static lh_bool_t
-load_file(void *context, cnor_vfs_t *vfs)
+load_file(void *context, cnor_fs_vfs_t *vfs)
 {
     cnor_db2010_elf_request_t *request = context;
-    cnor_vfs_file_t file;
+    cnor_fs_vfs_file_t file;
     file.mount = LH_NULL;
-    lh_bool_t opened = cnor_vfs_open(vfs, "/card/long program folder/user process payload.elf",
-                                     CNOR_FS_READ, &file);
+    lh_bool_t opened = cnor_fs_vfs_open(vfs, "/card/long program folder/user process payload.elf",
+                                        CNOR_FS_READ, &file);
     lh_uint64_t file_size;
-    lh_bool_t ok = opened && cnor_vfs_size(&file, &file_size) && file_size == request->size &&
+    lh_bool_t ok = opened && cnor_fs_vfs_size(&file, &file_size) && file_size == request->size &&
                    cnor_process_load_elf_file(request->pages, &file, executable, sizeof(executable),
                                               request->config, request->image);
     for (lh_size_t i = 0; ok && i < request->size; ++i)
@@ -76,7 +76,7 @@ load_file(void *context, cnor_vfs_t *vfs)
     }
     if (opened)
     {
-        ok = cnor_vfs_close(&file) && ok;
+        ok = cnor_fs_vfs_close(&file) && ok;
     }
     return ok;
 }

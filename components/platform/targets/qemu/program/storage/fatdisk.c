@@ -106,7 +106,7 @@ read_blocks(void *context, lh_uint64_t first, lh_size_t count, lh_uint8_t *data)
 }
 
 lh_bool_t
-cnor_qemu_fatdisk_init(cnor_block_t *disk)
+cnor_qemu_fatdisk_init(cnor_fs_block_t *disk)
 {
     lh_size_t count = stored_count();
     if (!disk || !count || count > cnor_qemu_fat_total_sectors ||

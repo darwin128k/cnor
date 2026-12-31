@@ -5,7 +5,7 @@
 #ifndef CNOR_QEMU_PROGRAM_STORAGE_FATDISK_H
 #define CNOR_QEMU_PROGRAM_STORAGE_FATDISK_H
 
-#include "cnor/block.h"
+#include "cnor/fs/block.h"
 #include "lh/bool.h"
 
 /**
@@ -14,6 +14,6 @@
  * @return true for a consistent generated sparse image.
  */
 lh_bool_t
-cnor_qemu_fatdisk_init(cnor_block_t *disk);
+cnor_qemu_fatdisk_init(cnor_fs_block_t *disk);
 
 #endif /* CNOR_QEMU_PROGRAM_STORAGE_FATDISK_H */

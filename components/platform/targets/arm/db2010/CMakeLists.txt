@@ -100,7 +100,7 @@ if(CNOR_DB2010_USE_MSTICK)
         "    {\"address\": ${card_power}, \"width\": 2, \"initial_value\": 0, \"read_or_mask\": 0, \"name\": \"card-power\"},\n    {\"address\": ${card_detect}, \"width\": 2, \"initial_value\": 0, \"read_or_mask\": 0, \"name\": \"card-detect\"},\n    {\"address\": ${card_direction}, \"width\": 2, \"initial_value\": 0, \"read_or_mask\": 0, \"name\": \"card-detect-direction\"},\n")
     target_sources(cnor_arm_db2010 PRIVATE storage/mount.c)
     target_link_libraries(cnor_arm_db2010 PRIVATE cnor_db2010_mstick cnor_device_binding cnor_service
-        cnor_mbr cnor_fat32)
+        cnor_fs_mbr cnor_fs_fat32)
     target_compile_definitions(cnor_arm_db2010 PRIVATE CNOR_DB2010_USE_MSTICK=1)
 endif()
 option(CNOR_DB2010_USE_DYNAMIC_MODULE "Load a trusted native module from the Memory Stick card" OFF)

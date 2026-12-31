@@ -5,10 +5,10 @@
 #include "targets/arm/db2010/storage/mount.h"
 #include "adapters/hardware/db2010/mstick/mstick.h"
 #include "adapters/hardware/db2010/mstick/register.h"
-#include "adapters/storage/mbr/mbr.h"
-#include "adapters/storage/mbr/format.h"
-#include "adapters/storage/fat32/fat32.h"
-#include "adapters/storage/mstick/format.h"
+#include "cnor/fs/mbr.h"
+#include "cnor/fs/mbr/format.h"
+#include "cnor/fs/fat32.h"
+#include "cnor/fs/mstick/format.h"
 #include "cnor/device/binding.h"
 #include "cnor/service.h"
 #include "targets/qemu/arm/semihost.h"
@@ -19,7 +19,7 @@
 /**
  * @brief Serialized sector scratch for the temporary mount.
  */
-static lh_uint8_t sector[CNOR_MSTICK_SECTOR];
+static lh_uint8_t sector[CNOR_FS_MSTICK_SECTOR];
 
 /**
  * @brief Compose a temporary FAT32 mount over the verified block service.
@@ -29,29 +29,29 @@ static lh_uint8_t sector[CNOR_MSTICK_SECTOR];
  * @return true after successful operation and unmount.
  */
 static lh_bool_t
-mount_card(const cnor_block_t *block, cnor_db2010_card_visit_fn_t visit, void *context)
+mount_card(const cnor_fs_block_t *block, cnor_db2010_card_visit_fn_t visit, void *context)
 {
-    cnor_mbr_partition_t partition;
-    cnor_fat32_t volume;
-    cnor_fat32_slot_t slot;
-    cnor_vfs_t vfs;
-    cnor_vfs_mount_t mount;
-    cnor_vfs_mount_t *mounts[1];
+    cnor_fs_mbr_partition_t partition;
+    cnor_fs_fat32_t volume;
+    cnor_fs_fat32_slot_t slot;
+    cnor_fs_vfs_t vfs;
+    cnor_fs_vfs_mount_t mount;
+    cnor_fs_vfs_mount_t *mounts[1];
     mount.owner = LH_NULL;
-    if (!block || block->write || !cnor_mbr_read(block, 0, &partition, sector, sizeof(sector)) ||
-        (partition.type != CNOR_MBR_FAT32 && partition.type != CNOR_MBR_FAT32_LBA))
+    if (!block || block->write || !cnor_fs_mbr_read(block, 0, &partition, sector, sizeof(sector)) ||
+        (partition.type != CNOR_FS_MBR_FAT32 && partition.type != CNOR_FS_MBR_FAT32_LBA))
     {
         cnor_arm_semihost_write("CNOR DB2010: Memory Stick MBR rejected\n");
         return LH_FALSE;
     }
-    if (!cnor_fat32_init(&volume, block, partition.base, partition.length, &slot, 1, sector,
-                         sizeof(sector)) ||
-        !cnor_vfs_init(&vfs, mounts, 1) || !cnor_vfs_mount(&vfs, &mount, "card", &volume.fs))
+    if (!cnor_fs_fat32_init(&volume, block, partition.base, partition.length, &slot, 1, sector,
+                            sizeof(sector)) ||
+        !cnor_fs_vfs_init(&vfs, mounts, 1) || !cnor_fs_vfs_mount(&vfs, &mount, "card", &volume.fs))
     {
         return LH_FALSE;
     }
     lh_bool_t ok = visit(context, &vfs);
-    return cnor_vfs_unmount(&mount) && ok;
+    return cnor_fs_vfs_unmount(&mount) && ok;
 }
 
 lh_bool_t
@@ -81,15 +81,15 @@ cnor_db2010_card_visit(cnor_db2010_card_visit_fn_t visit, void *context)
     }
     cnor_service_registry_t registry;
     const cnor_service_t *services[1];
-    cnor_service_capability_t capability = {CNOR_BLOCK_CONTRACT, CNOR_BLOCK_VERSION,
+    cnor_service_capability_t capability = {CNOR_FS_BLOCK_CONTRACT, CNOR_FS_BLOCK_VERSION,
                                             &host.card.block};
     cnor_service_t card = {1, 0, LH_NULL, 0, &capability, 1};
     cnor_service_lease_t lease = {0};
     lh_bool_t published = cnor_service_init(&registry, services, 1) &&
                           cnor_service_publish(&registry, &card) == CNOR_SERVICE_OK;
     lh_bool_t acquired =
-        published && cnor_service_acquire(&registry, card.id, CNOR_BLOCK_CONTRACT,
-                                          CNOR_BLOCK_VERSION, &lease) == CNOR_SERVICE_OK;
+        published && cnor_service_acquire(&registry, card.id, CNOR_FS_BLOCK_CONTRACT,
+                                          CNOR_FS_BLOCK_VERSION, &lease) == CNOR_SERVICE_OK;
     lh_bool_t ok = acquired && mount_card(cnor_service_interface(&lease), visit, context);
     if (acquired)
     {

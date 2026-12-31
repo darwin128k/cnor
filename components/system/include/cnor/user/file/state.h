@@ -8,7 +8,7 @@
 #include "cnor/user/file/grant.h"
 #include "cnor/user/file/slot.h"
 #include "cnor/user/file/access.h"
-#include "cnor/vfs.h"
+#include "cnor/fs/vfs.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"
@@ -21,7 +21,7 @@ struct cnor_user_file
     /**
      * @brief Borrowed serialized VFS namespace.
      */
-    cnor_vfs_t *vfs;
+    cnor_fs_vfs_t *vfs;
     /**
      * @brief Borrowed immutable path grants.
      */

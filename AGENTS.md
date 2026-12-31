@@ -90,6 +90,14 @@ Read before changing the project. These are design constraints, not just style.
   for LH. The independently owned library root must not be excluded. Do not duplicate
   a final source/header stem if it already names the containing mechanism.
   For example, `src/cnor/flash/nor/nor.c` owns `cnor_flash_nor_*` symbols.
+- A CNOR component identity is a semantic namespace segment. The migrated
+  filesystem component owns `cnor/fs/...`, `cnor_fs_*` and `CNOR_FS_*`;
+  its root filesystem interface remains `cnor/fs.h` and `cnor_fs_t`.
+  Do not repeat the component prefix for that root contract. Public
+  adapter headers belong to the same component include tree; the
+  implementation remains behind its independent adapter target. Keep
+  established serialized and service identifiers unchanged unless
+  explicitly migrating the protocol.
 - A directory used only for organization, packaging, discovery or build
   layout must contain a zero-byte `.namespace-ignore` marker. Ignore exactly
   that directory's name when deriving the namespace, not its children.

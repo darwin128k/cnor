@@ -1,0 +1,63 @@
+/**
+ * @file
+ * @brief FAT cluster addresses and exact finite chain validation.
+ */
+#ifndef CNOR_FS_FAT_CHAIN_H
+#define CNOR_FS_FAT_CHAIN_H
+
+#include "cnor/fs/fat.h"
+#include "lh/numeric/fixed/types.h"
+#include "lh/bool.h"
+
+/**
+ * @brief Test whether a cluster references an accessible data region.
+ * @param[in] volume Validated geometry.
+ * @param[in] cluster Cluster number.
+ * @return true for an allocated-data address, not a reserved marker.
+ */
+lh_bool_t
+cnor_fs_fat_valid_cluster(const cnor_fs_fat_t *volume, lh_uint32_t cluster);
+
+/**
+ * @brief Resolve a cluster to a checked relative byte offset.
+ * @param[in] volume Validated geometry.
+ * @param[in] cluster Previously validated data cluster.
+ * @return Offset of the cluster.
+ */
+lh_uint64_t
+cnor_fs_fat_cluster_offset(const cnor_fs_fat_t *volume, lh_uint32_t cluster);
+
+/**
+ * @brief Read an allocation entry and require agreement between its copies.
+ * @param[in] volume Live volume.
+ * @param[in] cluster Valid data cluster.
+ * @param[out] next Next cluster or normalized CNOR_FS_FAT_CHAIN_END marker.
+ * @return true for readable matching entries and a supported successor.
+ */
+lh_bool_t
+cnor_fs_fat_next_cluster(const cnor_fs_fat_t *volume, lh_uint32_t cluster, lh_uint32_t *next);
+
+/**
+ * @brief Validate a finite chain before exposing any of its file data.
+ * @param[in] volume Live volume.
+ * @param[in] first First cluster of a nonempty chain.
+ * @param[in] expected Exact length in clusters, or zero for a directory.
+ * @param[out] count Verified chain length.
+ * @return true for a terminating chain with the requested length.
+ */
+lh_bool_t
+cnor_fs_fat_chain_length(const cnor_fs_fat_t *volume, lh_uint32_t first, lh_uint32_t expected,
+                         lh_uint32_t *count);
+/**
+ * @brief Find the data cluster containing a byte offset in a validated finite chain.
+ * @param[in] volume Live volume.
+ * @param[in] first Verified first cluster.
+ * @param[in] offset In-file byte offset.
+ * @param[out] cluster Writable cluster number, unchanged on failure.
+ * @return true for a readable valid cluster at the requested offset.
+ */
+lh_bool_t
+cnor_fs_fat_chain_seek(const cnor_fs_fat_t *volume, lh_uint32_t first, lh_uint32_t offset,
+                       lh_uint32_t *cluster);
+
+#endif /* CNOR_FS_FAT_CHAIN_H */

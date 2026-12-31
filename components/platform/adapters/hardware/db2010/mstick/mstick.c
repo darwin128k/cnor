@@ -4,7 +4,7 @@
  */
 #include "adapters/hardware/db2010/mstick/mstick.h"
 #include "adapters/hardware/db2010/mstick/register.h"
-#include "adapters/storage/mstick/format.h"
+#include "cnor/fs/mstick/format.h"
 #include "cnor/device.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
@@ -107,20 +107,21 @@ static lh_bool_t
 exchange(void *context, lh_uint8_t tpc, const lh_uint8_t *tx, lh_uint8_t *rx, lh_size_t bytes)
 {
     cnor_db2010_mstick_t *host = context;
-    lh_bool_t write = tpc == CNOR_MSTICK_TPC_WINDOW || tpc == CNOR_MSTICK_TPC_EXT_CMD;
-    lh_bool_t word = tpc == CNOR_MSTICK_TPC_LONG_READ;
+    lh_bool_t write = tpc == CNOR_FS_MSTICK_TPC_WINDOW || tpc == CNOR_FS_MSTICK_TPC_EXT_CMD;
+    lh_bool_t word = tpc == CNOR_FS_MSTICK_TPC_LONG_READ;
     if (!host || !host->active || !present(host) || (write && (!tx || rx)) ||
         (!write && (!rx || tx)))
     {
         return LH_FALSE;
     }
-    if ((tpc == CNOR_MSTICK_TPC_WINDOW && bytes != CNOR_MSTICK_WINDOW_BYTES) ||
-        (tpc == CNOR_MSTICK_TPC_EXT_CMD &&
-         (bytes != CNOR_MSTICK_COMMAND_BYTES ||
-          (tx[0] != CNOR_MSTICK_CMD_READ && tx[0] != CNOR_MSTICK_CMD_ATTRIBUTES))) ||
-        (tpc == CNOR_MSTICK_TPC_REG_READ && bytes != CNOR_MSTICK_ID_BYTES) ||
-        (tpc == CNOR_MSTICK_TPC_INT && bytes != 1u) || (word && bytes != CNOR_MSTICK_SECTOR) ||
-        (!write && !word && tpc != CNOR_MSTICK_TPC_REG_READ && tpc != CNOR_MSTICK_TPC_INT))
+    if ((tpc == CNOR_FS_MSTICK_TPC_WINDOW && bytes != CNOR_FS_MSTICK_WINDOW_BYTES) ||
+        (tpc == CNOR_FS_MSTICK_TPC_EXT_CMD &&
+         (bytes != CNOR_FS_MSTICK_COMMAND_BYTES ||
+          (tx[0] != CNOR_FS_MSTICK_CMD_READ && tx[0] != CNOR_FS_MSTICK_CMD_ATTRIBUTES))) ||
+        (tpc == CNOR_FS_MSTICK_TPC_REG_READ && bytes != CNOR_FS_MSTICK_ID_BYTES) ||
+        (tpc == CNOR_FS_MSTICK_TPC_INT && bytes != 1u) ||
+        (word && bytes != CNOR_FS_MSTICK_SECTOR) ||
+        (!write && !word && tpc != CNOR_FS_MSTICK_TPC_REG_READ && tpc != CNOR_FS_MSTICK_TPC_INT))
     {
         return LH_FALSE;
     }
@@ -148,7 +149,7 @@ exchange(void *context, lh_uint8_t tpc, const lh_uint8_t *tx, lh_uint8_t *rx, lh
             lh_uint32_t value = *(volatile lh_uint32_t *)(base + CNOR_DB2010_MSTICK_RX);
             for (lh_size_t j = 0; j < CNOR_DB2010_MSTICK_WORD_BYTES; ++j)
             {
-                rx[i + j] = (lh_uint8_t)(value >> (j * CNOR_MSTICK_BYTE_SHIFT));
+                rx[i + j] = (lh_uint8_t)(value >> (j * CNOR_FS_MSTICK_BYTE_SHIFT));
             }
         }
     }
@@ -247,7 +248,7 @@ probe(void *context, const cnor_device_t *device)
     host->transport.exchange = exchange;
     host->transport.context = host;
     if (!wait_status(host, CNOR_DB2010_MSTICK_CARD_INT) ||
-        !cnor_mstick_pro_init(&host->card, &host->transport))
+        !cnor_fs_mstick_pro_init(&host->card, &host->transport))
     {
         power_off(host);
         return LH_FALSE;

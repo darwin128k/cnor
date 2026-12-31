@@ -5,7 +5,7 @@
 #ifndef CNOR_QEMU_MODULE_VISIT_H
 #define CNOR_QEMU_MODULE_VISIT_H
 
-#include "cnor/vfs.h"
+#include "cnor/fs/vfs.h"
 #include "lh/bool.h"
 
 /**
@@ -14,7 +14,7 @@
  * @param[in,out] vfs Borrowed live VFS namespace.
  * @return true on successful synchronous operation.
  */
-typedef lh_bool_t (*cnor_qemu_module_visitor_fn_t)(void *context, cnor_vfs_t *vfs);
+typedef lh_bool_t (*cnor_qemu_module_visitor_fn_t)(void *context, cnor_fs_vfs_t *vfs);
 
 /**
  * @brief Mount a test source for one visitor and release it before returning.

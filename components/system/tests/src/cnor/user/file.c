@@ -4,8 +4,8 @@
  */
 #include "cnor/user/file.h"
 #include "cnor/user/file/abi.h"
-#include "adapters/storage/ramdisk/ramdisk.h"
-#include "adapters/storage/extent/extent.h"
+#include "cnor/fs/ramdisk.h"
+#include "cnor/fs/extent.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
@@ -248,7 +248,7 @@ static bool fail_close;
 static bool
 retry_close(void *context, uint32_t file)
 {
-    cnor_extent_t *volume = context;
+    cnor_fs_extent_t *volume = context;
     return !fail_close && volume->fs.close(context, file);
 }
 
@@ -274,18 +274,18 @@ main(int argc, char **argv)
     pages.count = 3;
     pages.page_bytes = CNOR_TEST_FILE_PAGE;
     uint8_t media[96] = {0}, scratch_sector[16], scratch[16];
-    cnor_ramdisk_t disk;
-    cnor_extent_t volume;
-    cnor_extent_entry_t entries[] = {
+    cnor_fs_ramdisk_t disk;
+    cnor_fs_extent_t volume;
+    cnor_fs_extent_entry_t entries[] = {
         {"data", 0, 32, 0, true}, {"secret", 32, 32, 4, true}, {"ro", 64, 32, 4, false}};
-    CHECK(cnor_ramdisk_init(&disk, media, sizeof(media), 16, true));
-    CHECK(
-        cnor_extent_init(&volume, &disk.block, entries, 3, scratch_sector, sizeof(scratch_sector)));
-    cnor_vfs_t vfs;
-    cnor_vfs_mount_t mount = {0}, *mounts[1];
+    CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, true));
+    CHECK(cnor_fs_extent_init(&volume, &disk.block, entries, 3, scratch_sector,
+                              sizeof(scratch_sector)));
+    cnor_fs_vfs_t vfs;
+    cnor_fs_vfs_mount_t mount = {0}, *mounts[1];
     cnor_fs_t provider = volume.fs;
     provider.close = retry_close;
-    CHECK(cnor_vfs_init(&vfs, mounts, 1) && cnor_vfs_mount(&vfs, &mount, "ram", &provider));
+    CHECK(cnor_fs_vfs_init(&vfs, mounts, 1) && cnor_fs_vfs_mount(&vfs, &mount, "ram", &provider));
     cnor_user_file_access_t access = {&pages,  read_user, write_user,
                                       &memory, scratch,   sizeof(scratch)};
     const cnor_user_file_grant_t grants[] = {{"/ram/data", CNOR_FS_READ_WRITE},
@@ -346,9 +346,9 @@ main(int argc, char **argv)
         }
         else if (!strcmp(argv[1], "cleanup"))
         {
-            CHECK(!cnor_vfs_unmount(&mount));
+            CHECK(!cnor_fs_vfs_unmount(&mount));
             CHECK(cnor_user_file_close_all(&table) && cnor_user_file_close_all(&table));
-            CHECK(cnor_vfs_unmount(&mount));
+            CHECK(cnor_fs_vfs_unmount(&mount));
             CHECK(call(&table, CNOR_USER_FILE_OPEN, CNOR_TEST_FILE_PATH, CNOR_FS_READ).status ==
                   CNOR_SYSCALL_DENIED);
             return 0;
@@ -356,10 +356,10 @@ main(int argc, char **argv)
         else if (!strcmp(argv[1], "cleanup_retry"))
         {
             fail_close = true;
-            CHECK(!cnor_user_file_close_all(&table) && !cnor_vfs_unmount(&mount));
+            CHECK(!cnor_user_file_close_all(&table) && !cnor_fs_vfs_unmount(&mount));
             CHECK(call(&table, CNOR_USER_FILE_SIZE, token, 0).status == CNOR_SYSCALL_DENIED);
             fail_close = false;
-            CHECK(cnor_user_file_close_all(&table) && cnor_vfs_unmount(&mount));
+            CHECK(cnor_user_file_close_all(&table) && cnor_fs_vfs_unmount(&mount));
             return 0;
         }
         else if (!strcmp(argv[1], "exhaustion"))
@@ -419,6 +419,6 @@ main(int argc, char **argv)
         }
     }
     CHECK(cnor_user_file_close_all(&table) && cnor_user_file_close_all(&other));
-    CHECK(cnor_vfs_unmount(&mount));
+    CHECK(cnor_fs_vfs_unmount(&mount));
     return 0;
 }

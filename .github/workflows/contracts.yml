@@ -69,7 +69,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: cmake -S . -B build -DCNOR_TEST_FAT16_IMAGE=ON -DCNOR_TEST_FAT32_IMAGE=ON
       - if: runner.os == 'Linux'
-        run: cmake --build build --config Release --target cnor_fat_image_tests
+        run: cmake --build build --config Release --target cnor_fs_fat_image_tests
       - if: runner.os == 'Linux'
         run: ctest --test-dir build -C Release -R external_image --output-on-failure
       - if: runner.os == 'Linux' && runner.arch == 'X64'

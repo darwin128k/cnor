@@ -9,9 +9,9 @@
 
 cnor_status_t
 cnor_module_image_load_signed_file(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
-                                   cnor_vfs_file_t *file, lh_uint8_t *scratch, lh_size_t capacity,
-                                   const cnor_module_image_backend_t *backend, void *context,
-                                   const cnor_module_bindings_t *bindings,
+                                   cnor_fs_vfs_file_t *file, lh_uint8_t *scratch,
+                                   lh_size_t capacity, const cnor_module_image_backend_t *backend,
+                                   void *context, const cnor_module_bindings_t *bindings,
                                    const cnor_module_verifier_t *verifier)
 {
     if (!image || !runtime || !backend || !verifier || !verifier->verify)

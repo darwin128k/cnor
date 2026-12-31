@@ -1,0 +1,408 @@
+/**
+ * @file
+ * @brief Hosted FAT16 geometry, fragmented read and corruption tests.
+ */
+#include "cnor/fs/fat16.h"
+#include "cnor/fs/fat16/format.h"
+#include "cnor/fs/ramdisk.h"
+#include "cnor/fs/vfs.h"
+#include <stdio.h>
+#include <string.h>
+#include <stdint.h>
+#include <stdbool.h>
+
+/**
+ * @brief Return test failure at the assertion site.
+ * @param[in] condition Test assertion.
+ */
+#ifndef CHECK
+#    define CHECK(condition)                                                                       \
+        do                                                                                         \
+        {                                                                                          \
+            if (!(condition))                                                                      \
+            {                                                                                      \
+                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
+                return 1;                                                                          \
+            }                                                                                      \
+        } while (0)
+
+#endif /* CHECK */
+/**
+ * @brief Filesystem sector size in the deterministic test image.
+ */
+#ifndef TEST_SECTOR
+#    define TEST_SECTOR 512u
+#endif /* TEST_SECTOR */
+/**
+ * @brief Number of sectors available to the test volume.
+ */
+#ifndef TEST_SECTORS
+#    define TEST_SECTORS 5000u
+#endif /* TEST_SECTORS */
+/**
+ * @brief Number of sectors per allocation table.
+ */
+#ifndef TEST_FAT_SECTORS
+#    define TEST_FAT_SECTORS 20u
+#endif /* TEST_FAT_SECTORS */
+/**
+ * @brief Fixed root offset in the test volume.
+ */
+#ifndef TEST_ROOT
+#    define TEST_ROOT ((1u + 2u * TEST_FAT_SECTORS) * TEST_SECTOR)
+#endif /* TEST_ROOT */
+/**
+ * @brief Data region begins after one root sector.
+ */
+#ifndef TEST_DATA
+#    define TEST_DATA (TEST_ROOT + TEST_SECTOR)
+#endif /* TEST_DATA */
+/**
+ * @brief Nonzero byte offset of the test partition.
+ */
+#ifndef TEST_BASE
+#    define TEST_BASE TEST_SECTOR
+#endif /* TEST_BASE */
+/**
+ * @brief Backing media, including one sector before the volume.
+ */
+static uint8_t media[(TEST_SECTORS + 1u) * TEST_SECTOR];
+
+/**
+ * @brief Encode a little-endian fixture word.
+ * @param[out] data Destination bytes.
+ * @param[in] value Fixture value.
+ */
+static void
+put16(uint8_t *data, uint16_t value)
+{
+    data[0] = (uint8_t)value;
+    data[1] = (uint8_t)(value >> 8u);
+}
+
+/**
+ * @brief Encode a little-endian fixture double word.
+ * @param[out] data Destination bytes.
+ * @param[in] value Fixture value.
+ */
+static void
+put32(uint8_t *data, uint32_t value)
+{
+    put16(data, (uint16_t)value);
+    put16(data + 2, (uint16_t)(value >> 16u));
+}
+
+/**
+ * @brief Return a data cluster within the test fixture.
+ * @param[in] boot Beginning of the volume.
+ * @param[in] cluster Data cluster number.
+ * @return Pointer to the test cluster.
+ */
+static uint8_t *
+cluster_data(uint8_t *boot, unsigned cluster)
+{
+    return boot + TEST_DATA + (cluster - 2u) * TEST_SECTOR;
+}
+
+/**
+ * @brief Set both copies of a fixture allocation entry.
+ * @param[in,out] boot Beginning of the volume.
+ * @param[in] cluster Entry number.
+ * @param[in] value Next cluster or marker.
+ */
+static void
+fat_entry(uint8_t *boot, unsigned cluster, uint16_t value)
+{
+    put16(boot + TEST_SECTOR + cluster * 2u, value);
+    put16(boot + (1u + TEST_FAT_SECTORS) * TEST_SECTOR + cluster * 2u, value);
+}
+
+/**
+ * @brief Construct a short directory entry.
+ * @param[out] entry Zeroed fixture directory storage.
+ * @param[in] name Eleven padded bytes.
+ * @param[in] attr Fixture attributes.
+ * @param[in] first First cluster number.
+ * @param[in] size File length in bytes.
+ */
+static void
+dir_entry(uint8_t *entry, const char *name, uint8_t attr, uint16_t first, uint32_t size)
+{
+    memcpy(entry, name, 11);
+    entry[11] = attr;
+    put16(entry + 26, first);
+    put32(entry + 28, size);
+}
+
+/**
+ * @brief Make an independently specified FAT16 partition with a fragmented file.
+ * @param[out] boot Writable test volume.
+ */
+static void
+fixture(uint8_t *boot)
+{
+    memset(boot, 0, TEST_SECTORS * TEST_SECTOR);
+    put16(boot + 11, TEST_SECTOR);
+    boot[13] = 1;
+    put16(boot + 14, 1);
+    boot[16] = 2;
+    put16(boot + 17, 16);
+    put16(boot + 19, TEST_SECTORS);
+    boot[21] = 0xf8;
+    put16(boot + 22, TEST_FAT_SECTORS);
+    put16(boot + 510, 0xaa55);
+    fat_entry(boot, 0, 0xfff8);
+    fat_entry(boot, 1, 0xffff);
+    fat_entry(boot, 2, 7);
+    fat_entry(boot, 7, 0xffff);
+    fat_entry(boot, 9, 10);
+    fat_entry(boot, 10, 0xffff);
+    fat_entry(boot, 4, 5);
+    fat_entry(boot, 5, 0xffff);
+    dir_entry(boot + TEST_ROOT, "VOLUME     ", 0x08, 0, 0);
+    dir_entry(boot + TEST_ROOT + 32, "BIN        ", 0x10, 4, 0);
+    dir_entry(boot + TEST_ROOT + 64, "EMPTY   TXT", 0x20, 0, 0);
+    dir_entry(boot + TEST_ROOT + 96, "ROOT    TXT", 0x20, 9, 700);
+    uint8_t *directory = cluster_data(boot, 4);
+    for (unsigned i = 0; i < TEST_SECTOR; i += 32)
+    {
+        directory[i] = 0xe5;
+    }
+    directory = cluster_data(boot, 5);
+    dir_entry(directory, "FRAG    TXT", 0x0f, 0, 0);
+    dir_entry(directory + 32, "FRAG    TXT", 0x20, 2, 700);
+    memset(cluster_data(boot, 2), 0x31, TEST_SECTOR);
+    memset(cluster_data(boot, 7), 0x72, TEST_SECTOR);
+    memset(cluster_data(boot, 9), 0x31, TEST_SECTOR);
+    memset(cluster_data(boot, 10), 0x72, TEST_SECTOR);
+}
+
+/**
+ * @brief Original RAM disk reader under the injected failure wrapper.
+ */
+static cnor_fs_block_read_fn_t original_read;
+/**
+ * @brief Logical block at which reads must fail, or maximum when disabled.
+ */
+static uint64_t failed_block = UINT64_MAX;
+
+/**
+ * @brief Simulate an unreadable block without changing the backing media.
+ * @param[in,out] context Live RAM disk.
+ * @param[in] first Requested first block.
+ * @param[in] count Number of complete blocks.
+ * @param[out] data Writable transfer buffer.
+ * @return true when the range does not include the injected failure.
+ */
+static bool
+fault_read(void *context, uint64_t first, size_t count, uint8_t *data)
+{
+    if (failed_block >= first && failed_block - first < count)
+    {
+        return false;
+    }
+    return original_read(context, first, count, data);
+}
+
+/**
+ * @brief Run the selected deterministic FAT16 regression test.
+ * @param[in] argc Argument count.
+ * @param[in] argv Test case selector.
+ * @return Zero for success.
+ */
+int
+main(int argc, char **argv)
+{
+    CHECK(argc == 2);
+    uint8_t *boot = media + TEST_BASE;
+    fixture(boot);
+    cnor_fs_ramdisk_t disk;
+    CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), TEST_SECTOR, true));
+    original_read = disk.block.read;
+    disk.block.read = fault_read;
+    cnor_fs_fat16_t volume;
+    cnor_fs_fat16_slot_t slots[2];
+    uint8_t scratch[TEST_SECTOR], data[800];
+    uint64_t length = TEST_SECTORS * TEST_SECTOR;
+    if (!strcmp(argv[1], "geometry"))
+    {
+        CHECK(!cnor_fs_fat16_init(&volume, &disk.block, UINT64_MAX, length, slots, 2, scratch,
+                                  sizeof(scratch)));
+        CHECK(!cnor_fs_fat16_init(&volume, &disk.block, TEST_BASE, length - 1, slots, 2, scratch,
+                                  sizeof(scratch)));
+        CHECK(!cnor_fs_fat16_init(&volume, &disk.block, TEST_BASE, length, slots, 0, scratch,
+                                  sizeof(scratch)));
+        CHECK(!cnor_fs_fat16_init(&volume, &disk.block, TEST_BASE, length, slots, 2, scratch,
+                                  sizeof(scratch) - 1));
+        boot[510] = 0;
+        CHECK(!cnor_fs_fat16_init(&volume, &disk.block, TEST_BASE, length, slots, 2, scratch,
+                                  sizeof(scratch)));
+        fixture(boot);
+        boot[13] = 3;
+        CHECK(!cnor_fs_fat16_init(&volume, &disk.block, TEST_BASE, length, slots, 2, scratch,
+                                  sizeof(scratch)));
+        fixture(boot);
+        put16(boot + 19, 4000);
+        CHECK(!cnor_fs_fat16_init(&volume, &disk.block, TEST_BASE, length, slots, 2, scratch,
+                                  sizeof(scratch)));
+        fixture(boot);
+        put16(boot + 22, 1);
+        CHECK(!cnor_fs_fat16_init(&volume, &disk.block, TEST_BASE, length, slots, 2, scratch,
+                                  sizeof(scratch)));
+        fixture(boot);
+        put16(boot + 17, 0);
+        CHECK(!cnor_fs_fat16_init(&volume, &disk.block, TEST_BASE, length, slots, 2, scratch,
+                                  sizeof(scratch)));
+        fixture(boot);
+        put16(boot + 19, 0);
+        put32(boot + 32, TEST_SECTORS);
+        CHECK(cnor_fs_fat16_init(&volume, &disk.block, TEST_BASE, length, slots, 2, scratch,
+                                 sizeof(scratch)));
+        CHECK(volume.geometry.clusters >= CNOR_FS_FAT16_CLUSTERS_MIN &&
+              volume.geometry.root == TEST_ROOT);
+        return 0;
+    }
+    if (!strcmp(argv[1], "short_chain"))
+    {
+        fat_entry(boot, 2, 0xffff);
+    }
+    else if (!strcmp(argv[1], "long_chain"))
+    {
+        fat_entry(boot, 7, 8);
+        fat_entry(boot, 8, 0xffff);
+    }
+    else if (!strcmp(argv[1], "cycle"))
+    {
+        fat_entry(boot, 7, 2);
+    }
+    else if (!strcmp(argv[1], "directory_cycle"))
+    {
+        fat_entry(boot, 5, 4);
+    }
+    else if (!strcmp(argv[1], "bad_cluster"))
+    {
+        fat_entry(boot, 2, 0xfff7);
+    }
+    else if (!strcmp(argv[1], "outside"))
+    {
+        fat_entry(boot, 2, 6000);
+    }
+    else if (!strcmp(argv[1], "mirror"))
+    {
+        put16(boot + (1u + TEST_FAT_SECTORS) * TEST_SECTOR + 4, 8);
+    }
+    else if (!strcmp(argv[1], "duplicate"))
+    {
+        dir_entry(cluster_data(boot, 5) + 64, "FRAG    TXT", 0x20, 2, 700);
+    }
+    CHECK(cnor_fs_fat16_init(&volume, &disk.block, TEST_BASE, length, slots, 2, scratch,
+                             sizeof(scratch)));
+    cnor_fs_vfs_t vfs;
+    cnor_fs_vfs_mount_t mount = {0}, *mounts[1];
+    cnor_fs_vfs_file_t file = {0}, second = {0}, third = {0};
+    CHECK(cnor_fs_vfs_init(&vfs, mounts, 1));
+    CHECK(cnor_fs_vfs_mount(&vfs, &mount, "fat", &volume.fs));
+    size_t actual = 999;
+    uint64_t bytes;
+    if (!strcmp(argv[1], "fragment"))
+    {
+        CHECK(cnor_fs_vfs_open(&vfs, "/fat/bin/frag.txt", CNOR_FS_READ, &file));
+        CHECK(cnor_fs_vfs_size(&file, &bytes) && bytes == 700);
+        CHECK(cnor_fs_vfs_seek(&file, 500));
+        CHECK(cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 200);
+        for (size_t i = 0; i < actual; ++i)
+        {
+            CHECK(data[i] == (i < 12 ? 0x31 : 0x72));
+        }
+        CHECK(cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 0);
+        CHECK(cnor_fs_vfs_seek(&file, UINT64_MAX));
+        CHECK(!cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 0);
+        CHECK(cnor_fs_vfs_seek(&file, 900));
+        CHECK(cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 0);
+        CHECK(cnor_fs_vfs_seek(&file, 0));
+        CHECK(cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 700);
+        CHECK(data[511] == 0x31 && data[512] == 0x72 && data[699] == 0x72);
+        CHECK(cnor_fs_vfs_close(&file));
+    }
+    else if (!strcmp(argv[1], "io_failure"))
+    {
+        CHECK(cnor_fs_vfs_open(&vfs, "/fat/bin/frag.txt", CNOR_FS_READ, &file));
+        CHECK(cnor_fs_vfs_seek(&file, 500));
+        failed_block = (TEST_BASE + TEST_DATA) / TEST_SECTOR + (7u - 2u);
+        CHECK(!cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 999);
+        CHECK(cnor_fs_vfs_tell(&file, &bytes) && bytes == 500);
+        failed_block = UINT64_MAX;
+        CHECK(cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 200);
+        CHECK(data[11] == 0x31 && data[12] == 0x72);
+        CHECK(cnor_fs_vfs_close(&file));
+    }
+    else if (!strcmp(argv[1], "empty"))
+    {
+        CHECK(cnor_fs_vfs_open(&vfs, "/fat/empty.txt", CNOR_FS_READ, &file));
+        CHECK(cnor_fs_vfs_size(&file, &bytes) && bytes == 0);
+        CHECK(cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 0);
+        CHECK(cnor_fs_vfs_close(&file));
+    }
+    else if (!strcmp(argv[1], "slots"))
+    {
+        CHECK(cnor_fs_vfs_open(&vfs, "/fat/root.txt", CNOR_FS_READ, &file));
+        CHECK(cnor_fs_vfs_open(&vfs, "/fat/root.txt", CNOR_FS_READ, &second));
+        CHECK(!cnor_fs_vfs_open(&vfs, "/fat/empty.txt", CNOR_FS_READ, &third));
+        CHECK(!cnor_fs_vfs_unmount(&mount));
+        CHECK(cnor_fs_vfs_read(&file, data, 500, &actual) && actual == 500);
+        CHECK(cnor_fs_vfs_read(&second, data, 1, &actual) && actual == 1 && data[0] == 0x31);
+        CHECK(cnor_fs_vfs_close(&file));
+        CHECK(cnor_fs_vfs_open(&vfs, "/fat/empty.txt", CNOR_FS_READ, &third));
+        CHECK(cnor_fs_vfs_close(&third) && cnor_fs_vfs_close(&second));
+    }
+    else if (!strcmp(argv[1], "paths"))
+    {
+        CHECK(!cnor_fs_vfs_open(&vfs, "/fat/bin", CNOR_FS_READ, &file));
+        CHECK(!cnor_fs_vfs_open(&vfs, "/fat/root.txt/other", CNOR_FS_READ, &file));
+        CHECK(!cnor_fs_vfs_open(&vfs, "/fat/bin/../root.txt", CNOR_FS_READ, &file));
+        CHECK(!cnor_fs_vfs_open(&vfs, "/fat/bin/verylongfilename.txt", CNOR_FS_READ, &file));
+        CHECK(!cnor_fs_vfs_open(&vfs, "/fat/bin/frag..txt", CNOR_FS_READ, &file));
+        CHECK(!cnor_fs_vfs_open(&vfs, "/fat/bin/frag.", CNOR_FS_READ, &file));
+        CHECK(!cnor_fs_vfs_open(&vfs, "/fat/bin/frag?.txt", CNOR_FS_READ, &file));
+        CHECK(!cnor_fs_vfs_open(&vfs, "/fat/volume", CNOR_FS_READ, &file));
+        CHECK(!cnor_fs_vfs_open(&vfs, "/fat/root.txt", CNOR_FS_WRITE, &file));
+        CHECK(!cnor_fs_vfs_open(&vfs, "/fat/root.txt", CNOR_FS_READ_WRITE, &file));
+        CHECK(cnor_fs_vfs_open(&vfs, "/fat/RoOt.TxT", CNOR_FS_READ, &file));
+        CHECK(!cnor_fs_vfs_write(&file, data, 1, &actual) && actual == 999);
+        CHECK(cnor_fs_vfs_close(&file));
+    }
+    else if (!strcmp(argv[1], "listing"))
+    {
+        cnor_fs_metadata_t metadata;
+        cnor_fs_entry_t entry;
+        CHECK(cnor_fs_vfs_stat(&vfs, "/fat", &metadata) &&
+              metadata.kind == CNOR_FS_KIND_DIRECTORY && metadata.size == 0);
+        CHECK(cnor_fs_vfs_stat(&vfs, "/fat/bin", &metadata) &&
+              metadata.kind == CNOR_FS_KIND_DIRECTORY && metadata.size == 0);
+        CHECK(cnor_fs_vfs_stat(&vfs, "/fat/root.txt", &metadata) &&
+              metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 700);
+        CHECK(cnor_fs_vfs_stat(&vfs, "/fat/empty.txt", &metadata) &&
+              metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 0);
+        CHECK(!cnor_fs_vfs_stat(&vfs, "/fat/missing.txt", &metadata));
+        CHECK(cnor_fs_vfs_readdir(&vfs, "/fat", 0, &entry) && !strcmp(entry.name, "BIN") &&
+              entry.length == 3 && entry.metadata.kind == CNOR_FS_KIND_DIRECTORY);
+        CHECK(cnor_fs_vfs_readdir(&vfs, "/fat", 1, &entry) && !strcmp(entry.name, "EMPTY.TXT") &&
+              entry.length == 9 && entry.metadata.kind == CNOR_FS_KIND_FILE &&
+              entry.metadata.size == 0);
+        CHECK(cnor_fs_vfs_readdir(&vfs, "/fat", 2, &entry) && !strcmp(entry.name, "ROOT.TXT") &&
+              entry.metadata.kind == CNOR_FS_KIND_FILE && entry.metadata.size == 700);
+        CHECK(!cnor_fs_vfs_readdir(&vfs, "/fat", 3, &entry));
+        CHECK(cnor_fs_vfs_readdir(&vfs, "/fat/bin", 0, &entry) && !strcmp(entry.name, "FRAG.TXT") &&
+              entry.metadata.kind == CNOR_FS_KIND_FILE && entry.metadata.size == 700);
+        CHECK(!cnor_fs_vfs_readdir(&vfs, "/fat/bin", 1, &entry));
+        CHECK(!cnor_fs_vfs_readdir(&vfs, "/fat/root.txt", 0, &entry));
+    }
+    else
+    {
+        CHECK(!cnor_fs_vfs_open(&vfs, "/fat/bin/frag.txt", CNOR_FS_READ, &file));
+        CHECK(cnor_fs_vfs_open(&vfs, "/fat/empty.txt", CNOR_FS_READ, &file));
+        CHECK(cnor_fs_vfs_close(&file));
+    }
+    CHECK(cnor_fs_vfs_unmount(&mount));
+    return 0;
+}

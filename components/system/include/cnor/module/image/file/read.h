@@ -6,7 +6,7 @@
 #define CNOR_MODULE_IMAGE_FILE_READ_H
 
 #include "cnor/module/status.h"
-#include "cnor/vfs.h"
+#include "cnor/fs/vfs.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 
@@ -20,7 +20,7 @@
  * @return CNOR_OK after a complete bounded read.
  */
 cnor_status_t
-cnor_module_image_read_file(cnor_vfs_file_t *file, lh_uint8_t *scratch, lh_size_t capacity,
+cnor_module_image_read_file(cnor_fs_vfs_file_t *file, lh_uint8_t *scratch, lh_size_t capacity,
                             lh_size_t *size);
 
 #endif /* CNOR_MODULE_IMAGE_FILE_READ_H */

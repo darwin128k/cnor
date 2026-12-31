@@ -26,8 +26,9 @@ mode_valid(lh_uint32_t mode)
 }
 
 lh_bool_t
-cnor_user_file_init(cnor_user_file_t *table, cnor_vfs_t *vfs, const cnor_user_file_grant_t *grants,
-                    lh_size_t count, cnor_user_file_slot_t *slots, lh_size_t capacity,
+cnor_user_file_init(cnor_user_file_t *table, cnor_fs_vfs_t *vfs,
+                    const cnor_user_file_grant_t *grants, lh_size_t count,
+                    cnor_user_file_slot_t *slots, lh_size_t capacity,
                     const cnor_user_file_access_t *access)
 {
     if (!table || !vfs || (!grants && count) || !slots || !capacity ||
@@ -167,7 +168,7 @@ open_file(cnor_user_file_t *table, lh_uint32_t address, lh_uint32_t mode)
         cnor_user_file_slot_t *slot = &table->slots[i];
         if (!slot->token)
         {
-            if (cnor_vfs_open(table->vfs, path, (cnor_fs_mode_t)mode, &slot->file))
+            if (cnor_fs_vfs_open(table->vfs, path, (cnor_fs_mode_t)mode, &slot->file))
             {
                 slot->token = table->next++;
                 result.status = CNOR_SYSCALL_OK;
@@ -188,7 +189,7 @@ open_file(cnor_user_file_t *table, lh_uint32_t address, lh_uint32_t mode)
  * @return Scalar status and actual byte count.
  */
 static cnor_syscall_result_t
-transfer(const cnor_user_file_access_t *access, cnor_vfs_file_t *file, lh_uint32_t argument,
+transfer(const cnor_user_file_access_t *access, cnor_fs_vfs_file_t *file, lh_uint32_t argument,
          lh_bool_t writing)
 {
     cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
@@ -210,7 +211,7 @@ transfer(const cnor_user_file_access_t *access, cnor_vfs_file_t *file, lh_uint32
     {
         if ((size && !cnor_user_memory_read(access->pages, access->read, access->context, address,
                                             access->scratch, size)) ||
-            !cnor_vfs_write(file, access->scratch, size, &actual))
+            !cnor_fs_vfs_write(file, access->scratch, size, &actual))
         {
             return result;
         }
@@ -218,7 +219,8 @@ transfer(const cnor_user_file_access_t *access, cnor_vfs_file_t *file, lh_uint32
     else
     {
         lh_uint64_t before;
-        if (!cnor_vfs_tell(file, &before) || !cnor_vfs_read(file, access->scratch, size, &actual))
+        if (!cnor_fs_vfs_tell(file, &before) ||
+            !cnor_fs_vfs_read(file, access->scratch, size, &actual))
         {
             return result;
         }
@@ -226,7 +228,7 @@ transfer(const cnor_user_file_access_t *access, cnor_vfs_file_t *file, lh_uint32
                                               address, access->scratch, actual))
         {
             /* The read cursor remains retryable after a native copy failure. */
-            (void)cnor_vfs_seek(file, before);
+            (void)cnor_fs_vfs_seek(file, before);
             return result;
         }
     }
@@ -243,7 +245,7 @@ transfer(const cnor_user_file_access_t *access, cnor_vfs_file_t *file, lh_uint32
 static lh_bool_t
 close_slot(cnor_user_file_slot_t *slot)
 {
-    if (slot->token && !cnor_vfs_close(&slot->file))
+    if (slot->token && !cnor_fs_vfs_close(&slot->file))
     {
         return LH_FALSE;
     }
@@ -281,7 +283,7 @@ cnor_user_file_call(void *context, const cnor_syscall_request_t *request)
         return transfer(table->access, &slot->file, request->second,
                         request->number == CNOR_USER_FILE_WRITE);
     case CNOR_USER_FILE_SEEK:
-        if (cnor_vfs_seek(&slot->file, request->second))
+        if (cnor_fs_vfs_seek(&slot->file, request->second))
         {
             result.status = CNOR_SYSCALL_OK;
         }
@@ -296,7 +298,7 @@ cnor_user_file_call(void *context, const cnor_syscall_request_t *request)
         if (!request->second)
         {
             lh_uint64_t size;
-            if (cnor_vfs_size(&slot->file, &size) && size <= LH_UINT32_MAX)
+            if (cnor_fs_vfs_size(&slot->file, &size) && size <= LH_UINT32_MAX)
             {
                 result.status = CNOR_SYSCALL_OK;
                 result.value = (lh_uint32_t)size;

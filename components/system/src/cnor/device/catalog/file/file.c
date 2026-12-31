@@ -11,7 +11,7 @@
 lh_bool_t
 cnor_device_catalog_file_close(cnor_device_catalog_file_t *source)
 {
-    return source && (!source->file.mount || cnor_vfs_close(&source->file));
+    return source && (!source->file.mount || cnor_fs_vfs_close(&source->file));
 }
 
 lh_bool_t
@@ -20,7 +20,7 @@ cnor_device_catalog_file_read(void *context, const char *locator, lh_uint8_t *by
 {
     cnor_device_catalog_file_t *source = context;
     if (!source || !source->vfs || !size || !cnor_device_catalog_file_close(source) ||
-        !cnor_vfs_open(source->vfs, locator, CNOR_FS_READ, &source->file))
+        !cnor_fs_vfs_open(source->vfs, locator, CNOR_FS_READ, &source->file))
     {
         return LH_FALSE;
     }

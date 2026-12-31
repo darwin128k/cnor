@@ -4,8 +4,8 @@
  */
 #include "targets/qemu/module/ram.h"
 #include "targets/qemu/module/probe.h"
-#include "adapters/storage/ramdisk/ramdisk.h"
-#include "adapters/storage/extent/extent.h"
+#include "cnor/fs/ramdisk.h"
+#include "cnor/fs/extent.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/addr/types.h"
@@ -55,9 +55,9 @@ mount_source(cnor_qemu_module_visitor_fn_t visitor, void *context)
     lh_size_t size = (lh_uintptr_t)cnor_qemu_module_blob_end - (lh_uintptr_t)cnor_qemu_module_blob;
     lh_size_t media_size =
         (lh_uintptr_t)cnor_qemu_module_media_end - (lh_uintptr_t)cnor_qemu_module_blob;
-    cnor_ramdisk_t disk;
-    cnor_extent_t volume;
-    cnor_extent_entry_t entries[] = {
+    cnor_fs_ramdisk_t disk;
+    cnor_fs_extent_t volume;
+    cnor_fs_extent_entry_t entries[] = {
         {"runtime.cnm", 0, size, size, LH_FALSE},
 #if defined(CNOR_QEMU_USE_SIGNED_MODULE)
         {"provider.cnm",
@@ -69,20 +69,20 @@ mount_source(cnor_qemu_module_visitor_fn_t visitor, void *context)
 #endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
     };
     lh_uint8_t sector[CNOR_QEMU_MODULE_RAM_BLOCK];
-    cnor_vfs_t vfs;
-    cnor_vfs_mount_t mount;
-    cnor_vfs_mount_t *slots[1];
+    cnor_fs_vfs_t vfs;
+    cnor_fs_vfs_mount_t mount;
+    cnor_fs_vfs_mount_t *slots[1];
     mount.owner = LH_NULL;
-    if (!cnor_ramdisk_init(&disk, cnor_qemu_module_blob, media_size, CNOR_QEMU_MODULE_RAM_BLOCK,
-                           LH_FALSE) ||
-        !cnor_extent_init(&volume, &disk.block, entries, sizeof(entries) / sizeof(entries[0]),
-                          sector, sizeof(sector)) ||
-        !cnor_vfs_init(&vfs, slots, 1) || !cnor_vfs_mount(&vfs, &mount, "module", &volume.fs))
+    if (!cnor_fs_ramdisk_init(&disk, cnor_qemu_module_blob, media_size, CNOR_QEMU_MODULE_RAM_BLOCK,
+                              LH_FALSE) ||
+        !cnor_fs_extent_init(&volume, &disk.block, entries, sizeof(entries) / sizeof(entries[0]),
+                             sector, sizeof(sector)) ||
+        !cnor_fs_vfs_init(&vfs, slots, 1) || !cnor_fs_vfs_mount(&vfs, &mount, "module", &volume.fs))
     {
         return LH_FALSE;
     }
     lh_bool_t ok = visitor(context, &vfs);
-    return cnor_vfs_unmount(&mount) && ok;
+    return cnor_fs_vfs_unmount(&mount) && ok;
 }
 
 lh_bool_t

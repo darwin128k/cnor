@@ -5,7 +5,7 @@
 #ifndef CNOR_DB2010_MSTICK_H
 #define CNOR_DB2010_MSTICK_H
 
-#include "adapters/storage/mstick/pro.h"
+#include "cnor/fs/mstick/pro.h"
 #include "cnor/device/driver.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/addr/types.h"
@@ -39,11 +39,11 @@ struct cnor_db2010_mstick
     /**
      * @brief Controller-dependent packet transport.
      */
-    cnor_mstick_transport_t transport;
+    cnor_fs_mstick_transport_t transport;
     /**
      * @brief Controller-independent card and native block provider.
      */
-    cnor_mstick_pro_t card;
+    cnor_fs_mstick_pro_t card;
 };
 /**
  * @brief Alias for one bound controller.

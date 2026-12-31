@@ -4,8 +4,8 @@
  */
 #include "cnor/device/catalog.h"
 #include "cnor/device/catalog/file.h"
-#include "adapters/storage/ramdisk/ramdisk.h"
-#include "adapters/storage/extent/extent.h"
+#include "cnor/fs/ramdisk.h"
+#include "cnor/fs/extent.h"
 #include "cnor/module/image/signed/format.h"
 #include "cnor/service.h"
 #include <stdio.h>
@@ -288,7 +288,7 @@ static bool fail_close;
 static bool
 retry_close(void *context, uint32_t file)
 {
-    cnor_extent_t *volume = context;
+    cnor_fs_extent_t *volume = context;
     return !fail_close && volume->fs.close(context, file);
 }
 
@@ -301,17 +301,18 @@ file_test(void)
 {
     uint8_t media[128], block_scratch[16], scratch[32];
     memset(media, 0x5a, sizeof(media));
-    cnor_ramdisk_t disk;
-    CHECK(cnor_ramdisk_init(&disk, media, sizeof(media), 16, false));
-    cnor_extent_entry_t entry = {"driver.cnm", 0, 32, 32, false};
-    cnor_extent_t volume;
-    CHECK(cnor_extent_init(&volume, &disk.block, &entry, 1, block_scratch, sizeof(block_scratch)));
+    cnor_fs_ramdisk_t disk;
+    CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, false));
+    cnor_fs_extent_entry_t entry = {"driver.cnm", 0, 32, 32, false};
+    cnor_fs_extent_t volume;
+    CHECK(
+        cnor_fs_extent_init(&volume, &disk.block, &entry, 1, block_scratch, sizeof(block_scratch)));
     cnor_fs_t provider = volume.fs;
     provider.close = retry_close;
-    cnor_vfs_t vfs;
-    cnor_vfs_mount_t *slots[1], mount = {0};
-    CHECK(cnor_vfs_init(&vfs, slots, 1));
-    CHECK(cnor_vfs_mount(&vfs, &mount, "ram", &provider));
+    cnor_fs_vfs_t vfs;
+    cnor_fs_vfs_mount_t *slots[1], mount = {0};
+    CHECK(cnor_fs_vfs_init(&vfs, slots, 1));
+    CHECK(cnor_fs_vfs_mount(&vfs, &mount, "ram", &provider));
     cnor_device_catalog_file_t source = {&vfs, {0}};
     size_t size = 99;
     CHECK(!cnor_device_catalog_file_read(&source, "/ram/driver.cnm", scratch, 31, &size));
@@ -319,14 +320,14 @@ file_test(void)
     fail_close = true;
     CHECK(!cnor_device_catalog_file_read(&source, "/ram/driver.cnm", scratch, sizeof(scratch),
                                          &size));
-    CHECK(size == 99 && source.file.mount && !cnor_vfs_unmount(&mount));
+    CHECK(size == 99 && source.file.mount && !cnor_fs_vfs_unmount(&mount));
     CHECK(!cnor_device_catalog_file_read(&source, "/ram/driver.cnm", scratch, sizeof(scratch),
                                          &size));
     fail_close = false;
     CHECK(cnor_device_catalog_file_close(&source));
     CHECK(
         cnor_device_catalog_file_read(&source, "/ram/driver.cnm", scratch, sizeof(scratch), &size));
-    CHECK(size == sizeof(scratch) && !memcmp(scratch, media, size) && cnor_vfs_unmount(&mount));
+    CHECK(size == sizeof(scratch) && !memcmp(scratch, media, size) && cnor_fs_vfs_unmount(&mount));
     return 0;
 }
 

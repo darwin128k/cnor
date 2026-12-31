@@ -32,7 +32,10 @@ endforeach()
 list(REMOVE_DUPLICATES organization)
 foreach(part IN LISTS parts)
     set(project "components/${part}")
-    list(APPEND organization "${project}")
+    # Migrated component identities participate in the namespace.
+    if(NOT part STREQUAL "fs")
+        list(APPEND organization "${project}")
+    endif()
     foreach(dir include src tests tests/src adapters targets tests/src/adapters)
         if(IS_DIRECTORY "${root}/${project}/${dir}")
             list(APPEND organization "${project}/${dir}")
@@ -40,9 +43,6 @@ foreach(part IN LISTS parts)
     endforeach()
 endforeach()
 list(APPEND organization
-    components/fs/adapters/storage
-    components/fs/tests/src/adapters/storage
-    components/fs/tests/src/cnor/storage
     components/platform/adapters/boot
     components/platform/adapters/description
     components/platform/adapters/hardware
@@ -70,6 +70,29 @@ foreach(marker IN LISTS markers)
         message(FATAL_ERROR "A logical cnor or lh namespace must not be excluded: ${marker}")
     endif()
 endforeach()
+# FS is the first component whose identity is an actual namespace.
+if(EXISTS "${root}/components/fs/.namespace-ignore")
+    message(FATAL_ERROR "The fs component identity must participate in its namespace")
+endif()
+file(GLOB_RECURSE fs_public RELATIVE "${root}/components/fs/include/cnor"
+    "${root}/components/fs/include/cnor/*.h")
+foreach(header IN LISTS fs_public)
+    if(NOT header STREQUAL "fs.h" AND NOT header MATCHES "^fs/")
+        message(FATAL_ERROR "FS public header has escaped cnor/fs: ${header}")
+    endif()
+endforeach()
+file(GLOB_RECURSE fs_files LIST_DIRECTORIES false
+    "${root}/components/fs/*.c" "${root}/components/fs/*.h"
+    "${root}/components/fs/*.cmake" "${root}/components/fs/CMakeLists.txt"
+    "${root}/components/fs/meson.build")
+foreach(source IN LISTS fs_files)
+    file(READ "${source}" content)
+    string(TOLOWER "${content}" content)
+    if(content MATCHES "(^|[^a-z0-9_])cnor_(block|vfs|ramdisk|extent|ext2|fat16|fat32|fat|gpt|mbr|mstick)(_|[^a-z0-9_]|$)")
+        message(FATAL_ERROR "FS identifier lacks the component namespace: ${source}")
+    endif()
+endforeach()
+
 # LH must remain extractable without any CNOR source or build contract.
 file(GLOB_RECURSE lh_files LIST_DIRECTORIES false
     "${root}/libs/lh/*.c" "${root}/libs/lh/*.h" "${root}/libs/lh/*.S"

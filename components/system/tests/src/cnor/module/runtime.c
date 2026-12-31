@@ -7,8 +7,8 @@
 #include "cnor/module/image/signed/file.h"
 #include "cnor/module/image/signed/format.h"
 #include "cnor/service.h"
-#include "adapters/storage/ramdisk/ramdisk.h"
-#include "adapters/storage/extent/extent.h"
+#include "cnor/fs/ramdisk.h"
+#include "cnor/fs/extent.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
@@ -529,23 +529,24 @@ signed_test(const char *selector, cnor_module_runtime_t *runtime, const cnor_mod
     {
         uint8_t media[256] = {0}, sector[16], scratch[SIGNED_BYTES];
         memcpy(media, data, sizeof(data));
-        cnor_ramdisk_t disk;
-        cnor_extent_t volume;
-        cnor_extent_entry_t extent = {"signed.cnm", 0, sizeof(data), sizeof(data), false};
-        cnor_vfs_t vfs;
-        cnor_vfs_mount_t mount = {0}, *mounts[1];
-        cnor_vfs_file_t file = {0};
-        CHECK(cnor_ramdisk_init(&disk, media, sizeof(media), 16, false));
-        CHECK(cnor_extent_init(&volume, &disk.block, &extent, 1, sector, sizeof(sector)));
-        CHECK(cnor_vfs_init(&vfs, mounts, 1) && cnor_vfs_mount(&vfs, &mount, "ram", &volume.fs));
-        CHECK(cnor_vfs_open(&vfs, "/ram/signed.cnm", CNOR_FS_READ, &file));
+        cnor_fs_ramdisk_t disk;
+        cnor_fs_extent_t volume;
+        cnor_fs_extent_entry_t extent = {"signed.cnm", 0, sizeof(data), sizeof(data), false};
+        cnor_fs_vfs_t vfs;
+        cnor_fs_vfs_mount_t mount = {0}, *mounts[1];
+        cnor_fs_vfs_file_t file = {0};
+        CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, false));
+        CHECK(cnor_fs_extent_init(&volume, &disk.block, &extent, 1, sector, sizeof(sector)));
+        CHECK(cnor_fs_vfs_init(&vfs, mounts, 1) &&
+              cnor_fs_vfs_mount(&vfs, &mount, "ram", &volume.fs));
+        CHECK(cnor_fs_vfs_open(&vfs, "/ram/signed.cnm", CNOR_FS_READ, &file));
         CHECK(cnor_module_image_load_signed_file(image, runtime, &file, scratch, 8, backend,
                                                  loaded_state, NULL, &verifier) == CNOR_INVALID);
         CHECK(!peer.calls);
         CHECK(cnor_module_image_load_signed_file(image, runtime, &file, scratch, sizeof(scratch),
                                                  backend, loaded_state, NULL,
                                                  &verifier) == CNOR_OK);
-        CHECK(cnor_vfs_close(&file) && cnor_vfs_unmount(&mount));
+        CHECK(cnor_fs_vfs_close(&file) && cnor_fs_vfs_unmount(&mount));
         memset(scratch, 0, sizeof(scratch));
     }
     else
@@ -664,21 +665,22 @@ main(int argc, char **argv)
     {
         uint8_t media[128] = {0}, sector[16], scratch[64];
         memcpy(media, bytes, sizeof(bytes));
-        cnor_ramdisk_t disk;
-        cnor_extent_t volume;
-        cnor_extent_entry_t extent = {"module.cnm", 0, sizeof(bytes), sizeof(bytes), false};
-        cnor_vfs_t vfs;
-        cnor_vfs_mount_t mount = {0}, *mounts[1];
-        cnor_vfs_file_t file = {0};
-        CHECK(cnor_ramdisk_init(&disk, media, sizeof(media), 16, false));
-        CHECK(cnor_extent_init(&volume, &disk.block, &extent, 1, sector, sizeof(sector)));
-        CHECK(cnor_vfs_init(&vfs, mounts, 1) && cnor_vfs_mount(&vfs, &mount, "ram", &volume.fs));
-        CHECK(cnor_vfs_open(&vfs, "/ram/module.cnm", CNOR_FS_READ, &file));
+        cnor_fs_ramdisk_t disk;
+        cnor_fs_extent_t volume;
+        cnor_fs_extent_entry_t extent = {"module.cnm", 0, sizeof(bytes), sizeof(bytes), false};
+        cnor_fs_vfs_t vfs;
+        cnor_fs_vfs_mount_t mount = {0}, *mounts[1];
+        cnor_fs_vfs_file_t file = {0};
+        CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, false));
+        CHECK(cnor_fs_extent_init(&volume, &disk.block, &extent, 1, sector, sizeof(sector)));
+        CHECK(cnor_fs_vfs_init(&vfs, mounts, 1) &&
+              cnor_fs_vfs_mount(&vfs, &mount, "ram", &volume.fs));
+        CHECK(cnor_fs_vfs_open(&vfs, "/ram/module.cnm", CNOR_FS_READ, &file));
         CHECK(cnor_module_image_load_file(&image, &runtime, &file, scratch, 8, &backend,
                                           &loaded_state) == CNOR_INVALID);
         CHECK(cnor_module_image_load_file(&image, &runtime, &file, scratch, sizeof(scratch),
                                           &backend, &loaded_state) == CNOR_OK);
-        CHECK(cnor_vfs_close(&file) && cnor_vfs_unmount(&mount));
+        CHECK(cnor_fs_vfs_close(&file) && cnor_fs_vfs_unmount(&mount));
         memset(scratch, 0, sizeof(scratch));
     }
     else

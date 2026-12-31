@@ -6,7 +6,7 @@
 #define CNOR_DEVICE_CATALOG_FILE_H
 
 #include "cnor/device/catalog/source.h"
-#include "cnor/vfs.h"
+#include "cnor/fs/vfs.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"
@@ -20,11 +20,11 @@ struct cnor_device_catalog_file
     /**
      * @brief Borrowed initialized VFS namespace.
      */
-    cnor_vfs_t *vfs;
+    cnor_fs_vfs_t *vfs;
     /**
      * @brief Private tracked file, retained only for retryable cleanup.
      */
-    cnor_vfs_file_t file;
+    cnor_fs_vfs_file_t file;
 };
 /**
  * @brief Alias for one VFS source.

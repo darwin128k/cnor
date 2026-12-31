@@ -5,7 +5,7 @@
 #ifndef CNOR_USER_FILE_SLOT_H
 #define CNOR_USER_FILE_SLOT_H
 
-#include "cnor/vfs/file.h"
+#include "cnor/fs/vfs/file.h"
 #include "lh/numeric/fixed/types.h"
 
 /**
@@ -20,7 +20,7 @@ struct cnor_user_file_slot
     /**
      * @brief Stable tracked native open file.
      */
-    cnor_vfs_file_t file;
+    cnor_fs_vfs_file_t file;
 };
 /**
  * @brief Alias for one stable user file slot.

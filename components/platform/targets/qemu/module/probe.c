@@ -137,7 +137,7 @@ base_read(const void *context)
  * @return true after successful module activation and close.
  */
 static lh_bool_t
-load_source(void *context, cnor_vfs_t *vfs)
+load_source(void *context, cnor_fs_vfs_t *vfs)
 {
     cnor_qemu_module_request_t *request = context;
 #if defined(CNOR_QEMU_USE_SIGNED_MODULE)
@@ -146,16 +146,16 @@ load_source(void *context, cnor_vfs_t *vfs)
         request->backend, request->fixture, request->bindings, request->provider_path,
         request->provider_backend, request->provider, request->base_bindings);
 #else
-    cnor_vfs_file_t file;
+    cnor_fs_vfs_file_t file;
     file.mount = LH_NULL;
-    if (!cnor_vfs_open(vfs, request->path, CNOR_FS_READ, &file))
+    if (!cnor_fs_vfs_open(vfs, request->path, CNOR_FS_READ, &file))
     {
         return LH_FALSE;
     }
     lh_bool_t ok = cnor_module_image_load_file_bound(
                        &image, request->runtime, &file, file_bytes, sizeof(file_bytes),
                        request->backend, request->fixture, request->bindings) == CNOR_OK;
-    return cnor_vfs_close(&file) && ok;
+    return cnor_fs_vfs_close(&file) && ok;
 
 #endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
 }

@@ -1,4 +1,4 @@
 cnor_part(cnor_user_file file.c)
 target_link_libraries(cnor_user_file PUBLIC lh_base)
-target_link_libraries(cnor_user_file PUBLIC cnor_user_memory cnor_vfs cnor_fs_path lh_text)
+target_link_libraries(cnor_user_file PUBLIC cnor_user_memory cnor_fs_vfs cnor_fs_path lh_text)
 target_link_libraries(cnor_user_file PRIVATE lh_binary)

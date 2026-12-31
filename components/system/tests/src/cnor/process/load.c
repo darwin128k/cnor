@@ -4,8 +4,8 @@
  */
 #include "cnor/process/load.h"
 #include "cnor/process/load/file.h"
-#include "adapters/storage/ramdisk/ramdisk.h"
-#include "adapters/storage/extent/extent.h"
+#include "cnor/fs/ramdisk.h"
+#include "cnor/fs/extent.h"
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
 #include "cnor/event.h"
@@ -408,7 +408,7 @@ static bool
 short_read(void *context, uint32_t file, uint64_t offset, uint8_t *data, size_t size,
            size_t *actual)
 {
-    cnor_extent_t *volume = context;
+    cnor_fs_extent_t *volume = context;
     return volume->fs.read(context, file, offset, data, size > 512u ? 512u : size, actual);
 }
 
@@ -471,15 +471,15 @@ main(int argc, char **argv)
     if (!strncmp(argv[1], "file_", 5))
     {
         uint8_t media[CNOR_TEST_PAGE * 3u], scratch[512], executable[LH_TEST_ELF_BYTES];
-        cnor_ramdisk_t disk;
-        cnor_extent_t volume;
-        cnor_extent_entry_t extent = {"probe.elf", 0, sizeof(media), 0, true};
-        cnor_vfs_t vfs;
-        cnor_vfs_mount_t mount = {0};
-        cnor_vfs_mount_t *mounts[1];
-        cnor_vfs_file_t file = {0};
-        CHECK(cnor_ramdisk_init(&disk, media, sizeof(media), sizeof(scratch), true));
-        CHECK(cnor_extent_init(&volume, &disk.block, &extent, 1, scratch, sizeof(scratch)));
+        cnor_fs_ramdisk_t disk;
+        cnor_fs_extent_t volume;
+        cnor_fs_extent_entry_t extent = {"probe.elf", 0, sizeof(media), 0, true};
+        cnor_fs_vfs_t vfs;
+        cnor_fs_vfs_mount_t mount = {0};
+        cnor_fs_vfs_mount_t *mounts[1];
+        cnor_fs_vfs_file_t file = {0};
+        CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), sizeof(scratch), true));
+        CHECK(cnor_fs_extent_init(&volume, &disk.block, &extent, 1, scratch, sizeof(scratch)));
         cnor_fs_t provider = volume.fs;
         if (!strcmp(argv[1], "file_short"))
         {
@@ -493,12 +493,13 @@ main(int argc, char **argv)
         {
             bytes[0] = 0;
         }
-        CHECK(cnor_vfs_init(&vfs, mounts, 1) && cnor_vfs_mount(&vfs, &mount, "ram", &provider));
-        CHECK(cnor_vfs_open(&vfs, "/ram/probe.elf", CNOR_FS_WRITE, &file));
+        CHECK(cnor_fs_vfs_init(&vfs, mounts, 1) &&
+              cnor_fs_vfs_mount(&vfs, &mount, "ram", &provider));
+        CHECK(cnor_fs_vfs_open(&vfs, "/ram/probe.elf", CNOR_FS_WRITE, &file));
         size_t actual;
-        CHECK(cnor_vfs_write(&file, bytes, sizeof(bytes), &actual) && actual == sizeof(bytes));
-        CHECK(cnor_vfs_close(&file));
-        CHECK(cnor_vfs_open(&vfs, "/ram/probe.elf", CNOR_FS_READ, &file));
+        CHECK(cnor_fs_vfs_write(&file, bytes, sizeof(bytes), &actual) && actual == sizeof(bytes));
+        CHECK(cnor_fs_vfs_close(&file));
+        CHECK(cnor_fs_vfs_open(&vfs, "/ram/probe.elf", CNOR_FS_READ, &file));
         size_t capacity = sizeof(executable) - (!strcmp(argv[1], "file_capacity") ? 1u : 0u);
         bool success = !strcmp(argv[1], "file_success") || !strcmp(argv[1], "file_short");
         CHECK(cnor_process_load_elf_file(&pages, &file, executable, capacity, &config, &image) ==
@@ -512,7 +513,7 @@ main(int argc, char **argv)
         {
             CHECK(!pages.count && !memory.fills);
         }
-        CHECK(cnor_vfs_close(&file) && cnor_vfs_unmount(&mount));
+        CHECK(cnor_fs_vfs_close(&file) && cnor_fs_vfs_unmount(&mount));
         return 0;
     }
     else if (!strcmp(argv[1], "capacity"))
