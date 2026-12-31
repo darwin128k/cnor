@@ -72,10 +72,26 @@ The default list preserves the complete test suite and existing bare-metal
 targets. An explicitly narrowed selection builds just the selected projects
 and their required dependencies; the classic root build with
 `BUILD_TESTING=OFF` and no native target retains its minimal core default.
-The source layout also leaves room for a future independent Meson build.
 See [Decision 0050](docs/decisions/0050-subprojects.md). Both native-module smoke profiles declare the
 header-only device contract explicitly; see
 [Decision 0051](docs/decisions/0051-native-fixture-headers.md).
+
+### Optional Meson build
+
+Meson is an alternative entry point for the six portable projects. Configure
+from the repository root; the independent project directories stay under
+`subprojects/`. Meson reserves `external/` for any future wrap dependencies.
+CMake remains the reference build and is required for native platform smoke
+targets and API documentation.
+
+```sh
+meson setup build-meson
+meson compile -C build-meson
+meson test -C build-meson
+```
+
+Select a subset using `-Dcnor_projects=foundation,fs`. Use a fresh build
+directory when switching from the former `subprojects/` entry point.
 
 ## Portable foundation helpers
 

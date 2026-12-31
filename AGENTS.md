@@ -16,6 +16,9 @@ Read before changing the project. These are design constraints, not just style.
   does not own individual source files or test cases. Keep each part's build
   definition next to its implementation. Do not add blanket include paths
   from other projects or link unrelated libraries to obtain headers.
+- Keep alternative build entry points and their global options at the root.
+  Meson composes the same internal projects under `subprojects/`; its external
+  wrap dependency directory is `external/`. Keep its use optional.
 - Dependency direction: foundation knows no other project; core and fs use
   foundation independently. Device may use core, runtime may use device and
   core. System owns optional bridges between fs and the kernel or runtime.

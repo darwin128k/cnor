@@ -5,15 +5,16 @@
 # independent projects for a Meson toolchain, in the same dependency order,
 # and it builds the same libraries and the same hosted tests.
 #
-# The file lives in subprojects/ because Meson reserves that directory name
-# for wrapped dependencies: a source root that contains it cannot enter its own
-# projects. Configure it with: meson setup <build dir> subprojects
+# Internal CNOR projects live in subprojects/. Reserve a separate directory
+# for external Meson wrap dependencies, rather than treating CNOR itself as
+# a wrapped dependency. Configure from the repository root.
 #
 # The platform project is deliberately absent: it is the external hardware and
 # boot composition, not a portable project.
 
 project('cnor', 'c',
     version: '0.1.0',
+    subproject_dir: 'external',
     default_options: [
         'c_std=c99',
         'c_ext=off',
@@ -73,6 +74,6 @@ cnor_part_args = meson.get_compiler('c').get_supported_arguments([
 
 foreach cnor_project : cnor_project_order
     if cnor_selected_projects.contains(cnor_project)
-        subdir(cnor_project)
+        subdir('subprojects' / cnor_project)
     endif
 endforeach

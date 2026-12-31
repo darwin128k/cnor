@@ -1,5 +1,8 @@
 # 0067 — An alternative Meson build of the portable projects
 
+The original entry-point location was superseded by
+[Decision 0074](0074-root-meson.md). The verification below records the original build.
+
 ## Decision
 
 The portable CNOR projects can now also be configured, built and tested with
