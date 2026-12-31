@@ -8,7 +8,7 @@ lh_elf32_lib = static_library('lh_elf32',
         lh_binary_dep,
         lh_math_dep,
         lh_memory_view_dep,
-        lh_types_dep,
+        lh_base_dep,
         lh_elf32_layout_dep,
     ],
 )
@@ -19,7 +19,7 @@ lh_elf32_dep = declare_dependency(
         lh_binary_dep.partial_dependency(links: true, link_args: true),
         lh_math_dep.partial_dependency(links: true, link_args: true),
         lh_memory_view_dep.partial_dependency(links: true, link_args: true),
-        lh_types_dep,
+        lh_base_dep,
         lh_elf32_layout_dep,
     ],
 )

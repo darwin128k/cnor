@@ -13,7 +13,7 @@ freestanding C99 library and must remain usable outside its parent repository.
   Public `lh/...` paths are stable and independent of packaging. No
   library may export another component's include directory directly;
   link the exact dependency target instead. Primitive types and ABI
-  configuration form the cohesive header-only `lh_types` component.
+  configuration form the cohesive header-only `lh_base` component.
 - Keep CMake 3.10 and strict ISO C99 as the reference. Meson is optional and
   mirrors the same library targets and tests; no Python scripts, C++ or Google
   Test are needed. Build and test this directory independently.

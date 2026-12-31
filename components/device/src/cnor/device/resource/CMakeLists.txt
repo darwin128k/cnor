@@ -1,2 +1,2 @@
 cnor_part(cnor_resource resource.c)
-target_link_libraries(cnor_resource PUBLIC lh_types)
+target_link_libraries(cnor_resource PUBLIC lh_base)

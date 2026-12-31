@@ -5,14 +5,14 @@ lh_text_lib = static_library('lh_text',
     c_args: lh_part_args,
     include_directories: [lh_text_include],
     dependencies: [
-        lh_types_dep,
+        lh_base_dep,
     ],
 )
 lh_text_dep = declare_dependency(
     link_with: lh_text_lib,
     include_directories: [lh_text_include],
     dependencies: [
-        lh_types_dep,
+        lh_base_dep,
     ],
 )
 

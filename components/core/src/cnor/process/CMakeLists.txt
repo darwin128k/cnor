@@ -1,3 +1,3 @@
 cnor_part(cnor_process process.c)
 target_link_libraries(cnor_process PUBLIC cnor_memory_virtual cnor_memory_space cnor_syscall)
-target_link_libraries(cnor_process PUBLIC lh_types)
+target_link_libraries(cnor_process PUBLIC lh_base)

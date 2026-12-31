@@ -7,36 +7,36 @@ cnor_module_image_read_file_lib = static_library('cnor_module_image_read_file',
     'src/cnor/module/image/file/read.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_types_dep, cnor_vfs_dep, cnor_core_headers_dep],
+    dependencies: [lh_base_dep, cnor_vfs_dep, cnor_core_headers_dep],
 )
 cnor_module_image_read_file_dep = declare_dependency(
     link_with: cnor_module_image_read_file_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_types_dep, cnor_vfs_dep, cnor_core_headers_dep],
+    dependencies: [lh_base_dep, cnor_vfs_dep, cnor_core_headers_dep],
 )
 
 cnor_device_catalog_file_lib = static_library('cnor_device_catalog_file',
     'src/cnor/device/catalog/file/file.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_types_dep, cnor_device_catalog_dep, cnor_module_image_read_file_dep],
+    dependencies: [lh_base_dep, cnor_device_catalog_dep, cnor_module_image_read_file_dep],
 )
 cnor_device_catalog_file_dep = declare_dependency(
     link_with: cnor_device_catalog_file_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_types_dep, cnor_device_catalog_dep, cnor_module_image_read_file_dep],
+    dependencies: [lh_base_dep, cnor_device_catalog_dep, cnor_module_image_read_file_dep],
 )
 
 cnor_process_load_file_lib = static_library('cnor_process_load_file',
     'src/cnor/process/load/file/file.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_types_dep, cnor_process_load_dep, cnor_vfs_dep],
+    dependencies: [lh_base_dep, cnor_process_load_dep, cnor_vfs_dep],
 )
 cnor_process_load_file_dep = declare_dependency(
     link_with: cnor_process_load_file_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_types_dep, cnor_process_load_dep, cnor_vfs_dep],
+    dependencies: [lh_base_dep, cnor_process_load_dep, cnor_vfs_dep],
 )
 
 cnor_user_file_lib = static_library('cnor_user_file',
@@ -44,7 +44,7 @@ cnor_user_file_lib = static_library('cnor_user_file',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
     dependencies: [
-        lh_types_dep,
+        lh_base_dep,
         cnor_user_memory_dep,
         cnor_vfs_dep,
         cnor_fs_path_dep,
@@ -56,7 +56,7 @@ cnor_user_file_dep = declare_dependency(
     link_with: cnor_user_file_lib,
     include_directories: [cnor_inc_include],
     dependencies: [
-        lh_types_dep,
+        lh_base_dep,
         cnor_user_memory_dep,
         cnor_vfs_dep,
         cnor_fs_path_dep,
@@ -69,12 +69,12 @@ cnor_module_image_file_lib = static_library('cnor_module_image_file',
     'src/cnor/module/image/file/file.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_types_dep, cnor_module_image_dep, cnor_module_image_read_file_dep],
+    dependencies: [lh_base_dep, cnor_module_image_dep, cnor_module_image_read_file_dep],
 )
 cnor_module_image_file_dep = declare_dependency(
     link_with: cnor_module_image_file_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_types_dep, cnor_module_image_dep, cnor_module_image_read_file_dep],
+    dependencies: [lh_base_dep, cnor_module_image_dep, cnor_module_image_read_file_dep],
 )
 
 cnor_module_image_signed_file_lib = static_library('cnor_module_image_signed_file',
@@ -82,7 +82,7 @@ cnor_module_image_signed_file_lib = static_library('cnor_module_image_signed_fil
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
     dependencies: [
-        lh_types_dep,
+        lh_base_dep,
         cnor_module_image_signed_dep,
         cnor_module_image_read_file_dep,
     ],
@@ -91,7 +91,7 @@ cnor_module_image_signed_file_dep = declare_dependency(
     link_with: cnor_module_image_signed_file_lib,
     include_directories: [cnor_inc_include],
     dependencies: [
-        lh_types_dep,
+        lh_base_dep,
         cnor_module_image_signed_dep,
         cnor_module_image_read_file_dep,
     ],

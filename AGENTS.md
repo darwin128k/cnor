@@ -179,7 +179,7 @@ Read before changing the project. These are design constraints, not just style.
 
 ## Configuration and fallbacks
 
-- `libs/lh/components/types/include/lh/config.h` contains only truly shared compile-time settings,
+- `libs/lh/components/base/include/lh/config.h` contains only truly shared compile-time settings,
   their named defaults and compatibility checks. It is not a broad include.
 - Defaults are guarded with `#ifndef`; explicit build settings take precedence.
   Validate incompatible values where the full configuration is visible. A

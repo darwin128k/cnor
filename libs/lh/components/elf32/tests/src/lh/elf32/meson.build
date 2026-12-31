@@ -1,13 +1,13 @@
 # Hosted ELF fixture, used only by tests in this library or its consumers.
 lh_elf32_fixture_lib = static_library('lh_elf32_fixture',
     'fixture.c',
-    dependencies: [lh_types_dep, lh_elf32_layout_dep],
+    dependencies: [lh_base_dep, lh_elf32_layout_dep],
     build_by_default: false,
 )
 lh_elf32_fixture_dep = declare_dependency(
     link_with: lh_elf32_fixture_lib,
     include_directories: include_directories('.'),
-    dependencies: [lh_types_dep, lh_elf32_layout_dep],
+    dependencies: [lh_base_dep, lh_elf32_layout_dep],
 )
 
 if get_option('lh_tests')

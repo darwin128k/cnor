@@ -5,14 +5,14 @@ lh_checksum_crc32_lib = static_library('lh_checksum_crc32',
     c_args: lh_part_args,
     include_directories: [lh_checksum_crc32_include],
     dependencies: [
-        lh_types_dep,
+        lh_base_dep,
     ],
 )
 lh_checksum_crc32_dep = declare_dependency(
     link_with: lh_checksum_crc32_lib,
     include_directories: [lh_checksum_crc32_include],
     dependencies: [
-        lh_types_dep,
+        lh_base_dep,
     ],
 )
 

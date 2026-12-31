@@ -1,3 +1,3 @@
 cnor_part(cnor_process_load_file file.c)
-target_link_libraries(cnor_process_load_file PUBLIC lh_types)
+target_link_libraries(cnor_process_load_file PUBLIC lh_base)
 target_link_libraries(cnor_process_load_file PUBLIC cnor_process_load cnor_vfs)

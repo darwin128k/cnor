@@ -1,3 +1,3 @@
 cnor_part(cnor_device_catalog_file file.c)
-target_link_libraries(cnor_device_catalog_file PUBLIC lh_types)
+target_link_libraries(cnor_device_catalog_file PUBLIC lh_base)
 target_link_libraries(cnor_device_catalog_file PUBLIC cnor_device_catalog cnor_module_image_read_file)

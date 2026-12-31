@@ -1,5 +1,5 @@
 cnor_part(cnor_multiboot memory.c handoff.c)
-target_link_libraries(cnor_multiboot PUBLIC lh_types)
+target_link_libraries(cnor_multiboot PUBLIC lh_base)
 target_include_directories(cnor_multiboot PUBLIC "${PROJECT_SOURCE_DIR}")
 target_link_libraries(cnor_multiboot PUBLIC cnor_boot)
 target_link_libraries(cnor_multiboot PRIVATE lh_binary)

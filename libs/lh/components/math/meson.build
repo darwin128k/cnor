@@ -5,14 +5,14 @@ lh_math_lib = static_library('lh_math',
     c_args: lh_part_args,
     include_directories: [lh_math_include],
     dependencies: [
-        lh_types_dep,
+        lh_base_dep,
     ],
 )
 lh_math_dep = declare_dependency(
     link_with: lh_math_lib,
     include_directories: [lh_math_include],
     dependencies: [
-        lh_types_dep,
+        lh_base_dep,
     ],
 )
 

@@ -5,7 +5,7 @@ lh_text_utf16_lib = static_library('lh_text_utf16',
     c_args: lh_part_args,
     include_directories: [lh_text_utf16_include],
     dependencies: [
-        lh_types_dep,
+        lh_base_dep,
         lh_text_unicode_dep,
         lh_text_utf8_dep,
     ],
@@ -14,7 +14,7 @@ lh_text_utf16_dep = declare_dependency(
     link_with: lh_text_utf16_lib,
     include_directories: [lh_text_utf16_include],
     dependencies: [
-        lh_types_dep,
+        lh_base_dep,
         lh_text_utf8_dep.partial_dependency(links: true, link_args: true),
     ],
 )

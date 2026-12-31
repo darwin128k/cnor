@@ -4,23 +4,23 @@ lh_types_freestanding_probe_lib = static_library('lh_types_freestanding_probe',
     '../size/limits.c',
     '../address/limits.c',
     c_args: lh_part_args + meson.get_compiler('c').get_supported_arguments(['-nostdinc', '/X']),
-    include_directories: [lh_types_include],
+    include_directories: [lh_base_include],
     dependencies: [
-        lh_types_dep,
+        lh_base_dep,
     ],
 )
 lh_types_freestanding_probe_dep = declare_dependency(
     link_with: lh_types_freestanding_probe_lib,
-    include_directories: [lh_types_include],
+    include_directories: [lh_base_include],
     dependencies: [
-        lh_types_dep,
+        lh_base_dep,
     ],
 )
 
 lh_types_tests_exe = executable('lh_types_tests',
     'test.c',
     dependencies: [
-        lh_types_dep,
+        lh_base_dep,
     ],
 )
 
@@ -32,35 +32,35 @@ lh_types_bad_octet = meson.get_compiler('c').compiles('''
 #endif
 #include "lh/numeric/fixed/types.h"
 int main(void) { return 0; }
-''', include_directories: lh_types_include)
+''', include_directories: lh_base_include)
 lh_types_bad_sign = meson.get_compiler('c').compiles('''
 #ifndef LH_ABI_UINT32_TYPE
 #define LH_ABI_UINT32_TYPE signed int
 #endif
 #include "lh/numeric/fixed/types.h"
 int main(void) { return 0; }
-''', include_directories: lh_types_include)
+''', include_directories: lh_base_include)
 lh_fixed_bad_limit = meson.get_compiler('c').compiles('''
 #ifndef LH_INT8_BITS
 #define LH_INT8_BITS 16u
 #endif
 #include "lh/numeric/fixed/limits.h"
 int main(void) { return 0; }
-''', include_directories: lh_types_include)
+''', include_directories: lh_base_include)
 lh_size_bad_abi = meson.get_compiler('c').compiles('''
 #ifndef LH_ABI_SIZE_TYPE
 #define LH_ABI_SIZE_TYPE signed int
 #endif
 #include "lh/size/types.h"
 int main(void) { return 0; }
-''', include_directories: lh_types_include)
+''', include_directories: lh_base_include)
 lh_address_bad_abi = meson.get_compiler('c').compiles('''
 #ifndef LH_ABI_UINTPTR_TYPE
 #define LH_ABI_UINTPTR_TYPE signed int
 #endif
 #include "lh/address/types.h"
 int main(void) { return 0; }
-''', include_directories: lh_types_include)
+''', include_directories: lh_base_include)
 if lh_types_bad_octet or lh_types_bad_sign or lh_fixed_bad_limit or lh_size_bad_abi or lh_address_bad_abi
     error('LH accepted an incompatible primitive ABI or limit')
 endif
