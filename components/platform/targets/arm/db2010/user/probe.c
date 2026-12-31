@@ -90,7 +90,7 @@ typedef struct cnor_db2010_user_caller cnor_db2010_user_caller_t;
  * @brief Pixel scratch belongs to the kernel and never to the user process.
  */
 static lh_uint8_t
-    scratch[CNOR_QEMU_SERVICE_WIDTH * CNOR_QEMU_SERVICE_HEIGHT * LH_PIXEL_RGB565_BYTES];
+    scratch[CNOR_QEMU_SERVICE_WIDTH * CNOR_QEMU_SERVICE_HEIGHT * LH_DRAW_PIXEL_RGB565_BYTES];
 
 /**
  * @brief Copy previously checked user virtual bytes from the active native root.

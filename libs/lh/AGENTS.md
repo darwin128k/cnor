@@ -37,6 +37,9 @@ freestanding C99 library and must remain usable outside its parent repository.
   validation, checked addition and checked multiplication are the separate
   `lh_math_range`, `lh_math_add` and `lh_math_multiply`. There is no
   combined math library or header; link each needed component.
+- Pixel encodings belong to `lh_draw_pixel` and `lh_draw_pixel_format` under
+  `components/draw/pixel`. Later drawing mechanisms own separate components
+  beside them; there is no combined draw target.
 - Keep CMake 3.10 and strict ISO C99 as the reference. Meson is optional and
   mirrors the same library targets and tests; no Python scripts, C++ or Google
   Test are needed. Build and test this directory independently.

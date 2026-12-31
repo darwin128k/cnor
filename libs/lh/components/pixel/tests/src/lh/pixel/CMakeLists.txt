@@ -1,8 +1,0 @@
-add_executable(lh_pixel_tests test.c)
-target_link_libraries(lh_pixel_tests PRIVATE lh_pixel)
-if(MSVC)
-    target_compile_options(lh_pixel_tests PRIVATE /X)
-elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(lh_pixel_tests PRIVATE -nostdinc -Wall -Wextra -Wpedantic -Werror)
-endif()
-add_test(NAME pixel.size COMMAND lh_pixel_tests)

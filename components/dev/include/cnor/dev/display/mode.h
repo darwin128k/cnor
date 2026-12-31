@@ -5,7 +5,7 @@
 #ifndef CNOR_DEV_DISPLAY_MODE_H
 #define CNOR_DEV_DISPLAY_MODE_H
 
-#include "lh/pixel/format.h"
+#include "lh/draw/pixel/format.h"
 #include "lh/numeric/fixed/types.h"
 
 /**
@@ -24,7 +24,7 @@ struct cnor_dev_display_mode
     /**
      * @brief Encoding accepted by the display backend.
      */
-    lh_pixel_format_t format;
+    lh_draw_pixel_format_t format;
 };
 /**
  * @brief Alias for the fixed display mode.

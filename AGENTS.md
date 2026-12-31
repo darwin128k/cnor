@@ -57,6 +57,9 @@ Read before changing the project. These are design constraints, not just style.
   validation, checked addition and checked multiplication are the separate
   `lh_math_range`, `lh_math_add` and `lh_math_multiply`. There is no
   combined math library or header; link each needed component.
+- Pixel encodings belong to the LH drawing namespace: `lh_draw_pixel` and
+  `lh_draw_pixel_format` under `components/draw/pixel`. Link only these
+  components for framebuffers and displays; there is no combined draw target.
 - LH holds data and arithmetic mechanisms only. Executable formats, output
   providers and other operating-system concerns belong to CNOR: core owns
   the ELF32 reader (`cnor/elf32.h`) and the diagnostic writer contract

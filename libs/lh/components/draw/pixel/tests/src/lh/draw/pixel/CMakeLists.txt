@@ -1,0 +1,8 @@
+add_executable(lh_draw_pixel_tests test.c)
+target_link_libraries(lh_draw_pixel_tests PRIVATE lh_draw_pixel)
+if(MSVC)
+    target_compile_options(lh_draw_pixel_tests PRIVATE /X)
+elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(lh_draw_pixel_tests PRIVATE -nostdinc -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME draw.pixel.size COMMAND lh_draw_pixel_tests)

@@ -57,7 +57,7 @@ present(void *context, const cnor_dev_display_region_t *region,
             lh_size_t n = 0;
             while (x < region->width && n < sizeof(packet))
             {
-                lh_size_t pixel = (lh_size_t)x * LH_PIXEL_RGB565_BYTES;
+                lh_size_t pixel = (lh_size_t)x * LH_DRAW_PIXEL_RGB565_BYTES;
                 /* The core's RGB565 is little-endian; the panel receives high byte first. */
                 packet[n++] = row[pixel + 1u];
                 packet[n++] = row[pixel];
@@ -95,7 +95,7 @@ probe(void *context, const cnor_dev_t *device)
         return LH_FALSE;
     }
     lcd->display = (cnor_dev_display_t){
-        {CNOR_DB2010_LCD_WIDTH, CNOR_DB2010_LCD_HEIGHT, LH_PIXEL_RGB565}, present, lcd};
+        {CNOR_DB2010_LCD_WIDTH, CNOR_DB2010_LCD_HEIGHT, LH_DRAW_PIXEL_RGB565}, present, lcd};
     lcd->active = LH_TRUE;
     return LH_TRUE;
 }

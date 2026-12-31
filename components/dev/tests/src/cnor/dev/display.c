@@ -83,10 +83,10 @@ int
 main(int argc, char **argv)
 {
     fixture_t fixture = {{0}, 0, false};
-    cnor_dev_display_t display = {{4, 3, LH_PIXEL_RGB565}, present, &fixture};
+    cnor_dev_display_t display = {{4, 3, LH_DRAW_PIXEL_RGB565}, present, &fixture};
     cnor_dev_display_region_t region = {1, 1, 2, 2};
     uint8_t pixels[] = {1, 2, 3, 4, 99, 99, 5, 6, 7, 8};
-    cnor_dev_display_image_t image = {pixels, sizeof(pixels), 6, LH_PIXEL_RGB565};
+    cnor_dev_display_image_t image = {pixels, sizeof(pixels), 6, LH_DRAW_PIXEL_RGB565};
     CHECK(argc == 2);
     if (!strcmp(argv[1], "region"))
     {
@@ -149,9 +149,9 @@ main(int argc, char **argv)
     }
     else if (!strcmp(argv[1], "format"))
     {
-        image.format = LH_PIXEL_RGBX8888;
+        image.format = LH_DRAW_PIXEL_RGBX8888;
         CHECK(!cnor_dev_display_present(&display, &region, &image));
-        image.format = (lh_pixel_format_t)0;
+        image.format = (lh_draw_pixel_format_t)0;
         display.mode.format = image.format;
         CHECK(!cnor_dev_display_present(&display, &region, &image));
     }

@@ -3,7 +3,7 @@
  * @brief Bounded rectangular display updates with no hardware assumptions.
  */
 #include "cnor/dev/display.h"
-#include "lh/pixel.h"
+#include "lh/draw/pixel.h"
 #include "lh/math/multiply.h"
 #include "lh/math/range.h"
 #include "lh/numeric/fixed/limits.h"
@@ -22,7 +22,7 @@ cnor_dev_display_present(const cnor_dev_display_t *display, const cnor_dev_displ
     {
         return LH_FALSE;
     }
-    lh_size_t bytes = lh_pixel_size(image->format);
+    lh_size_t bytes = lh_draw_pixel_size(image->format);
     lh_size_t row;
     lh_size_t offset;
 #if LH_SIZE_MAX < LH_UINT32_MAX

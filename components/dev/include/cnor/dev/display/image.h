@@ -5,7 +5,7 @@
 #ifndef CNOR_DEV_DISPLAY_IMAGE_H
 #define CNOR_DEV_DISPLAY_IMAGE_H
 
-#include "lh/pixel/format.h"
+#include "lh/draw/pixel/format.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 
@@ -30,7 +30,7 @@ struct cnor_dev_display_image
     /**
      * @brief Source encoding; must match the installed display mode.
      */
-    lh_pixel_format_t format;
+    lh_draw_pixel_format_t format;
 };
 /**
  * @brief Alias for a borrowed image.

@@ -75,7 +75,7 @@ foreach cnor_project : cnor_project_order
     if cnor_selected_projects.contains(cnor_project)
         if cnor_project == 'lh'
             lh_project = subproject('lh')
-            lh_pixel_format_dep = lh_project.get_variable('lh_pixel_format_dep')
+            lh_draw_pixel_format_dep = lh_project.get_variable('lh_draw_pixel_format_dep')
             lh_bool_dep = lh_project.get_variable('lh_bool_dep')
             lh_null_dep = lh_project.get_variable('lh_null_dep')
             lh_config_dep = lh_project.get_variable('lh_config_dep')
@@ -94,7 +94,7 @@ foreach cnor_project : cnor_project_order
             lh_text_utf8_dep = lh_project.get_variable('lh_text_utf8_dep')
             lh_text_utf16_dep = lh_project.get_variable('lh_text_utf16_dep')
             lh_text_dep = lh_project.get_variable('lh_text_dep')
-            lh_pixel_dep = lh_project.get_variable('lh_pixel_dep')
+            lh_draw_pixel_dep = lh_project.get_variable('lh_draw_pixel_dep')
         else
             subdir('components' / cnor_project)
         endif

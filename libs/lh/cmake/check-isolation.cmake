@@ -59,7 +59,7 @@ target_link_libraries(size_bool_header PRIVATE lh_size)
 file(WRITE "${source}/positive.c"
     "#include \"lh/math/range.h\"\n#include \"lh/size/types.h\"\nint main(void) { return 0; }\n")
 file(WRITE "${source}/negative.c"
-    "#include \"lh/math/range.h\"\n#include \"lh/pixel.h\"\nint main(void) { return 0; }\n")
+    "#include \"lh/math/range.h\"\n#include \"lh/draw/pixel.h\"\nint main(void) { return 0; }\n")
 file(WRITE "${source}/private.c"
     "#include \"lh/memory/view.h\"\n#include \"lh/math/range.h\"\nint main(void) { return 0; }\n")
 file(WRITE "${source}/compiler.c"
@@ -136,7 +136,7 @@ if(type_math STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/math/range[.]h"
 endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target unrelated_header
     RESULT_VARIABLE negative OUTPUT_VARIABLE log ERROR_VARIABLE errors)
-if(negative STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/pixel[.]h")
+if(negative STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/draw/pixel[.]h")
     message(FATAL_ERROR "An unrelated pixel header was visible or the negative probe did not fail as expected")
 endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target private_header

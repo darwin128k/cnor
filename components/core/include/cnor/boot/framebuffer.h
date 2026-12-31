@@ -8,7 +8,7 @@
 #ifndef CNOR_BOOT_FRAMEBUFFER_H
 #define CNOR_BOOT_FRAMEBUFFER_H
 
-#include "lh/pixel/format.h"
+#include "lh/draw/pixel/format.h"
 #include "lh/numeric/fixed/types.h"
 
 /**
@@ -40,7 +40,7 @@ struct cnor_framebuffer
     /**
      * @brief Pixel encoding.
      */
-    lh_pixel_format_t format;
+    lh_draw_pixel_format_t format;
 };
 /**
  * @brief Alias for the named structure.

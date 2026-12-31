@@ -11,7 +11,7 @@ cnor_core_headers_dep = declare_dependency(
         lh_size_dep,
         lh_numeric_fixed_dep,
         lh_addr_dep,
-        lh_pixel_format_dep,
+        lh_draw_pixel_format_dep,
     ],
 )
 
@@ -421,7 +421,7 @@ cnor_boot_lib = static_library('cnor_boot',
     include_directories: [cnor_inc_include],
     dependencies: [
         cnor_memory_map_dep,
-        lh_pixel_dep,
+        lh_draw_pixel_dep,
         lh_bool_dep,
         lh_config_dep,
         lh_size_dep,
@@ -434,7 +434,7 @@ cnor_boot_dep = declare_dependency(
     include_directories: [cnor_inc_include],
     dependencies: [
         cnor_memory_map_dep,
-        lh_pixel_dep,
+        lh_draw_pixel_dep,
         lh_bool_dep,
         lh_config_dep,
         lh_size_dep,

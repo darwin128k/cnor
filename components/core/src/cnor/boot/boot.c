@@ -7,7 +7,7 @@
 
 #include "cnor/boot.h"
 #include "cnor/memory/map.h"
-#include "lh/pixel.h"
+#include "lh/draw/pixel.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
 #include "lh/bool.h"
@@ -24,7 +24,7 @@ cnor_boot_validate(const cnor_boot_info_t *info)
     if (info->framebuffer)
     {
         const cnor_framebuffer_t *fb = info->framebuffer;
-        lh_uint64_t bytes_per_pixel = lh_pixel_size(fb->format);
+        lh_uint64_t bytes_per_pixel = lh_draw_pixel_size(fb->format);
         if (!bytes_per_pixel || !fb->width || !fb->height ||
             fb->stride < (lh_uint64_t)fb->width * bytes_per_pixel ||
             fb->size < (lh_uint64_t)fb->stride * fb->height || fb->size > LH_UINT64_MAX - fb->base)

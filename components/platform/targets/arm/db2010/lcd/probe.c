@@ -18,13 +18,14 @@
 /**
  * @brief Full-screen test source; no frame allocation is required by the driver.
  */
-static lh_uint8_t frame[CNOR_DB2010_LCD_WIDTH * CNOR_DB2010_LCD_HEIGHT * LH_PIXEL_RGB565_BYTES];
+static lh_uint8_t
+    frame[CNOR_DB2010_LCD_WIDTH * CNOR_DB2010_LCD_HEIGHT * LH_DRAW_PIXEL_RGB565_BYTES];
 
 /**
  * @brief Independent padded source rows for a small partial update.
  */
 static lh_uint8_t
-    overlay[(CNOR_DB2010_LCD_OVERLAY_WIDTH * LH_PIXEL_RGB565_BYTES + CNOR_DB2010_LCD_PADDING) *
+    overlay[(CNOR_DB2010_LCD_OVERLAY_WIDTH * LH_DRAW_PIXEL_RGB565_BYTES + CNOR_DB2010_LCD_PADDING) *
             CNOR_DB2010_LCD_OVERLAY_HEIGHT];
 
 /**
@@ -47,7 +48,7 @@ pixel(lh_uint8_t *destination, lh_uint16_t color)
 static lh_bool_t
 draw(const cnor_dev_display_t *display)
 {
-    lh_size_t stride = CNOR_DB2010_LCD_WIDTH * LH_PIXEL_RGB565_BYTES;
+    lh_size_t stride = CNOR_DB2010_LCD_WIDTH * LH_DRAW_PIXEL_RGB565_BYTES;
     for (lh_uint32_t y = 0; y < CNOR_DB2010_LCD_HEIGHT; ++y)
     {
         for (lh_uint32_t x = 0; x < CNOR_DB2010_LCD_WIDTH; ++x)
@@ -57,27 +58,27 @@ draw(const cnor_dev_display_t *display)
                     ? (x < CNOR_DB2010_LCD_WIDTH / 2u ? CNOR_DB2010_LCD_RED : CNOR_DB2010_LCD_GREEN)
                     : (x < CNOR_DB2010_LCD_WIDTH / 2u ? CNOR_DB2010_LCD_BLUE
                                                       : CNOR_DB2010_LCD_WHITE);
-            pixel(frame + y * stride + x * LH_PIXEL_RGB565_BYTES, color);
+            pixel(frame + y * stride + x * LH_DRAW_PIXEL_RGB565_BYTES, color);
         }
     }
     cnor_dev_display_region_t whole = {0, 0, CNOR_DB2010_LCD_WIDTH, CNOR_DB2010_LCD_HEIGHT};
-    cnor_dev_display_image_t image = {frame, sizeof(frame), stride, LH_PIXEL_RGB565};
+    cnor_dev_display_image_t image = {frame, sizeof(frame), stride, LH_DRAW_PIXEL_RGB565};
     if (!cnor_dev_display_present(display, &whole, &image))
     {
         return LH_FALSE;
     }
-    stride = CNOR_DB2010_LCD_OVERLAY_WIDTH * LH_PIXEL_RGB565_BYTES + CNOR_DB2010_LCD_PADDING;
+    stride = CNOR_DB2010_LCD_OVERLAY_WIDTH * LH_DRAW_PIXEL_RGB565_BYTES + CNOR_DB2010_LCD_PADDING;
     for (lh_uint32_t y = 0; y < CNOR_DB2010_LCD_OVERLAY_HEIGHT; ++y)
     {
         for (lh_uint32_t x = 0; x < CNOR_DB2010_LCD_OVERLAY_WIDTH; ++x)
         {
-            pixel(overlay + y * stride + x * LH_PIXEL_RGB565_BYTES, CNOR_DB2010_LCD_YELLOW);
+            pixel(overlay + y * stride + x * LH_DRAW_PIXEL_RGB565_BYTES, CNOR_DB2010_LCD_YELLOW);
         }
     }
     cnor_dev_display_region_t tile = {CNOR_DB2010_LCD_OVERLAY_X, CNOR_DB2010_LCD_OVERLAY_Y,
                                       CNOR_DB2010_LCD_OVERLAY_WIDTH,
                                       CNOR_DB2010_LCD_OVERLAY_HEIGHT};
-    image = (cnor_dev_display_image_t){overlay, sizeof(overlay), stride, LH_PIXEL_RGB565};
+    image = (cnor_dev_display_image_t){overlay, sizeof(overlay), stride, LH_DRAW_PIXEL_RGB565};
     return cnor_dev_display_present(display, &tile, &image);
 }
 
