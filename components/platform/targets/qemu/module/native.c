@@ -3,7 +3,7 @@
  * @brief Bare-metal code arena permission changes and controlled hardware fault proof.
  */
 #include "targets/qemu/module/native.h"
-#include "lh/elf32/layout.h"
+#include "cnor/elf32/layout.h"
 #include "cnor/module/image/format.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
@@ -61,9 +61,9 @@
  */
 #ifndef CNOR_QEMU_MODULE_MACHINE
 #    if defined(CNOR_QEMU_MODULE_ARM)
-#        define CNOR_QEMU_MODULE_MACHINE LH_ELF32_MACHINE_ARM
+#        define CNOR_QEMU_MODULE_MACHINE CNOR_ELF32_MACHINE_ARM
 #    else
-#        define CNOR_QEMU_MODULE_MACHINE LH_ELF32_MACHINE_X86
+#        define CNOR_QEMU_MODULE_MACHINE CNOR_ELF32_MACHINE_X86
 
 #    endif /* defined(CNOR_QEMU_MODULE_ARM) */
 

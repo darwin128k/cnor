@@ -2,8 +2,8 @@
  * @file
  * @brief Decoded static ELF32 program segment, independent of host alignment.
  */
-#ifndef LH_ELF32_SEGMENT_H
-#define LH_ELF32_SEGMENT_H
+#ifndef CNOR_ELF32_SEGMENT_H
+#define CNOR_ELF32_SEGMENT_H
 
 #include "lh/numeric/fixed/types.h"
 #include "lh/bool.h"
@@ -11,7 +11,7 @@
 /**
  * @brief Validated loadable segment.
  */
-struct lh_elf32_segment
+struct cnor_elf32_segment
 {
     /**
      * @brief Byte offset in the executable file.
@@ -41,6 +41,6 @@ struct lh_elf32_segment
 /**
  * @brief Alias for one decoded loadable segment.
  */
-typedef struct lh_elf32_segment lh_elf32_segment_t;
+typedef struct cnor_elf32_segment cnor_elf32_segment_t;
 
-#endif /* LH_ELF32_SEGMENT_H */
+#endif /* CNOR_ELF32_SEGMENT_H */

@@ -27,7 +27,7 @@
 #include "cnor/dev/user/display.h"
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
-#include "lh/elf32/layout.h"
+#include "cnor/elf32/layout.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/addr/types.h"
@@ -228,7 +228,7 @@ run_app(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout,
     {
         return LH_FALSE;
     }
-    if (!cnor_qemu_program_load(&pages, &native, LH_ELF32_MACHINE_ARM, 4u, &caller, &image))
+    if (!cnor_qemu_program_load(&pages, &native, CNOR_ELF32_MACHINE_ARM, 4u, &caller, &image))
     {
         (void)cnor_process_pages_release(&pages);
         return LH_FALSE;

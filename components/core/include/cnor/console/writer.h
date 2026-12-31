@@ -4,20 +4,20 @@
  *
  * The provider owns its context; the kernel need not have an output provider.
  */
-#ifndef LH_CONSOLE_WRITER_H
-#define LH_CONSOLE_WRITER_H
+#ifndef CNOR_CONSOLE_WRITER_H
+#define CNOR_CONSOLE_WRITER_H
 
-#include "lh/console/writer/callback.h"
+#include "cnor/console/writer/callback.h"
 
 /**
  * @brief Borrowed callback and its context; no device details are exposed.
  */
-struct lh_console_writer
+struct cnor_console_writer
 {
     /**
      * @brief Required write callback when the provider is installed.
      */
-    lh_console_write_fn_t write;
+    cnor_console_write_fn_t write;
     /**
      * @brief Provider-owned state.
      */
@@ -26,6 +26,6 @@ struct lh_console_writer
 /**
  * @brief Alias for the named console writer structure.
  */
-typedef struct lh_console_writer lh_console_writer_t;
+typedef struct cnor_console_writer cnor_console_writer_t;
 
-#endif /* LH_CONSOLE_WRITER_H */
+#endif /* CNOR_CONSOLE_WRITER_H */

@@ -88,8 +88,6 @@ foreach cnor_project : cnor_project_order
             lh_text_utf16_dep = lh_project.get_variable('lh_text_utf16_dep')
             lh_text_dep = lh_project.get_variable('lh_text_dep')
             lh_pixel_dep = lh_project.get_variable('lh_pixel_dep')
-            lh_elf32_dep = lh_project.get_variable('lh_elf32_dep')
-            lh_elf32_fixture_dep = lh_project.get_variable('lh_elf32_fixture_dep')
         else
             subdir('components' / cnor_project)
         endif

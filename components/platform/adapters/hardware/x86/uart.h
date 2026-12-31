@@ -5,7 +5,7 @@
 #ifndef CNOR_X86_UART_H
 #define CNOR_X86_UART_H
 
-#include "lh/console/writer.h"
+#include "cnor/console/writer.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"

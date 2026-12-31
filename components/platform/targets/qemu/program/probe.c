@@ -8,7 +8,7 @@
 #include "cnor/process/load.h"
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
-#include "lh/elf32/layout.h"
+#include "cnor/elf32/layout.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/bool.h"

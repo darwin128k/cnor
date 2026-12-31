@@ -120,7 +120,7 @@ cnor_sys_user_file_tests_exe = executable('cnor_sys_user_file_tests',
 cnor_sys_process_load_tests_exe = executable('cnor_sys_process_load_tests',
     'tests/src/cnor/sys/process/load.c',
     dependencies: [
-        lh_elf32_fixture_dep,
+        cnor_elf32_fixture_dep,
         cnor_process_load_dep,
         cnor_process_instance_dep,
         cnor_sys_process_load_file_dep,

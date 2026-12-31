@@ -5,8 +5,8 @@
 #include "lh/math/align.h"
 #include "lh/math/pow2.h"
 #include "cnor/process/load.h"
-#include "lh/elf32.h"
-#include "lh/elf32/layout.h"
+#include "cnor/elf32.h"
+#include "cnor/elf32/layout.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/addr/types.h"
@@ -21,7 +21,7 @@
  * @return Exclusive page range end.
  */
 static lh_uint64_t
-segment_end(const lh_elf32_segment_t *segment, lh_uint64_t page)
+segment_end(const cnor_elf32_segment_t *segment, lh_uint64_t page)
 {
     return lh_math_align_down_u64((lh_uint64_t)segment->address + segment->memory_bytes + page - 1u,
                                   page);
@@ -56,7 +56,8 @@ unmapped(const cnor_process_pages_t *pages, lh_uint64_t base, lh_uint64_t end)
  * @return true when every covered page is initialized and mapped.
  */
 static lh_bool_t
-load_segment(cnor_process_pages_t *pages, const lh_elf32_t *elf, const lh_elf32_segment_t *segment)
+load_segment(cnor_process_pages_t *pages, const cnor_elf32_t *elf,
+             const cnor_elf32_segment_t *segment)
 {
     lh_uint64_t page = pages->page_bytes;
     lh_uint64_t base = lh_math_align_down_u64(segment->address, page);
@@ -82,13 +83,13 @@ lh_bool_t
 cnor_process_load_elf32(cnor_process_pages_t *pages, const lh_uint8_t *bytes, lh_size_t size,
                         const cnor_process_load_config_t *config, cnor_process_image_t *image)
 {
-    lh_elf32_t elf;
+    cnor_elf32_t elf;
     if (!pages || pages->count || !pages->page_bytes || !config || !image || !config->native ||
         !config->continuation || !lh_math_pow2_is_u32(config->entry_alignment) ||
-        !lh_elf32_open(&elf, bytes, size, config->machine) ||
+        !cnor_elf32_open(&elf, bytes, size, config->machine) ||
         !lh_math_align_is_u64(elf.entry, config->entry_alignment) ||
         (lh_uint32_t)(lh_uintptr_t)elf.entry != elf.entry ||
-        config->user_base >= config->user_end || config->user_end > LH_ELF32_ADDRESS_LIMIT ||
+        config->user_base >= config->user_end || config->user_end > CNOR_ELF32_ADDRESS_LIMIT ||
         config->stack_base < config->user_base || config->stack_base >= config->user_end ||
         !config->stack_bytes || config->stack_bytes > config->user_end - config->stack_base)
     {
@@ -120,8 +121,8 @@ cnor_process_load_elf32(cnor_process_pages_t *pages, const lh_uint8_t *bytes, lh
     /* Plan every loadable interval before allocating or touching user memory. */
     for (lh_size_t i = 0; i < elf.count; ++i)
     {
-        lh_elf32_segment_t segment;
-        if (!lh_elf32_segment(&elf, i, &segment))
+        cnor_elf32_segment_t segment;
+        if (!cnor_elf32_segment(&elf, i, &segment))
         {
             continue;
         }
@@ -140,8 +141,8 @@ cnor_process_load_elf32(cnor_process_pages_t *pages, const lh_uint8_t *bytes, lh
     }
     for (lh_size_t i = 0; i < elf.count; ++i)
     {
-        lh_elf32_segment_t segment;
-        if (lh_elf32_segment(&elf, i, &segment) && !load_segment(pages, &elf, &segment))
+        cnor_elf32_segment_t segment;
+        if (cnor_elf32_segment(&elf, i, &segment) && !load_segment(pages, &elf, &segment))
         {
             (void)cnor_process_pages_release(pages);
             return LH_FALSE;

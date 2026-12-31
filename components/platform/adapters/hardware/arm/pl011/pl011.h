@@ -5,7 +5,7 @@
 #ifndef CNOR_ARM_PL011_H
 #define CNOR_ARM_PL011_H
 
-#include "lh/console/writer.h"
+#include "cnor/console/writer.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/addr/types.h"
 #include "lh/size/types.h"

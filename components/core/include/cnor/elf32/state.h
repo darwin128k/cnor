@@ -2,8 +2,8 @@
  * @file
  * @brief Borrowed validated ELF32 executable view.
  */
-#ifndef LH_ELF32_STATE_H
-#define LH_ELF32_STATE_H
+#ifndef CNOR_ELF32_STATE_H
+#define CNOR_ELF32_STATE_H
 
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
@@ -13,7 +13,7 @@
  *
  * The bounded input must remain immutable and live while this view is used.
  */
-struct lh_elf32
+struct cnor_elf32
 {
     /**
      * @brief Borrowed executable file bytes.
@@ -39,6 +39,6 @@ struct lh_elf32
 /**
  * @brief Alias for a validated ELF32 view.
  */
-typedef struct lh_elf32 lh_elf32_t;
+typedef struct cnor_elf32 cnor_elf32_t;
 
-#endif /* LH_ELF32_STATE_H */
+#endif /* CNOR_ELF32_STATE_H */

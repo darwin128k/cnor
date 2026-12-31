@@ -55,6 +55,10 @@ Read before changing the project. These are design constraints, not just style.
   The independent `lh_math_align` owns power-of-two alignment tests, offsets
   and downward rounding. Callers validate the alignment first. Checked upward
   rounding stays in `lh_math`, because it can overflow.
+- LH holds data and arithmetic mechanisms only. Executable formats, output
+  providers and other operating-system concerns belong to CNOR: core owns
+  the ELF32 reader (`cnor/elf32.h`) and the diagnostic writer contract
+  (`cnor/console/writer.h`). Do not move them back to LH.
 - Keep UTF encodings independent of filesystem names and UI policy. Bounded
   views borrow caller-owned storage; they cannot validate arbitrary addresses.
 - Keep platform calls out of portable mechanisms. Use C99; architecture-specific

@@ -63,7 +63,7 @@ extern lh_uint8_t cnor_arm_image_end[];
 static cnor_status_t
 report_start(void *context, const cnor_boot_info_t *boot)
 {
-    lh_console_writer_t *writer = context;
+    cnor_console_writer_t *writer = context;
     return boot->memory_count && writer->write(writer->context, CNOR_VERSATILE_ENTRY_MESSAGE,
                                                sizeof(CNOR_VERSATILE_ENTRY_MESSAGE) - 1)
                ? CNOR_OK
@@ -75,7 +75,7 @@ cnor_arm_versatile_entry(void)
 {
     cnor_pl011_t uart = {CNOR_VERSATILE_UART_BASE};
     cnor_pl011_init(&uart, CNOR_VERSATILE_UART_INTEGER, CNOR_VERSATILE_UART_FRACTION);
-    lh_console_writer_t writer = {cnor_pl011_write, &uart};
+    cnor_console_writer_t writer = {cnor_pl011_write, &uart};
     cnor_memory_range_t ranges[CNOR_VERSATILE_BOOT_RANGES];
     cnor_boot_info_t boot;
     if (!cnor_versatile_handoff(CNOR_VERSATILE_RAM_SIZE, (lh_uintptr_t)cnor_arm_image_end, ranges,

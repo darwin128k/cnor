@@ -2,11 +2,11 @@
  * @file
  * @brief Optional bounded ELF32 little-endian static image parser.
  */
-#ifndef LH_ELF32_H
-#define LH_ELF32_H
+#ifndef CNOR_ELF32_H
+#define CNOR_ELF32_H
 
-#include "lh/elf32/state.h"
-#include "lh/elf32/segment.h"
+#include "cnor/elf32/state.h"
+#include "cnor/elf32/segment.h"
 
 /**
  * @brief Validate a bounded static executable for an explicitly selected target.
@@ -22,7 +22,7 @@
  * No sections, relocations, interpreter, TLS or dynamic linking are used.
  */
 lh_bool_t
-lh_elf32_open(lh_elf32_t *image, const lh_uint8_t *bytes, lh_size_t size, lh_uint16_t machine);
+cnor_elf32_open(cnor_elf32_t *image, const lh_uint8_t *bytes, lh_size_t size, lh_uint16_t machine);
 
 /**
  * @brief Obtain a loadable program header by its original table index.
@@ -32,6 +32,6 @@ lh_elf32_open(lh_elf32_t *image, const lh_uint8_t *bytes, lh_size_t size, lh_uin
  * @return true for a validated loadable entry; false for PT_NULL or invalid arguments.
  */
 lh_bool_t
-lh_elf32_segment(const lh_elf32_t *image, lh_size_t index, lh_elf32_segment_t *segment);
+cnor_elf32_segment(const cnor_elf32_t *image, lh_size_t index, cnor_elf32_segment_t *segment);
 
-#endif /* LH_ELF32_H */
+#endif /* CNOR_ELF32_H */

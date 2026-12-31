@@ -37,9 +37,9 @@ single global include/source tree:
 
 ```text
 libs/
-  lh/           independent C99 helpers, pixel formats, ELF32 parsing
+  lh/           independent C99 helpers and pixel formats
 components/
-  core/         boot, lifecycle, memory, execution, IPC, time
+  core/         boot, lifecycle, memory, execution, ELF32, IPC, time
   fs/           block, filesystem, VFS and portable storage providers
   dev/          resources, driver binding, display, input
   runtime/      native modules, signatures, dependencies and driver catalog

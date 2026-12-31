@@ -57,7 +57,7 @@
 static cnor_status_t
 report_start(void *context, const cnor_boot_info_t *boot)
 {
-    lh_console_writer_t *writer = context;
+    cnor_console_writer_t *writer = context;
     if (!boot->memory_count || !writer->write(writer->context, CNOR_QEMU_ENTRY_MESSAGE,
                                               sizeof(CNOR_QEMU_ENTRY_MESSAGE) - 1))
     {
@@ -71,7 +71,7 @@ cnor_qemu_entry(lh_uint32_t magic, lh_uint32_t information)
 {
     cnor_x86_uart_t uart = {CNOR_QEMU_UART_PORT};
     cnor_x86_uart_init(&uart);
-    lh_console_writer_t writer = {cnor_x86_uart_write, &uart};
+    cnor_console_writer_t writer = {cnor_x86_uart_write, &uart};
 
     cnor_memory_range_t ranges[CNOR_QEMU_MEMORY_CAPACITY];
     cnor_boot_info_t boot;

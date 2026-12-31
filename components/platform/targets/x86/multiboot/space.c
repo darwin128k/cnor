@@ -11,7 +11,7 @@
 #    include "targets/qemu/program/file/probe.h"
 
 #endif /* defined(CNOR_QEMU_USE_VFS) */
-#include "lh/elf32/layout.h"
+#include "cnor/elf32/layout.h"
 #include "adapters/hardware/x86/process/process.h"
 #include "targets/qemu/memory/virtual.h"
 #include "adapters/hardware/x86/paging/paging.h"
@@ -96,12 +96,12 @@ cnor_qemu_space_test(cnor_physical_t *physical)
                                     (lh_uintptr_t)cnor_qemu_user_code,
                                 (lh_uintptr_t)cnor_image_start) &&
            cnor_qemu_program_probe(physical, &image_a, &image_b, cnor_x86_paging_select,
-                                   cnor_x86_process_enter, LH_ELF32_MACHINE_X86, 1u) &&
+                                   cnor_x86_process_enter, CNOR_ELF32_MACHINE_X86, 1u) &&
            cnor_qemu_program_cancel_probe(physical, &image_a, &image_b, cnor_x86_paging_select,
-                                          cnor_x86_process_enter, LH_ELF32_MACHINE_X86, 1u)
+                                          cnor_x86_process_enter, CNOR_ELF32_MACHINE_X86, 1u)
 #if defined(CNOR_QEMU_USE_VFS)
            && cnor_qemu_program_file_probe(physical, &image_a, cnor_x86_paging_select,
-                                           cnor_x86_process_enter, LH_ELF32_MACHINE_X86, 1u)
+                                           cnor_x86_process_enter, CNOR_ELF32_MACHINE_X86, 1u)
 
 #endif /* defined(CNOR_QEMU_USE_VFS) */
         ;

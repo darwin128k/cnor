@@ -2,7 +2,7 @@
 
 A freestanding C99 library of portable primitives and bounded helpers.
 The library owns its types, compiler ABI adapter, byte and text operations,
-checked arithmetic, checksum, memory views, pixel formats and ELF32 reader.
+checked arithmetic, checksum, memory views and pixel formats.
 Each mechanism is a separate build target. No CNOR or hosted C library
 dependency is required by the production targets.
 
@@ -31,7 +31,6 @@ pattern under `lh/size/` and `lh/addr/`. The logical and null contracts
 are `lh/bool.h` and `lh/null.h`; the ABI adapter is `lh/compiler.h`
 and `lh/compiler/`. Each limits header can be
 included alone. Type headers retain compile-time ABI validation.
-The hosted `lh_elf32_fixture` target is test support only.
 
 The independent header-only `lh_base_type` component provides generic
 compile-time type properties through `lh/base/type.h`. Its only dependency

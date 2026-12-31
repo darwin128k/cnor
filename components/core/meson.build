@@ -133,6 +133,32 @@ cnor_process_pages_dep = declare_dependency(
     ],
 )
 
+cnor_elf32_lib = static_library('cnor_elf32',
+    'src/cnor/elf32/elf32.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [
+        lh_base_dep,
+        lh_binary_dep,
+        lh_math_dep,
+        lh_math_pow2_dep,
+        lh_math_align_dep,
+        lh_memory_view_dep,
+    ],
+)
+cnor_elf32_dep = declare_dependency(
+    link_with: cnor_elf32_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [
+        lh_base_dep,
+        lh_binary_dep.partial_dependency(links: true, link_args: true),
+        lh_math_dep.partial_dependency(links: true, link_args: true),
+        lh_math_pow2_dep.partial_dependency(links: true, link_args: true),
+        lh_math_align_dep.partial_dependency(links: true, link_args: true),
+        lh_memory_view_dep.partial_dependency(links: true, link_args: true),
+    ],
+)
+
 cnor_process_load_lib = static_library('cnor_process_load',
     'src/cnor/process/load/load.c',
     c_args: cnor_part_args,
@@ -140,7 +166,7 @@ cnor_process_load_lib = static_library('cnor_process_load',
     dependencies: [
         lh_math_pow2_dep,
         lh_math_align_dep,
-        lh_elf32_dep,
+        cnor_elf32_dep,
         cnor_process_pages_dep,
         cnor_process_dep,
         lh_base_dep,
@@ -152,7 +178,7 @@ cnor_process_load_dep = declare_dependency(
     dependencies: [
         lh_math_pow2_dep.partial_dependency(links: true, link_args: true),
         lh_math_align_dep.partial_dependency(links: true, link_args: true),
-        lh_elf32_dep,
+        cnor_elf32_dep,
         cnor_process_pages_dep,
         cnor_process_dep,
         lh_base_dep,
@@ -668,3 +694,5 @@ test('timer.inactive', cnor_timer_tests_exe, args: ['inactive'])
 test('timer.invalid', cnor_timer_tests_exe, args: ['invalid'])
 test('timer.busy', cnor_timer_tests_exe, args: ['busy'])
 test('timer.failure', cnor_timer_tests_exe, args: ['failure'])
+
+subdir('tests/src/cnor/elf32')

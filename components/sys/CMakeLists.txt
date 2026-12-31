@@ -29,7 +29,7 @@ if(CNOR_PROJECT_TESTS)
     endforeach()
     add_executable(cnor_sys_process_load_tests tests/src/cnor/sys/process/load.c)
     target_link_libraries(cnor_sys_process_load_tests PRIVATE cnor_process_load cnor_process_instance
-        cnor_sys_process_load_file cnor_fs_ramdisk cnor_fs_extent lh_elf32_fixture)
+        cnor_sys_process_load_file cnor_fs_ramdisk cnor_fs_extent cnor_elf32_fixture)
     foreach(case success capacity guard fill_failure map_failure rollback_retry bad_file entry_alignment page_overlap exhaustion partial foreign_mapping exit fault reclaim_retry cancel_ready cancel_waiting cancel_detach_retry cancel_suspended file_success file_short file_capacity file_eof file_bad)
         add_test(NAME sys.process_load.${case} COMMAND cnor_sys_process_load_tests ${case})
     endforeach()

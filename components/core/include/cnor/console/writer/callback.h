@@ -2,8 +2,8 @@
  * @file
  * @brief Diagnostic output callback contract.
  */
-#ifndef LH_CONSOLE_WRITER_CALLBACK_H
-#define LH_CONSOLE_WRITER_CALLBACK_H
+#ifndef CNOR_CONSOLE_WRITER_CALLBACK_H
+#define CNOR_CONSOLE_WRITER_CALLBACK_H
 
 #include "lh/size/types.h"
 #include "lh/bool.h"
@@ -15,6 +15,6 @@
  * @param[in] size Number of bytes to write.
  * @return true if all bytes are written, false on failure; partial output is possible.
  */
-typedef lh_bool_t (*lh_console_write_fn_t)(void *context, const char *data, lh_size_t size);
+typedef lh_bool_t (*cnor_console_write_fn_t)(void *context, const char *data, lh_size_t size);
 
-#endif /* LH_CONSOLE_WRITER_CALLBACK_H */
+#endif /* CNOR_CONSOLE_WRITER_CALLBACK_H */
