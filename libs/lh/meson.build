@@ -10,7 +10,7 @@ lh_part_args = meson.get_compiler('c').get_supported_arguments([
 
 # Components publish only their own public headers and declared dependencies.
 subdir('components/compiler')
-subdir('components/base/type')
+subdir('components/core/type')
 subdir('components/core/bool')
 subdir('components/core/null')
 subdir('components/core/config')
@@ -27,7 +27,7 @@ subdir('components/math/align')
 subdir('components/math/range')
 subdir('components/math/add')
 subdir('components/math/multiply')
-subdir('components/bit/ops')
+subdir('components/core/bit')
 subdir('components/memory/view')
 subdir('components/text/unicode')
 subdir('components/text/utf8')

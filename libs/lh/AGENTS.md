@@ -13,21 +13,22 @@ freestanding C99 library and must remain usable outside its parent repository.
   Public `lh/...` paths are stable and independent of packaging. No
   library may export another component's include directory directly;
   link the exact dependency target instead. Primitive contracts are separate
-  header-only components under `components/core`: `lh_bool`, `lh_null`,
-  `lh_config`, `lh_size`, `lh_numeric_fixed` and `lh_addr`, which also owns
-  pointer-width configuration. The independent
-  header-only `lh_compiler` owns compiler ABI and declaration syntax.
+  components under `components/core`: `lh_bool`, `lh_null`, `lh_type`,
+  `lh_config`, `lh_size`, `lh_numeric_fixed`, `lh_addr`, which also owns
+  pointer-width configuration, and `lh_bit`. All but `lh_bit` are
+  header-only. The independent header-only `lh_compiler` owns compiler
+  ABI and declaration syntax.
   Sized primitives depend on `lh_compiler`, never the reverse.
 - Generic type properties belong to the independently selectable header-only
-  `lh_base_type` under `components/base/type`. It depends only on compiler
+  `lh_type` under `components/core/type`. It depends only on compiler
   facts such as native byte width, not on primitive typedefs, math or bit
   algorithms. Primitive types may depend on it. Use the exact
-  `lh/base/type.h` contract and the `LH_BASE_TYPE_*` namespace.
+  `lh/type.h` contract and the `LH_TYPE_*` namespace.
 - Native bitwise arithmetic belongs to the standalone header-only
   `lh_math_bit` component, with the exact `lh/math/bit.h` contract.
   It preserves C99 promotions and evaluates each operand once.
-  Extended word-width-aware operations belong to `lh_bit_ops` and consume
-  those primitives privately; math/bit must not depend on bit or base.
+  Extended word-width-aware operations belong to `lh_bit` and consume
+  those primitives privately; math/bit must not depend on bit or type.
   Keep hardware register masks and protocol meanings in their own contracts.
   The independent `lh_math_pow2` predicate owns positive power-of-two checks
   for native size and fixed-width words; consumers declare it privately.

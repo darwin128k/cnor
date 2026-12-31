@@ -5,7 +5,7 @@
  * These expressions preserve ordinary C integer promotions and conversions.
  * They evaluate each operand exactly once, without imposing a word width.
  * Use unsigned operands of sufficient rank for portable bit patterns.
- * Checked bit positions and word-width operations belong to lh/bit/ops.h.
+ * Checked bit positions and word-width operations belong to lh/bit.h.
  */
 #ifndef LH_MATH_BIT_H
 #define LH_MATH_BIT_H

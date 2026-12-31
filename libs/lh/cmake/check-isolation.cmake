@@ -23,24 +23,24 @@ add_executable(private_header EXCLUDE_FROM_ALL private.c)
 target_link_libraries(private_header PRIVATE lh_memory_view)
 add_executable(compiler_only compiler.c)
 target_link_libraries(compiler_only PRIVATE lh_compiler)
-add_executable(compiler_base_header EXCLUDE_FROM_ALL compiler_base.c)
-target_link_libraries(compiler_base_header PRIVATE lh_compiler)
-add_executable(base_type_only base_type.c)
-target_link_libraries(base_type_only PRIVATE lh_base_type)
-add_executable(base_type_base_header EXCLUDE_FROM_ALL base_type_base.c)
-target_link_libraries(base_type_base_header PRIVATE lh_base_type)
-add_executable(base_type_math_header EXCLUDE_FROM_ALL base_type_math.c)
-target_link_libraries(base_type_math_header PRIVATE lh_base_type)
+add_executable(compiler_bool_header EXCLUDE_FROM_ALL compiler_bool.c)
+target_link_libraries(compiler_bool_header PRIVATE lh_compiler)
+add_executable(type_only type.c)
+target_link_libraries(type_only PRIVATE lh_type)
+add_executable(type_bool_header EXCLUDE_FROM_ALL type_bool.c)
+target_link_libraries(type_bool_header PRIVATE lh_type)
+add_executable(type_math_header EXCLUDE_FROM_ALL type_math.c)
+target_link_libraries(type_math_header PRIVATE lh_type)
 add_executable(math_bit_only math_bit.c)
 target_link_libraries(math_bit_only PRIVATE lh_math_bit)
-add_executable(math_bit_base_header EXCLUDE_FROM_ALL math_bit_base.c)
-target_link_libraries(math_bit_base_header PRIVATE lh_math_bit)
+add_executable(math_bit_bool_header EXCLUDE_FROM_ALL math_bit_bool.c)
+target_link_libraries(math_bit_bool_header PRIVATE lh_math_bit)
 add_executable(math_bit_extended_header EXCLUDE_FROM_ALL math_bit_extended.c)
 target_link_libraries(math_bit_extended_header PRIVATE lh_math_bit)
-add_executable(bit_ops_only bit_ops.c)
-target_link_libraries(bit_ops_only PRIVATE lh_bit_ops)
-add_executable(bit_ops_private_header EXCLUDE_FROM_ALL bit_ops_private.c)
-target_link_libraries(bit_ops_private_header PRIVATE lh_bit_ops)
+add_executable(bit_only bit.c)
+target_link_libraries(bit_only PRIVATE lh_bit)
+add_executable(bit_private_header EXCLUDE_FROM_ALL bit_private.c)
+target_link_libraries(bit_private_header PRIVATE lh_bit)
 add_executable(pow2_only pow2.c)
 target_link_libraries(pow2_only PRIVATE lh_math_pow2)
 add_executable(pow2_private_header EXCLUDE_FROM_ALL pow2_private.c)
@@ -64,25 +64,25 @@ file(WRITE "${source}/private.c"
     "#include \"lh/memory/view.h\"\n#include \"lh/math/range.h\"\nint main(void) { return 0; }\n")
 file(WRITE "${source}/compiler.c"
     "#include \"lh/compiler/type.h\"\n#include \"lh/compiler/attribute/unused.h\"\nint main(void) { LH_COMPILER_ATTRIBUTE_UNUSED(LH_COMPILER_TYPE); return 0; }\n")
-file(WRITE "${source}/compiler_base.c"
+file(WRITE "${source}/compiler_bool.c"
     "#include \"lh/compiler/type.h\"\n#include \"lh/bool.h\"\nint main(void) { return 0; }\n")
-file(WRITE "${source}/base_type.c"
-    "#include \"lh/base/type.h\"\nint main(void) { return LH_BASE_TYPE_IS_SIGNED(int) ? 0 : 1; }\n")
-file(WRITE "${source}/base_type_base.c"
-    "#include \"lh/base/type.h\"\n#include \"lh/bool.h\"\nint main(void) { return 0; }\n")
-file(WRITE "${source}/base_type_math.c"
-    "#include \"lh/base/type.h\"\n#include \"lh/math/range.h\"\nint main(void) { return 0; }\n")
+file(WRITE "${source}/type.c"
+    "#include \"lh/type.h\"\nint main(void) { return LH_TYPE_IS_SIGNED(int) ? 0 : 1; }\n")
+file(WRITE "${source}/type_bool.c"
+    "#include \"lh/type.h\"\n#include \"lh/bool.h\"\nint main(void) { return 0; }\n")
+file(WRITE "${source}/type_math.c"
+    "#include \"lh/type.h\"\n#include \"lh/math/range.h\"\nint main(void) { return 0; }\n")
 
 file(WRITE "${source}/math_bit.c"
     "#include \"lh/math/bit.h\"\nint main(void) { return LH_MATH_BIT_AND(3u, 1u) == 1u ? 0 : 1; }\n")
-file(WRITE "${source}/math_bit_base.c"
+file(WRITE "${source}/math_bit_bool.c"
     "#include \"lh/math/bit.h\"\n#include \"lh/bool.h\"\nint main(void) { return 0; }\n")
 file(WRITE "${source}/math_bit_extended.c"
-    "#include \"lh/math/bit.h\"\n#include \"lh/bit/ops.h\"\nint main(void) { return 0; }\n")
-file(WRITE "${source}/bit_ops.c"
-    "#include \"lh/bit/ops.h\"\nint main(void) { return lh_bit_ops_mask_u32(31u) == 0x80000000u ? 0 : 1; }\n")
-file(WRITE "${source}/bit_ops_private.c"
-    "#include \"lh/bit/ops.h\"\n#include \"lh/math/bit.h\"\nint main(void) { return 0; }\n")
+    "#include \"lh/math/bit.h\"\n#include \"lh/bit.h\"\nint main(void) { return 0; }\n")
+file(WRITE "${source}/bit.c"
+    "#include \"lh/bit.h\"\nint main(void) { return lh_bit_mask_u32(31u) == 0x80000000u ? 0 : 1; }\n")
+file(WRITE "${source}/bit_private.c"
+    "#include \"lh/bit.h\"\n#include \"lh/math/bit.h\"\nint main(void) { return 0; }\n")
 
 file(WRITE "${source}/pow2.c"
     "#include \"lh/math/pow2.h\"\nint main(void) { return lh_math_pow2_is_u64(8u) ? 0 : 1; }\n")
@@ -112,27 +112,27 @@ endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target compiler_only
     RESULT_VARIABLE compiler_only)
 if(NOT compiler_only STREQUAL "0")
-    message(FATAL_ERROR "The compiler must build without a base dependency")
+    message(FATAL_ERROR "The compiler must build without a primitive dependency")
 endif()
-execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target compiler_base_header
-    RESULT_VARIABLE compiler_base OUTPUT_VARIABLE log ERROR_VARIABLE errors)
-if(compiler_base STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/bool[.]h")
-    message(FATAL_ERROR "The compiler component leaked base headers")
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target compiler_bool_header
+    RESULT_VARIABLE compiler_bool OUTPUT_VARIABLE log ERROR_VARIABLE errors)
+if(compiler_bool STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/bool[.]h")
+    message(FATAL_ERROR "The compiler component leaked primitive headers")
 endif()
-execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target base_type_only
-    RESULT_VARIABLE base_type_only)
-if(NOT base_type_only STREQUAL "0")
-    message(FATAL_ERROR "The base type component must build independently")
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target type_only
+    RESULT_VARIABLE type_only)
+if(NOT type_only STREQUAL "0")
+    message(FATAL_ERROR "The type component must build independently")
 endif()
-execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target base_type_base_header
-    RESULT_VARIABLE base_type_base OUTPUT_VARIABLE log ERROR_VARIABLE errors)
-if(base_type_base STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/bool[.]h")
-    message(FATAL_ERROR "The base type component leaked base headers")
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target type_bool_header
+    RESULT_VARIABLE type_bool OUTPUT_VARIABLE log ERROR_VARIABLE errors)
+if(type_bool STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/bool[.]h")
+    message(FATAL_ERROR "The type component leaked primitive headers")
 endif()
-execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target base_type_math_header
-    RESULT_VARIABLE base_type_math OUTPUT_VARIABLE log ERROR_VARIABLE errors)
-if(base_type_math STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/math/range[.]h")
-    message(FATAL_ERROR "The base type component leaked math headers")
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target type_math_header
+    RESULT_VARIABLE type_math OUTPUT_VARIABLE log ERROR_VARIABLE errors)
+if(type_math STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/math/range[.]h")
+    message(FATAL_ERROR "The type component leaked math headers")
 endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target unrelated_header
     RESULT_VARIABLE negative OUTPUT_VARIABLE log ERROR_VARIABLE errors)
@@ -144,19 +144,19 @@ execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target private_h
 if(negative STREQUAL "0" OR NOT "${log}\n${errors}" MATCHES "lh/math/range[.]h")
     message(FATAL_ERROR "The private math dependency leaked into the view consumer")
 endif()
-foreach(probe math_bit_only bit_ops_only pow2_only align_only size_only)
+foreach(probe math_bit_only bit_only pow2_only align_only size_only)
     execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target ${probe}
         RESULT_VARIABLE positive)
     if(NOT positive STREQUAL "0")
         message(FATAL_ERROR "Independent contract failed: ${probe}")
     endif()
 endforeach()
-foreach(probe math_bit_base_header math_bit_extended_header bit_ops_private_header
+foreach(probe math_bit_bool_header math_bit_extended_header bit_private_header
         pow2_private_header align_pow2_private_header range_multiply_header size_bool_header)
-    if(probe STREQUAL "math_bit_base_header" OR probe STREQUAL "size_bool_header")
+    if(probe STREQUAL "math_bit_bool_header" OR probe STREQUAL "size_bool_header")
         set(header "lh/bool[.]h")
     elseif(probe STREQUAL "math_bit_extended_header")
-        set(header "lh/bit/ops[.]h")
+        set(header "lh/bit[.]h")
     elseif(probe STREQUAL "align_pow2_private_header")
         set(header "lh/math/pow2[.]h")
     elseif(probe STREQUAL "range_multiply_header")

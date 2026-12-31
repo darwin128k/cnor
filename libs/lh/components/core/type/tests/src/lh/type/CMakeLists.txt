@@ -1,0 +1,11 @@
+lh_part(lh_type_freestanding_probe freestanding.c)
+target_link_libraries(lh_type_freestanding_probe PRIVATE lh_type)
+if(MSVC)
+    target_compile_options(lh_type_freestanding_probe PRIVATE /X)
+elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(lh_type_freestanding_probe PRIVATE -nostdinc)
+endif()
+
+add_executable(lh_type_tests test.c)
+target_link_libraries(lh_type_tests PRIVATE lh_type)
+add_test(NAME type.properties COMMAND lh_type_tests)

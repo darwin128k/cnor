@@ -32,8 +32,8 @@ are `lh/bool.h` and `lh/null.h`; the ABI adapter is `lh/compiler.h`
 and `lh/compiler/`. Each limits header can be
 included alone. Type headers retain compile-time ABI validation.
 
-The independent header-only `lh_base_type` component provides generic
-compile-time type properties through `lh/base/type.h`. Its only dependency
+The independent header-only `lh_type` component provides generic
+compile-time type properties through `lh/type.h`. Its only dependency
 is `lh_compiler`, which reports native byte width. The
 `lh_size`, `lh_addr` and `lh_numeric_fixed` components use those properties
 to validate their ABI. `lh_bool`, `lh_null` and `lh_config` depend on nothing.

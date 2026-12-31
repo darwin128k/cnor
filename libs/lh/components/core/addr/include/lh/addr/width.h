@@ -6,7 +6,7 @@
 #define LH_ADDR_WIDTH_H
 
 #include "lh/numeric/fixed/limits.h"
-#include "lh/base/type.h"
+#include "lh/type.h"
 
 /**
  * @def LH_POINTER_BITS_AUTO
@@ -39,7 +39,7 @@
  * Unlike a preprocessor value, this expression uses sizeof.
  */
 #ifndef LH_POINTER_ACTUAL_BITS
-#    define LH_POINTER_ACTUAL_BITS LH_BASE_TYPE_BITS(void *)
+#    define LH_POINTER_ACTUAL_BITS LH_TYPE_BITS(void *)
 #endif /* LH_POINTER_ACTUAL_BITS */
 
 /**

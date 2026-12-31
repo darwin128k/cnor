@@ -47,8 +47,8 @@ Read before changing the project. These are design constraints, not just style.
 - Native bitwise arithmetic belongs to the standalone header-only
   `lh_math_bit` component, with the exact `lh/math/bit.h` contract.
   It preserves C99 promotions and evaluates each operand once.
-  Extended word-width-aware operations belong to `lh_bit_ops` and consume
-  those primitives privately; math/bit must not depend on bit or base.
+  Extended word-width-aware operations belong to `lh_bit` and consume
+  those primitives privately; math/bit must not depend on bit or type.
   Keep hardware register masks and protocol meanings in their own contracts.
   The independent `lh_math_pow2` predicate owns positive power-of-two checks
   for native size and fixed-width words; consumers declare it privately.
@@ -79,12 +79,12 @@ Read before changing the project. These are design constraints, not just style.
   mapping in its dedicated `lh/compiler.h` and `lh/compiler/` adapter.
   The independent header-only `lh_compiler` owns the ABI adapter and
   `lh/compiler/attribute/`; sized primitives declare it as a dependency.
-  Every primitive is its own header-only component under the transparent
-  `components/core` folder: `lh_bool`, `lh_null`, `lh_config`, `lh_size`,
-  `lh_numeric_fixed` and `lh_addr`. Link those whose headers are used;
-  there is no combined primitive target.
-  The independent `lh_base_type` owns `lh/base/type.h` and generic type
-  properties. It consumes only compiler facts, never primitive typedefs,
+  Every primitive is its own component under the transparent
+  `components/core` folder: `lh_bool`, `lh_null`, `lh_config`, `lh_type`,
+  `lh_size`, `lh_numeric_fixed`, `lh_addr` and `lh_bit`. All but `lh_bit`
+  are header-only. Link those whose headers are used; there is no combined
+  primitive target. The independent `lh_type` owns `lh/type.h` and generic
+  type properties. It consumes only compiler facts, never primitive typedefs,
   math or bit algorithms; sized primitives depend on it.
   This layer describes compiler syntax without imposing project policy or
   assuming a hosted runtime. Any future project attribute layer may choose
@@ -144,7 +144,7 @@ Read before changing the project. These are design constraints, not just style.
   mirrored include/source/test paths where that organizational directory exists.
   An unmarked directory always contributes its name. In LH the unmarked
   component path must equal the namespace below `include/lh`, `src/lh` and
-  `tests/src/lh`: `components/bit/ops` owns `lh/bit/ops.h` and `lh_bit_ops_*`.
+  `tests/src/lh`: `components/core/bit` owns `lh/bit.h` and `lh_bit_*`.
   Only `components/core` is transparent: `components/core/bool` owns
   `lh/bool.h`, and the word core never appears in an LH name.
   The namespace check enforces this correspondence.

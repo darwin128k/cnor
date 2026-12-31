@@ -6,7 +6,7 @@
 #define LH_SIZE_TYPES_H
 
 #include "lh/compiler.h"
-#include "lh/base/type.h"
+#include "lh/type.h"
 #include "lh/size/limits.h"
 
 /**
@@ -22,9 +22,9 @@ typedef LH_COMPILER_ABI_PTRDIFF_TYPE lh_ptrdiff_t;
 /**
  * @brief Compile-time native size width and maximum check.
  */
-typedef char lh_types_check_size_t[(LH_BASE_TYPE_SIZE(lh_size_t) == sizeof(sizeof(0)) &&
-                                    LH_BASE_TYPE_IS_UNSIGNED(lh_size_t) &&
-                                    LH_BASE_TYPE_NEG_ONE(lh_size_t) == LH_SIZE_MAX)
+typedef char lh_types_check_size_t[(LH_TYPE_SIZE(lh_size_t) == sizeof(sizeof(0)) &&
+                                    LH_TYPE_IS_UNSIGNED(lh_size_t) &&
+                                    LH_TYPE_NEG_ONE(lh_size_t) == LH_SIZE_MAX)
                                        ? 1
                                        : -1];
 
@@ -32,8 +32,8 @@ typedef char lh_types_check_size_t[(LH_BASE_TYPE_SIZE(lh_size_t) == sizeof(sizeo
  * @brief Compile-time signed pointer difference width and range check.
  */
 typedef char
-    lh_types_check_ptrdiff_t[(LH_BASE_TYPE_SIZE(lh_ptrdiff_t) == sizeof((char *)0 - (char *)0) &&
-                              LH_BASE_TYPE_IS_SIGNED(lh_ptrdiff_t) &&
+    lh_types_check_ptrdiff_t[(LH_TYPE_SIZE(lh_ptrdiff_t) == sizeof((char *)0 - (char *)0) &&
+                              LH_TYPE_IS_SIGNED(lh_ptrdiff_t) &&
                               (lh_ptrdiff_t)LH_PTRDIFF_MAX == LH_PTRDIFF_MAX &&
                               (lh_ptrdiff_t)LH_PTRDIFF_MIN == LH_PTRDIFF_MIN)
                                  ? 1
