@@ -9,7 +9,7 @@
 #include "cnor/fs/gpt.h"
 #include "cnor/fs/gpt/format.h"
 #include "lh/binary.h"
-#include "lh/checksum/crc32.h"
+#include "lh/hash/crc32.h"
 #include "lh/math/multiply.h"
 #include "lh/math/range.h"
 #include "lh/memory/bytes.h"
@@ -134,12 +134,11 @@ header_crc(const lh_uint8_t *header, lh_size_t size)
 {
     static const lh_uint8_t zeros[CNOR_FS_GPT_CRC_BYTES] = {0u, 0u, 0u, 0u};
     lh_uint32_t crc =
-        lh_checksum_crc32_update(lh_checksum_crc32_init(), header, CNOR_FS_GPT_HEADER_CRC_OFFSET);
-    crc = lh_checksum_crc32_update(crc, zeros, CNOR_FS_GPT_CRC_BYTES);
-    crc = lh_checksum_crc32_update(crc,
-                                   header + CNOR_FS_GPT_HEADER_CRC_OFFSET + CNOR_FS_GPT_CRC_BYTES,
-                                   size - CNOR_FS_GPT_HEADER_CRC_OFFSET - CNOR_FS_GPT_CRC_BYTES);
-    return lh_checksum_crc32_final(crc);
+        lh_hash_crc32_update(lh_hash_crc32_init(), header, CNOR_FS_GPT_HEADER_CRC_OFFSET);
+    crc = lh_hash_crc32_update(crc, zeros, CNOR_FS_GPT_CRC_BYTES);
+    crc = lh_hash_crc32_update(crc, header + CNOR_FS_GPT_HEADER_CRC_OFFSET + CNOR_FS_GPT_CRC_BYTES,
+                               size - CNOR_FS_GPT_HEADER_CRC_OFFSET - CNOR_FS_GPT_CRC_BYTES);
+    return lh_hash_crc32_final(crc);
 }
 
 lh_bool_t
@@ -233,14 +232,14 @@ cnor_fs_gpt_read(const cnor_fs_block_t *block, unsigned index, cnor_fs_gpt_parti
     struct gpt_reader reader = {block, scratch, scratch_size, entries_block, 0, 0};
     lh_uint8_t entry[CNOR_FS_GPT_ENTRY_MAX_BYTES];
     unsigned used = 0;
-    lh_uint32_t crc = lh_checksum_crc32_init();
+    lh_uint32_t crc = lh_hash_crc32_init();
     for (unsigned i = 0; i < entry_count; ++i)
     {
         if (!take(&reader, entry, entry_size))
         {
             return LH_FALSE;
         }
-        crc = lh_checksum_crc32_update(crc, entry, entry_size);
+        crc = lh_hash_crc32_update(crc, entry, entry_size);
         lh_uint64_t first = lh_binary_read_le64(entry + CNOR_FS_GPT_ENTRY_FIRST_OFFSET);
         lh_uint64_t last = lh_binary_read_le64(entry + CNOR_FS_GPT_ENTRY_LAST_OFFSET);
         if (blank(entry + CNOR_FS_GPT_ENTRY_TYPE_OFFSET))
@@ -272,7 +271,7 @@ cnor_fs_gpt_read(const cnor_fs_block_t *block, unsigned index, cnor_fs_gpt_parti
         ranges[used].last = last;
         ++used;
     }
-    if (lh_checksum_crc32_final(crc) != entries_crc)
+    if (lh_hash_crc32_final(crc) != entries_crc)
     {
         return LH_FALSE;
     }

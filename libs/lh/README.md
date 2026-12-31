@@ -2,7 +2,7 @@
 
 A freestanding C99 library of portable primitives and bounded helpers.
 The library owns its types, compiler ABI adapter, byte and text operations,
-checked arithmetic, checksum, memory views and pixel formats.
+checked arithmetic, hashes, memory views and pixel formats.
 Each mechanism is a separate build target. No CNOR or hosted C library
 dependency is required by the production targets.
 

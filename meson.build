@@ -83,7 +83,7 @@ foreach cnor_project : cnor_project_order
             lh_numeric_fixed_dep = lh_project.get_variable('lh_numeric_fixed_dep')
             lh_addr_dep = lh_project.get_variable('lh_addr_dep')
             lh_binary_dep = lh_project.get_variable('lh_binary_dep')
-            lh_checksum_crc32_dep = lh_project.get_variable('lh_checksum_crc32_dep')
+            lh_hash_crc32_dep = lh_project.get_variable('lh_hash_crc32_dep')
             lh_memory_bytes_dep = lh_project.get_variable('lh_memory_bytes_dep')
             lh_math_range_dep = lh_project.get_variable('lh_math_range_dep')
             lh_math_add_dep = lh_project.get_variable('lh_math_add_dep')

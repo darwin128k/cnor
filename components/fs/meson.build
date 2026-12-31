@@ -281,7 +281,7 @@ cnor_fs_gpt_lib = static_library('cnor_fs_gpt',
     dependencies: [
         cnor_fs_block_dep,
         lh_binary_dep,
-        lh_checksum_crc32_dep,
+        lh_hash_crc32_dep,
         lh_math_range_dep,
         lh_math_multiply_dep,
         lh_memory_bytes_dep,
@@ -296,7 +296,7 @@ cnor_fs_gpt_dep = declare_dependency(
     dependencies: [
         cnor_fs_block_dep,
         lh_binary_dep,
-        lh_checksum_crc32_dep,
+        lh_hash_crc32_dep,
         lh_math_range_dep.partial_dependency(links: true, link_args: true),
         lh_math_multiply_dep.partial_dependency(links: true, link_args: true),
         lh_memory_bytes_dep,

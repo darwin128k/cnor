@@ -4,7 +4,7 @@
  */
 #include <stdint.h>
 #include <stddef.h>
-#include "lh/checksum/crc32.h"
+#include "lh/hash/crc32.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -38,52 +38,52 @@ main(int argc, char **argv)
     {
         /* The published CRC-32 check value for the ASCII digits 123456789. */
         const uint8_t digits[] = {'1', '2', '3', '4', '5', '6', '7', '8', '9'};
-        CHECK(lh_checksum_crc32(digits, sizeof(digits)) == 0xcbf43926u);
+        CHECK(lh_hash_crc32(digits, sizeof(digits)) == 0xcbf43926u);
     }
     else if (!strcmp(argv[1], "empty"))
     {
-        CHECK(lh_checksum_crc32(NULL, 0) == 0u);
-        CHECK(lh_checksum_crc32((const uint8_t *)"", 0) == 0u);
-        CHECK(lh_checksum_crc32_final(lh_checksum_crc32_init()) == 0u);
+        CHECK(lh_hash_crc32(NULL, 0) == 0u);
+        CHECK(lh_hash_crc32((const uint8_t *)"", 0) == 0u);
+        CHECK(lh_hash_crc32_final(lh_hash_crc32_init()) == 0u);
     }
     else if (!strcmp(argv[1], "incremental"))
     {
         const uint8_t digits[] = {'1', '2', '3', '4', '5', '6', '7', '8', '9'};
-        uint32_t crc = lh_checksum_crc32_init();
+        uint32_t crc = lh_hash_crc32_init();
         for (size_t i = 0; i < sizeof(digits); ++i)
         {
-            crc = lh_checksum_crc32_update(crc, digits + i, 1);
+            crc = lh_hash_crc32_update(crc, digits + i, 1);
         }
-        CHECK(lh_checksum_crc32_final(crc) == 0xcbf43926u);
-        crc = lh_checksum_crc32_init();
-        crc = lh_checksum_crc32_update(crc, digits, 4);
-        crc = lh_checksum_crc32_update(crc, digits + 4, 5);
-        CHECK(lh_checksum_crc32_final(crc) == 0xcbf43926u);
-        crc = lh_checksum_crc32_init();
-        crc = lh_checksum_crc32_update(crc, digits, 4);
-        crc = lh_checksum_crc32_update(crc, digits + 5, 4);
-        CHECK(lh_checksum_crc32_final(crc) != 0xcbf43926u);
+        CHECK(lh_hash_crc32_final(crc) == 0xcbf43926u);
+        crc = lh_hash_crc32_init();
+        crc = lh_hash_crc32_update(crc, digits, 4);
+        crc = lh_hash_crc32_update(crc, digits + 4, 5);
+        CHECK(lh_hash_crc32_final(crc) == 0xcbf43926u);
+        crc = lh_hash_crc32_init();
+        crc = lh_hash_crc32_update(crc, digits, 4);
+        crc = lh_hash_crc32_update(crc, digits + 5, 4);
+        CHECK(lh_hash_crc32_final(crc) != 0xcbf43926u);
     }
     else if (!strcmp(argv[1], "detects"))
     {
         uint8_t buffer[4] = {0x11, 0x22, 0x33, 0x44};
-        uint32_t reference = lh_checksum_crc32(buffer, sizeof(buffer));
+        uint32_t reference = lh_hash_crc32(buffer, sizeof(buffer));
         for (size_t i = 0; i < sizeof(buffer); ++i)
         {
             buffer[i] ^= 0x01u;
-            CHECK(lh_checksum_crc32(buffer, sizeof(buffer)) != reference);
+            CHECK(lh_hash_crc32(buffer, sizeof(buffer)) != reference);
             buffer[i] ^= 0x01u;
         }
-        CHECK(lh_checksum_crc32(buffer, sizeof(buffer)) == reference);
+        CHECK(lh_hash_crc32(buffer, sizeof(buffer)) == reference);
         /* A trailing zero byte is a different message of the same prefix. */
         uint8_t extended[5] = {0x11, 0x22, 0x33, 0x44, 0x00};
-        CHECK(lh_checksum_crc32(extended, sizeof(extended)) != reference);
+        CHECK(lh_hash_crc32(extended, sizeof(extended)) != reference);
     }
     else if (!strcmp(argv[1], "null"))
     {
-        uint32_t crc = lh_checksum_crc32_init();
-        CHECK(lh_checksum_crc32_update(crc, NULL, 4) == crc);
-        CHECK(lh_checksum_crc32(NULL, 4) == 0u);
+        uint32_t crc = lh_hash_crc32_init();
+        CHECK(lh_hash_crc32_update(crc, NULL, 4) == crc);
+        CHECK(lh_hash_crc32(NULL, 4) == 0u);
     }
     else
     {
