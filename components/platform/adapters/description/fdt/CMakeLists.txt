@@ -1,5 +1,3 @@
 cnor_part(cnor_fdt fdt.c)
 target_link_libraries(cnor_fdt PUBLIC lh)
 target_include_directories(cnor_fdt PUBLIC "${PROJECT_SOURCE_DIR}")
-target_link_libraries(cnor_fdt PUBLIC cnor_str)
-target_link_libraries(cnor_fdt PRIVATE cnor_math_range cnor_bytes)

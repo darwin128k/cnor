@@ -48,7 +48,6 @@ cnor_sys_user_file_lib = static_library('cnor_sys_user_file',
         cnor_user_memory_dep,
         cnor_fs_vfs_dep,
         cnor_fs_path_dep,
-        cnor_str_dep,
     ],
 )
 cnor_sys_user_file_dep = declare_dependency(
@@ -59,7 +58,6 @@ cnor_sys_user_file_dep = declare_dependency(
         cnor_user_memory_dep,
         cnor_fs_vfs_dep,
         cnor_fs_path_dep,
-        cnor_str_dep,
     ],
 )
 

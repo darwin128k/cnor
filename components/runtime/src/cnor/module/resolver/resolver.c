@@ -7,7 +7,7 @@
 #include "cnor/module/image/parse.h"
 #include "cnor/module/image/signed.h"
 #include "cnor/service.h"
-#include "cnor/str.h"
+#include "lh/core/util/str/ptr.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/size/limits.h"
@@ -182,7 +182,7 @@ has_import(cnor_module_resolver_t *resolver, const cnor_module_import_t *import)
         for (lh_usize_t i = 0; i < bindings->export_count; ++i)
         {
             if (bindings->exports[i].version == import->version &&
-                cnor_str_equal(bindings->exports[i].contract, import->contract))
+                lh_str_ptr_equals(bindings->exports[i].contract, import->contract, lh_bool_false))
             {
                 return lh_bool_true;
             }

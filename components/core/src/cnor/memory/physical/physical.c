@@ -6,7 +6,7 @@
 #include "cnor/memory/map.h"
 #include "lh/core/math/ops.h"
 #include "lh/core/bit/scan.h"
-#include "cnor/math/range.h"
+#include "lh/core/util/interval.h"
 #include "lh/core/util/addr.h"
 #include "lh/core/bit/ops.h"
 #include "lh/core/numeric/fixed/types.h"
@@ -67,7 +67,8 @@ cnor_physical_init(cnor_physical_t *state, cnor_physical_page_t *pages, lh_usize
 {
     if (!state || !pages || !config || !lh_math_is_power_of_two(config->page_size) ||
         !config->arena.size ||
-        !cnor_math_range_u64(LH_U64_T_MAX, config->arena.base, config->arena.size) ||
+        lh_interval_closed_is_add_overflow(config->arena.base, config->arena.size, 0u,
+                                           LH_U64_T_MAX) ||
         !lh_addr_is_aligned(config->arena.base, config->page_size) ||
         !lh_addr_is_aligned(config->arena.size, config->page_size) ||
         (config->reserved_count && !config->reserved) ||
@@ -85,7 +86,8 @@ cnor_physical_init(cnor_physical_t *state, cnor_physical_page_t *pages, lh_usize
     for (lh_usize_t i = 0; i < config->reserved_count; ++i)
     {
         const cnor_memory_span_t *span = &config->reserved[i];
-        if (!span->size || !cnor_math_range_u64(LH_U64_T_MAX, span->base, span->size))
+        if (!span->size ||
+            lh_interval_closed_is_add_overflow(span->base, span->size, 0u, LH_U64_T_MAX))
         {
             return lh_bool_false;
         }

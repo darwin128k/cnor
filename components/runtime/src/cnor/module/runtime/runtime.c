@@ -5,7 +5,7 @@
 #include "cnor/module/runtime.h"
 #include "cnor/service.h"
 #include "cnor/boot.h"
-#include "cnor/str.h"
+#include "lh/core/util/str/ptr.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/bool.h"
@@ -84,7 +84,7 @@ cnor_module_runtime_bindings_valid(lh_u32_t id, const cnor_module_bindings_t *bi
         const cnor_module_import_t *import = &bindings->imports[i];
         if (!import->provider || import->provider == id || !import->contract ||
             !*import->contract || !import->version || bindings->interfaces[i] ||
-            cnor_str_equal(import->contract, CNOR_MODULE_RUNTIME_CONTRACT))
+            lh_str_ptr_equals(import->contract, CNOR_MODULE_RUNTIME_CONTRACT, lh_bool_false))
         {
             return lh_bool_false;
         }
@@ -92,7 +92,7 @@ cnor_module_runtime_bindings_valid(lh_u32_t id, const cnor_module_bindings_t *bi
         {
             const cnor_module_import_t *prior = &bindings->imports[j];
             if (prior->provider == import->provider && prior->version == import->version &&
-                cnor_str_equal(prior->contract, import->contract))
+                lh_str_ptr_equals(prior->contract, import->contract, lh_bool_false))
             {
                 return lh_bool_false;
             }
@@ -103,14 +103,14 @@ cnor_module_runtime_bindings_valid(lh_u32_t id, const cnor_module_bindings_t *bi
         const cnor_service_capability_t *exported = &bindings->exports[i];
         if (!exported->contract || !*exported->contract || !exported->version ||
             !exported->interface ||
-            cnor_str_equal(exported->contract, CNOR_MODULE_RUNTIME_CONTRACT))
+            lh_str_ptr_equals(exported->contract, CNOR_MODULE_RUNTIME_CONTRACT, lh_bool_false))
         {
             return lh_bool_false;
         }
         for (lh_usize_t j = 0; j < i; ++j)
         {
             if (bindings->exports[j].version == exported->version &&
-                cnor_str_equal(bindings->exports[j].contract, exported->contract))
+                lh_str_ptr_equals(bindings->exports[j].contract, exported->contract, lh_bool_false))
             {
                 return lh_bool_false;
             }
@@ -247,7 +247,7 @@ cnor_module_runtime_acquire_service(cnor_module_runtime_t *runtime, lh_u32_t id,
     {
         return CNOR_SERVICE_BUSY;
     }
-    if (cnor_str_equal(contract, CNOR_MODULE_RUNTIME_CONTRACT))
+    if (lh_str_ptr_equals(contract, CNOR_MODULE_RUNTIME_CONTRACT, lh_bool_false))
     {
         return CNOR_SERVICE_INVALID;
     }
@@ -308,9 +308,13 @@ const cnor_module_t *
 cnor_module_runtime_descriptor(const cnor_service_lease_t *lease)
 {
     const void *interface = cnor_service_interface(lease);
-    return interface && lease->capability->version == CNOR_MODULE_VERSION &&
-                   cnor_str_equal(lease->capability->contract, CNOR_MODULE_RUNTIME_CONTRACT)
-               ? interface : lh_null;
+    if (!interface || lease->capability->version != CNOR_MODULE_VERSION ||
+        !lh_str_ptr_equals(lease->capability->contract, CNOR_MODULE_RUNTIME_CONTRACT,
+                           lh_bool_false))
+    {
+        return lh_null;
+    }
+    return interface;
 }
 
 lh_bool_t

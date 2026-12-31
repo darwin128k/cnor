@@ -5,7 +5,7 @@
 #include "cnor/fs/mbr.h"
 #include "cnor/fs/mbr/format.h"
 #include "lh/core/bit/endian.h"
-#include "cnor/math/range.h"
+#include "lh/core/util/interval.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/bool.h"
@@ -49,7 +49,8 @@ cnor_fs_mbr_read(const cnor_fs_block_t *block, unsigned index, cnor_fs_mbr_parti
         {
             return lh_bool_false;
         }
-        if (type ? (!first || !count || !cnor_math_range_u64(capacity, base, length))
+        if (type ? (!first || !count ||
+                    !lh_interval_ropen_contains_range_by_size(0u, capacity, base, length))
                  : (first || count || entry[0]))
         {
             return lh_bool_false;

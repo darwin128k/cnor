@@ -10,10 +10,10 @@
 #include "cnor/fs/gpt/format.h"
 #include "lh/core/bit/endian.h"
 #include "lh/core/hash/crc.h"
-#include "cnor/math/multiply.h"
-#include "cnor/math/range.h"
+#include "lh/core/util/interval.h"
 #include "lh/core/memory.h"
-#include "cnor/bytes.h"
+#include "lh/core/util/str/ptr.h"
+#include "lh/core/null.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/bool.h"
@@ -121,7 +121,8 @@ take(struct gpt_reader *reader, lh_u8_t *data, lh_usize_t size)
 static lh_bool_t
 blank(const lh_u8_t *bytes)
 {
-    return cnor_bytes_is_zero(bytes, CNOR_FS_GPT_GUID_BYTES);
+    return lh_str_ptr_find_not_of_chars((const char *)bytes, CNOR_FS_GPT_GUID_BYTES, "", 1u) ==
+           lh_null;
 }
 
 /**
@@ -202,11 +203,11 @@ cnor_fs_gpt_read(const cnor_fs_block_t *block, unsigned index, cnor_fs_gpt_parti
     {
         return lh_bool_false;
     }
-    lh_u64_t total;
-    lh_u64_t span;
-    if (!cnor_math_multiply_u64(entry_count, entry_size, &total) ||
-        !cnor_math_multiply_u64(entries_block, unit, &span) ||
-        !cnor_math_range_u64(capacity, span, total))
+    /* Both products fit: the table factors are bounded 32-bit values, and the
+     * first table block lies inside a volume of a representable capacity. */
+    lh_u64_t total = (lh_u64_t)entry_count * entry_size;
+    lh_u64_t span = entries_block * unit;
+    if (!lh_interval_ropen_contains_range_by_size(0u, capacity, span, total))
     {
         return lh_bool_false;
     }
@@ -292,7 +293,7 @@ cnor_fs_gpt_read(const cnor_fs_block_t *block, unsigned index, cnor_fs_gpt_parti
     lh_u64_t last = lh_bit_unpack_le64(entry + CNOR_FS_GPT_ENTRY_LAST_OFFSET);
     lh_u64_t base = first << shift;
     lh_u64_t length = (last - first + 1u) << shift;
-    if (!cnor_math_range_u64(capacity, base, length))
+    if (!lh_interval_ropen_contains_range_by_size(0u, capacity, base, length))
     {
         return lh_bool_false;
     }

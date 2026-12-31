@@ -9,8 +9,8 @@
 #include "cnor/elf32.h"
 #include "cnor/elf32/layout.h"
 #include "lh/core/bit/endian.h"
-#include "cnor/math/multiply.h"
-#include "cnor/math/range.h"
+#include "lh/core/util/interval.h"
+#include "lh/core/size/limits.h"
 
 /**
  * @brief Find one full bounded program header.
@@ -21,16 +21,15 @@
 static const lh_u8_t *
 header(const cnor_elf32_t *image, lh_usize_t index)
 {
-    lh_usize_t offset;
     if (!image || !image->bytes || image->table > image->size || index >= image->count ||
-        !cnor_math_multiply_size(index, CNOR_ELF32_PROGRAM_BYTES, &offset) ||
-        offset > image->size - image->table)
+        lh_interval_closed_is_mul_overflow(index, CNOR_ELF32_PROGRAM_BYTES, 0u, LH_USIZE_T_MAX))
     {
         return lh_null;
     }
-    offset += image->table;
-    return cnor_math_range_size(image->size, offset, CNOR_ELF32_PROGRAM_BYTES)
-               ? image->bytes + offset
+    lh_usize_t offset = index * CNOR_ELF32_PROGRAM_BYTES;
+    lh_usize_t available = image->size - image->table;
+    return lh_interval_ropen_contains_range_by_size(0u, available, offset, CNOR_ELF32_PROGRAM_BYTES)
+               ? image->bytes + image->table + offset
                : lh_null;
 }
 
@@ -54,7 +53,8 @@ cnor_elf32_segment(const cnor_elf32_t *image, lh_usize_t index, cnor_elf32_segme
     if ((flags & ~allowed) || !(flags & CNOR_ELF32_FLAG_READ) ||
         (decoded.writable && decoded.executable) || !decoded.memory_bytes ||
         decoded.file_bytes > decoded.memory_bytes ||
-        !cnor_math_range_u64(image->size, decoded.offset, decoded.file_bytes) ||
+        !lh_interval_ropen_contains_range_by_size(0u, image->size, decoded.offset,
+                                                  decoded.file_bytes) ||
         (lh_u64_t)decoded.address + decoded.memory_bytes > CNOR_ELF32_ADDRESS_LIMIT ||
         (align > 1u &&
          (!lh_math_is_power_of_two(align) || lh_addr_align_by_offset(decoded.offset, align) !=

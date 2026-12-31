@@ -31,7 +31,7 @@ cnor_fs_block_bytes_lib = static_library('cnor_fs_block_bytes',
     'src/cnor/fs/block/bytes/bytes.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_fs_block_dep, cnor_math_range_dep],
+    dependencies: [lh_dep, cnor_fs_block_dep],
 )
 cnor_fs_block_bytes_dep = declare_dependency(
     link_with: cnor_fs_block_bytes_lib,
@@ -39,7 +39,6 @@ cnor_fs_block_bytes_dep = declare_dependency(
     dependencies: [
         lh_dep,
         cnor_fs_block_dep,
-        cnor_math_range_dep.partial_dependency(links: true, link_args: true),
     ],
 )
 
@@ -59,12 +58,12 @@ cnor_fs_vfs_lib = static_library('cnor_fs_vfs',
     'src/cnor/fs/vfs/vfs.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_fs_path_dep, cnor_str_dep, lh_dep],
+    dependencies: [cnor_fs_path_dep, lh_dep],
 )
 cnor_fs_vfs_dep = declare_dependency(
     link_with: cnor_fs_vfs_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_fs_path_dep, cnor_str_dep, lh_dep],
+    dependencies: [cnor_fs_path_dep, lh_dep],
 )
 
 cnor_fs_ramdisk_lib = static_library('cnor_fs_ramdisk',
@@ -83,12 +82,12 @@ cnor_fs_extent_lib = static_library('cnor_fs_extent',
     'adapters/extent/extent.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_fs_block_bytes_dep, cnor_fs_path_dep, cnor_str_dep, lh_dep],
+    dependencies: [cnor_fs_block_bytes_dep, cnor_fs_path_dep, lh_dep],
 )
 cnor_fs_extent_dep = declare_dependency(
     link_with: cnor_fs_extent_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_fs_block_bytes_dep, cnor_fs_path_dep, cnor_str_dep, lh_dep],
+    dependencies: [cnor_fs_block_bytes_dep, cnor_fs_path_dep, lh_dep],
 )
 
 cnor_fs_ext2_lib = static_library('cnor_fs_ext2',
@@ -100,7 +99,7 @@ cnor_fs_ext2_lib = static_library('cnor_fs_ext2',
     'adapters/ext2/directory.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_fs_block_bytes_dep, cnor_fs_path_dep, cnor_math_range_dep],
+    dependencies: [lh_dep, cnor_fs_block_bytes_dep, cnor_fs_path_dep],
 )
 cnor_fs_ext2_dep = declare_dependency(
     link_with: cnor_fs_ext2_lib,
@@ -109,7 +108,6 @@ cnor_fs_ext2_dep = declare_dependency(
         lh_dep,
         cnor_fs_block_bytes_dep,
         cnor_fs_path_dep,
-        cnor_math_range_dep.partial_dependency(links: true, link_args: true),
     ],
 )
 
@@ -126,7 +124,6 @@ cnor_fs_fat_lib = static_library('cnor_fs_fat',
         lh_dep,
         cnor_fs_block_bytes_dep,
         cnor_fs_path_dep,
-        cnor_math_range_dep,
         cnor_fs_utf16_dep,
     ],
 )
@@ -137,7 +134,6 @@ cnor_fs_fat_dep = declare_dependency(
         lh_dep,
         cnor_fs_block_bytes_dep,
         cnor_fs_path_dep,
-        cnor_math_range_dep.partial_dependency(links: true, link_args: true),
         cnor_fs_utf16_dep,
     ],
 )
@@ -146,7 +142,7 @@ cnor_fs_fat_write_lib = static_library('cnor_fs_fat_write',
     'adapters/fat/write/write.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_math_range_dep],
+    dependencies: [lh_dep, cnor_fs_fat_dep],
 )
 cnor_fs_fat_write_dep = declare_dependency(
     link_with: cnor_fs_fat_write_lib,
@@ -154,7 +150,6 @@ cnor_fs_fat_write_dep = declare_dependency(
     dependencies: [
         lh_dep,
         cnor_fs_fat_dep,
-        cnor_math_range_dep.partial_dependency(links: true, link_args: true),
     ],
 )
 
@@ -186,17 +181,14 @@ cnor_fs_gpt_lib = static_library('cnor_fs_gpt',
     'adapters/gpt/gpt.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_bytes_dep, cnor_fs_block_dep, lh_dep, cnor_math_range_dep, cnor_math_multiply_dep],
+    dependencies: [cnor_fs_block_dep, lh_dep],
 )
 cnor_fs_gpt_dep = declare_dependency(
     link_with: cnor_fs_gpt_lib,
     include_directories: [cnor_inc_include],
     dependencies: [
-        cnor_bytes_dep,
         cnor_fs_block_dep,
         lh_dep,
-        cnor_math_range_dep.partial_dependency(links: true, link_args: true),
-        cnor_math_multiply_dep.partial_dependency(links: true, link_args: true),
     ],
 )
 
@@ -216,7 +208,7 @@ cnor_fs_mbr_lib = static_library('cnor_fs_mbr',
     'adapters/mbr/mbr.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_fs_block_dep, lh_dep, cnor_math_range_dep],
+    dependencies: [cnor_fs_block_dep, lh_dep],
 )
 cnor_fs_mbr_dep = declare_dependency(
     link_with: cnor_fs_mbr_lib,
@@ -224,7 +216,6 @@ cnor_fs_mbr_dep = declare_dependency(
     dependencies: [
         cnor_fs_block_dep,
         lh_dep,
-        cnor_math_range_dep.partial_dependency(links: true, link_args: true),
     ],
 )
 

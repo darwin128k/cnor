@@ -36,10 +36,9 @@ The repository is a composition of independently configurable projects, not a
 single global include/source tree:
 
 ```text
-external/
+libs/
   lh/           original C11 LH, a pinned submodule
 components/
-  common/       checked arithmetic and comparisons that LH does not provide
   core/         boot, lifecycle, memory, execution, ELF32, IPC, time
   fs/           block, filesystem, VFS and portable storage providers
   dev/          resources, driver binding, display, input
@@ -96,14 +95,15 @@ meson compile -C build-meson
 meson test -C build-meson
 ```
 
-Select a subset using `-Dcnor_projects=common,fs`. Use a fresh build
+Select a subset using `-Dcnor_projects=core,fs`. Use a fresh build
 directory when updating from a checkout with the former layout.
 
 ## LH
 
-LH supplies the primitive types, byte order, CRC-32, UTF-8, alignment and memory
-operations. CNOR builds it without its operating-system layer and never edits it.
-See [Decision 0108](docs/decisions/0108-original-lh.md).
+LH supplies the primitive types, byte order, CRC-32, UTF-8, alignment, checked
+ranges and arithmetic, string and memory operations. CNOR builds it without its operating-system layer and never edits it.
+See [Decision 0108](docs/decisions/0108-original-lh.md) and
+[Decision 0109](docs/decisions/0109-common-to-lh.md).
 
 With GCC and Clang every CNOR part is compiled without standard include paths.
 Only the freestanding headers of the compiler itself, such as `limits.h`, stay

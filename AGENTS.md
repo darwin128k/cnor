@@ -8,15 +8,23 @@ Read before changing the project. These are design constraints, not just style.
 - First isolate complete CMake projects under `components/`. Each project owns
   its CMake entry point, public headers, implementation and focused tests.
   It can be configured directly and may import only declared dependencies.
-- LH is the original C11 library, pinned as the `external/lh` submodule. Never
+- LH is the original C11 library, pinned as the `libs/lh` submodule. Never
   edit it from CNOR: change LH in its own repository, then move the pinned
   commit. LH knows nothing about CNOR. `cnor_require_lh` builds it without its
   operating-system layer, tests and optional web, script and compression
   parts. Every consumer links the single `lh` target.
-- Use an LH mechanism where one exists. The small mechanisms LH lacks are owned
-  by CNOR: checked ranges, addition and multiplication, zero checks and
-  contract-name comparison in `components/common`, UTF-16 in `fs`, and
-  framebuffer pixel sizes in `core`.
+- Use an LH mechanism where one exists, directly and without a CNOR wrapper.
+  A missing general mechanism is added to LH by its own rules, not to CNOR.
+  CNOR owns only what belongs to its domain: UTF-16 in `fs` and framebuffer
+  pixel sizes in `core`.
+- Check an offset and size with `lh_interval_ropen_contains_range_by_size` and
+  a sum with `lh_interval_closed_is_add_overflow`. The latter requires a first
+  operand inside the interval. `lh_interval_closed_is_mul_overflow` divides, so
+  use it only with a constant second factor. For variable factors take the full
+  product from `lh_numeric_mul_u64_full`: native targets link no division
+  runtime.
+- `lh_str_ptr_equals` needs two non-null strings and treats two empty ones as
+  equal. Validate names before comparing them.
 - Within each project, a folder is an isolation boundary and a namespace.
   Preserve small independently selectable library targets.
 - Keep build and test orchestration in CMake. Do not introduce Python scripts
@@ -28,8 +36,8 @@ Read before changing the project. These are design constraints, not just style.
 - Keep alternative build entry points and their global options at the root.
   Meson composes the same internal projects under `components/` and builds
   LH through its CMake files. Keep its use optional.
-- Dependency direction: LH knows no other project; common uses LH; core and fs
-  use LH and common independently. Dev may use core, runtime may use dev and
+- Dependency direction: LH knows no other project; core and fs use LH
+  independently. Dev may use core, runtime may use dev and
   core. Sys owns optional bridges between fs and the kernel or runtime.
   Platform is the external hardware and boot composition, not a dependency
   of any portable project. Keep the public `cnor/...` include names stable.

@@ -3,7 +3,8 @@
  * @brief Monotonic deadline storage and one-shot dispatch.
  */
 #include "cnor/time/deadline.h"
-#include "cnor/math/add.h"
+#include "lh/core/util/interval.h"
+#include "lh/core/numeric/fixed/limits.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/bool.h"
@@ -33,12 +34,12 @@ lh_bool_t
 cnor_deadline_schedule(cnor_deadline_queue_t *queue, lh_u64_t delay,
                        cnor_deadline_handler_fn_t handler, void *context)
 {
-    lh_u64_t due;
     if (!queue || !handler || !delay || queue->dispatching ||
-        !cnor_math_add_u64(queue->now, delay, &due))
+        lh_interval_closed_is_add_overflow(queue->now, delay, 0u, LH_U64_T_MAX))
     {
         return lh_bool_false;
     }
+    lh_u64_t due = queue->now + delay;
     cnor_deadline_slot_t *free_slot = lh_null;
     for (lh_usize_t i = 0; i < queue->capacity; ++i)
     {
@@ -86,12 +87,12 @@ cnor_deadline_cancel(cnor_deadline_queue_t *queue, cnor_deadline_handler_fn_t ha
 lh_bool_t
 cnor_deadline_advance(cnor_deadline_queue_t *queue, lh_u64_t elapsed)
 {
-    lh_u64_t now;
-    if (!queue || !elapsed || queue->dispatching || !cnor_math_add_u64(queue->now, elapsed, &now))
+    if (!queue || !elapsed || queue->dispatching ||
+        lh_interval_closed_is_add_overflow(queue->now, elapsed, 0u, LH_U64_T_MAX))
     {
         return lh_bool_false;
     }
-    queue->now = now;
+    queue->now += elapsed;
     queue->dispatching = lh_bool_true;
     for (;;)
     {

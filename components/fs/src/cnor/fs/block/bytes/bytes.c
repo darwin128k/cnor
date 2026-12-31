@@ -3,7 +3,7 @@
  * @brief Bounded arbitrary byte ranges over exact logical block operations.
  */
 #include "cnor/fs/block/bytes.h"
-#include "cnor/math/range.h"
+#include "lh/core/util/interval.h"
 #include "lh/core/util/addr.h"
 #include "lh/core/bit/ops.h"
 #include "lh/core/memory/std.h"
@@ -27,7 +27,7 @@ valid(const cnor_fs_block_t *block, lh_u64_t offset, const void *data, lh_usize_
 {
     lh_u64_t capacity;
     return cnor_fs_block_capacity(block, &capacity) &&
-           cnor_math_range_u64(capacity, offset, size) &&
+           lh_interval_ropen_contains_range_by_size(0u, capacity, offset, size) &&
            (!size || (data && scratch && scratch_size >= block->geometry.bytes));
 }
 

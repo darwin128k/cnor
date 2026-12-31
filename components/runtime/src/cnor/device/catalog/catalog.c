@@ -9,7 +9,7 @@
 #include "cnor/module/image/signed.h"
 #include "cnor/module/resolver.h"
 #include "cnor/service.h"
-#include "cnor/str.h"
+#include "lh/core/util/str/ptr.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/size/limits.h"
@@ -128,7 +128,7 @@ driver_plan(const cnor_device_catalog_entry_t *entry)
     {
         const cnor_service_capability_t *capability = &entry->bindings->exports[i];
         if (capability->version == CNOR_DEVICE_DRIVER_VERSION &&
-            cnor_str_equal(capability->contract, CNOR_DEVICE_DRIVER_CONTRACT) &&
+            lh_str_ptr_equals(capability->contract, CNOR_DEVICE_DRIVER_CONTRACT, lh_bool_false) &&
             capability->interface)
         {
             return lh_bool_true;
@@ -281,9 +281,9 @@ cnor_device_catalog_attach_resolved(cnor_device_catalog_binding_t *instance,
         }
     }
     if (!root || root->builtin || root->algorithm != entry->algorithm || root->key != entry->key ||
-        !cnor_str_equal(root->locator, entry->locator) || root->backend != entry->backend ||
-        root->context != entry->module_context || root->bindings != entry->bindings ||
-        !driver_plan(entry))
+        !lh_str_ptr_equals(root->locator, entry->locator, lh_bool_false) ||
+        root->backend != entry->backend || root->context != entry->module_context ||
+        root->bindings != entry->bindings || !driver_plan(entry))
     {
         return CNOR_CATALOG_INVALID;
     }

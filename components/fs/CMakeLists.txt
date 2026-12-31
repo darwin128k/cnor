@@ -3,7 +3,6 @@ project(cnor_fs LANGUAGES C)
 include("../../cmake/parts.cmake")
 cnor_project_tests()
 cnor_require_lh()
-cnor_require(common cnor_math_range)
 
 add_subdirectory(src/cnor/fs/block ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/fs/block/bytes ${CNOR_PART_EXCLUDE})

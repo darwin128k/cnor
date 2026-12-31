@@ -3,7 +3,8 @@
  * @brief Independent physical memory map validation.
  */
 #include "cnor/memory/map.h"
-#include "cnor/math/add.h"
+#include "lh/core/util/interval.h"
+#include "lh/core/numeric/fixed/limits.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/bool.h"
@@ -20,11 +21,12 @@ cnor_memory_map_validate(const cnor_memory_range_t *ranges, lh_usize_t count)
     {
         const cnor_memory_range_t *range = &ranges[i];
         if (!range->size || range->base < end ||
-            !cnor_math_add_u64(range->base, range->size, &end) ||
+            lh_interval_closed_is_add_overflow(range->base, range->size, 0u, LH_U64_T_MAX) ||
             range->kind < CNOR_MEMORY_AVAILABLE || range->kind > CNOR_MEMORY_DEVICE)
         {
             return lh_bool_false;
         }
+        end = range->base + range->size;
     }
     return lh_bool_true;
 }

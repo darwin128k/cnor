@@ -4,7 +4,7 @@
  */
 #include "cnor/fs/ext2/reader.h"
 #include "cnor/fs/block/bytes.h"
-#include "cnor/math/range.h"
+#include "lh/core/util/interval.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/bool.h"
@@ -17,7 +17,7 @@ cnor_fs_ext2_read(const cnor_fs_ext2_reader_t *reader, lh_u64_t offset, lh_u8_t 
     {
         return lh_bool_false;
     }
-    return cnor_math_range_u64(reader->length, offset, size) &&
+    return lh_interval_ropen_contains_range_by_size(0u, reader->length, offset, size) &&
            cnor_fs_block_bytes_read(reader->block, reader->base + offset, data, size,
                                     reader->scratch, reader->scratch_size);
 }

@@ -6,14 +6,14 @@
 # and it builds the same libraries and the same hosted tests.
 #
 # Internal CNOR projects live in components/. Configure from the repository
-# root; external/ contains the LH submodule, built through its CMake files.
+# root; libs/ contains the LH submodule, built through its CMake files.
 #
 # The platform project is deliberately absent: it is the external hardware and
 # boot composition, not a portable project.
 
 project('cnor', 'c',
     version: '0.1.0',
-    subproject_dir: 'external',
+    subproject_dir: 'libs',
     default_options: [
         'c_std=c11',
         'c_ext=off',
@@ -23,16 +23,15 @@ project('cnor', 'c',
 
 # Dependency order of the portable projects. Meson evaluates variables where
 # they are assigned, so a project may only use the projects before it.
-cnor_project_order = ['common', 'core', 'fs', 'dev', 'runtime', 'sys']
+cnor_project_order = ['core', 'fs', 'dev', 'runtime', 'sys']
 
 # The projects each entry point imports, as declared by its own CMake file.
 cnor_project_requires = {
-    'common': [],
-    'core': ['common'],
-    'fs': ['common'],
-    'dev': ['common', 'core'],
-    'runtime': ['common', 'core', 'dev'],
-    'sys': ['common', 'core', 'fs', 'dev', 'runtime'],
+    'core': [],
+    'fs': [],
+    'dev': ['core'],
+    'runtime': ['core', 'dev'],
+    'sys': ['core', 'fs', 'dev', 'runtime'],
 }
 
 cnor_selected_projects = []

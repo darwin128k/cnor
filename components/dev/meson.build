@@ -24,12 +24,12 @@ cnor_dev_lib = static_library('cnor_dev',
     'src/cnor/dev/dev.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_dev_resource_dep, cnor_str_dep, lh_dep],
+    dependencies: [cnor_dev_resource_dep, lh_dep],
 )
 cnor_dev_dep = declare_dependency(
     link_with: cnor_dev_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_dev_resource_dep, cnor_str_dep, lh_dep],
+    dependencies: [cnor_dev_resource_dep, lh_dep],
 )
 
 cnor_dev_binding_lib = static_library('cnor_dev_binding',
@@ -48,15 +48,13 @@ cnor_dev_display_lib = static_library('cnor_dev_display',
     'src/cnor/dev/display/display.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_pixel_dep, cnor_math_range_dep, cnor_math_multiply_dep, lh_dep],
+    dependencies: [cnor_pixel_dep, lh_dep],
 )
 cnor_dev_display_dep = declare_dependency(
     link_with: cnor_dev_display_lib,
     include_directories: [cnor_inc_include],
     dependencies: [
         cnor_pixel_dep,
-        cnor_math_range_dep.partial_dependency(links: true, link_args: true),
-        cnor_math_multiply_dep.partial_dependency(links: true, link_args: true),
         lh_dep,
     ],
 )

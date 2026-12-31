@@ -6,7 +6,7 @@
 #include "cnor/fs/fat/format.h"
 #include "cnor/fs/block/bytes.h"
 #include "lh/core/bit/endian.h"
-#include "cnor/math/range.h"
+#include "lh/core/util/interval.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/bool.h"
@@ -26,7 +26,7 @@ cnor_fs_fat_dword(const lh_u8_t *data)
 lh_bool_t
 cnor_fs_fat_read_bytes(const cnor_fs_fat_t *volume, lh_u64_t offset, lh_u8_t *data, lh_usize_t size)
 {
-    return cnor_math_range_u64(volume->length, offset, size) &&
+    return lh_interval_ropen_contains_range_by_size(0u, volume->length, offset, size) &&
            cnor_fs_block_bytes_read(volume->block, volume->base + offset, data, size,
                                     volume->scratch, volume->scratch_size);
 }

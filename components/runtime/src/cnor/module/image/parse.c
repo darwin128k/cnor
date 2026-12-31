@@ -8,13 +8,13 @@
 #include "cnor/module/image/parse.h"
 #include "cnor/module/image/format.h"
 #include "cnor/module/descriptor.h"
-#include "cnor/str.h"
+#include "lh/core/util/str/ptr.h"
 #include "cnor/module/runtime.h"
 #include "lh/core/bit/endian.h"
-#include "cnor/bytes.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/bool.h"
+#include "lh/core/null.h"
 
 lh_u32_t
 cnor_module_image_requirement(const cnor_module_image_view_t *view, lh_usize_t index)
@@ -32,12 +32,16 @@ cnor_module_image_requirement(const cnor_module_image_view_t *view, lh_usize_t i
 static lh_bool_t
 valid_name(const lh_u8_t *name)
 {
-    lh_usize_t size = cnor_str_terminated(name, CNOR_MODULE_IMAGE_CAP_NAME_BYTES);
-    if (size <= 1u || cnor_str_equal((const char *)name, CNOR_MODULE_RUNTIME_CONTRACT))
+    const char *text = (const char *)name;
+    const char *end =
+        lh_str_ptr_find_of_null_terminator_by_size(text, CNOR_MODULE_IMAGE_CAP_NAME_BYTES);
+    if (!end || end == text || lh_str_ptr_equals(text, CNOR_MODULE_RUNTIME_CONTRACT, lh_bool_false))
     {
         return lh_bool_false;
     }
-    return cnor_bytes_is_zero(name + size, CNOR_MODULE_IMAGE_CAP_NAME_BYTES - size);
+    lh_usize_t length = (lh_usize_t)(end - text);
+    return lh_str_ptr_find_not_of_chars(end, CNOR_MODULE_IMAGE_CAP_NAME_BYTES - length, "", 1u) ==
+           lh_null;
 }
 
 /**
@@ -67,8 +71,8 @@ valid_records(const lh_u8_t *records, lh_usize_t imports, lh_usize_t exports, lh
             const lh_u8_t *prior = records + j * CNOR_MODULE_IMAGE_CAP_BYTES;
             if (lh_bit_unpack_le32(prior) == provider &&
                 lh_bit_unpack_le32(prior + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET) == version &&
-                cnor_str_equal((const char *)(prior + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET),
-                               (const char *)name))
+                lh_str_ptr_equals((const char *)(prior + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET),
+                                  (const char *)name, lh_bool_false))
             {
                 return lh_bool_false;
             }
@@ -214,7 +218,8 @@ cnor_module_image_matches(const cnor_module_image_view_t *view,
         }
         if (!contract || lh_bit_unpack_le32(record) != provider ||
             lh_bit_unpack_le32(record + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET) != version ||
-            !cnor_str_equal((const char *)(record + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET), contract))
+            !lh_str_ptr_equals((const char *)(record + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET), contract,
+                               lh_bool_false))
         {
             return lh_bool_false;
         }

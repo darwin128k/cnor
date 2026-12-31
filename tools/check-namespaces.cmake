@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.13)
 
 get_filename_component(root "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
-set(parts common core fs dev runtime sys platform)
+set(parts core fs dev runtime sys platform)
 set(organization components)
 foreach(part IN LISTS parts)
     set(project "components/${part}")

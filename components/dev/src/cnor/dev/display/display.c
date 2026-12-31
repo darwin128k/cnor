@@ -4,11 +4,10 @@
  */
 #include "cnor/dev/display.h"
 #include "cnor/pixel.h"
-#include "cnor/math/multiply.h"
-#include "cnor/math/range.h"
-#include "lh/core/numeric/fixed/limits.h"
+#include "lh/core/util/interval.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/numeric/mul.h"
 #include "lh/core/size.h"
-#include "lh/core/size/limits.h"
 #include "lh/core/bool.h"
 
 lh_bool_t
@@ -23,19 +22,12 @@ cnor_dev_display_present(const cnor_dev_display_t *display, const cnor_dev_displ
         return lh_bool_false;
     }
     lh_usize_t bytes = cnor_pixel_size(image->format);
-    lh_usize_t row;
-    lh_usize_t offset;
-#if LH_COMPILER_ARCH == LH_COMPILER_ARCH_16
-    if (region->width > LH_USIZE_T_MAX || region->height - 1u > LH_USIZE_T_MAX)
-    {
-        return lh_bool_false;
-    }
-
-#endif /* LH_COMPILER_ARCH == LH_COMPILER_ARCH_16 */
-    if (!bytes || !cnor_math_multiply_size((lh_usize_t)region->width, bytes, &row) ||
-        image->stride < row ||
-        !cnor_math_multiply_size((lh_usize_t)(region->height - 1u), image->stride, &offset) ||
-        !cnor_math_range_size(image->size, offset, row))
+    /* A pixel takes a few bytes, so a row of 32-bit width always fits 64 bits. */
+    lh_u64_t row = (lh_u64_t)region->width * bytes;
+    lh_u64_t high;
+    lh_u64_t offset = lh_numeric_mul_u64_full(region->height - 1u, image->stride, &high);
+    if (!bytes || image->stride < row || high ||
+        !lh_interval_ropen_contains_range_by_size(0u, image->size, offset, row))
     {
         return lh_bool_false;
     }

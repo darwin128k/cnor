@@ -2,4 +2,4 @@
 
 /components/*/build*/
 
-/external/.wraplock
+/libs/.wraplock

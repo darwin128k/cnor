@@ -16,7 +16,7 @@ jobs:
       - run: ctest --test-dir build -C Release --output-on-failure
       - if: runner.os == 'Linux'
         run: |
-          for part in common core fs dev runtime sys platform; do
+          for part in core fs dev runtime sys platform; do
             cmake -S "components/$part" -B "build-$part-standalone" -DCMAKE_BUILD_TYPE=Release
             cmake --build "build-$part-standalone" --config Release
             ctest --test-dir "build-$part-standalone" -C Release --output-on-failure
@@ -44,10 +44,10 @@ jobs:
         with:
           repository: LoupVaillant/Monocypher
           ref: ab2b16dd619ad5f6979a4fbe69cfa324a6fcc35f
-          path: external/monocypher
+          path: libs/monocypher
           persist-credentials: false
       - if: runner.os == 'Linux'
-        run: cmake -S . -B build -DCNOR_MONOCYPHER_SOURCE_DIR=${{ github.workspace }}/external/monocypher
+        run: cmake -S . -B build -DCNOR_MONOCYPHER_SOURCE_DIR=${{ github.workspace }}/libs/monocypher
       - if: runner.os == 'Linux'
         run: cmake --build build --config Release --target cnor_ed25519_tests
       - if: runner.os == 'Linux'
@@ -80,7 +80,7 @@ jobs:
         with:
           repository: LoupVaillant/Monocypher
           ref: ab2b16dd619ad5f6979a4fbe69cfa324a6fcc35f
-          path: external/monocypher
+          path: libs/monocypher
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 gcc-multilib dosfstools mtools openssl
       - run: cmake -S . -B build-x86 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
@@ -91,7 +91,7 @@ jobs:
       - run: cmake --build build-x86-fat --target cnor_x86_smoke
       - run: cmake -S . -B build-x86-fat32 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON
       - run: cmake --build build-x86-fat32 --target cnor_x86_smoke
-      - run: cmake -S . -B build-x86-signed -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON -DCNOR_QEMU_USE_SIGNED_MODULE=ON -DCNOR_MONOCYPHER_SOURCE_DIR=${{ github.workspace }}/external/monocypher
+      - run: cmake -S . -B build-x86-signed -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON -DCNOR_QEMU_USE_SIGNED_MODULE=ON -DCNOR_MONOCYPHER_SOURCE_DIR=${{ github.workspace }}/libs/monocypher
       - run: cmake --build build-x86-signed --target cnor_x86_smoke
   arm-versatile:
     runs-on: ubuntu-latest
@@ -103,7 +103,7 @@ jobs:
         with:
           repository: LoupVaillant/Monocypher
           ref: ab2b16dd619ad5f6979a4fbe69cfa324a6fcc35f
-          path: external/monocypher
+          path: libs/monocypher
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-arm gcc-arm-none-eabi binutils-arm-none-eabi device-tree-compiler dosfstools mtools openssl
       - run: cmake -S . -B build-arm -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
@@ -116,7 +116,7 @@ jobs:
       - run: cmake --build build-arm-fat --target cnor_arm_smoke
       - run: cmake -S . -B build-arm-fat32 -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON
       - run: cmake --build build-arm-fat32 --target cnor_arm_smoke
-      - run: cmake -S . -B build-arm-signed -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON -DCNOR_QEMU_USE_SIGNED_MODULE=ON -DCNOR_MONOCYPHER_SOURCE_DIR=${{ github.workspace }}/external/monocypher
+      - run: cmake -S . -B build-arm-signed -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_FAT32=ON -DCNOR_QEMU_USE_DYNAMIC_MODULE=ON -DCNOR_QEMU_USE_SIGNED_MODULE=ON -DCNOR_MONOCYPHER_SOURCE_DIR=${{ github.workspace }}/libs/monocypher
       - run: cmake --build build-arm-signed --target cnor_arm_smoke
       - run: cmake -S . -B build-arm-xip -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE_XIP=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build-arm-xip --target cnor_arm_versatile_xip_smoke

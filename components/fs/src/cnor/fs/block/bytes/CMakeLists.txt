@@ -1,4 +1,3 @@
 cnor_part(cnor_fs_block_bytes bytes.c)
 target_link_libraries(cnor_fs_block_bytes PUBLIC cnor_fs_block)
-target_link_libraries(cnor_fs_block_bytes PRIVATE cnor_math_range)
 target_link_libraries(cnor_fs_block_bytes PUBLIC lh)

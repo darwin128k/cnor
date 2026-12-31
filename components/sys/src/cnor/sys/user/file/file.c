@@ -6,7 +6,7 @@
 #include "cnor/sys/user/file/abi.h"
 #include "cnor/fs/path.h"
 #include "lh/core/bit/endian.h"
-#include "cnor/str.h"
+#include "lh/core/util/str/ptr.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/numeric/fixed/limits.h"
 #include "lh/core/size.h"
@@ -48,7 +48,7 @@ cnor_sys_user_file_init(cnor_sys_user_file_t *table, cnor_fs_vfs_t *vfs,
         }
         for (lh_usize_t j = 0; j < i; ++j)
         {
-            if (cnor_str_equal(grant->path, grants[j].path))
+            if (lh_str_ptr_equals(grant->path, grants[j].path, lh_bool_false))
             {
                 return lh_bool_false;
             }
@@ -133,7 +133,7 @@ granted(const cnor_sys_user_file_t *table, const char *path, cnor_fs_mode_t mode
     for (lh_usize_t i = 0; i < table->grant_count; ++i)
     {
         const cnor_sys_user_file_grant_t *grant = &table->grants[i];
-        if (cnor_str_equal(grant->path, path))
+        if (lh_str_ptr_equals(grant->path, path, lh_bool_false))
         {
             return grant->mode == CNOR_FS_READ_WRITE || grant->mode == mode;
         }

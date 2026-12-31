@@ -3,7 +3,7 @@
  * @brief Bounded service tree, exact capability matching and live lease ownership.
  */
 #include "cnor/service.h"
-#include "cnor/str.h"
+#include "lh/core/util/str/ptr.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/size/limits.h"
@@ -73,7 +73,8 @@ valid(const cnor_service_t *service)
         for (lh_usize_t j = 0; j < i; ++j)
         {
             if (capability->version == service->capabilities[j].version &&
-                cnor_str_equal(capability->contract, service->capabilities[j].contract))
+                lh_str_ptr_equals(capability->contract, service->capabilities[j].contract,
+                                  lh_bool_false))
             {
                 return lh_bool_false;
             }
@@ -239,7 +240,8 @@ cnor_service_acquire(cnor_service_registry_t *registry, lh_u32_t id, const char 
     for (lh_usize_t i = 0; i < service->capability_count; ++i)
     {
         const cnor_service_capability_t *capability = &service->capabilities[i];
-        if (capability->version == version && cnor_str_equal(capability->contract, contract))
+        if (capability->version == version &&
+            lh_str_ptr_equals(capability->contract, contract, lh_bool_false))
         {
             lease->registry = registry;
             lease->next = registry->leases;

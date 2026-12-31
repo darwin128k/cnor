@@ -24,31 +24,31 @@ cnor_service_lib = static_library('cnor_service',
     'src/cnor/service/service.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_str_dep, lh_dep],
+    dependencies: [lh_dep],
 )
 cnor_service_dep = declare_dependency(
     link_with: cnor_service_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_str_dep, lh_dep],
+    dependencies: [lh_dep],
 )
 
 cnor_memory_map_lib = static_library('cnor_memory_map',
     'src/cnor/memory/map/map.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_math_add_dep],
+    dependencies: [lh_dep],
 )
 cnor_memory_map_dep = declare_dependency(
     link_with: cnor_memory_map_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_math_add_dep.partial_dependency(links: true, link_args: true)],
+    dependencies: [lh_dep],
 )
 
 cnor_memory_physical_lib = static_library('cnor_memory_physical',
     'src/cnor/memory/physical/physical.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_memory_map_dep, cnor_math_range_dep],
+    dependencies: [lh_dep, cnor_memory_map_dep],
 )
 cnor_memory_physical_dep = declare_dependency(
     link_with: cnor_memory_physical_lib,
@@ -56,7 +56,6 @@ cnor_memory_physical_dep = declare_dependency(
     dependencies: [
         lh_dep,
         cnor_memory_map_dep,
-        cnor_math_range_dep.partial_dependency(links: true, link_args: true),
     ],
 )
 
@@ -124,15 +123,13 @@ cnor_elf32_lib = static_library('cnor_elf32',
     'src/cnor/elf32/elf32.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_math_range_dep, cnor_math_multiply_dep],
+    dependencies: [lh_dep],
 )
 cnor_elf32_dep = declare_dependency(
     link_with: cnor_elf32_lib,
     include_directories: [cnor_inc_include],
     dependencies: [
         lh_dep,
-        cnor_math_range_dep.partial_dependency(links: true, link_args: true),
-        cnor_math_multiply_dep.partial_dependency(links: true, link_args: true),
     ],
 )
 
@@ -344,12 +341,12 @@ cnor_deadline_lib = static_library('cnor_deadline',
     'src/cnor/time/deadline/deadline.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_math_add_dep],
+    dependencies: [lh_dep],
 )
 cnor_deadline_dep = declare_dependency(
     link_with: cnor_deadline_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_math_add_dep.partial_dependency(links: true, link_args: true)],
+    dependencies: [lh_dep],
 )
 
 cnor_sleep_lib = static_library('cnor_sleep',

@@ -7,24 +7,24 @@ cnor_module_runtime_lib = static_library('cnor_module_runtime',
     'src/cnor/module/runtime/runtime.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_module_dep, cnor_service_dep, cnor_str_dep],
+    dependencies: [lh_dep, cnor_module_dep, cnor_service_dep],
 )
 cnor_module_runtime_dep = declare_dependency(
     link_with: cnor_module_runtime_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_module_dep, cnor_service_dep, cnor_str_dep],
+    dependencies: [lh_dep, cnor_module_dep, cnor_service_dep],
 )
 
 cnor_module_image_lib = static_library('cnor_module_image',
     'src/cnor/module/image/parse.c', 'src/cnor/module/image/image.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_bytes_dep, lh_dep, cnor_module_runtime_dep],
+    dependencies: [lh_dep, cnor_module_runtime_dep],
 )
 cnor_module_image_dep = declare_dependency(
     link_with: cnor_module_image_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_bytes_dep, lh_dep, cnor_module_runtime_dep],
+    dependencies: [lh_dep, cnor_module_runtime_dep],
 )
 
 cnor_module_image_signed_lib = static_library('cnor_module_image_signed',
@@ -77,12 +77,12 @@ cnor_module_arena_lib = static_library('cnor_module_arena',
     'src/cnor/module/arena/arena.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_math_range_dep],
+    dependencies: [lh_dep],
 )
 cnor_module_arena_dep = declare_dependency(
     link_with: cnor_module_arena_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_math_range_dep],
+    dependencies: [lh_dep],
 )
 
 cnor_module_arena_pool_lib = static_library('cnor_module_arena_pool',

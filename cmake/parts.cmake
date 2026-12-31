@@ -11,7 +11,7 @@ if(CMAKE_C_COMPILER_ID STREQUAL "MSVC" AND MSVC_VERSION GREATER_EQUAL 1928
 endif()
 get_filename_component(CNOR_REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(CNOR_COMPONENTS "${CNOR_REPO_ROOT}/components")
-set(CNOR_LH_ROOT "${CNOR_REPO_ROOT}/external/lh")
+set(CNOR_LH_ROOT "${CNOR_REPO_ROOT}/libs/lh")
 
 # LH needs the freestanding compiler headers, such as limits.h. Expose exactly
 # those directories, so that no C library header is visible to a CNOR part.
@@ -53,7 +53,7 @@ function(cnor_require_lh)
         return()
     endif()
     if(NOT EXISTS "${CNOR_LH_ROOT}/CMakeLists.txt")
-        message(FATAL_ERROR "Run git submodule update --init external/lh")
+        message(FATAL_ERROR "Run git submodule update --init libs/lh")
     endif()
 
     # CNOR owns the operating system and uses neither the host services nor
@@ -87,7 +87,7 @@ function(cnor_require_lh)
         set(LH_LIBRARY_OPTION_REAL NONE CACHE STRING "LH real type without floating point")
     endif()
 
-    add_subdirectory("${CNOR_LH_ROOT}" "${CMAKE_BINARY_DIR}/external/lh" EXCLUDE_FROM_ALL)
+    add_subdirectory("${CNOR_LH_ROOT}" "${CMAKE_BINARY_DIR}/libs/lh" EXCLUDE_FROM_ALL)
     target_compile_options(lh PRIVATE ${flags})
     # CNOR's strict warnings apply to its own code, not to the submodule headers.
     get_target_property(directories lh INTERFACE_INCLUDE_DIRECTORIES)

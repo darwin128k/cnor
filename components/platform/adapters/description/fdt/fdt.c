@@ -4,12 +4,11 @@
  */
 #include "adapters/description/fdt/fdt.h"
 #include "adapters/description/fdt/format.h"
-#include "cnor/str.h"
+#include "lh/core/util/str/ptr.h"
 #include "lh/core/bit/endian.h"
 #include "lh/core/util/addr.h"
 #include "lh/core/bit/ops.h"
-#include "cnor/math/range.h"
-#include "cnor/bytes.h"
+#include "lh/core/util/interval.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/size/limits.h"
@@ -58,8 +57,9 @@ advance(const cnor_fdt_t *view, lh_usize_t *pos, lh_usize_t length)
         return lh_bool_false;
     }
     lh_usize_t aligned = lh_addr_align_up(length, (lh_usize_t)CNOR_FDT_CELL_BYTES);
-    if (!cnor_math_range_size(view->structure_size, *pos, aligned) ||
-        !cnor_bytes_is_zero(view->structure + *pos + length, aligned - length))
+    if (!lh_interval_ropen_contains_range_by_size(0u, view->structure_size, *pos, aligned) ||
+        lh_str_ptr_find_not_of_chars((const char *)(view->structure + *pos + length),
+                                     aligned - length, "", 1u))
     {
         return lh_bool_false;
     }
@@ -81,7 +81,8 @@ decode(const cnor_fdt_t *view, lh_usize_t pos, token_t *token)
     {
         return lh_bool_false;
     }
-    if (!view->structure || !cnor_math_range_size(view->structure_size, pos, CNOR_FDT_CELL_BYTES))
+    if (!view->structure || !lh_interval_ropen_contains_range_by_size(0u, view->structure_size, pos,
+                                                                      CNOR_FDT_CELL_BYTES))
     {
         return lh_bool_false;
     }
@@ -94,9 +95,11 @@ decode(const cnor_fdt_t *view, lh_usize_t pos, token_t *token)
     {
     case CNOR_FDT_BEGIN_NODE:
     {
-        lh_usize_t length = cnor_str_terminated(view->structure + pos, view->structure_size - pos);
-        token->name = (const char *)(view->structure + pos);
-        if (!length || !advance(view, &pos, length))
+        const char *name = (const char *)(view->structure + pos);
+        const char *end =
+            lh_str_ptr_find_of_null_terminator_by_size(name, view->structure_size - pos);
+        token->name = name;
+        if (!end || !advance(view, &pos, (lh_usize_t)(end - name) + 1u))
         {
             return lh_bool_false;
         }
@@ -112,7 +115,8 @@ decode(const cnor_fdt_t *view, lh_usize_t pos, token_t *token)
         lh_u32_t name = lh_bit_unpack_be32(view->structure + pos + CNOR_FDT_CELL_BYTES);
         pos += 2u * CNOR_FDT_CELL_BYTES;
         if (name >= view->strings_size || !view->strings[name] ||
-            !cnor_str_terminated(view->strings + name, view->strings_size - name) ||
+            !lh_str_ptr_find_of_null_terminator_by_size((const char *)(view->strings + name),
+                                                        view->strings_size - name) ||
             length > view->structure_size - pos)
         {
             return lh_bool_false;
@@ -256,7 +260,7 @@ cnor_fdt_child(const cnor_fdt_t *view, lh_usize_t parent, const char *name)
     {
         if (token.kind == CNOR_FDT_BEGIN_NODE)
         {
-            if (!depth && cnor_str_equal(token.name, name))
+            if (!depth && lh_str_ptr_equals(token.name, name, lh_bool_false))
             {
                 if (result != LH_USIZE_T_MAX)
                 {
@@ -298,7 +302,7 @@ cnor_fdt_property(const cnor_fdt_t *view, lh_usize_t node, const char *name,
     lh_usize_t pos = token.next;
     while (decode(view, pos, &token))
     {
-        if (token.kind == CNOR_FDT_PROP && cnor_str_equal(token.name, name))
+        if (token.kind == CNOR_FDT_PROP && lh_str_ptr_equals(token.name, name, lh_bool_false))
         {
             if (found)
             {
@@ -343,13 +347,14 @@ cnor_fdt_strings(const cnor_fdt_property_t *property, const char **strings, lh_u
     lh_usize_t pos = 0, used = 0;
     while (pos < property->size)
     {
-        lh_usize_t length = cnor_str_terminated(property->bytes + pos, property->size - pos);
-        if (!length || length == 1u || used == capacity)
+        const char *string = (const char *)(property->bytes + pos);
+        const char *end = lh_str_ptr_find_of_null_terminator_by_size(string, property->size - pos);
+        if (!end || end == string || used == capacity)
         {
             return lh_bool_false;
         }
-        strings[used++] = (const char *)(property->bytes + pos);
-        pos += length;
+        strings[used++] = string;
+        pos += (lh_usize_t)(end - string) + 1u;
     }
     *count = used;
     return lh_bool_true;
