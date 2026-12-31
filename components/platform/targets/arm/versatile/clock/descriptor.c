@@ -4,7 +4,7 @@
  */
 #include "targets/arm/versatile/clock/descriptor.h"
 #include "targets/arm/versatile/layout.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Most specific timer compatibility.
@@ -35,13 +35,13 @@ static const cnor_device_t device = {
     sizeof(resources) / sizeof(resources[0]),
 };
 
-cnor_bool_t
+lh_bool_t
 cnor_versatile_timer_description(cnor_versatile_timer_description_t *description)
 {
     if (!description)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     description->device = device;
-    return CNOR_TRUE;
+    return LH_TRUE;
 }

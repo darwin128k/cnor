@@ -5,8 +5,8 @@
 #ifndef CNOR_MODULE_IMAGE_SIGNED_VIEW_H
 #define CNOR_MODULE_IMAGE_SIGNED_VIEW_H
 
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
 
 /**
  * @brief Authenticated view valid only while the original buffer remains immutable.
@@ -16,19 +16,19 @@ struct cnor_module_signed_view
     /**
      * @brief Inner native image bytes.
      */
-    const cnor_uint8_t *bytes;
+    const lh_uint8_t *bytes;
     /**
      * @brief Exact inner image length in bytes.
      */
-    cnor_size_t size;
+    lh_size_t size;
     /**
      * @brief Authenticated algorithm identity.
      */
-    cnor_uint32_t algorithm;
+    lh_uint32_t algorithm;
     /**
      * @brief Authenticated key identity.
      */
-    cnor_uint32_t key;
+    lh_uint32_t key;
 };
 /**
  * @brief Alias for one authenticated view.

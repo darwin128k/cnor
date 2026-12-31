@@ -5,7 +5,7 @@
 #ifndef CNOR_SERVICE_CAPABILITY_H
 #define CNOR_SERVICE_CAPABILITY_H
 
-#include "cnor/types/numeric.h"
+#include "lh/types/numeric.h"
 
 /**
  * @brief Immutable contract identity and a borrowed interface object.
@@ -21,7 +21,7 @@ struct cnor_service_capability
     /**
      * @brief Nonzero exact interface version.
      */
-    cnor_uint32_t version;
+    lh_uint32_t version;
     /**
      * @brief Readable typed interface object, kept alive while published.
      */

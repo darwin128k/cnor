@@ -9,7 +9,7 @@
 #define CNOR_KERNEL_H
 
 #include "cnor/module.h"
-#include "cnor/types/size.h"
+#include "lh/types/size.h"
 
 /**
  * @brief Activate the supplied kernel modules and return to the adapter.
@@ -23,6 +23,6 @@
  */
 cnor_status_t
 cnor_kernel_enter(const cnor_boot_info_t *boot, cnor_module_session_t *session,
-                  const cnor_module_t *const *modules, cnor_size_t count);
+                  const cnor_module_t *const *modules, lh_size_t count);
 
 #endif /* CNOR_KERNEL_H */

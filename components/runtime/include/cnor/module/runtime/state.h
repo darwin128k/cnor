@@ -7,7 +7,7 @@
 
 #include "cnor/module/descriptor.h"
 #include "cnor/service/registry.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Independent serialized module namespace.
@@ -25,7 +25,7 @@ struct cnor_module_runtime
     /**
      * @brief Reject reentrant lifecycle operations while a callback is running.
      */
-    cnor_bool_t busy;
+    lh_bool_t busy;
 };
 /**
  * @brief Alias for one runtime module namespace.

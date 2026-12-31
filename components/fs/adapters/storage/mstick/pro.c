@@ -5,11 +5,11 @@
 #include "adapters/storage/mstick/pro.h"
 #include "adapters/storage/mstick/attributes.h"
 #include "adapters/storage/mstick/format.h"
-#include "cnor/binary.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
-#include "cnor/types/null.h"
+#include "lh/binary.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
+#include "lh/types/null.h"
 
 /**
  * @brief Wait for one unambiguous card interrupt state.
@@ -17,25 +17,25 @@
  * @param[in] expected Required buffer-request or command-end flag.
  * @return true on requested state without a card error.
  */
-static cnor_bool_t
-wait_card(const cnor_mstick_transport_t *transport, cnor_uint8_t expected)
+static lh_bool_t
+wait_card(const cnor_mstick_transport_t *transport, lh_uint8_t expected)
 {
-    for (cnor_uint32_t i = 0; i < CNOR_MSTICK_POLL_LIMIT; ++i)
+    for (lh_uint32_t i = 0; i < CNOR_MSTICK_POLL_LIMIT; ++i)
     {
-        cnor_uint8_t flags;
-        if (!transport->exchange(transport->context, CNOR_MSTICK_TPC_INT, CNOR_NULL, &flags,
+        lh_uint8_t flags;
+        if (!transport->exchange(transport->context, CNOR_MSTICK_TPC_INT, LH_NULL, &flags,
                                  sizeof(flags)) ||
             (flags & (CNOR_MSTICK_INT_ERROR | CNOR_MSTICK_INT_REJECT)))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
-        cnor_uint8_t state = flags & (CNOR_MSTICK_INT_REQUEST | CNOR_MSTICK_INT_END);
+        lh_uint8_t state = flags & (CNOR_MSTICK_INT_REQUEST | CNOR_MSTICK_INT_END);
         if (state)
         {
             return state == expected;
         }
     }
-    return CNOR_FALSE;
+    return LH_FALSE;
 }
 
 /**
@@ -47,26 +47,26 @@ wait_card(const cnor_mstick_transport_t *transport, cnor_uint8_t expected)
  * @param[out] data Writable complete data-unit buffer.
  * @return true only after all requested units and a final command end.
  */
-static cnor_bool_t
-read_units(const cnor_mstick_transport_t *transport, cnor_uint8_t command, cnor_uint32_t first,
-           cnor_uint16_t count, cnor_uint8_t *data)
+static lh_bool_t
+read_units(const cnor_mstick_transport_t *transport, lh_uint8_t command, lh_uint32_t first,
+           lh_uint16_t count, lh_uint8_t *data)
 {
-    cnor_uint8_t packet[CNOR_MSTICK_COMMAND_BYTES];
+    lh_uint8_t packet[CNOR_MSTICK_COMMAND_BYTES];
     packet[0] = command;
-    cnor_binary_write_be16(packet + 1, count);
-    cnor_binary_write_be32(packet + 1 + sizeof(count), first);
-    if (!transport->exchange(transport->context, CNOR_MSTICK_TPC_EXT_CMD, packet, CNOR_NULL,
+    lh_binary_write_be16(packet + 1, count);
+    lh_binary_write_be32(packet + 1 + sizeof(count), first);
+    if (!transport->exchange(transport->context, CNOR_MSTICK_TPC_EXT_CMD, packet, LH_NULL,
                              sizeof(packet)))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    for (cnor_uint32_t i = 0; i < count; ++i)
+    for (lh_uint32_t i = 0; i < count; ++i)
     {
         if (!wait_card(transport, CNOR_MSTICK_INT_REQUEST) ||
-            !transport->exchange(transport->context, CNOR_MSTICK_TPC_LONG_READ, CNOR_NULL,
-                                 data + (cnor_size_t)i * CNOR_MSTICK_SECTOR, CNOR_MSTICK_SECTOR))
+            !transport->exchange(transport->context, CNOR_MSTICK_TPC_LONG_READ, LH_NULL,
+                                 data + (lh_size_t)i * CNOR_MSTICK_SECTOR, CNOR_MSTICK_SECTOR))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
     }
     return wait_card(transport, CNOR_MSTICK_INT_END);
@@ -78,24 +78,24 @@ read_units(const cnor_mstick_transport_t *transport, cnor_uint8_t command, cnor_
  * @param[out] sectors Advertised user sector count.
  * @return true for a validated attribute directory and geometry.
  */
-static cnor_bool_t
-capacity(const cnor_mstick_transport_t *transport, cnor_uint32_t *sectors)
+static lh_bool_t
+capacity(const cnor_mstick_transport_t *transport, lh_uint32_t *sectors)
 {
-    cnor_uint8_t unit[CNOR_MSTICK_SECTOR];
-    cnor_uint8_t info[CNOR_MSTICK_SYSINFO_BYTES];
-    cnor_uint32_t offset;
+    lh_uint8_t unit[CNOR_MSTICK_SECTOR];
+    lh_uint8_t info[CNOR_MSTICK_SYSINFO_BYTES];
+    lh_uint32_t offset;
     if (!read_units(transport, CNOR_MSTICK_CMD_ATTRIBUTES, 0, 1, unit) ||
         !cnor_mstick_system_offset(unit, &offset))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_uint32_t first = offset / CNOR_MSTICK_SECTOR;
-    cnor_uint32_t within = offset % CNOR_MSTICK_SECTOR;
+    lh_uint32_t first = offset / CNOR_MSTICK_SECTOR;
+    lh_uint32_t within = offset % CNOR_MSTICK_SECTOR;
     if (first && !read_units(transport, CNOR_MSTICK_CMD_ATTRIBUTES, first, 1, unit))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_size_t done = 0;
+    lh_size_t done = 0;
     while (done < sizeof(info))
     {
         while (within < CNOR_MSTICK_SECTOR && done < sizeof(info))
@@ -107,7 +107,7 @@ capacity(const cnor_mstick_transport_t *transport, cnor_uint32_t *sectors)
             within = 0;
             if (!read_units(transport, CNOR_MSTICK_CMD_ATTRIBUTES, ++first, 1, unit))
             {
-                return CNOR_FALSE;
+                return LH_FALSE;
             }
         }
     }
@@ -122,60 +122,60 @@ capacity(const cnor_mstick_transport_t *transport, cnor_uint32_t *sectors)
  * @param[out] data Writable complete buffer.
  * @return true on full transfer; errors seal the card until power-cycle and initialization.
  */
-static cnor_bool_t
-read_blocks(void *context, cnor_uint64_t first, cnor_size_t count, cnor_uint8_t *data)
+static lh_bool_t
+read_blocks(void *context, lh_uint64_t first, lh_size_t count, lh_uint8_t *data)
 {
     cnor_mstick_pro_t *card = context;
     if (!card || !card->ready || !count || !data || first >= card->block.geometry.count ||
-        count > card->block.geometry.count - first || count > CNOR_SIZE_MAX / CNOR_MSTICK_SECTOR)
+        count > card->block.geometry.count - first || count > LH_SIZE_MAX / CNOR_MSTICK_SECTOR)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     while (count)
     {
-        cnor_uint16_t batch =
-            (cnor_uint16_t)(count > CNOR_MSTICK_MAX_COUNT ? CNOR_MSTICK_MAX_COUNT : count);
-        if (!read_units(card->transport, CNOR_MSTICK_CMD_READ, (cnor_uint32_t)first, batch, data))
+        lh_uint16_t batch =
+            (lh_uint16_t)(count > CNOR_MSTICK_MAX_COUNT ? CNOR_MSTICK_MAX_COUNT : count);
+        if (!read_units(card->transport, CNOR_MSTICK_CMD_READ, (lh_uint32_t)first, batch, data))
         {
-            card->ready = CNOR_FALSE;
-            return CNOR_FALSE;
+            card->ready = LH_FALSE;
+            return LH_FALSE;
         }
         first += batch;
         count -= batch;
-        data += (cnor_size_t)batch * CNOR_MSTICK_SECTOR;
+        data += (lh_size_t)batch * CNOR_MSTICK_SECTOR;
     }
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
-cnor_bool_t
+lh_bool_t
 cnor_mstick_pro_init(cnor_mstick_pro_t *card, const cnor_mstick_transport_t *transport)
 {
-    cnor_uint8_t window[CNOR_MSTICK_WINDOW_BYTES] = {CNOR_MSTICK_ID_OFFSET, CNOR_MSTICK_ID_BYTES, 0,
-                                                     0};
-    cnor_uint8_t id[CNOR_MSTICK_ID_BYTES];
-    cnor_uint32_t sectors;
+    lh_uint8_t window[CNOR_MSTICK_WINDOW_BYTES] = {CNOR_MSTICK_ID_OFFSET, CNOR_MSTICK_ID_BYTES, 0,
+                                                   0};
+    lh_uint8_t id[CNOR_MSTICK_ID_BYTES];
+    lh_uint32_t sectors;
     if (!card || !transport || !transport->exchange)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    card->ready = CNOR_FALSE;
+    card->ready = LH_FALSE;
     if (!wait_card(transport, CNOR_MSTICK_INT_END) ||
-        !transport->exchange(transport->context, CNOR_MSTICK_TPC_WINDOW, window, CNOR_NULL,
+        !transport->exchange(transport->context, CNOR_MSTICK_TPC_WINDOW, window, LH_NULL,
                              sizeof(window)) ||
-        !transport->exchange(transport->context, CNOR_MSTICK_TPC_REG_READ, CNOR_NULL, id,
+        !transport->exchange(transport->context, CNOR_MSTICK_TPC_REG_READ, LH_NULL, id,
                              sizeof(id)) ||
         id[0] != CNOR_MSTICK_ID_TYPE || id[CNOR_MSTICK_ID_CATEGORY] || id[CNOR_MSTICK_ID_CLASS] ||
         !capacity(transport, &sectors))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     card->transport = transport;
     card->block.geometry.bytes = CNOR_MSTICK_SECTOR;
     card->block.geometry.count = sectors;
     card->block.read = read_blocks;
-    card->block.write = CNOR_NULL;
-    card->block.flush = CNOR_NULL;
+    card->block.write = LH_NULL;
+    card->block.flush = LH_NULL;
     card->block.context = card;
-    card->ready = CNOR_TRUE;
-    return CNOR_TRUE;
+    card->ready = LH_TRUE;
+    return LH_TRUE;
 }

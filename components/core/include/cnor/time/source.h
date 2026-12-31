@@ -6,7 +6,7 @@
 #define CNOR_TIME_SOURCE_H
 
 #include "cnor/time/source/read.h"
-#include "cnor/types/numeric.h"
+#include "lh/types/numeric.h"
 
 /**
  * @brief Namespaced service identity for this native interface.
@@ -33,7 +33,7 @@ struct cnor_time_source
     /**
      * @brief Nominal delivered-tick frequency in hertz.
      */
-    cnor_uint32_t frequency_hz;
+    lh_uint32_t frequency_hz;
     /**
      * @brief Required source reader.
      */

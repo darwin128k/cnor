@@ -5,7 +5,7 @@
 #ifndef CNOR_SYSCALL_REQUEST_H
 #define CNOR_SYSCALL_REQUEST_H
 
-#include "cnor/types/numeric.h"
+#include "lh/types/numeric.h"
 
 /**
  * @brief System call number and two scalar arguments.
@@ -18,15 +18,15 @@ struct cnor_syscall_request
     /**
      * @brief Requested operation number.
      */
-    cnor_uint32_t number;
+    lh_uint32_t number;
     /**
      * @brief First scalar argument.
      */
-    cnor_uint32_t first;
+    lh_uint32_t first;
     /**
      * @brief Second scalar argument.
      */
-    cnor_uint32_t second;
+    lh_uint32_t second;
 };
 /**
  * @brief Alias for one system call request.

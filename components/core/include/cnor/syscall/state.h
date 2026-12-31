@@ -6,8 +6,8 @@
 #define CNOR_SYSCALL_STATE_H
 
 #include "cnor/syscall/entry.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Serialized system call table and dispatch guard.
@@ -21,11 +21,11 @@ struct cnor_syscall
     /**
      * @brief Number of entries.
      */
-    cnor_size_t count;
+    lh_size_t count;
     /**
      * @brief Whether a handler is already executing.
      */
-    cnor_bool_t dispatching;
+    lh_bool_t dispatching;
 };
 /**
  * @brief Alias for one system call dispatcher.

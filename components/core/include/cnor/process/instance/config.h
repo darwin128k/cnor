@@ -8,7 +8,7 @@
 #include "cnor/process/instance/reclaim.h"
 #include "cnor/process/instance/detach.h"
 #include "cnor/process.h"
-#include "cnor/types/numeric.h"
+#include "lh/types/numeric.h"
 
 /**
  * @brief Borrowed execution bindings.
@@ -30,7 +30,7 @@ struct cnor_process_instance_config
     /**
      * @brief Timer notifications per slice; zero selects cooperative execution.
      */
-    cnor_uint32_t ticks;
+    lh_uint32_t ticks;
     /**
      * @brief Optional release of native storage; NULL means externally borrowed.
      */

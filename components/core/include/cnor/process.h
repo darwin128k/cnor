@@ -7,15 +7,15 @@
 
 #include "cnor/process/enter.h"
 #include "cnor/memory/space.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Initialize an inactive session before its first use.
  * @param[out] session Writable session, not currently executing.
  * @return true on success, false for null.
  */
-cnor_bool_t
+lh_bool_t
 cnor_process_init(cnor_process_session_t *session);
 
 /**
@@ -32,7 +32,7 @@ cnor_process_init(cnor_process_session_t *session);
  * Native storage belongs exclusively to this image. Interrupt-driven suspension
  * requires a prepared native IRQ boundary and an explicit interrupt policy.
  */
-cnor_bool_t
+lh_bool_t
 cnor_process_run(cnor_process_session_t *session, cnor_space_t *cpu,
                  const cnor_process_image_t *image, cnor_syscall_t *calls,
                  cnor_process_enter_fn_t enter);
@@ -44,7 +44,7 @@ cnor_process_run(cnor_process_session_t *session, cnor_space_t *cpu,
  * @param[out] result Writable scalar result.
  * @return true to resume user execution; false to leave it.
  */
-cnor_bool_t
+lh_bool_t
 cnor_process_trap(cnor_process_session_t *session, const cnor_syscall_request_t *request,
                   cnor_syscall_result_t *result);
 
@@ -55,7 +55,7 @@ cnor_process_trap(cnor_process_session_t *session, const cnor_syscall_request_t 
  *
  * Called only with IRQ delivery masked. No native register layouts are required.
  */
-cnor_bool_t
+lh_bool_t
 cnor_process_interrupt(cnor_process_session_t *session);
 
 /**
@@ -65,8 +65,8 @@ cnor_process_interrupt(cnor_process_session_t *session);
  * @param[in] reason Normalized memory fault reason.
  * @return true if recorded and supervisor continuation may be restored.
  */
-cnor_bool_t
-cnor_process_fault(cnor_process_session_t *session, cnor_uint64_t address,
+lh_bool_t
+cnor_process_fault(cnor_process_session_t *session, lh_uint64_t address,
                    cnor_exception_reason_t reason);
 
 #endif /* CNOR_PROCESS_H */

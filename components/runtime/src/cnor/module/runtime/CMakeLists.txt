@@ -1,3 +1,3 @@
 cnor_part(cnor_module_runtime runtime.c)
-target_link_libraries(cnor_module_runtime PUBLIC cnor_types)
-target_link_libraries(cnor_module_runtime PUBLIC cnor_module cnor_service cnor_text)
+target_link_libraries(cnor_module_runtime PUBLIC lh_types)
+target_link_libraries(cnor_module_runtime PUBLIC cnor_module cnor_service lh_text)

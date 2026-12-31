@@ -7,9 +7,9 @@
 
 #include "adapters/storage/mstick/pro.h"
 #include "cnor/device/driver.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/address.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/address.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Caller-owned exclusive controller and card instance.
@@ -19,23 +19,23 @@ struct cnor_db2010_mstick
     /**
      * @brief Native controller register base.
      */
-    cnor_uintptr_t base;
+    lh_uintptr_t base;
     /**
      * @brief Native GPIO register base.
      */
-    cnor_uintptr_t gpio;
+    lh_uintptr_t gpio;
     /**
      * @brief Saved GPIO power register for restoration.
      */
-    cnor_uint16_t power;
+    lh_uint16_t power;
     /**
      * @brief Saved GPIO detect direction register for restoration.
      */
-    cnor_uint16_t direction;
+    lh_uint16_t direction;
     /**
      * @brief True only while powered and owned by this binding.
      */
-    cnor_bool_t active;
+    lh_bool_t active;
     /**
      * @brief Controller-dependent packet transport.
      */

@@ -6,9 +6,9 @@
 #define CNOR_BLOCK_H
 
 #include "cnor/block/state.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Native block capability identity.
@@ -31,8 +31,8 @@
  * @param[out] shift Writable shift count; unchanged on failure.
  * @return true for nonzero power-of-two geometry.
  */
-cnor_bool_t
-cnor_block_shift(cnor_uint32_t bytes, cnor_uint32_t *shift);
+lh_bool_t
+cnor_block_shift(lh_uint32_t bytes, lh_uint32_t *shift);
 
 /**
  * @brief Query capacity without overflowing the 64-bit byte address space.
@@ -40,8 +40,8 @@ cnor_block_shift(cnor_uint32_t bytes, cnor_uint32_t *shift);
  * @param[out] bytes Writable total byte capacity; unchanged on failure.
  * @return true for nonempty valid geometry and required reader.
  */
-cnor_bool_t
-cnor_block_capacity(const cnor_block_t *block, cnor_uint64_t *bytes);
+lh_bool_t
+cnor_block_capacity(const cnor_block_t *block, lh_uint64_t *bytes);
 
 /**
  * @brief Read a complete nonempty block range into a caller-owned buffer.
@@ -52,9 +52,9 @@ cnor_block_capacity(const cnor_block_t *block, cnor_uint64_t *bytes);
  * @param[in] size Accessible buffer size in bytes.
  * @return true on complete transfer; invalid requests never call the provider.
  */
-cnor_bool_t
-cnor_block_read(const cnor_block_t *block, cnor_uint64_t first, cnor_size_t count,
-                cnor_uint8_t *data, cnor_size_t size);
+lh_bool_t
+cnor_block_read(const cnor_block_t *block, lh_uint64_t first, lh_size_t count, lh_uint8_t *data,
+                lh_size_t size);
 
 /**
  * @brief Write a complete nonempty block range from a caller-owned buffer.
@@ -65,16 +65,16 @@ cnor_block_read(const cnor_block_t *block, cnor_uint64_t first, cnor_size_t coun
  * @param[in] size Accessible source size in bytes.
  * @return true on complete transfer; invalid requests never call the provider.
  */
-cnor_bool_t
-cnor_block_write(const cnor_block_t *block, cnor_uint64_t first, cnor_size_t count,
-                 const cnor_uint8_t *data, cnor_size_t size);
+lh_bool_t
+cnor_block_write(const cnor_block_t *block, lh_uint64_t first, lh_size_t count,
+                 const lh_uint8_t *data, lh_size_t size);
 
 /**
  * @brief Request explicit provider flush.
  * @param[in] block Borrowed serialized provider.
  * @return true on success, false for invalid or unsupported operation.
  */
-cnor_bool_t
+lh_bool_t
 cnor_block_flush(const cnor_block_t *block);
 
 #endif /* CNOR_BLOCK_H */

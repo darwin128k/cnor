@@ -7,7 +7,7 @@
 
 #include "cnor/memory/virtual.h"
 #include "cnor/process/interrupt.h"
-#include "cnor/types/address.h"
+#include "lh/types/address.h"
 
 /**
  * @brief One prepared user-mode image with a distinct native address space.
@@ -25,11 +25,11 @@ struct cnor_process_image
     /**
      * @brief Entry address in a user-readable, user-read-only mapping.
      */
-    cnor_uintptr_t entry;
+    lh_uintptr_t entry;
     /**
      * @brief Exclusive top of a writable user stack.
      */
-    cnor_uintptr_t stack;
+    lh_uintptr_t stack;
     /**
      * @brief Trusted caller state passed to system call handlers.
      */

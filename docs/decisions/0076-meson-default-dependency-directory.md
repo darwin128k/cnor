@@ -1,5 +1,8 @@
 # 0076 — Remove the Meson dependency-directory override
 
+The former foundation was subsequently extracted as the independent LH
+library; see [Decision 0077](0077-independent-lh.md).
+
 The internal projects are now under `components/`, so the temporary
 `subproject_dir: 'external'` workaround from decision 0074 is obsolete.
 Use Meson's normal dependency discovery and continue to compose CNOR's

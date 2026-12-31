@@ -1,3 +1,3 @@
 cnor_part(cnor_module_arena arena.c)
-target_link_libraries(cnor_module_arena PUBLIC cnor_types)
-target_link_libraries(cnor_module_arena PRIVATE cnor_memory_bytes cnor_memory_view)
+target_link_libraries(cnor_module_arena PUBLIC lh_types)
+target_link_libraries(cnor_module_arena PRIVATE lh_memory_bytes lh_memory_view)

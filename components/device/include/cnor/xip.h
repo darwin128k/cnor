@@ -6,7 +6,7 @@
 #define CNOR_XIP_H
 
 #include "cnor/xip/state.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Resolve a nonempty executable extent within a trusted stable mapping.
@@ -20,8 +20,7 @@
  * @param[out] address Resolved aligned native address, unchanged on failure.
  * @return true only if the mapping and entire requested aligned extent are valid.
  */
-cnor_bool_t
-cnor_xip_locate(const cnor_xip_t *mapping, cnor_size_t offset, cnor_size_t size,
-                cnor_uintptr_t *address);
+lh_bool_t
+cnor_xip_locate(const cnor_xip_t *mapping, lh_size_t offset, lh_size_t size, lh_uintptr_t *address);
 
 #endif /* CNOR_XIP_H */

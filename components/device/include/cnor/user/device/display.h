@@ -7,8 +7,8 @@
 
 #include "cnor/user/service/invoke.h"
 #include "cnor/user/memory.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
 
 /**
  * @brief Trusted per-process copy and scratch binding for one display grant.
@@ -30,11 +30,11 @@ struct cnor_user_device_display
     /**
      * @brief Borrowed kernel-owned pixel scratch storage.
      */
-    cnor_uint8_t *scratch;
+    lh_uint8_t *scratch;
     /**
      * @brief Available scratch bytes, bounding the operation.
      */
-    cnor_size_t capacity;
+    lh_size_t capacity;
 };
 /**
  * @brief Alias for one trusted display operation binding.
@@ -50,6 +50,6 @@ typedef struct cnor_user_device_display cnor_user_device_display_t;
  * @return Success or denial; invalid requests never invoke the display provider.
  */
 cnor_syscall_result_t
-cnor_user_device_fill(void *context, const void *provider, cnor_uint32_t argument);
+cnor_user_device_fill(void *context, const void *provider, lh_uint32_t argument);
 
 #endif /* CNOR_USER_DEVICE_DISPLAY_H */

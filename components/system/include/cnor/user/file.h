@@ -8,8 +8,8 @@
 #include "cnor/user/file/state.h"
 #include "cnor/syscall/request.h"
 #include "cnor/syscall/result.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Initialize fresh stable descriptor slots and immutable exact-path policy.
@@ -23,9 +23,9 @@
  * @param[in] access Live trusted user-copy and scratch binding.
  * @return true on valid initialization.
  */
-cnor_bool_t
+lh_bool_t
 cnor_user_file_init(cnor_user_file_t *table, cnor_vfs_t *vfs, const cnor_user_file_grant_t *grants,
-                    cnor_size_t count, cnor_user_file_slot_t *slots, cnor_size_t capacity,
+                    lh_size_t count, cnor_user_file_slot_t *slots, lh_size_t capacity,
                     const cnor_user_file_access_t *access);
 
 /**
@@ -42,7 +42,7 @@ cnor_user_file_call(void *context, const cnor_syscall_request_t *request);
  * @param[in,out] table Initialized stable file table.
  * @return true once all native files have closed.
  */
-cnor_bool_t
+lh_bool_t
 cnor_user_file_close_all(cnor_user_file_t *table);
 
 #endif /* CNOR_USER_FILE_H */

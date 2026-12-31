@@ -1,3 +1,5 @@
 /build*/
 
 /components/*/build*/
+
+/libs/*/build*/

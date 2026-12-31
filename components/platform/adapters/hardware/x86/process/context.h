@@ -5,7 +5,7 @@
 #ifndef CNOR_X86_PROCESS_CONTEXT_H
 #define CNOR_X86_PROCESS_CONTEXT_H
 
-#include "cnor/types/numeric.h"
+#include "lh/types/numeric.h"
 /**
  * @brief Number of words in the pushad and iret frame.
  */
@@ -84,7 +84,7 @@ struct cnor_x86_process_context
     /**
      * @brief Saved native register slots, accessible only to the backend.
      */
-    cnor_uint32_t words[CNOR_X86_PROCESS_WORDS];
+    lh_uint32_t words[CNOR_X86_PROCESS_WORDS];
 };
 /**
  * @brief Alias for native register storage.

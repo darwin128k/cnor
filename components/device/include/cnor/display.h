@@ -6,7 +6,7 @@
 #define CNOR_DISPLAY_H
 
 #include "cnor/display/state.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Validate a rectangular pixel update before calling its provider.
@@ -18,7 +18,7 @@
  * @return true on successful provider transfer, false on invalid input,
  * absent provider or transfer failure. Invalid requests never call the provider.
  */
-cnor_bool_t
+lh_bool_t
 cnor_display_present(const cnor_display_t *display, const cnor_display_region_t *region,
                      const cnor_display_image_t *image);
 

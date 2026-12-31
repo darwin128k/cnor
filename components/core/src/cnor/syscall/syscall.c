@@ -3,34 +3,34 @@
  * @brief Validate and dispatch scalar calls through a borrowed immutable table.
  */
 #include "cnor/syscall.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
-cnor_bool_t
-cnor_syscall_init(cnor_syscall_t *calls, const cnor_syscall_entry_t *entries, cnor_size_t count)
+lh_bool_t
+cnor_syscall_init(cnor_syscall_t *calls, const cnor_syscall_entry_t *entries, lh_size_t count)
 {
     if (!calls || (count && !entries))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    for (cnor_size_t i = 0; i < count; ++i)
+    for (lh_size_t i = 0; i < count; ++i)
     {
         if (!entries[i].handler)
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
-        for (cnor_size_t j = 0; j < i; ++j)
+        for (lh_size_t j = 0; j < i; ++j)
         {
             if (entries[i].number == entries[j].number)
             {
-                return CNOR_FALSE;
+                return LH_FALSE;
             }
         }
     }
     calls->entries = entries;
     calls->count = count;
-    calls->dispatching = CNOR_FALSE;
-    return CNOR_TRUE;
+    calls->dispatching = LH_FALSE;
+    return LH_TRUE;
 }
 
 cnor_syscall_result_t
@@ -42,13 +42,13 @@ cnor_syscall_dispatch(cnor_syscall_t *calls, void *context, const cnor_syscall_r
     {
         return denied;
     }
-    for (cnor_size_t i = 0; i < calls->count; ++i)
+    for (lh_size_t i = 0; i < calls->count; ++i)
     {
         if (calls->entries[i].number == request->number)
         {
-            calls->dispatching = CNOR_TRUE;
+            calls->dispatching = LH_TRUE;
             cnor_syscall_result_t result = calls->entries[i].handler(context, request);
-            calls->dispatching = CNOR_FALSE;
+            calls->dispatching = LH_FALSE;
             if ((result.action != CNOR_SYSCALL_RETURN && result.action != CNOR_SYSCALL_EXIT &&
                  result.action != CNOR_SYSCALL_YIELD && result.action != CNOR_SYSCALL_BLOCK) ||
                 (unsigned)result.status > CNOR_SYSCALL_UNAVAILABLE)

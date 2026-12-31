@@ -10,8 +10,8 @@
 
 #include "cnor/module/start/callback.h"
 #include "cnor/module/stop/callback.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
 
 /**
  * @brief Version accepted by the module contract.
@@ -39,20 +39,20 @@ struct cnor_module
     /**
      * @brief Descriptor contract version.
      */
-    cnor_uint32_t version;
+    lh_uint32_t version;
     /**
      * @brief Nonzero unique module identifier.
      */
-    cnor_uint32_t id;
+    lh_uint32_t id;
     /**
      * @brief Borrowed required-identifier array; may be NULL when empty.
      */
-    const cnor_uint32_t *
+    const lh_uint32_t *
         requires;
     /**
      * @brief Number of required identifiers.
      */
-    cnor_size_t requires_count;
+    lh_size_t requires_count;
     /**
      * @brief Required activation callback.
      */

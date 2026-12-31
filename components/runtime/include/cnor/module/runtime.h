@@ -7,9 +7,9 @@
 
 #include "cnor/module/runtime/entry.h"
 #include "cnor/service/status.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Identity of the private active-module capability.
@@ -27,16 +27,16 @@
  * @param[in] boot Validated boot contract retained until the last shutdown.
  * @return true on successful initialization.
  */
-cnor_bool_t
+lh_bool_t
 cnor_module_runtime_init(cnor_module_runtime_t *runtime, const cnor_service_t **slots,
-                         cnor_size_t capacity, const cnor_boot_info_t *boot);
+                         lh_size_t capacity, const cnor_boot_info_t *boot);
 
 /**
  * @brief Report unused runtime module slots.
  * @param[in] runtime Initialized serialized namespace.
  * @return Number of unused slots, or zero when invalid or busy.
  */
-cnor_size_t
+lh_size_t
 cnor_module_runtime_available(const cnor_module_runtime_t *runtime);
 
 /**
@@ -45,8 +45,8 @@ cnor_module_runtime_available(const cnor_module_runtime_t *runtime);
  * @param[in] bindings Trusted readable plan, null when unbound.
  * @return true for valid declarations and empty import slots.
  */
-cnor_bool_t
-cnor_module_runtime_bindings_valid(cnor_uint32_t id, const cnor_module_bindings_t *bindings);
+lh_bool_t
+cnor_module_runtime_bindings_valid(lh_uint32_t id, const cnor_module_bindings_t *bindings);
 
 /**
  * @brief Activate an ordinary module after all its declared dependencies are active.
@@ -87,8 +87,8 @@ cnor_module_runtime_start_bound(cnor_module_runtime_t *runtime, cnor_module_runt
  * @return Explicit service acquisition status.
  */
 cnor_service_status_t
-cnor_module_runtime_acquire_service(cnor_module_runtime_t *runtime, cnor_uint32_t id,
-                                    const char *contract, cnor_uint32_t version,
+cnor_module_runtime_acquire_service(cnor_module_runtime_t *runtime, lh_uint32_t id,
+                                    const char *contract, lh_uint32_t version,
                                     cnor_service_lease_t *lease);
 
 /**
@@ -106,8 +106,8 @@ cnor_module_runtime_stop(cnor_module_runtime_entry_t *entry);
  * @param[in,out] lease Stable zero-initialized or released lease.
  * @return true when the active module is pinned.
  */
-cnor_bool_t
-cnor_module_runtime_acquire(cnor_module_runtime_t *runtime, cnor_uint32_t id,
+lh_bool_t
+cnor_module_runtime_acquire(cnor_module_runtime_t *runtime, lh_uint32_t id,
                             cnor_service_lease_t *lease);
 
 /**
@@ -126,7 +126,7 @@ cnor_module_runtime_descriptor(const cnor_service_lease_t *lease);
  * @param[in,out] lease Stable lease storage.
  * @return true after successful release or when already empty.
  */
-cnor_bool_t
+lh_bool_t
 cnor_module_runtime_release(cnor_module_runtime_t *runtime, cnor_service_lease_t *lease);
 
 #endif /* CNOR_MODULE_RUNTIME_H */

@@ -8,9 +8,9 @@
 #include "adapters/storage/extent/entry.h"
 #include "cnor/block.h"
 #include "cnor/fs.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Volatile pre-provisioned extent volume, not an on-disk filesystem format.
@@ -29,15 +29,15 @@ struct cnor_extent
     /**
      * @brief Number of directory entries.
      */
-    cnor_size_t count;
+    lh_size_t count;
     /**
      * @brief Disjoint sector scratch, exclusively used for byte transfers.
      */
-    cnor_uint8_t *scratch;
+    lh_uint8_t *scratch;
     /**
      * @brief Accessible scratch bytes.
      */
-    cnor_size_t scratch_size;
+    lh_size_t scratch_size;
     /**
      * @brief Native filesystem provider to mount.
      */
@@ -59,8 +59,8 @@ typedef struct cnor_extent cnor_extent_t;
  * @param[in] scratch_size Accessible scratch bytes.
  * @return true for unique paths and in-range nonoverlapping extents.
  */
-cnor_bool_t
+lh_bool_t
 cnor_extent_init(cnor_extent_t *volume, const cnor_block_t *block, cnor_extent_entry_t *entries,
-                 cnor_size_t count, cnor_uint8_t *scratch, cnor_size_t scratch_size);
+                 lh_size_t count, lh_uint8_t *scratch, lh_size_t scratch_size);
 
 #endif /* CNOR_EXTENT_H */

@@ -6,7 +6,7 @@
 #define CNOR_PROCESS_INSTANCE_H
 
 #include "cnor/process/instance/state.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Transfer loaded-page reclamation responsibility to one process instance.
@@ -19,7 +19,7 @@
  * Register using cnor_process_instance_register, not a raw scheduler binding. Do not modify its descriptor,
  * borrowed native storage or page set while it is live.
  */
-cnor_bool_t
+lh_bool_t
 cnor_process_instance_init(cnor_process_instance_t *instance, cnor_process_pages_t *pages,
                            const cnor_process_image_t *image,
                            const cnor_process_instance_config_t *config);
@@ -33,7 +33,7 @@ cnor_process_instance_init(cnor_process_instance_t *instance, cnor_process_pages
  * The registration is removed by cancellation or explicit unregister after
  * terminal execution. Do not free instance storage before removal and reap.
  */
-cnor_bool_t
+lh_bool_t
 cnor_process_instance_register(cnor_process_instance_t *instance, cnor_scheduler_t *scheduler);
 
 /**
@@ -45,7 +45,7 @@ cnor_process_instance_register(cnor_process_instance_t *instance, cnor_scheduler
  * A failed cleanup leaves a terminal cancelled instance; retry reap. A process
  * already exited or faulted is not converted into a cancellation.
  */
-cnor_bool_t
+lh_bool_t
 cnor_process_instance_cancel(cnor_process_instance_t *instance);
 
 /**
@@ -55,7 +55,7 @@ cnor_process_instance_cancel(cnor_process_instance_t *instance);
  *
  * Storage may be reused only after both reap and unregister succeed.
  */
-cnor_bool_t
+lh_bool_t
 cnor_process_instance_unregister(cnor_process_instance_t *instance);
 
 /**
@@ -74,7 +74,7 @@ cnor_process_instance_resume(void *context);
  * @param[in,out] instance Finished managed instance.
  * @return true after all resources are returned, false if not terminal or cleanup fails.
  */
-cnor_bool_t
+lh_bool_t
 cnor_process_instance_reap(cnor_process_instance_t *instance);
 
 /**

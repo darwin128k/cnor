@@ -6,9 +6,9 @@
 #define CNOR_PROCESS_PAGES_H
 
 #include "cnor/process/pages/state.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Initialize an empty page set with no allocation.
@@ -24,9 +24,9 @@
  * All operations require serialized access with the destination user space
  * inactive. Allocator, space and slots remain live until all pages are released.
  */
-cnor_bool_t
+lh_bool_t
 cnor_process_pages_init(cnor_process_pages_t *pages, cnor_physical_t *physical,
-                        cnor_virtual_t *space, cnor_process_page_t *slots, cnor_size_t capacity,
+                        cnor_virtual_t *space, cnor_process_page_t *slots, lh_size_t capacity,
                         cnor_process_fill_fn_t fill, void *context);
 
 /**
@@ -42,9 +42,9 @@ cnor_process_pages_init(cnor_process_pages_t *pages, cnor_physical_t *physical,
  * If a post-allocation operation fails, the new frame remains tracked for
  * release. Call release to roll back the transaction; no mapped frame is freed.
  */
-cnor_bool_t
-cnor_process_pages_add(cnor_process_pages_t *pages, cnor_uint64_t address, cnor_bool_t writable,
-                       cnor_size_t offset, const cnor_uint8_t *source, cnor_size_t count);
+lh_bool_t
+cnor_process_pages_add(cnor_process_pages_t *pages, lh_uint64_t address, lh_bool_t writable,
+                       lh_size_t offset, const lh_uint8_t *source, lh_size_t count);
 
 /**
  * @brief Check that one virtual byte belongs to a tracked live private mapping.
@@ -52,8 +52,8 @@ cnor_process_pages_add(cnor_process_pages_t *pages, cnor_uint64_t address, cnor_
  * @param[in] address Virtual byte address.
  * @return true only when the actual user mapping matches the owned frame.
  */
-cnor_bool_t
-cnor_process_pages_owns(const cnor_process_pages_t *pages, cnor_uint64_t address);
+lh_bool_t
+cnor_process_pages_owns(const cnor_process_pages_t *pages, lh_uint64_t address);
 
 /**
  * @brief Remove private user mappings and return their physical frames.
@@ -63,7 +63,7 @@ cnor_process_pages_owns(const cnor_process_pages_t *pages, cnor_uint64_t address
  * Failed unmaps retain both mapping and allocation. Failed releases retain
  * the allocation record. The operation may be retried without double-free.
  */
-cnor_bool_t
+lh_bool_t
 cnor_process_pages_release(cnor_process_pages_t *pages);
 
 #endif /* CNOR_PROCESS_PAGES_H */

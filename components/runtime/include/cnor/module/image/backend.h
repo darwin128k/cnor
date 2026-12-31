@@ -7,8 +7,8 @@
 
 #include "cnor/module/descriptor.h"
 #include "cnor/module/image/view.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Stage code and produce the typed callbacks for a validated image.
@@ -21,17 +21,17 @@
  * @param[out] stop Native stop callback, null for the absent-stop marker.
  * @return true when code is staged and executable.
  */
-typedef cnor_bool_t (*cnor_module_image_stage_fn_t)(void *context,
-                                                    const cnor_module_image_view_t *view,
-                                                    cnor_module_start_fn_t *start,
-                                                    cnor_module_stop_fn_t *stop);
+typedef lh_bool_t (*cnor_module_image_stage_fn_t)(void *context,
+                                                  const cnor_module_image_view_t *view,
+                                                  cnor_module_start_fn_t *start,
+                                                  cnor_module_stop_fn_t *stop);
 
 /**
  * @brief Release staged executable storage after all lifecycle calls have stopped.
  * @param[in,out] context Backend state owning the staged image.
  * @return true on release; false preserves the ownership for retry.
  */
-typedef cnor_bool_t (*cnor_module_image_release_fn_t)(void *context);
+typedef lh_bool_t (*cnor_module_image_release_fn_t)(void *context);
 
 /**
  * @brief Stable exclusive backend descriptor for one trusted native image.
@@ -41,11 +41,11 @@ struct cnor_module_image_backend
     /**
      * @brief Required machine identifier.
      */
-    cnor_uint32_t machine;
+    lh_uint32_t machine;
     /**
      * @brief Power-of-two native callback alignment in bytes.
      */
-    cnor_uint32_t alignment;
+    lh_uint32_t alignment;
     /**
      * @brief Required staging callback.
      */

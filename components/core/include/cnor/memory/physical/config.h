@@ -7,8 +7,8 @@
 
 #include "cnor/memory/range.h"
 #include "cnor/memory/span.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
 
 /**
  * @brief Policy for selecting pages within one caller-defined physical arena.
@@ -22,7 +22,7 @@ struct cnor_physical_config
     /**
      * @brief Power-of-two page size in bytes.
      */
-    cnor_uint32_t page_size;
+    lh_uint32_t page_size;
     /**
      * @brief Borrowed normalized firmware memory map.
      */
@@ -30,7 +30,7 @@ struct cnor_physical_config
     /**
      * @brief Number of map descriptors.
      */
-    cnor_size_t map_count;
+    lh_size_t map_count;
     /**
      * @brief Borrowed exclusion spans, possibly overlapping; NULL if count is zero.
      */
@@ -38,7 +38,7 @@ struct cnor_physical_config
     /**
      * @brief Number of exclusion spans.
      */
-    cnor_size_t reserved_count;
+    lh_size_t reserved_count;
 };
 /**
  * @brief Alias for the allocator configuration.

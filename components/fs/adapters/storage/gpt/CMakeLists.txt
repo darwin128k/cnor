@@ -1,5 +1,5 @@
 cnor_part(cnor_gpt gpt.c)
 target_include_directories(cnor_gpt PUBLIC "${PROJECT_SOURCE_DIR}")
 target_link_libraries(cnor_gpt PUBLIC cnor_block)
-target_link_libraries(cnor_gpt PRIVATE cnor_binary cnor_checksum_crc32 cnor_math cnor_memory_bytes)
-target_link_libraries(cnor_gpt PUBLIC cnor_types)
+target_link_libraries(cnor_gpt PRIVATE lh_binary lh_checksum_crc32 lh_math lh_memory_bytes)
+target_link_libraries(cnor_gpt PUBLIC lh_types)

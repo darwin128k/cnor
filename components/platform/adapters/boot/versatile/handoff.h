@@ -6,8 +6,8 @@
 #define CNOR_VERSATILE_HANDOFF_H
 
 #include "cnor/boot/info.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Required number of normalized direct-load memory ranges.
@@ -27,8 +27,8 @@
  *
  * The direct ELF test deliberately does not parse a firmware-provided ATAG or FDT.
  */
-cnor_bool_t
-cnor_versatile_handoff(cnor_uint64_t ram_size, cnor_uint64_t image_end, cnor_memory_range_t *ranges,
+lh_bool_t
+cnor_versatile_handoff(lh_uint64_t ram_size, lh_uint64_t image_end, cnor_memory_range_t *ranges,
                        cnor_boot_info_t *boot);
 
 #endif /* CNOR_VERSATILE_HANDOFF_H */

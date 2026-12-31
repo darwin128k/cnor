@@ -8,8 +8,8 @@
 #include "cnor/module/resolver/state.h"
 #include "cnor/module/source.h"
 #include "cnor/module/image/signed/verifier.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
 
 /**
  * @brief Validate a reachable graph, then activate it in dependency order.
@@ -35,11 +35,10 @@
  */
 cnor_status_t
 cnor_module_resolver_load(cnor_module_resolver_t *resolver, cnor_module_runtime_t *runtime,
-                          cnor_module_resolver_slot_t *slots, cnor_size_t capacity,
-                          const cnor_module_resolver_spec_t *specs, cnor_size_t count,
-                          cnor_uint32_t root, const cnor_module_source_t *source,
-                          cnor_uint8_t *scratch, cnor_size_t bytes,
-                          const cnor_module_verifier_t *verifier);
+                          cnor_module_resolver_slot_t *slots, lh_size_t capacity,
+                          const cnor_module_resolver_spec_t *specs, lh_size_t count,
+                          lh_uint32_t root, const cnor_module_source_t *source, lh_uint8_t *scratch,
+                          lh_size_t bytes, const cnor_module_verifier_t *verifier);
 
 /**
  * @brief Undo only owned activations in reverse dependency order.

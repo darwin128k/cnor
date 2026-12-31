@@ -1,0 +1,20 @@
+/**
+ * @file
+ * @brief Shared pixel encoding size calculation.
+ */
+#include "lh/pixel.h"
+
+lh_size_t
+lh_pixel_size(lh_pixel_format_t format)
+{
+    switch (format)
+    {
+    case LH_PIXEL_RGBX8888:
+    case LH_PIXEL_BGRX8888:
+        return LH_PIXEL_8888_BYTES;
+    case LH_PIXEL_RGB565:
+        return LH_PIXEL_RGB565_BYTES;
+    default:
+        return 0;
+    }
+}

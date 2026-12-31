@@ -5,7 +5,7 @@
 #ifndef CNOR_QEMU_PROGRAM_CALL_H
 #define CNOR_QEMU_PROGRAM_CALL_H
 
-#include "cnor/types/numeric.h"
+#include "lh/types/numeric.h"
 
 /**
  * @brief Invoke the test program's native user syscall gate.
@@ -15,9 +15,9 @@
  * @param[out] value Writable result word in the user program's private stack.
  * @return Common status code.
  */
-cnor_uint32_t
-cnor_qemu_program_call(cnor_uint32_t number, cnor_uint32_t first, cnor_uint32_t second,
-                       cnor_uint32_t *value);
+lh_uint32_t
+cnor_qemu_program_call(lh_uint32_t number, lh_uint32_t first, lh_uint32_t second,
+                       lh_uint32_t *value);
 
 /**
  * @brief Freestanding compiled user entry, called by the native startup stub.

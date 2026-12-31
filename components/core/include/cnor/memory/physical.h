@@ -7,9 +7,9 @@
 
 #include "cnor/memory/physical/config.h"
 #include "cnor/memory/physical/state.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Initialize page state using a verified map and exclusion spans.
@@ -23,8 +23,8 @@
  * the slot storage must outlive the allocator. Ranges and reservations must
  * account for every live object, including allocator storage and the kernel.
  */
-cnor_bool_t
-cnor_physical_init(cnor_physical_t *state, cnor_physical_page_t *pages, cnor_size_t capacity,
+lh_bool_t
+cnor_physical_init(cnor_physical_t *state, cnor_physical_page_t *pages, lh_size_t capacity,
                    const cnor_physical_config_t *config);
 
 /**
@@ -35,8 +35,8 @@ cnor_physical_init(cnor_physical_t *state, cnor_physical_page_t *pages, cnor_siz
  *
  * The result is a physical address, not a dereferenceable pointer.
  */
-cnor_bool_t
-cnor_physical_allocate(cnor_physical_t *state, cnor_uint64_t *address);
+lh_bool_t
+cnor_physical_allocate(cnor_physical_t *state, lh_uint64_t *address);
 
 /**
  * @brief Return a previously allocated page to the allocator.
@@ -46,14 +46,14 @@ cnor_physical_allocate(cnor_physical_t *state, cnor_uint64_t *address);
  *
  * The caller must stop using the page before releasing it.
  */
-cnor_bool_t
-cnor_physical_release(cnor_physical_t *state, cnor_uint64_t address);
+lh_bool_t
+cnor_physical_release(cnor_physical_t *state, lh_uint64_t address);
 /**
  * @brief Inspect the initialized allocator's page size without exposing state.
  * @param[in] state Initialized allocator.
  * @return Page size in bytes, zero for NULL.
  */
-cnor_uint32_t
+lh_uint32_t
 cnor_physical_page_size(const cnor_physical_t *state);
 
 #endif /* CNOR_MEMORY_PHYSICAL_H */

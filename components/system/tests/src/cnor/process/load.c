@@ -346,7 +346,7 @@ static bool
 enter(cnor_process_session_t *session, uintptr_t entry, uintptr_t stack, bool resume)
 {
     cnor_test_memory_t *memory = session->image->context;
-    if (active != session->image->native || entry != CNOR_TEST_ELF_CODE ||
+    if (active != session->image->native || entry != LH_TEST_ELF_CODE ||
         stack != CNOR_TEST_STACK + CNOR_TEST_PAGE || resume)
     {
         return false;
@@ -451,8 +451,8 @@ main(int argc, char **argv)
     cnor_test_memory_t memory;
     memset(&memory, 0, sizeof(memory));
     memset(memory.frames, 0xa5, sizeof(memory.frames));
-    uint8_t bytes[CNOR_TEST_ELF_BYTES];
-    cnor_test_elf_fixture(bytes);
+    uint8_t bytes[LH_TEST_ELF_BYTES];
+    lh_test_elf_fixture(bytes);
     cnor_physical_t physical;
     cnor_physical_page_t frame_slots[CNOR_TEST_FRAMES];
     cnor_memory_range_t range = {CNOR_TEST_BASE, CNOR_TEST_FRAMES * CNOR_TEST_PAGE,
@@ -466,15 +466,15 @@ main(int argc, char **argv)
     cnor_process_image_t image = {0};
     int native, continuation;
     cnor_process_load_config_t config = {
-        CNOR_ELF32_MACHINE_X86, 1,       CNOR_TEST_ELF_CODE, 0x40100000, CNOR_TEST_STACK,
-        CNOR_TEST_PAGE,         &native, &continuation,      &memory};
+        LH_ELF32_MACHINE_X86, 1,       LH_TEST_ELF_CODE, 0x40100000, CNOR_TEST_STACK,
+        CNOR_TEST_PAGE,       &native, &continuation,    &memory};
     CHECK(cnor_physical_init(&physical, frame_slots, CNOR_TEST_FRAMES, &arena));
     CHECK(cnor_virtual_init(&space, CNOR_TEST_PAGE, &backend));
     CHECK(
         cnor_process_pages_init(&pages, &physical, &space, slots, CNOR_TEST_FRAMES, fill, &memory));
     if (!strncmp(argv[1], "file_", 5))
     {
-        uint8_t media[CNOR_TEST_PAGE * 3u], scratch[512], executable[CNOR_TEST_ELF_BYTES];
+        uint8_t media[CNOR_TEST_PAGE * 3u], scratch[512], executable[LH_TEST_ELF_BYTES];
         cnor_ramdisk_t disk;
         cnor_extent_t volume;
         cnor_extent_entry_t extent = {"probe.elf", 0, sizeof(media), 0, true};
@@ -509,7 +509,7 @@ main(int argc, char **argv)
               success);
         if (success)
         {
-            CHECK(pages.count == 4 && image.entry == CNOR_TEST_ELF_CODE);
+            CHECK(pages.count == 4 && image.entry == LH_TEST_ELF_CODE);
             CHECK(cnor_process_pages_release(&pages));
         }
         else
@@ -542,15 +542,15 @@ main(int argc, char **argv)
     }
     else if (!strcmp(argv[1], "entry_alignment"))
     {
-        cnor_test_elf_write32(bytes + CNOR_ELF32_ENTRY_OFFSET, CNOR_TEST_ELF_CODE + 1);
+        lh_test_elf_write32(bytes + LH_ELF32_ENTRY_OFFSET, LH_TEST_ELF_CODE + 1);
         config.entry_alignment = 4;
     }
     else if (!strcmp(argv[1], "page_overlap"))
     {
-        uint8_t *data = bytes + CNOR_ELF32_HEADER_BYTES + CNOR_ELF32_PROGRAM_BYTES;
-        cnor_test_elf_write32(data + CNOR_ELF32_P_VADDR, CNOR_TEST_ELF_CODE + 0x20);
-        cnor_test_elf_write32(data + CNOR_ELF32_P_FILESZ, 0);
-        cnor_test_elf_write32(data + CNOR_ELF32_P_OFFSET, CNOR_TEST_ELF_CODE_OFFSET + 0x20);
+        uint8_t *data = bytes + LH_ELF32_HEADER_BYTES + LH_ELF32_PROGRAM_BYTES;
+        lh_test_elf_write32(data + LH_ELF32_P_VADDR, LH_TEST_ELF_CODE + 0x20);
+        lh_test_elf_write32(data + LH_ELF32_P_FILESZ, 0);
+        lh_test_elf_write32(data + LH_ELF32_P_OFFSET, LH_TEST_ELF_CODE_OFFSET + 0x20);
     }
     else if (!strcmp(argv[1], "exhaustion"))
     {
@@ -562,13 +562,13 @@ main(int argc, char **argv)
     }
     else if (!strcmp(argv[1], "partial"))
     {
-        uint8_t *text = bytes + CNOR_ELF32_HEADER_BYTES;
-        cnor_test_elf_write32(text + CNOR_ELF32_P_VADDR, CNOR_TEST_ELF_CODE + 4);
-        cnor_test_elf_write32(text + CNOR_ELF32_P_OFFSET, CNOR_TEST_ELF_CODE_OFFSET + 4);
-        cnor_test_elf_write32(bytes + CNOR_ELF32_ENTRY_OFFSET, CNOR_TEST_ELF_CODE + 4);
-        cnor_test_elf_write32(bytes + CNOR_TEST_ELF_CODE_OFFSET + 4, 0x11223344);
+        uint8_t *text = bytes + LH_ELF32_HEADER_BYTES;
+        lh_test_elf_write32(text + LH_ELF32_P_VADDR, LH_TEST_ELF_CODE + 4);
+        lh_test_elf_write32(text + LH_ELF32_P_OFFSET, LH_TEST_ELF_CODE_OFFSET + 4);
+        lh_test_elf_write32(bytes + LH_ELF32_ENTRY_OFFSET, LH_TEST_ELF_CODE + 4);
+        lh_test_elf_write32(bytes + LH_TEST_ELF_CODE_OFFSET + 4, 0x11223344);
         CHECK(cnor_process_load_elf32(&pages, bytes, sizeof(bytes), &config, &image));
-        CHECK(image.entry == CNOR_TEST_ELF_CODE + 4 && memory.frames[0][0] == 0 &&
+        CHECK(image.entry == LH_TEST_ELF_CODE + 4 && memory.frames[0][0] == 0 &&
               memory.frames[0][3] == 0 && memory.frames[0][4] == 0x44 &&
               memory.frames[0][7] == 0x11 && memory.frames[0][8] == 0);
         CHECK(cnor_process_pages_release(&pages));
@@ -639,12 +639,12 @@ main(int argc, char **argv)
              !strcmp(argv[1], "reclaim_retry"))
     {
         CHECK(cnor_process_load_elf32(&pages, bytes, sizeof(bytes), &config, &image));
-        CHECK(pages.count == 4 && image.entry == CNOR_TEST_ELF_CODE &&
+        CHECK(pages.count == 4 && image.entry == LH_TEST_ELF_CODE &&
               image.stack == CNOR_TEST_STACK + CNOR_TEST_PAGE);
         cnor_virtual_mapping_t mapping;
-        CHECK(cnor_virtual_lookup(&space, CNOR_TEST_ELF_CODE, &mapping) && mapping.user &&
+        CHECK(cnor_virtual_lookup(&space, LH_TEST_ELF_CODE, &mapping) && mapping.user &&
               !mapping.writable);
-        CHECK(cnor_virtual_lookup(&space, CNOR_TEST_ELF_DATA, &mapping) && mapping.user &&
+        CHECK(cnor_virtual_lookup(&space, LH_TEST_ELF_DATA, &mapping) && mapping.user &&
               mapping.writable);
         CHECK(!cnor_virtual_lookup(&space, CNOR_TEST_STACK - CNOR_TEST_PAGE, &mapping));
         CHECK(memory.frames[0][0] == 0xcd && memory.frames[1][0] == 0x90);

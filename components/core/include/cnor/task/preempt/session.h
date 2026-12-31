@@ -7,7 +7,7 @@
 
 #include "cnor/scheduler/quantum.h"
 #include "cnor/irq/mask/backend.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 struct cnor_preempt_task;
 
@@ -33,7 +33,7 @@ struct cnor_preempt_session
     /**
      * @brief Unexpected suspension failure.
      */
-    cnor_bool_t failed;
+    lh_bool_t failed;
 };
 /**
  * @brief Alias for preemption session.

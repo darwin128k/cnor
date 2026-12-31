@@ -1,9 +1,9 @@
 find_package(Doxygen REQUIRED)
 
 set(CNOR_DOXYGEN_INPUT "")
-foreach(part foundation core fs device runtime system platform)
+foreach(part libs/lh components/core components/fs components/device components/runtime components/system components/platform)
     foreach(dir include src tests adapters targets)
-        set(path "${PROJECT_SOURCE_DIR}/components/${part}/${dir}")
+        set(path "${PROJECT_SOURCE_DIR}/${part}/${dir}")
         if(IS_DIRECTORY "${path}")
             string(APPEND CNOR_DOXYGEN_INPUT " \"${path}\"")
         endif()

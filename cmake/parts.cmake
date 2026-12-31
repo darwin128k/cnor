@@ -12,6 +12,7 @@ if(CMAKE_C_COMPILER_ID STREQUAL "MSVC" AND MSVC_VERSION GREATER_EQUAL 1928
 endif()
 get_filename_component(CNOR_REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(CNOR_COMPONENTS "${CNOR_REPO_ROOT}/components")
+set(CNOR_LH_ROOT "${CNOR_REPO_ROOT}/libs/lh")
 
 function(cnor_part name)
     add_library(${name} STATIC ${ARGN})
@@ -27,6 +28,24 @@ function(cnor_part name)
     if(CNOR_BUILD_ARM_VERSATILE OR CNOR_BUILD_ARM_DB2010 OR CNOR_BUILD_ARM_VERSATILE_XIP)
         target_compile_options(${name} PRIVATE ${CNOR_ARM_C_FLAGS})
     endif()
+endfunction()
+
+# Compose the independently buildable library with explicit native flags.
+function(cnor_add_lh enable_tests exclude)
+    if(TARGET lh_headers)
+        return()
+    endif()
+    set(LH_BUILD_TESTS ${enable_tests})
+    if(CNOR_BUILD_X86_MULTIBOOT)
+        set(LH_COMPILE_OPTIONS ${CNOR_X86_C_FLAGS})
+    elseif(CNOR_BUILD_ARM_VERSATILE OR CNOR_BUILD_ARM_DB2010 OR CNOR_BUILD_ARM_VERSATILE_XIP)
+        set(LH_COMPILE_OPTIONS ${CNOR_ARM_C_FLAGS})
+    endif()
+    add_subdirectory("${CNOR_LH_ROOT}" "${CMAKE_BINARY_DIR}/libs/lh" ${exclude})
+endfunction()
+
+function(cnor_require_lh)
+    cnor_add_lh(OFF EXCLUDE_FROM_ALL)
 endfunction()
 
 # A standalone project imports only its declared sibling dependencies.

@@ -6,7 +6,7 @@
 #define CNOR_QEMU_WAIT_PROBE_H
 
 #include "targets/qemu/runtime.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief First task stack-local verification pattern.
@@ -38,7 +38,7 @@
  * @param[in] runtime Borrowed common runtime binding.
  * @return true after both tasks complete and a real IRQ wakes the idle scheduler.
  */
-cnor_bool_t
+lh_bool_t
 cnor_qemu_wait_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *runtime);
 
 #endif /* CNOR_QEMU_WAIT_PROBE_H */

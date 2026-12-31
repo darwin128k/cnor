@@ -8,7 +8,7 @@
 #include "cnor/device/binding/state.h"
 #include "cnor/module/image.h"
 #include "cnor/module/resolver/state.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Caller-owned instance, not copyable or movable while owned.
@@ -23,7 +23,7 @@ struct cnor_device_catalog_binding
     /**
      * @brief True while a lifecycle operation executes.
      */
-    cnor_bool_t busy;
+    lh_bool_t busy;
     /**
      * @brief Native code and runtime ownership.
      */

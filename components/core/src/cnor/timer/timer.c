@@ -3,37 +3,37 @@
  * @brief Timer lifecycle and event delivery without hardware dependencies.
  */
 #include "cnor/timer.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
-#include "cnor/types/null.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
+#include "lh/types/null.h"
 
-cnor_bool_t
+lh_bool_t
 cnor_timer_init(cnor_timer_t *timer, const cnor_timer_backend_t *backend)
 {
     if (!timer || !backend || !backend->program || !backend->stop)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     timer->backend = backend;
-    timer->listener = CNOR_NULL;
-    timer->context = CNOR_NULL;
-    timer->active = CNOR_FALSE;
-    return CNOR_TRUE;
+    timer->listener = LH_NULL;
+    timer->context = LH_NULL;
+    timer->active = LH_FALSE;
+    return LH_TRUE;
 }
 
-cnor_bool_t
-cnor_timer_start(cnor_timer_t *timer, cnor_uint32_t frequency_hz, cnor_timer_listener_fn_t listener,
+lh_bool_t
+cnor_timer_start(cnor_timer_t *timer, lh_uint32_t frequency_hz, cnor_timer_listener_fn_t listener,
                  void *context)
 {
     if (!timer || !timer->backend || timer->active || !frequency_hz || !listener ||
         !timer->backend->program(timer->backend->context, frequency_hz))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     timer->listener = listener;
     timer->context = context;
-    timer->active = CNOR_TRUE;
-    return CNOR_TRUE;
+    timer->active = LH_TRUE;
+    return LH_TRUE;
 }
 
 void
@@ -41,20 +41,20 @@ cnor_timer_stop(cnor_timer_t *timer)
 {
     if (timer && timer->active)
     {
-        timer->active = CNOR_FALSE;
+        timer->active = LH_FALSE;
         timer->backend->stop(timer->backend->context);
-        timer->listener = CNOR_NULL;
-        timer->context = CNOR_NULL;
+        timer->listener = LH_NULL;
+        timer->context = LH_NULL;
     }
 }
 
-cnor_bool_t
+lh_bool_t
 cnor_timer_notify(cnor_timer_t *timer)
 {
     if (!timer || !timer->active || !timer->listener)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     timer->listener(timer->context);
-    return CNOR_TRUE;
+    return LH_TRUE;
 }

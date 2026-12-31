@@ -7,7 +7,7 @@
 
 #include "cnor/user/service/grant.h"
 #include "cnor/service/lease.h"
-#include "cnor/types/numeric.h"
+#include "lh/types/numeric.h"
 
 /**
  * @brief One active descriptor and its pinned capability.
@@ -17,7 +17,7 @@ struct cnor_user_service_slot
     /**
      * @brief Nonzero opaque token, zero when free.
      */
-    cnor_uint32_t token;
+    lh_uint32_t token;
     /**
      * @brief Borrowed immutable operation policy.
      */

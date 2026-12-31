@@ -5,9 +5,9 @@
 #ifndef CNOR_FLASH_NOR_CALLBACK_H
 #define CNOR_FLASH_NOR_CALLBACK_H
 
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Read a validated nonempty interval of a NOR array.
@@ -17,7 +17,7 @@
  * @param[in] size Number of bytes to read.
  * @return true on complete transfer; false on failure, possibly partial output.
  */
-typedef cnor_bool_t (*cnor_flash_nor_read_fn_t)(void *context, cnor_uint64_t offset,
-                                                cnor_uint8_t *data, cnor_size_t size);
+typedef lh_bool_t (*cnor_flash_nor_read_fn_t)(void *context, lh_uint64_t offset, lh_uint8_t *data,
+                                              lh_size_t size);
 
 #endif /* CNOR_FLASH_NOR_CALLBACK_H */

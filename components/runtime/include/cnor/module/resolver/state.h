@@ -6,8 +6,8 @@
 #define CNOR_MODULE_RESOLVER_STATE_H
 
 #include "cnor/module/resolver/slot.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Caller-owned resolution transaction; initialize to zero.
@@ -22,7 +22,7 @@ struct cnor_module_resolver
     /**
      * @brief True while an operation is executing.
      */
-    cnor_bool_t busy;
+    lh_bool_t busy;
     /**
      * @brief Borrowed serialized runtime namespace.
      */
@@ -34,15 +34,15 @@ struct cnor_module_resolver
     /**
      * @brief Number of reachable discovered nodes.
      */
-    cnor_size_t count;
+    lh_size_t count;
     /**
      * @brief Maximum available node count.
      */
-    cnor_size_t capacity;
+    lh_size_t capacity;
     /**
      * @brief Number of new nodes assigned topological sequence numbers.
      */
-    cnor_size_t ordered;
+    lh_size_t ordered;
 };
 /**
  * @brief Alias for one resolution transaction.

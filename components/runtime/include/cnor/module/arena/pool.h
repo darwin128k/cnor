@@ -6,9 +6,9 @@
 #define CNOR_MODULE_ARENA_POOL_H
 
 #include "cnor/module/arena/pool/slot.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Caller-owned stable reservation registry.
@@ -28,7 +28,7 @@ struct cnor_module_arena_pool
     /**
      * @brief Number of configured slots.
      */
-    cnor_size_t count;
+    lh_size_t count;
 };
 /**
  * @brief Alias for the optional reservation registry.
@@ -46,9 +46,9 @@ typedef struct cnor_module_arena_pool cnor_module_arena_pool_t;
  * the regions, that physical aliases cannot defeat isolation, and that each
  * backend controls only its own region. No heap is required.
  */
-cnor_bool_t
+lh_bool_t
 cnor_module_arena_pool_init(cnor_module_arena_pool_t *pool, cnor_module_arena_pool_slot_t *slots,
-                            cnor_size_t count);
+                            lh_size_t count);
 
 /**
  * @brief Reserve the first free region satisfying payload size and minimum protection.
@@ -60,9 +60,9 @@ cnor_module_arena_pool_init(cnor_module_arena_pool_t *pool, cnor_module_arena_po
  *
  * A failed native permission transition is not retried on a weaker region.
  */
-cnor_bool_t
+lh_bool_t
 cnor_module_arena_pool_acquire(cnor_module_arena_pool_t *pool,
-                               cnor_module_arena_pool_lease_t *lease, cnor_size_t size,
+                               cnor_module_arena_pool_lease_t *lease, lh_size_t size,
                                cnor_module_code_policy_t minimum);
 
 /**
@@ -72,9 +72,9 @@ cnor_module_arena_pool_acquire(cnor_module_arena_pool_t *pool,
  * @param[in] size Payload bytes.
  * @return true only after successful sealing.
  */
-cnor_bool_t
-cnor_module_arena_pool_stage(cnor_module_arena_pool_lease_t *lease, const cnor_uint8_t *bytes,
-                             cnor_size_t size);
+lh_bool_t
+cnor_module_arena_pool_stage(cnor_module_arena_pool_lease_t *lease, const lh_uint8_t *bytes,
+                             lh_size_t size);
 
 /**
  * @brief Obtain the base of sealed code for native callback resolution.
@@ -83,7 +83,7 @@ cnor_module_arena_pool_stage(cnor_module_arena_pool_lease_t *lease, const cnor_u
  *
  * Never write through the returned pointer. It expires on successful release.
  */
-const cnor_uint8_t *
+const lh_uint8_t *
 cnor_module_arena_pool_address(const cnor_module_arena_pool_lease_t *lease);
 
 /**
@@ -94,7 +94,7 @@ cnor_module_arena_pool_address(const cnor_module_arena_pool_lease_t *lease);
  * An acquired but unsealed region is already cleared by the arena contract.
  * No other lease can obtain this region while the release is pending.
  */
-cnor_bool_t
+lh_bool_t
 cnor_module_arena_pool_release(cnor_module_arena_pool_lease_t *lease);
 
 /**
@@ -102,7 +102,7 @@ cnor_module_arena_pool_release(cnor_module_arena_pool_lease_t *lease);
  * @param[in] pool Initialized pool.
  * @return Number of current reservations, zero for an invalid pool.
  */
-cnor_size_t
+lh_size_t
 cnor_module_arena_pool_used(const cnor_module_arena_pool_t *pool);
 
 #endif /* CNOR_MODULE_ARENA_POOL_H */

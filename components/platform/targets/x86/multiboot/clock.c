@@ -8,8 +8,8 @@
 #include "adapters/hardware/x86/interrupt/mask.h"
 #include "adapters/hardware/x86/irq/register.h"
 #include "adapters/hardware/x86/pit/pit.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/null.h"
+#include "lh/types/numeric.h"
+#include "lh/types/null.h"
 
 /**
  * @brief Count one delivered timer event.
@@ -28,7 +28,7 @@ tick(void *context)
  * @param[in] source Delivered interrupt source.
  */
 static void
-timer_irq(void *context, cnor_uint32_t source)
+timer_irq(void *context, lh_uint32_t source)
 {
     cnor_qemu_clock_t *clock = context;
     if (source == CNOR_X86_PIT_IRQ)
@@ -45,9 +45,9 @@ cnor_qemu_clock_start(void *context, const cnor_boot_info_t *boot)
     clock->ticks = 0;
     clock->backend.program = cnor_x86_pit_program;
     clock->backend.stop = cnor_x86_pit_stop;
-    clock->backend.context = CNOR_NULL;
+    clock->backend.context = LH_NULL;
     if (!cnor_irq_init(&clock->dispatcher, clock->slots, CNOR_QEMU_CLOCK_SOURCES,
-                       cnor_x86_pic_complete, CNOR_NULL) ||
+                       cnor_x86_pic_complete, LH_NULL) ||
         !cnor_irq_bind(&clock->dispatcher, CNOR_X86_PIT_IRQ, timer_irq, clock) ||
         !cnor_timer_init(&clock->timer, &clock->backend))
     {
@@ -77,7 +77,7 @@ cnor_qemu_clock_stop(void *context)
 }
 
 void
-cnor_qemu_clock_wait(cnor_qemu_clock_t *clock, cnor_uint32_t ticks)
+cnor_qemu_clock_wait(cnor_qemu_clock_t *clock, lh_uint32_t ticks)
 {
     while (clock->ticks < ticks)
     {

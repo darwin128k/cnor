@@ -7,7 +7,7 @@
 
 #include "cnor/device/binding/state.h"
 #include "cnor/device/binding/status.h"
-#include "cnor/types/size.h"
+#include "lh/types/size.h"
 
 /**
  * @brief Activate the unique driver matching the most specific compatible string.
@@ -25,7 +25,7 @@
  */
 cnor_binding_status_t
 cnor_device_bind(cnor_device_binding_t *binding, const cnor_device_t *device,
-                 const cnor_driver_t *const *drivers, cnor_size_t count, void *context);
+                 const cnor_driver_t *const *drivers, lh_size_t count, void *context);
 
 /**
  * @brief Detach the selected driver; retryable on teardown failure.

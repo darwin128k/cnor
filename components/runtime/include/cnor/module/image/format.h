@@ -5,7 +5,7 @@
 #ifndef CNOR_MODULE_IMAGE_FORMAT_H
 #define CNOR_MODULE_IMAGE_FORMAT_H
 
-#include "cnor/types/numeric.h"
+#include "lh/types/numeric.h"
 /**
  * @brief Little-endian image magic bytes CNOR.
  */
@@ -94,7 +94,7 @@
  * @brief Absent stop function offset sentinel.
  */
 #ifndef CNOR_MODULE_IMAGE_NO_STOP
-#    define CNOR_MODULE_IMAGE_NO_STOP CNOR_UINT32_MAX
+#    define CNOR_MODULE_IMAGE_NO_STOP LH_UINT32_MAX
 
 #endif /* CNOR_MODULE_IMAGE_NO_STOP */
 /**

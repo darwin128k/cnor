@@ -3,16 +3,16 @@
  * @brief Independently compiled native service provider, never linked to the kernel.
  */
 #include "targets/qemu/module/provider/fixture.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
-#include "cnor/types/null.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
+#include "lh/types/null.h"
 
 /**
  * @brief Native service implementation, callable only while leased.
  * @param[in] context Live provider state.
  * @return Sentinel only while the actual provider is active.
  */
-cnor_uint32_t
+lh_uint32_t
 cnor_qemu_native_provider_read(const void *context)
 {
     const cnor_qemu_module_provider_t *provider = context;
@@ -38,7 +38,7 @@ cnor_native_module_start(void *context, const cnor_boot_info_t *boot)
     }
     provider->input.context = provider;
     cnor_qemu_native_provider_callback(&provider->input.read);
-    provider->active = CNOR_TRUE;
+    provider->active = LH_TRUE;
     ++provider->starts;
     return CNOR_OK;
 }
@@ -47,8 +47,8 @@ void
 cnor_native_module_stop(void *context)
 {
     cnor_qemu_module_provider_t *provider = context;
-    provider->active = CNOR_FALSE;
-    provider->input.read = CNOR_NULL;
-    provider->input.context = CNOR_NULL;
+    provider->active = LH_FALSE;
+    provider->input.read = LH_NULL;
+    provider->input.context = LH_NULL;
     ++provider->stops;
 }

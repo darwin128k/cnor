@@ -4,39 +4,39 @@
  */
 #include "cnor/ipc/channel.h"
 #include "cnor/event.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
-#include "cnor/types/null.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
+#include "lh/types/null.h"
 
-cnor_bool_t
+lh_bool_t
 cnor_ipc_channel_init(cnor_ipc_channel_t *channel, cnor_scheduler_t *scheduler,
-                      cnor_uint32_t receiver, cnor_ipc_message_t *slots, cnor_size_t capacity)
+                      lh_uint32_t receiver, cnor_ipc_message_t *slots, lh_size_t capacity)
 {
     if (!channel || !scheduler || !cnor_ipc_init(&channel->mailbox, receiver, slots, capacity))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     channel->scheduler = scheduler;
     return cnor_event_init(&channel->event);
 }
 
-cnor_bool_t
-cnor_ipc_channel_send(cnor_ipc_channel_t *channel, cnor_uint32_t sender, cnor_uint32_t value)
+lh_bool_t
+cnor_ipc_channel_send(cnor_ipc_channel_t *channel, lh_uint32_t sender, lh_uint32_t value)
 {
     return channel && channel->scheduler && cnor_ipc_send(&channel->mailbox, sender, value) &&
            cnor_scheduler_signal(channel->scheduler, &channel->event);
 }
 
-cnor_bool_t
-cnor_ipc_channel_receive(cnor_ipc_channel_t *channel, cnor_uint32_t receiver,
+lh_bool_t
+cnor_ipc_channel_receive(cnor_ipc_channel_t *channel, lh_uint32_t receiver,
                          cnor_ipc_message_t *message)
 {
     return channel && channel->scheduler && cnor_ipc_receive(&channel->mailbox, receiver, message);
 }
 
 cnor_scheduler_wait_result_t
-cnor_ipc_channel_wait(cnor_ipc_channel_t *channel, cnor_uint32_t receiver)
+cnor_ipc_channel_wait(cnor_ipc_channel_t *channel, lh_uint32_t receiver)
 {
     if (!channel || !channel->scheduler || receiver != channel->mailbox.receiver)
     {
@@ -55,24 +55,24 @@ cnor_ipc_channel_wait(cnor_ipc_channel_t *channel, cnor_uint32_t receiver)
     return result;
 }
 
-cnor_bool_t
-cnor_ipc_channel_close(cnor_ipc_channel_t *channel, cnor_uint32_t receiver)
+lh_bool_t
+cnor_ipc_channel_close(cnor_ipc_channel_t *channel, lh_uint32_t receiver)
 {
     if (!channel || !receiver || receiver != channel->mailbox.receiver)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     if (!channel->scheduler)
     {
-        return CNOR_TRUE;
+        return LH_TRUE;
     }
     if (cnor_scheduler_has_waiter(channel->scheduler, &channel->event))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     (void)cnor_event_take(&channel->event);
     channel->mailbox.count = 0;
     channel->mailbox.head = 0;
-    channel->scheduler = CNOR_NULL;
-    return CNOR_TRUE;
+    channel->scheduler = LH_NULL;
+    return LH_TRUE;
 }

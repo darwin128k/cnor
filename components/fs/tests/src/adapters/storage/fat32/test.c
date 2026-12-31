@@ -474,7 +474,7 @@ main(int argc, char **argv)
         CHECK(cnor_vfs_stat(&vfs, "/fat/high.txt", &metadata) &&
               metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 3);
         CHECK(!cnor_vfs_stat(&vfs, "/fat/missing.txt", &metadata));
-        cnor_bool_t got = cnor_vfs_readdir(&vfs, "/fat", 0, &entry);
+        lh_bool_t got = cnor_vfs_readdir(&vfs, "/fat", 0, &entry);
         CHECK(got && !strcmp(entry.name, "Long name across cluster.txt") && entry.length == 28 &&
               entry.metadata.kind == CNOR_FS_KIND_FILE && entry.metadata.size == 700);
         CHECK(cnor_vfs_readdir(&vfs, "/fat", 1, &entry) && !strcmp(entry.name, "Long Folder") &&

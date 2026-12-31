@@ -1,5 +1,5 @@
 cnor_part(cnor_mbr mbr.c)
 target_include_directories(cnor_mbr PUBLIC "${PROJECT_SOURCE_DIR}")
 target_link_libraries(cnor_mbr PUBLIC cnor_block)
-target_link_libraries(cnor_mbr PRIVATE cnor_binary cnor_math)
-target_link_libraries(cnor_mbr PUBLIC cnor_types)
+target_link_libraries(cnor_mbr PRIVATE lh_binary lh_math)
+target_link_libraries(cnor_mbr PUBLIC lh_types)

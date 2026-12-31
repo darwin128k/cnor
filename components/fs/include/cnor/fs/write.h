@@ -5,9 +5,9 @@
 #ifndef CNOR_FS_WRITE_H
 #define CNOR_FS_WRITE_H
 
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Write bytes to a live writable native cookie at an explicit offset.
@@ -19,8 +19,7 @@
  * @param[out] actual Number of bytes written.
  * @return true on success, false on I/O failure; storage may be partially changed.
  */
-typedef cnor_bool_t (*cnor_fs_write_fn_t)(void *context, cnor_uint32_t file, cnor_uint64_t offset,
-                                          const cnor_uint8_t *data, cnor_size_t size,
-                                          cnor_size_t *actual);
+typedef lh_bool_t (*cnor_fs_write_fn_t)(void *context, lh_uint32_t file, lh_uint64_t offset,
+                                        const lh_uint8_t *data, lh_size_t size, lh_size_t *actual);
 
 #endif /* CNOR_FS_WRITE_H */

@@ -6,8 +6,8 @@
 #define CNOR_FS_READDIR_H
 
 #include "cnor/fs/entry.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Read one entry of a directory by its position.
@@ -20,7 +20,7 @@
  * A position beyond the last entry is not an error of the medium: the
  * callback returns false and the caller stops the listing.
  */
-typedef cnor_bool_t (*cnor_fs_readdir_fn_t)(void *context, const char *path, cnor_size_t index,
-                                            cnor_fs_entry_t *entry);
+typedef lh_bool_t (*cnor_fs_readdir_fn_t)(void *context, const char *path, lh_size_t index,
+                                          cnor_fs_entry_t *entry);
 
 #endif /* CNOR_FS_READDIR_H */

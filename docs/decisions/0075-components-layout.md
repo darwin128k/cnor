@@ -1,5 +1,8 @@
 # 0075 — Name the internal project collection components
 
+The former foundation was subsequently extracted as the independent LH
+library; see [Decision 0077](0077-independent-lh.md).
+
 The temporary Meson dependency-directory override was subsequently removed;
 see [Decision 0076](0076-meson-default-dependency-directory.md).
 

@@ -8,8 +8,8 @@
 #include "cnor/task/stack/state.h"
 #include "cnor/task/preempt/session.h"
 #include "cnor/scheduler/state.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Preemptible lifecycle layered on independent stackful execution.
@@ -35,7 +35,7 @@ struct cnor_preempt_task
     /**
      * @brief Number of IRQ-triggered suspensions, saturated at SIZE_MAX.
      */
-    cnor_size_t preemptions;
+    lh_size_t preemptions;
     /**
      * @brief Optional scheduler for event controls.
      */
@@ -43,7 +43,7 @@ struct cnor_preempt_task
     /**
      * @brief Whether the task has ever been resumed.
      */
-    cnor_bool_t started;
+    lh_bool_t started;
 };
 /**
  * @brief Alias for preemptible task state.

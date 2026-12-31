@@ -6,9 +6,9 @@
 #define CNOR_MBR_H
 
 #include "cnor/block.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Validated primary MBR partition with byte extent.
@@ -18,15 +18,15 @@ struct cnor_mbr_partition
     /**
      * @brief MBR partition type byte.
      */
-    cnor_uint8_t type;
+    lh_uint8_t type;
     /**
      * @brief Byte offset on the logical block provider.
      */
-    cnor_uint64_t base;
+    lh_uint64_t base;
     /**
      * @brief Accessible partition length in bytes.
      */
-    cnor_uint64_t length;
+    lh_uint64_t length;
 };
 /**
  * @brief Alias for one primary partition extent.
@@ -43,8 +43,8 @@ typedef struct cnor_mbr_partition cnor_mbr_partition_t;
  * @param[in] scratch_size Accessible scratch bytes.
  * @return true for a valid nonoverlapping in-range primary partition.
  */
-cnor_bool_t
+lh_bool_t
 cnor_mbr_read(const cnor_block_t *block, unsigned index, cnor_mbr_partition_t *partition,
-              cnor_uint8_t *scratch, cnor_size_t scratch_size);
+              lh_uint8_t *scratch, lh_size_t scratch_size);
 
 #endif /* CNOR_MBR_H */

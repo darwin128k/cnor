@@ -5,9 +5,9 @@
 #ifndef CNOR_USER_MEMORY_WRITE_H
 #define CNOR_USER_MEMORY_WRITE_H
 
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Copy kernel bytes to a preflighted active writable user range.
@@ -18,7 +18,7 @@
  * @param[in] size Nonzero byte count.
  * @return true on successful copy; failure may partially change user bytes.
  */
-typedef cnor_bool_t (*cnor_user_write_fn_t)(void *context, cnor_uint32_t address,
-                                            const cnor_uint8_t *source, cnor_size_t size);
+typedef lh_bool_t (*cnor_user_write_fn_t)(void *context, lh_uint32_t address,
+                                          const lh_uint8_t *source, lh_size_t size);
 
 #endif /* CNOR_USER_MEMORY_WRITE_H */

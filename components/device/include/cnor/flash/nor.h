@@ -18,8 +18,8 @@
  * @return true on complete read or a valid empty interval.
  * Invalid requests never call the provider; a provider failure may leave partial output.
  */
-cnor_bool_t
-cnor_flash_nor_read(const cnor_flash_nor_t *nor, cnor_uint64_t offset, cnor_uint8_t *data,
-                    cnor_size_t size);
+lh_bool_t
+cnor_flash_nor_read(const cnor_flash_nor_t *nor, lh_uint64_t offset, lh_uint8_t *data,
+                    lh_size_t size);
 
 #endif /* CNOR_FLASH_NOR_H */

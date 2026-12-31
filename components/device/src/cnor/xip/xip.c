@@ -4,22 +4,21 @@
  */
 #include "cnor/xip.h"
 
-cnor_bool_t
-cnor_xip_locate(const cnor_xip_t *mapping, cnor_size_t offset, cnor_size_t size,
-                cnor_uintptr_t *address)
+lh_bool_t
+cnor_xip_locate(const cnor_xip_t *mapping, lh_size_t offset, lh_size_t size, lh_uintptr_t *address)
 {
     if (!mapping || !address || !mapping->length || !mapping->alignment ||
         (mapping->alignment & (mapping->alignment - 1u)) ||
-        mapping->length - 1u > CNOR_UINTPTR_MAX - mapping->base || !size ||
+        mapping->length - 1u > LH_UINTPTR_MAX - mapping->base || !size ||
         offset >= mapping->length || size > mapping->length - offset)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_uintptr_t start = mapping->base + offset;
+    lh_uintptr_t start = mapping->base + offset;
     if (start & (mapping->alignment - 1u))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     *address = start;
-    return CNOR_TRUE;
+    return LH_TRUE;
 }

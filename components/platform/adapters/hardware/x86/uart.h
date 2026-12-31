@@ -5,10 +5,10 @@
 #ifndef CNOR_X86_UART_H
 #define CNOR_X86_UART_H
 
-#include "cnor/console/writer.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/console/writer.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief State of one UART instance.
@@ -18,7 +18,7 @@ struct cnor_x86_uart
     /**
      * @brief I/O port base of the serial controller.
      */
-    cnor_uint16_t base;
+    lh_uint16_t base;
 };
 /**
  * @brief Alias for the named UART structure.
@@ -39,7 +39,7 @@ cnor_x86_uart_init(cnor_x86_uart_t *uart);
  * @param[in] size Byte count.
  * @return true if all bytes were sent, false on invalid input or timeout.
  */
-cnor_bool_t
-cnor_x86_uart_write(void *context, const char *data, cnor_size_t size);
+lh_bool_t
+cnor_x86_uart_write(void *context, const char *data, lh_size_t size);
 
 #endif /* CNOR_X86_UART_H */

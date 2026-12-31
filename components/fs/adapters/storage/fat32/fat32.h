@@ -8,9 +8,9 @@
 #include "adapters/storage/fat32/geometry.h"
 #include "adapters/storage/fat32/slot.h"
 #include "adapters/storage/fat/fat.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Alias for one shared FAT volume initialized as FAT32.
@@ -31,9 +31,9 @@ typedef cnor_fat_t cnor_fat32_t;
  * @param[in] scratch_size Accessible scratch bytes.
  * @return true for supported, in-range FAT32 geometry.
  */
-cnor_bool_t
-cnor_fat32_init(cnor_fat32_t *volume, const cnor_block_t *block, cnor_uint64_t base,
-                cnor_uint64_t length, cnor_fat32_slot_t *slots, cnor_size_t count,
-                cnor_uint8_t *scratch, cnor_size_t scratch_size);
+lh_bool_t
+cnor_fat32_init(cnor_fat32_t *volume, const cnor_block_t *block, lh_uint64_t base,
+                lh_uint64_t length, cnor_fat32_slot_t *slots, lh_size_t count, lh_uint8_t *scratch,
+                lh_size_t scratch_size);
 
 #endif /* CNOR_FAT32_H */

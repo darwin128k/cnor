@@ -16,7 +16,7 @@ struct cnor_flash_nor
     /**
      * @brief Nonzero total byte capacity.
      */
-    cnor_uint64_t capacity;
+    lh_uint64_t capacity;
     /**
      * @brief Required complete-read callback.
      */

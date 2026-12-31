@@ -1,2 +1,0 @@
-cnor_part(cnor_checksum_crc32 crc32.c)
-target_link_libraries(cnor_checksum_crc32 PUBLIC cnor_types)

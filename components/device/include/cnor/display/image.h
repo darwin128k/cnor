@@ -5,9 +5,9 @@
 #ifndef CNOR_DISPLAY_IMAGE_H
 #define CNOR_DISPLAY_IMAGE_H
 
-#include "cnor/pixel/format.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
+#include "lh/pixel/format.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
 
 /**
  * @brief Source pixels beginning at the top-left of the requested region.
@@ -18,19 +18,19 @@ struct cnor_display_image
     /**
      * @brief Readable source bytes, never a physical or device address.
      */
-    const cnor_uint8_t *pixels;
+    const lh_uint8_t *pixels;
     /**
      * @brief Accessible extent of the source in bytes.
      */
-    cnor_size_t size;
+    lh_size_t size;
     /**
      * @brief Byte distance between consecutive source rows.
      */
-    cnor_size_t stride;
+    lh_size_t stride;
     /**
      * @brief Source encoding; must match the installed display mode.
      */
-    cnor_pixel_format_t format;
+    lh_pixel_format_t format;
 };
 /**
  * @brief Alias for a borrowed image.

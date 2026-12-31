@@ -45,15 +45,15 @@
 #include "adapters/hardware/arm/pl011/pl011.h"
 #include "adapters/boot/versatile/handoff.h"
 #include "cnor/kernel.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/address.h"
-#include "cnor/types/boolean.h"
-#include "cnor/types/null.h"
+#include "lh/types/numeric.h"
+#include "lh/types/address.h"
+#include "lh/types/boolean.h"
+#include "lh/types/null.h"
 
 /**
  * @brief Exclusive end of reserved low memory and the linked image.
  */
-extern cnor_uint8_t cnor_arm_image_end[];
+extern lh_uint8_t cnor_arm_image_end[];
 
 /**
  * @brief Report entry only through the portable module lifecycle.
@@ -64,7 +64,7 @@ extern cnor_uint8_t cnor_arm_image_end[];
 static cnor_status_t
 report_start(void *context, const cnor_boot_info_t *boot)
 {
-    cnor_console_writer_t *writer = context;
+    lh_console_writer_t *writer = context;
     return boot->memory_count && writer->write(writer->context, CNOR_VERSATILE_ENTRY_MESSAGE,
                                                sizeof(CNOR_VERSATILE_ENTRY_MESSAGE) - 1)
                ? CNOR_OK
@@ -76,10 +76,10 @@ cnor_arm_versatile_entry(void)
 {
     cnor_pl011_t uart = {CNOR_VERSATILE_UART_BASE};
     cnor_pl011_init(&uart, CNOR_VERSATILE_UART_INTEGER, CNOR_VERSATILE_UART_FRACTION);
-    cnor_console_writer_t writer = {cnor_pl011_write, &uart};
+    lh_console_writer_t writer = {cnor_pl011_write, &uart};
     cnor_memory_range_t ranges[CNOR_VERSATILE_BOOT_RANGES];
     cnor_boot_info_t boot;
-    if (!cnor_versatile_handoff(CNOR_VERSATILE_RAM_SIZE, (cnor_uintptr_t)cnor_arm_image_end, ranges,
+    if (!cnor_versatile_handoff(CNOR_VERSATILE_RAM_SIZE, (lh_uintptr_t)cnor_arm_image_end, ranges,
                                 &boot))
     {
         cnor_arm_semihost_exit(1u);
@@ -87,13 +87,13 @@ cnor_arm_versatile_entry(void)
     }
     cnor_module_t report = {CNOR_MODULE_VERSION,
                             CNOR_VERSATILE_REPORT_MODULE,
-                            CNOR_NULL,
+                            LH_NULL,
                             0,
                             report_start,
-                            CNOR_NULL,
+                            LH_NULL,
                             &writer};
     cnor_versatile_clock_t clock;
-    cnor_module_t timer = {CNOR_MODULE_VERSION,        CNOR_VERSATILE_CLOCK_MODULE, CNOR_NULL, 0,
+    cnor_module_t timer = {CNOR_MODULE_VERSION,        CNOR_VERSATILE_CLOCK_MODULE, LH_NULL, 0,
                            cnor_versatile_clock_start, cnor_versatile_clock_stop,   &clock};
     const cnor_module_t *modules[] = {&report, &timer};
     const cnor_module_t *started[sizeof(modules) / sizeof(modules[0])];
@@ -106,7 +106,7 @@ cnor_arm_versatile_entry(void)
     const cnor_qemu_runtime_t *runtime = &native_runtime.runtime;
     cnor_qemu_arm_memory_t paging;
     cnor_versatile_paging_layout(&paging);
-    cnor_bool_t ok =
+    lh_bool_t ok =
         status == CNOR_OK && cnor_versatile_memory_test(&boot, &physical) &&
         writer.write(writer.context, CNOR_VERSATILE_MEMORY_MESSAGE,
                      sizeof(CNOR_VERSATILE_MEMORY_MESSAGE) - 1) &&
@@ -156,7 +156,7 @@ cnor_arm_versatile_entry(void)
     cnor_modules_stop(&session);
     if (ok && clock.binding.driver)
     {
-        ok = CNOR_FALSE;
+        ok = LH_FALSE;
     }
     if (ok)
     {

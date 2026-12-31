@@ -6,11 +6,11 @@
 #include "cnor/module/image/parse.h"
 #include "cnor/module/image/signed.h"
 #include "cnor/service.h"
-#include "cnor/text.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
-#include "cnor/types/null.h"
+#include "lh/text.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
+#include "lh/types/null.h"
 
 /**
  * @brief Find one discovered node.
@@ -19,16 +19,16 @@
  * @return Stable matching slot or null.
  */
 static cnor_module_resolver_slot_t *
-lookup(const cnor_module_resolver_t *resolver, cnor_uint32_t id)
+lookup(const cnor_module_resolver_t *resolver, lh_uint32_t id)
 {
-    for (cnor_size_t i = 0; i < resolver->count; ++i)
+    for (lh_size_t i = 0; i < resolver->count; ++i)
     {
         if (resolver->slots[i].id == id)
         {
             return &resolver->slots[i];
         }
     }
-    return CNOR_NULL;
+    return LH_NULL;
 }
 
 /**
@@ -37,23 +37,23 @@ lookup(const cnor_module_resolver_t *resolver, cnor_uint32_t id)
  * @param[in] module Built-in descriptor.
  * @return true for exact identity and dependency declarations.
  */
-static cnor_bool_t
+static lh_bool_t
 builtin_matches(const cnor_module_resolver_spec_t *spec, const cnor_module_t *module)
 {
     if (module->id != spec->id || module->version != CNOR_MODULE_VERSION || !module->start ||
         !module->stop || module->requires_count != spec->requires_count ||
         (module->requires_count && !module->requires))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    for (cnor_size_t i = 0; i < spec->requires_count; ++i)
+    for (lh_size_t i = 0; i < spec->requires_count; ++i)
     {
         if (spec->requires[i] != module->requires[i])
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
     }
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
 /**
@@ -61,26 +61,26 @@ builtin_matches(const cnor_module_resolver_spec_t *spec, const cnor_module_t *mo
  * @param[in] spec Trusted node.
  * @return true for an exact valid activation plan.
  */
-static cnor_bool_t
+static lh_bool_t
 valid_spec(const cnor_module_resolver_spec_t *spec)
 {
     if (!spec || !spec->id || spec->requires_count > CNOR_MODULE_IMAGE_MAX_REQUIRES ||
         (spec->requires_count && !spec->requires) ||
         !cnor_module_runtime_bindings_valid(spec->id, spec->bindings))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    for (cnor_size_t i = 0; i < spec->requires_count; ++i)
+    for (lh_size_t i = 0; i < spec->requires_count; ++i)
     {
         if (!spec->requires[i] || spec->requires[i] == spec->id)
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
-        for (cnor_size_t j = 0; j < i; ++j)
+        for (lh_size_t j = 0; j < i; ++j)
         {
             if (spec->requires[i] == spec->requires[j])
             {
-                return CNOR_FALSE;
+                return LH_FALSE;
             }
         }
     }
@@ -106,7 +106,7 @@ valid_spec(const cnor_module_resolver_spec_t *spec)
  */
 static cnor_status_t
 discover(cnor_module_resolver_t *resolver, const cnor_module_resolver_spec_t *specs,
-         cnor_size_t count, cnor_uint32_t id, cnor_bool_t root)
+         lh_size_t count, lh_uint32_t id, lh_bool_t root)
 {
     if (lookup(resolver, id))
     {
@@ -122,14 +122,14 @@ discover(cnor_module_resolver_t *resolver, const cnor_module_resolver_spec_t *sp
         return CNOR_INVALID;
     }
     slot->id = id;
-    slot->spec = CNOR_NULL;
+    slot->spec = LH_NULL;
     slot->sequence = 0;
     if (cnor_module_runtime_acquire(resolver->runtime, id, &slot->borrowed))
     {
         ++resolver->count;
         return root ? CNOR_BUSY : CNOR_OK;
     }
-    for (cnor_size_t i = 0; i < count; ++i)
+    for (lh_size_t i = 0; i < count; ++i)
     {
         if (specs[i].id == id)
         {
@@ -155,39 +155,39 @@ discover(cnor_module_resolver_t *resolver, const cnor_module_resolver_spec_t *sp
  * @param[in] import Required interface key.
  * @return true when the live or planned provider supports the exact interface.
  */
-static cnor_bool_t
+static lh_bool_t
 has_import(cnor_module_resolver_t *resolver, const cnor_module_import_t *import)
 {
     cnor_module_resolver_slot_t *slot = lookup(resolver, import->provider);
     if (!slot)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     if (slot->borrowed.registry)
     {
         cnor_service_lease_t lease;
-        lease.registry = CNOR_NULL;
+        lease.registry = LH_NULL;
         if (cnor_module_runtime_acquire_service(resolver->runtime, import->provider,
                                                 import->contract, import->version,
                                                 &lease) != CNOR_SERVICE_OK)
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
         return cnor_module_runtime_release(resolver->runtime, &lease);
     }
     const cnor_module_bindings_t *bindings = slot->spec->bindings;
     if (bindings)
     {
-        for (cnor_size_t i = 0; i < bindings->export_count; ++i)
+        for (lh_size_t i = 0; i < bindings->export_count; ++i)
         {
             if (bindings->exports[i].version == import->version &&
-                cnor_text_equal(bindings->exports[i].contract, import->contract))
+                lh_text_equal(bindings->exports[i].contract, import->contract))
             {
-                return CNOR_TRUE;
+                return LH_TRUE;
             }
         }
     }
-    return CNOR_FALSE;
+    return LH_FALSE;
 }
 
 /**
@@ -196,30 +196,30 @@ has_import(cnor_module_resolver_t *resolver, const cnor_module_import_t *import)
  * @param[in] spec Node to order.
  * @return true when all prerequisite nodes are available.
  */
-static cnor_bool_t
+static lh_bool_t
 ready(const cnor_module_resolver_t *resolver, const cnor_module_resolver_spec_t *spec)
 {
-    for (cnor_size_t i = 0; i < spec->requires_count; ++i)
+    for (lh_size_t i = 0; i < spec->requires_count; ++i)
     {
         cnor_module_resolver_slot_t *dep = lookup(resolver, spec->requires[i]);
         if (!dep || (!dep->borrowed.registry && !dep->sequence))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
     }
     if (spec->bindings)
     {
-        for (cnor_size_t i = 0; i < spec->bindings->import_count; ++i)
+        for (lh_size_t i = 0; i < spec->bindings->import_count; ++i)
         {
             cnor_module_resolver_slot_t *dep =
                 lookup(resolver, spec->bindings->imports[i].provider);
             if (!dep || (!dep->borrowed.registry && !dep->sequence))
             {
-                return CNOR_FALSE;
+                return LH_FALSE;
             }
         }
     }
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
 /**
@@ -231,27 +231,27 @@ ready(const cnor_module_resolver_t *resolver, const cnor_module_resolver_spec_t 
  * @return CNOR_OK or structural graph failure before module execution.
  */
 static cnor_status_t
-plan(cnor_module_resolver_t *resolver, const cnor_module_resolver_spec_t *specs, cnor_size_t count,
-     cnor_uint32_t root)
+plan(cnor_module_resolver_t *resolver, const cnor_module_resolver_spec_t *specs, lh_size_t count,
+     lh_uint32_t root)
 {
-    cnor_status_t status = discover(resolver, specs, count, root, CNOR_TRUE);
-    for (cnor_size_t i = 0; status == CNOR_OK && i < resolver->count; ++i)
+    cnor_status_t status = discover(resolver, specs, count, root, LH_TRUE);
+    for (lh_size_t i = 0; status == CNOR_OK && i < resolver->count; ++i)
     {
         const cnor_module_resolver_spec_t *spec = resolver->slots[i].spec;
         if (!spec)
         {
             continue;
         }
-        for (cnor_size_t j = 0; status == CNOR_OK && j < spec->requires_count; ++j)
+        for (lh_size_t j = 0; status == CNOR_OK && j < spec->requires_count; ++j)
         {
-            status = discover(resolver, specs, count, spec->requires[j], CNOR_FALSE);
+            status = discover(resolver, specs, count, spec->requires[j], LH_FALSE);
         }
         if (spec->bindings)
         {
-            for (cnor_size_t j = 0; status == CNOR_OK && j < spec->bindings->import_count; ++j)
+            for (lh_size_t j = 0; status == CNOR_OK && j < spec->bindings->import_count; ++j)
             {
                 const cnor_module_import_t *import = &spec->bindings->imports[j];
-                status = discover(resolver, specs, count, import->provider, CNOR_FALSE);
+                status = discover(resolver, specs, count, import->provider, LH_FALSE);
                 if (status == CNOR_OK && !has_import(resolver, import))
                 {
                     status = CNOR_DEPENDENCY;
@@ -263,8 +263,8 @@ plan(cnor_module_resolver_t *resolver, const cnor_module_resolver_spec_t *specs,
     {
         return status;
     }
-    cnor_size_t pending = 0;
-    for (cnor_size_t i = 0; i < resolver->count; ++i)
+    lh_size_t pending = 0;
+    for (lh_size_t i = 0; i < resolver->count; ++i)
     {
         if (resolver->slots[i].spec)
         {
@@ -273,8 +273,8 @@ plan(cnor_module_resolver_t *resolver, const cnor_module_resolver_spec_t *specs,
     }
     while (resolver->ordered < pending)
     {
-        cnor_size_t before = resolver->ordered;
-        for (cnor_size_t i = 0; i < resolver->count; ++i)
+        lh_size_t before = resolver->ordered;
+        for (lh_size_t i = 0; i < resolver->count; ++i)
         {
             cnor_module_resolver_slot_t *slot = &resolver->slots[i];
             if (slot->spec && !slot->sequence && ready(resolver, slot->spec))
@@ -302,7 +302,7 @@ plan(cnor_module_resolver_t *resolver, const cnor_module_resolver_spec_t *specs,
  */
 static cnor_status_t
 activate(cnor_module_resolver_t *resolver, cnor_module_resolver_slot_t *slot,
-         const cnor_module_source_t *source, cnor_uint8_t *scratch, cnor_size_t bytes,
+         const cnor_module_source_t *source, lh_uint8_t *scratch, lh_size_t bytes,
          const cnor_module_verifier_t *verifier)
 {
     const cnor_module_resolver_spec_t *spec = slot->spec;
@@ -311,7 +311,7 @@ activate(cnor_module_resolver_t *resolver, cnor_module_resolver_slot_t *slot,
         return cnor_module_runtime_start_bound(resolver->runtime, &slot->entry, spec->builtin,
                                                spec->bindings);
     }
-    cnor_size_t length = 0;
+    lh_size_t length = 0;
     if (!source || !source->read || !scratch || !bytes || !verifier || !verifier->verify ||
         !source->read(source->context, spec->locator, scratch, bytes, &length) || !length ||
         length > bytes)
@@ -330,7 +330,7 @@ activate(cnor_module_resolver_t *resolver, cnor_module_resolver_slot_t *slot,
     {
         return CNOR_AUTH_FAILED;
     }
-    for (cnor_size_t i = 0; i < spec->requires_count; ++i)
+    for (lh_size_t i = 0; i < spec->requires_count; ++i)
     {
         if (cnor_module_image_requirement(&view, i) != spec->requires[i])
         {
@@ -349,16 +349,16 @@ activate(cnor_module_resolver_t *resolver, cnor_module_resolver_slot_t *slot,
  * @return Stable ordered slot or null.
  */
 static cnor_module_resolver_slot_t *
-ordered_slot(const cnor_module_resolver_t *resolver, cnor_size_t sequence)
+ordered_slot(const cnor_module_resolver_t *resolver, lh_size_t sequence)
 {
-    for (cnor_size_t i = 0; i < resolver->count; ++i)
+    for (lh_size_t i = 0; i < resolver->count; ++i)
     {
         if (resolver->slots[i].sequence == sequence)
         {
             return &resolver->slots[i];
         }
     }
-    return CNOR_NULL;
+    return LH_NULL;
 }
 
 /**
@@ -391,7 +391,7 @@ drain(cnor_module_resolver_t *resolver)
         }
         --resolver->ordered;
     }
-    for (cnor_size_t i = 0; i < resolver->count; ++i)
+    for (lh_size_t i = 0; i < resolver->count; ++i)
     {
         if (!cnor_module_runtime_release(resolver->runtime, &resolver->slots[i].borrowed))
         {
@@ -399,23 +399,22 @@ drain(cnor_module_resolver_t *resolver)
         }
     }
     resolver->count = 0;
-    resolver->self = CNOR_NULL;
-    resolver->runtime = CNOR_NULL;
-    resolver->slots = CNOR_NULL;
+    resolver->self = LH_NULL;
+    resolver->runtime = LH_NULL;
+    resolver->slots = LH_NULL;
     resolver->capacity = 0;
     return CNOR_OK;
 }
 
 cnor_status_t
 cnor_module_resolver_load(cnor_module_resolver_t *resolver, cnor_module_runtime_t *runtime,
-                          cnor_module_resolver_slot_t *slots, cnor_size_t capacity,
-                          const cnor_module_resolver_spec_t *specs, cnor_size_t count,
-                          cnor_uint32_t root, const cnor_module_source_t *source,
-                          cnor_uint8_t *scratch, cnor_size_t bytes,
-                          const cnor_module_verifier_t *verifier)
+                          cnor_module_resolver_slot_t *slots, lh_size_t capacity,
+                          const cnor_module_resolver_spec_t *specs, lh_size_t count,
+                          lh_uint32_t root, const cnor_module_source_t *source, lh_uint8_t *scratch,
+                          lh_size_t bytes, const cnor_module_verifier_t *verifier)
 {
     if (!resolver || !runtime || !slots || !capacity || !specs || !count || !root ||
-        capacity > CNOR_SIZE_MAX / sizeof(*slots) || count > CNOR_SIZE_MAX / sizeof(*specs) ||
+        capacity > LH_SIZE_MAX / sizeof(*slots) || count > LH_SIZE_MAX / sizeof(*specs) ||
         (resolver->self && resolver->self != resolver))
     {
         return CNOR_INVALID;
@@ -424,13 +423,13 @@ cnor_module_resolver_load(cnor_module_resolver_t *resolver, cnor_module_runtime_
     {
         return CNOR_BUSY;
     }
-    for (cnor_size_t i = 0; i < count; ++i)
+    for (lh_size_t i = 0; i < count; ++i)
     {
         if (!specs[i].id)
         {
             return CNOR_INVALID;
         }
-        for (cnor_size_t j = 0; j < i; ++j)
+        for (lh_size_t j = 0; j < i; ++j)
         {
             if (specs[i].id == specs[j].id)
             {
@@ -439,7 +438,7 @@ cnor_module_resolver_load(cnor_module_resolver_t *resolver, cnor_module_runtime_
         }
     }
     resolver->self = resolver;
-    resolver->busy = CNOR_TRUE;
+    resolver->busy = LH_TRUE;
     resolver->runtime = runtime;
     resolver->slots = slots;
     resolver->capacity = capacity;
@@ -452,7 +451,7 @@ cnor_module_resolver_load(cnor_module_resolver_t *resolver, cnor_module_runtime_
     }
     if (status == CNOR_OK)
     {
-        for (cnor_size_t i = 0; i < resolver->count; ++i)
+        for (lh_size_t i = 0; i < resolver->count; ++i)
         {
             const cnor_module_resolver_spec_t *spec = resolver->slots[i].spec;
             if (spec && !spec->builtin &&
@@ -463,13 +462,13 @@ cnor_module_resolver_load(cnor_module_resolver_t *resolver, cnor_module_runtime_
             }
         }
     }
-    for (cnor_size_t i = 1; status == CNOR_OK && i <= resolver->ordered; ++i)
+    for (lh_size_t i = 1; status == CNOR_OK && i <= resolver->ordered; ++i)
     {
         status = activate(resolver, ordered_slot(resolver, i), source, scratch, bytes, verifier);
     }
-    for (cnor_size_t i = 0; i < resolver->count; ++i)
+    for (lh_size_t i = 0; i < resolver->count; ++i)
     {
-        resolver->slots[i].spec = CNOR_NULL;
+        resolver->slots[i].spec = LH_NULL;
     }
     if (status != CNOR_OK)
     {
@@ -479,7 +478,7 @@ cnor_module_resolver_load(cnor_module_resolver_t *resolver, cnor_module_runtime_
             status = cleanup;
         }
     }
-    resolver->busy = CNOR_FALSE;
+    resolver->busy = LH_FALSE;
     return status;
 }
 
@@ -498,8 +497,8 @@ cnor_module_resolver_unload(cnor_module_resolver_t *resolver)
     {
         return CNOR_OK;
     }
-    resolver->busy = CNOR_TRUE;
+    resolver->busy = LH_TRUE;
     cnor_status_t status = drain(resolver);
-    resolver->busy = CNOR_FALSE;
+    resolver->busy = LH_FALSE;
     return status;
 }

@@ -6,7 +6,7 @@
 #define CNOR_DEVICE_BINDING_STATE_H
 
 #include "cnor/device/driver.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief One serialized binding, initially zero-initialized.
@@ -29,7 +29,7 @@ struct cnor_device_binding
     /**
      * @brief Lifecycle callback executing; recursive operations are rejected.
      */
-    cnor_bool_t busy;
+    lh_bool_t busy;
 };
 /**
  * @brief Alias for a device binding.

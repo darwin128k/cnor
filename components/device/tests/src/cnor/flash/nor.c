@@ -40,7 +40,7 @@ struct fixture
     /**
      * @brief Inject a failed transfer.
      */
-    cnor_bool_t fail;
+    lh_bool_t fail;
 };
 
 /**
@@ -51,13 +51,13 @@ struct fixture
  * @param[in] size Requested size.
  * @return true unless a failure is injected.
  */
-static cnor_bool_t
-read_fixture(void *context, cnor_uint64_t offset, cnor_uint8_t *data, cnor_size_t size)
+static lh_bool_t
+read_fixture(void *context, lh_uint64_t offset, lh_uint8_t *data, lh_size_t size)
 {
     struct fixture *f = context;
     ++f->calls;
     f->offset = offset;
-    for (cnor_size_t i = 0; i < size; ++i)
+    for (lh_size_t i = 0; i < size; ++i)
     {
         data[i] = (uint8_t)(offset + i);
     }
@@ -73,7 +73,7 @@ read_fixture(void *context, cnor_uint64_t offset, cnor_uint8_t *data, cnor_size_
 int
 main(int argc, char **argv)
 {
-    struct fixture f = {0, 0, CNOR_FALSE};
+    struct fixture f = {0, 0, LH_FALSE};
     cnor_flash_nor_t nor = {UINT64_MAX, read_fixture, &f};
     uint8_t bytes[4] = {0xa5, 0xa5, 0xa5, 0xa5};
     CHECK(argc == 2);
@@ -105,7 +105,7 @@ main(int argc, char **argv)
     }
     else if (!strcmp(argv[1], "failure"))
     {
-        f.fail = CNOR_TRUE;
+        f.fail = LH_TRUE;
         CHECK(!cnor_flash_nor_read(&nor, 9, bytes, 1));
         CHECK(f.calls == 1 && bytes[0] == 9);
     }

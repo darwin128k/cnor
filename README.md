@@ -36,8 +36,9 @@ The repository is a composition of independently configurable projects, not a
 single global include/source tree:
 
 ```text
+libs/
+  lh/           independent C99 helpers, pixel formats, ELF32 parsing
 components/
-  foundation/   C99 helpers, pixel formats, ELF32 parsing
   core/         boot, lifecycle, memory, execution, IPC, time
   fs/           block, filesystem, VFS and portable storage providers
   device/       resources, driver binding, display, input
@@ -46,9 +47,9 @@ components/
   platform/     boot/hardware adapters and real board test compositions
 ```
 
-Every portable project owns its own `include/cnor/`, `src/cnor/`, CMake entry
-and focused tests. Public include names and library target names remain
-unchanged. Dependency edges are declared by CMake targets; filesystem and
+Each CNOR component owns its own `include/cnor/`, source and focused
+tests. LH owns `include/lh/`, `src/lh/`, its build files and tests; it
+can be moved or built without CNOR. CNOR consumes `lh_*` targets and symbols. Dependency edges are declared by CMake targets; filesystem and
 core have no dependency on each other. The file-backed system project
 integrates them only when requested. Native adapters remain at the platform
 boundary. All seven projects can be configured directly; standalone tests
@@ -63,8 +64,12 @@ cmake -S components/fs -B build-fs
 cmake --build build-fs
 ctest --test-dir build-fs --output-on-failure
 
-cmake -S . -B build-foundation-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=foundation
-cmake --build build-foundation-only
+cmake -S libs/lh -B build-lh
+cmake --build build-lh
+ctest --test-dir build-lh --output-on-failure
+
+cmake -S . -B build-lh-only -DBUILD_TESTING=OFF -DCNOR_PROJECTS=lh
+cmake --build build-lh-only
 ```
 
 The root `CNOR_PROJECTS` cache list selects projects in dependency order.
@@ -79,8 +84,8 @@ header-only device contract explicitly; see
 ### Optional Meson build
 
 Meson is an alternative entry point for the six portable projects. Configure
-from the repository root; the independent project directories stay under
-`components/`. No Meson wrap dependencies are required.
+from the repository root. LH is a real independent Meson subproject under
+`libs/`; CNOR components stay under `components/`. No wrap downloads are required.
 CMake remains the reference build and is required for native platform smoke
 targets and API documentation.
 
@@ -90,23 +95,24 @@ meson compile -C build-meson
 meson test -C build-meson
 ```
 
-Select a subset using `-Dcnor_projects=foundation,fs`. Use a fresh build
-directory when updating from a checkout with the former `subprojects/` layout.
+Select a subset using `-Dcnor_projects=lh,fs`. To configure LH alone,
+use `meson setup build-lh-meson libs/lh`. Use a fresh build
+directory when updating from a checkout with the former layout.
 
-## Portable foundation helpers
+## Independent LH library
 
-The header-only `cnor_types` contract defines CNOR's exact-width integers,
+The header-only `lh_types` contract defines exact-width integers,
 native sizes, pointer representations, logical type and null constant in
-separate `cnor/types/` headers. The compiler ABI adapter supplies the actual
+separate `lh/types/` headers. The compiler ABI adapter supplies the actual
 underlying C types; an explicit build-provided adapter can support another
 compiler. Incompatible widths, ranges and signedness fail compilation.
-No standard names are redefined. All six portable projects (foundation,
+No standard names are redefined. All six portable projects (LH,
 core, fs, device, default runtime and system) now compile without standard
 headers, both separately and as one selected build:
 
 ```sh
-cmake -S components/foundation -B build-foundation-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
-cmake --build build-foundation-no-std
+cmake -S libs/lh -B build-lh-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+cmake --build build-lh-no-std
 cmake -S components/core -B build-core-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-core-no-std
 cmake -S components/fs -B build-fs-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
@@ -117,12 +123,12 @@ cmake -S components/runtime -B build-runtime-no-std -DBUILD_TESTING=OFF -DCMAKE_
 cmake --build build-runtime-no-std
 cmake -S components/system -B build-system-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-system-no-std
-cmake -S . -B build-portable-no-std -DBUILD_TESTING=OFF -DCNOR_PROJECTS="foundation;core;fs;device;runtime;system" -DCMAKE_C_FLAGS=-nostdinc
+cmake -S . -B build-portable-no-std -DBUILD_TESTING=OFF -DCNOR_PROJECTS="lh;core;fs;device;runtime;system" -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-portable-no-std
 ```
 
 These commands use GCC or Clang. Native platform target compositions, user
-executables and module fixtures also use only CNOR primitive types; matching
+executables and module fixtures also use only LH primitive types; matching
 underlying types preserve the ABI. See [Decision 0056](docs/decisions/0056-native-primitives.md),
 [Decision 0057](docs/decisions/0057-core-primitives.md),
 [Decision 0058](docs/decisions/0058-fs-primitives.md),
@@ -132,8 +138,8 @@ underlying types preserve the ABI. See [Decision 0056](docs/decisions/0056-nativ
 [Decision 0062](docs/decisions/0062-platform-adapter-primitives.md) and
 [Decision 0069](docs/decisions/0069-native-target-primitives.md).
 The optional Monocypher implementation still uses its own standard headers;
-CNOR exposes only its native types at the verifier boundary.
-All C platform adapters now use CNOR types. Their seven independently
+CNOR exposes only LH native types at the verifier boundary.
+All C platform adapters now use LH types. Their seven independently
 selectable normalization and device libraries can be built without standard
 include paths, with no native image or hosted tool required:
 
@@ -142,15 +148,15 @@ cmake -S components/platform -B build-platform-no-std -DBUILD_TESTING=OFF -DCMAK
 cmake --build build-platform-no-std
 ```
 
-The independently buildable foundation now provides explicit endian integer
-encoding (`cnor_binary`), disjoint byte copy/fill and zero checks
-(`cnor_memory_bytes`), checked unsigned ranges, addition and alignment
-(`cnor_math`), and bounded string termination (`cnor_text`). Existing ELF,
+The independently buildable LH library provides explicit endian integer
+encoding (`lh_binary`), disjoint byte copy/fill and zero checks
+(`lh_memory_bytes`), checked unsigned ranges, addition and alignment
+(`lh_math`), and bounded string termination (`lh_text`). Existing ELF,
 FAT, MBR, Memory Stick, Multiboot, DTB, native-module, allocator and deadline
 mechanisms reuse these targets instead of local implementations.
 
 The byte-access routines intentionally require validated buffer extents;
-they are not MMIO or secure-erasure operations. Build the foundation
+they are not MMIO or secure-erasure operations. Build LH
 directly without core, as described above.
 See [Decision 0052](docs/decisions/0052-foundation-helpers.md).
 

@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.10)
 project(cnor_fs LANGUAGES C)
 include("../../cmake/parts.cmake")
 cnor_project_tests()
-cnor_require(foundation cnor_foundation)
+cnor_require_lh()
 
 add_subdirectory(src/cnor/block ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/block/bytes ${CNOR_PART_EXCLUDE})

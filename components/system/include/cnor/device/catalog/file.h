@@ -7,9 +7,9 @@
 
 #include "cnor/device/catalog/source.h"
 #include "cnor/vfs.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Stable caller-owned file source, initially zero except for vfs.
@@ -40,16 +40,16 @@ typedef struct cnor_device_catalog_file cnor_device_catalog_file_t;
  * @param[out] size Exact file length, unchanged on failure.
  * @return true only after full read and successful close.
  */
-cnor_bool_t
-cnor_device_catalog_file_read(void *context, const char *locator, cnor_uint8_t *bytes,
-                              cnor_size_t capacity, cnor_size_t *size);
+lh_bool_t
+cnor_device_catalog_file_read(void *context, const char *locator, lh_uint8_t *bytes,
+                              lh_size_t capacity, lh_size_t *size);
 
 /**
  * @brief Retry pending source close before releasing the source or its mount.
  * @param[in,out] source Stable initialized VFS source.
  * @return true when no tracked file remains.
  */
-cnor_bool_t
+lh_bool_t
 cnor_device_catalog_file_close(cnor_device_catalog_file_t *source);
 
 #endif /* CNOR_DEVICE_CATALOG_FILE_H */

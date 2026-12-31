@@ -7,7 +7,7 @@
 
 #include "cnor/timer/backend.h"
 #include "cnor/timer/listener.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Timer configuration and active listener.
@@ -31,7 +31,7 @@ struct cnor_timer
     /**
      * @brief Whether the configured timer is active.
      */
-    cnor_bool_t active;
+    lh_bool_t active;
 };
 
 /**

@@ -5,9 +5,9 @@
 #ifndef CNOR_MODULE_IMAGE_SIGNED_VERIFIER_H
 #define CNOR_MODULE_IMAGE_SIGNED_VERIFIER_H
 
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Authenticate the complete signed message against an external trust policy.
@@ -23,11 +23,9 @@
  * @param[in] signature_size Exact signature length in bytes.
  * @return true only when the signature and trust policy both succeed.
  */
-typedef cnor_bool_t (*cnor_module_verify_fn_t)(void *context, cnor_uint32_t algorithm,
-                                               cnor_uint32_t key, const cnor_uint8_t *message,
-                                               cnor_size_t message_size,
-                                               const cnor_uint8_t *signature,
-                                               cnor_size_t signature_size);
+typedef lh_bool_t (*cnor_module_verify_fn_t)(void *context, lh_uint32_t algorithm, lh_uint32_t key,
+                                             const lh_uint8_t *message, lh_size_t message_size,
+                                             const lh_uint8_t *signature, lh_size_t signature_size);
 
 /**
  * @brief Caller-selected trusted verification backend.

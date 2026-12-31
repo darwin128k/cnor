@@ -7,9 +7,9 @@
 
 #include "cnor/user/service/slot.h"
 #include "cnor/service/registry.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Private descriptor namespace and grant policy.
@@ -28,7 +28,7 @@ struct cnor_user_service
     /**
      * @brief Count of grants.
      */
-    cnor_size_t grant_count;
+    lh_size_t grant_count;
     /**
      * @brief Stable caller-owned slot storage.
      */
@@ -36,15 +36,15 @@ struct cnor_user_service
     /**
      * @brief Number of available slots.
      */
-    cnor_size_t capacity;
+    lh_size_t capacity;
     /**
      * @brief Next never-issued token; zero after exhaustion.
      */
-    cnor_uint32_t next;
+    lh_uint32_t next;
     /**
      * @brief Terminal detach has begun; no further calls permitted.
      */
-    cnor_bool_t sealed;
+    lh_bool_t sealed;
 };
 /**
  * @brief Alias for a per-process service descriptor namespace.

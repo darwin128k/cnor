@@ -7,9 +7,9 @@
 
 #include "cnor/process/load.h"
 #include "cnor/vfs.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Read an entire existing ELF file through VFS before using the existing loader.
@@ -22,9 +22,9 @@
  * @param[out] image Output prepared image, unchanged on failure.
  * @return true for complete valid ELF load; existing loader rollback semantics apply.
  */
-cnor_bool_t
-cnor_process_load_elf_file(cnor_process_pages_t *pages, cnor_vfs_file_t *file,
-                           cnor_uint8_t *scratch, cnor_size_t capacity,
-                           const cnor_process_load_config_t *config, cnor_process_image_t *image);
+lh_bool_t
+cnor_process_load_elf_file(cnor_process_pages_t *pages, cnor_vfs_file_t *file, lh_uint8_t *scratch,
+                           lh_size_t capacity, const cnor_process_load_config_t *config,
+                           cnor_process_image_t *image);
 
 #endif /* CNOR_PROCESS_LOAD_FILE_H */

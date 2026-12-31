@@ -7,8 +7,8 @@
 
 #include "adapters/hardware/db2010/irq/irq.h"
 #include "cnor/timer.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Board-owned timer and dispatcher storage.
@@ -34,7 +34,7 @@ struct cnor_db2010_clock
     /**
      * @brief Count of actual delivered notifications.
      */
-    volatile cnor_uint32_t ticks;
+    volatile lh_uint32_t ticks;
 };
 /**
  * @brief Alias for board-owned clock storage.
@@ -46,7 +46,7 @@ typedef struct cnor_db2010_clock cnor_db2010_clock_t;
  * @param[out] clock Writable stable clock storage.
  * @return true on successful setup and delivered ticks, IRQs masked on return.
  */
-cnor_bool_t
+lh_bool_t
 cnor_db2010_clock_start(cnor_db2010_clock_t *clock);
 
 /**

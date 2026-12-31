@@ -9,7 +9,7 @@
 #include "cnor/process/instance/execution.h"
 #include "cnor/process/pages.h"
 #include "cnor/scheduler/state.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief One loaded process, its execution binding and reclamation status.
@@ -35,7 +35,7 @@ struct cnor_process_instance
     /**
      * @brief No further execution intervals are permitted.
      */
-    cnor_bool_t finished;
+    lh_bool_t finished;
     /**
      * @brief Borrowed scheduler registration, NULL when not registered.
      */
@@ -43,11 +43,11 @@ struct cnor_process_instance
     /**
      * @brief External notification references have been detached.
      */
-    cnor_bool_t detached;
+    lh_bool_t detached;
     /**
      * @brief All private resources have been returned.
      */
-    cnor_bool_t reaped;
+    lh_bool_t reaped;
 };
 /**
  * @brief Alias for managed process storage.

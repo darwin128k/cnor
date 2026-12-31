@@ -46,8 +46,8 @@
 #include "adapters/hardware/x86/interrupt/table.h"
 #include "adapters/hardware/x86/uart.h"
 #include "cnor/kernel.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/null.h"
+#include "lh/types/numeric.h"
+#include "lh/types/null.h"
 
 /**
  * @brief Emit a diagnostic only after the portable lifecycle starts the module.
@@ -58,7 +58,7 @@
 static cnor_status_t
 report_start(void *context, const cnor_boot_info_t *boot)
 {
-    cnor_console_writer_t *writer = context;
+    lh_console_writer_t *writer = context;
     if (!boot->memory_count || !writer->write(writer->context, CNOR_QEMU_ENTRY_MESSAGE,
                                               sizeof(CNOR_QEMU_ENTRY_MESSAGE) - 1))
     {
@@ -68,11 +68,11 @@ report_start(void *context, const cnor_boot_info_t *boot)
 }
 
 void
-cnor_qemu_entry(cnor_uint32_t magic, cnor_uint32_t information)
+cnor_qemu_entry(lh_uint32_t magic, lh_uint32_t information)
 {
     cnor_x86_uart_t uart = {CNOR_QEMU_UART_PORT};
     cnor_x86_uart_init(&uart);
-    cnor_console_writer_t writer = {cnor_x86_uart_write, &uart};
+    lh_console_writer_t writer = {cnor_x86_uart_write, &uart};
 
     cnor_memory_range_t ranges[CNOR_QEMU_MEMORY_CAPACITY];
     cnor_boot_info_t boot;
@@ -84,15 +84,10 @@ cnor_qemu_entry(cnor_uint32_t magic, cnor_uint32_t information)
         return;
     }
     cnor_x86_interrupt_prepare();
-    cnor_module_t module = {CNOR_MODULE_VERSION,
-                            CNOR_QEMU_REPORT_MODULE,
-                            CNOR_NULL,
-                            0,
-                            report_start,
-                            CNOR_NULL,
-                            &writer};
+    cnor_module_t module = {
+        CNOR_MODULE_VERSION, CNOR_QEMU_REPORT_MODULE, LH_NULL, 0, report_start, LH_NULL, &writer};
     cnor_qemu_clock_t clock;
-    cnor_module_t timer_module = {CNOR_MODULE_VERSION,   CNOR_QEMU_CLOCK_MODULE, CNOR_NULL, 0,
+    cnor_module_t timer_module = {CNOR_MODULE_VERSION,   CNOR_QEMU_CLOCK_MODULE, LH_NULL, 0,
                                   cnor_qemu_clock_start, cnor_qemu_clock_stop,   &clock};
     const cnor_module_t *modules[] = {&module, &timer_module};
     const cnor_module_t *started[sizeof(modules) / sizeof(modules[0])];

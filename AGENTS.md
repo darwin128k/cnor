@@ -7,7 +7,12 @@ Read before changing the project. These are design constraints, not just style.
 - CNOR is a modular C99 kernel, not a monolithic bundle of services.
 - First isolate complete CMake projects under `components/`. Each project owns
   its CMake entry point, public headers, implementation and focused tests.
-  It can be configured directly and may import only declared sibling projects.
+  It can be configured directly and may import only declared dependencies.
+- Independent libraries live under `libs/`. The current `libs/lh/` is
+  derived from CNOR’s former foundation and is a standalone project with
+  its own build files, source, headers and tests. It must not depend on CNOR
+  files, targets, options, or headers; a consumer may pass compiler options
+  through its own documented build input.
 - Within each project, a folder is an isolation boundary and a namespace.
   Preserve small independently selectable library targets.
 - Keep build and test orchestration in CMake. Do not introduce Python scripts
@@ -17,10 +22,10 @@ Read before changing the project. These are design constraints, not just style.
   definition next to its implementation. Do not add blanket include paths
   from other projects or link unrelated libraries to obtain headers.
 - Keep alternative build entry points and their global options at the root.
-  Meson composes the same internal projects under `components/`; leave its
-  standard wrap dependency directory unchanged. Keep its use optional.
-- Dependency direction: foundation knows no other project; core and fs use
-  foundation independently. Device may use core, runtime may use device and
+  Meson composes the same internal projects under `components/` and uses
+  its real standalone library subproject under `libs/`. Keep its use optional.
+- Dependency direction: LH knows no other project; core and fs use
+  LH independently. Device may use core, runtime may use device and
   core. System owns optional bridges between fs and the kernel or runtime.
   Platform is the external hardware and boot composition, not a dependency
   of any portable project. Keep the public `cnor/...` include names stable.
@@ -30,7 +35,7 @@ Read before changing the project. These are design constraints, not just style.
 - There is no mandatory FS, UI, network or graphics subsystem. Modules must
   remain replaceable; an absent optional module is a normal situation.
 - Extract genuinely shared byte, text and arithmetic mechanisms into
-  foundation. Link only the needed targets. Preserve caller-side extent,
+  LH. Link only the needed targets. Preserve caller-side extent,
   ownership and protocol checks; do not use ordinary memory helpers for
   volatile device access or cryptographic erasure.
 - Keep UTF encodings independent of filesystem names and UI policy. Bounded
@@ -38,11 +43,11 @@ Read before changing the project. These are design constraints, not just style.
 - Keep platform calls out of portable mechanisms. Use C99; architecture-specific
   assembly belongs at a hardware boundary. No hosted libc requirement in the
   portable core.
-- Foundation owns the CNOR primitive types. Production code in foundation,
+- LH owns the shared primitive types. Production code in LH,
   core, fs, device, runtime, system and native platform code must not include
   standard library headers. Only hosted tests/tools and the optional external
   cryptography implementation may retain their standard-header dependency;
-  the CNOR-facing verifier contract uses CNOR types. Use individual `cnor/types/`
+  the CNOR-facing verifier contract uses LH types. Use individual `lh/types/`
   headers, not a types umbrella. Keep compiler ABI mapping in its dedicated adapter; do not
   redefine standard C names. Migrate other projects separately, preserving
   source and binary calling contracts. Hosted tests may use standard headers
@@ -51,14 +56,15 @@ Read before changing the project. These are design constraints, not just style.
 ## Names and files
 
 - Use lowercase snake_case for C variables, functions, struct and enum tags,
-  and typedefs. Public symbols start with `cnor_`; names follow the part's
+  and typedefs. Public symbols start with `cnor_` inside CNOR and `lh_` inside LH; names follow the part's
   path, not an arbitrary global namespace. Macro constants use uppercase
   snake_case; type aliases end in `_t`.
 - Use lowercase, preferably single-word directory names. Represent hierarchy
   through directories, not flattened folder names joined by underscores.
 - Every semantic directory below a project contributes an ordered namespace
   segment to the public C symbol prefix and the module/library name. The
-  logical root namespace is `cnor`, including for adapters. Do not duplicate
+  logical root namespace is `cnor` for CNOR, including adapters, and `lh`
+  for LH. The independently owned library root must not be excluded. Do not duplicate
   a final source/header stem if it already names the containing mechanism.
   For example, `src/cnor/flash/nor/nor.c` owns `cnor_flash_nor_*` symbols.
 - A directory used only for organization, packaging, discovery or build
@@ -79,7 +85,8 @@ Read before changing the project. These are design constraints, not just style.
   Include exactly the headers needed; no global types umbrella or all-in-one
   include.
 - Keep implementation paths aligned with their public headers under
-  each project's `src/cnor/` and `include/cnor/`. A root API header may compose only the
+  each CNOR project’s `src/cnor/` and `include/cnor/`, or LH’s
+  `src/lh/` and `include/lh/`. A root API header may compose only the
   entities required by its own contract.
 - Reuse small mechanisms rather than duplicating their implementation.
   Do not introduce needless wrappers, macros that generate functions, or
@@ -95,9 +102,8 @@ Read before changing the project. These are design constraints, not just style.
   compositions too; do not describe host tests as hardware boot tests.
 - Work in small reviewable commits in the agreed branch. No AI attribution.
   Do not mix unrelated UI or other experimental work into the main kernel.
-- The existing LH project is a comparison point, not CNOR's implementation
-  or a requirement to inherit all of its present contracts. The kernel is
-  intended to become the source of truth for a reproducible portable slice.
+- The independent library `libs/lh/` is the portable slice developed within
+  CNOR. Its interfaces and sources are owned by that library, not the kernel.
 
 ## API documentation
 
@@ -151,7 +157,7 @@ Read before changing the project. These are design constraints, not just style.
 
 ## Configuration and fallbacks
 
-- `components/foundation/include/cnor/config.h` contains only truly shared compile-time settings,
+- `libs/lh/include/lh/config.h` contains only truly shared compile-time settings,
   their named defaults and compatibility checks. It is not a broad include.
 - Defaults are guarded with `#ifndef`; explicit build settings take precedence.
   Validate incompatible values where the full configuration is visible. A

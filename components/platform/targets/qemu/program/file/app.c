@@ -9,9 +9,9 @@
 #include "cnor/user/file/abi.h"
 #include "cnor/fs/mode.h"
 #include "cnor/syscall/result.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/address.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/address.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Open one user-side path through the scalar gate.
@@ -20,10 +20,10 @@
  * @param[out] token Output scalar token.
  * @return Common syscall status.
  */
-static cnor_uint32_t
-open(const char *path, cnor_fs_mode_t mode, cnor_uint32_t *token)
+static lh_uint32_t
+open(const char *path, cnor_fs_mode_t mode, lh_uint32_t *token)
 {
-    return cnor_qemu_program_call(CNOR_USER_FILE_OPEN, (cnor_uint32_t)(cnor_uintptr_t)path, mode,
+    return cnor_qemu_program_call(CNOR_USER_FILE_OPEN, (lh_uint32_t)(lh_uintptr_t)path, mode,
                                   token);
 }
 
@@ -36,76 +36,76 @@ open(const char *path, cnor_fs_mode_t mode, cnor_uint32_t *token)
  * @param[out] actual Scalar transfer count.
  * @return Common syscall status.
  */
-static cnor_uint32_t
-transfer(cnor_uint32_t operation, cnor_uint32_t token, cnor_uint32_t address, cnor_uint32_t bytes,
-         cnor_uint32_t *actual)
+static lh_uint32_t
+transfer(lh_uint32_t operation, lh_uint32_t token, lh_uint32_t address, lh_uint32_t bytes,
+         lh_uint32_t *actual)
 {
-    cnor_uint32_t wire[] = {address, bytes};
-    return cnor_qemu_program_call(operation, token, (cnor_uint32_t)(cnor_uintptr_t)wire, actual);
+    lh_uint32_t wire[] = {address, bytes};
+    return cnor_qemu_program_call(operation, token, (lh_uint32_t)(lh_uintptr_t)wire, actual);
 }
 
-cnor_bool_t
+lh_bool_t
 cnor_qemu_program_file_app(void)
 {
-    cnor_uint32_t token, ignored, fresh;
-    cnor_uint8_t data[CNOR_QEMU_FILE_BYTES];
-    for (cnor_uint32_t i = 0; i < CNOR_QEMU_FILE_BYTES; ++i)
+    lh_uint32_t token, ignored, fresh;
+    lh_uint8_t data[CNOR_QEMU_FILE_BYTES];
+    for (lh_uint32_t i = 0; i < CNOR_QEMU_FILE_BYTES; ++i)
     {
-        data[i] = (cnor_uint8_t)(CNOR_QEMU_FILE_FIRST + i);
+        data[i] = (lh_uint8_t)(CNOR_QEMU_FILE_FIRST + i);
     }
     if (open(CNOR_QEMU_FILE_SECRET, CNOR_FS_READ, &ignored) != CNOR_SYSCALL_DENIED ||
         open(CNOR_QEMU_FILE_READONLY, CNOR_FS_WRITE, &ignored) != CNOR_SYSCALL_DENIED ||
-        cnor_qemu_program_call(CNOR_USER_FILE_OPEN, CNOR_UINT32_MAX, CNOR_FS_READ, &ignored) !=
+        cnor_qemu_program_call(CNOR_USER_FILE_OPEN, LH_UINT32_MAX, CNOR_FS_READ, &ignored) !=
             CNOR_SYSCALL_DENIED ||
         open(CNOR_QEMU_FILE_READONLY, CNOR_FS_READ, &token) != CNOR_SYSCALL_OK ||
-        transfer(CNOR_USER_FILE_WRITE, token, (cnor_uint32_t)(cnor_uintptr_t)data, sizeof(data),
+        transfer(CNOR_USER_FILE_WRITE, token, (lh_uint32_t)(lh_uintptr_t)data, sizeof(data),
                  &ignored) != CNOR_SYSCALL_DENIED ||
         cnor_qemu_program_call(CNOR_USER_FILE_CLOSE, token, 0, &ignored) != CNOR_SYSCALL_OK ||
         open(CNOR_QEMU_FILE_PATH, CNOR_FS_READ_WRITE, &token) != CNOR_SYSCALL_OK ||
-        transfer(CNOR_USER_FILE_WRITE, token, (cnor_uint32_t)(cnor_uintptr_t)data, sizeof(data),
+        transfer(CNOR_USER_FILE_WRITE, token, (lh_uint32_t)(lh_uintptr_t)data, sizeof(data),
                  &ignored) != CNOR_SYSCALL_OK ||
         ignored != sizeof(data) ||
         cnor_qemu_program_call(CNOR_USER_FILE_SIZE, token, 0, &ignored) != CNOR_SYSCALL_OK ||
         ignored != sizeof(data) ||
         cnor_qemu_program_call(CNOR_USER_FILE_SEEK, token, 0, &ignored) != CNOR_SYSCALL_OK)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     /* Reject read-only code and a wrapping user range without advancing the cursor. */
     if (transfer(CNOR_USER_FILE_READ, token, CNOR_QEMU_PROGRAM_CODE, sizeof(data), &ignored) !=
             CNOR_SYSCALL_DENIED ||
-        transfer(CNOR_USER_FILE_READ, token, CNOR_UINT32_MAX - 1u, sizeof(data), &ignored) !=
+        transfer(CNOR_USER_FILE_READ, token, LH_UINT32_MAX - 1u, sizeof(data), &ignored) !=
             CNOR_SYSCALL_DENIED)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    for (cnor_uint32_t i = 0; i < CNOR_QEMU_FILE_BYTES; ++i)
+    for (lh_uint32_t i = 0; i < CNOR_QEMU_FILE_BYTES; ++i)
     {
         data[i] = 0;
     }
-    if (transfer(CNOR_USER_FILE_READ, token, (cnor_uint32_t)(cnor_uintptr_t)data, sizeof(data),
+    if (transfer(CNOR_USER_FILE_READ, token, (lh_uint32_t)(lh_uintptr_t)data, sizeof(data),
                  &ignored) != CNOR_SYSCALL_OK ||
         ignored != sizeof(data))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    for (cnor_uint32_t i = 0; i < CNOR_QEMU_FILE_BYTES; ++i)
+    for (lh_uint32_t i = 0; i < CNOR_QEMU_FILE_BYTES; ++i)
     {
         if (data[i] != CNOR_QEMU_FILE_FIRST + i)
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
     }
-    if (transfer(CNOR_USER_FILE_READ, token, (cnor_uint32_t)(cnor_uintptr_t)data, sizeof(data),
+    if (transfer(CNOR_USER_FILE_READ, token, (lh_uint32_t)(lh_uintptr_t)data, sizeof(data),
                  &ignored) != CNOR_SYSCALL_OK ||
         ignored ||
         cnor_qemu_program_call(CNOR_USER_FILE_CLOSE, token, 0, &ignored) != CNOR_SYSCALL_OK ||
         open(CNOR_QEMU_FILE_PATH, CNOR_FS_READ, &fresh) != CNOR_SYSCALL_OK || fresh == token ||
-        transfer(CNOR_USER_FILE_READ, token, (cnor_uint32_t)(cnor_uintptr_t)data, sizeof(data),
+        transfer(CNOR_USER_FILE_READ, token, (lh_uint32_t)(lh_uintptr_t)data, sizeof(data),
                  &ignored) != CNOR_SYSCALL_DENIED)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     /* The fresh descriptor deliberately remains live until terminal detach. */
-    return CNOR_TRUE;
+    return LH_TRUE;
 }

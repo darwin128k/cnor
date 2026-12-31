@@ -5,7 +5,7 @@
 #ifndef CNOR_ARM_PROCESS_CONTEXT_H
 #define CNOR_ARM_PROCESS_CONTEXT_H
 
-#include "cnor/types/numeric.h"
+#include "lh/types/numeric.h"
 /**
  * @brief Number of saved user context words.
  */
@@ -63,7 +63,7 @@ struct cnor_arm_process_context
     /**
      * @brief Saved native register slots, accessible only to the backend.
      */
-    cnor_uint32_t words[CNOR_ARM_PROCESS_WORDS];
+    lh_uint32_t words[CNOR_ARM_PROCESS_WORDS];
 };
 /**
  * @brief Alias for native register storage.

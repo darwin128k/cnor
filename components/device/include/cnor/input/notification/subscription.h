@@ -6,7 +6,7 @@
 #define CNOR_INPUT_NOTIFICATION_SUBSCRIPTION_H
 
 #include "cnor/input/notification/notify.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Install or remove the exact notification binding, with delivery masked.
@@ -15,7 +15,7 @@
  * @param[in,out] subscriber Borrowed subscriber state.
  * @return true when the requested transition succeeds.
  */
-typedef cnor_bool_t (*cnor_input_subscription_fn_t)(void *context, cnor_input_notify_fn_t notify,
-                                                    void *subscriber);
+typedef lh_bool_t (*cnor_input_subscription_fn_t)(void *context, cnor_input_notify_fn_t notify,
+                                                  void *subscriber);
 
 #endif /* CNOR_INPUT_NOTIFICATION_SUBSCRIPTION_H */

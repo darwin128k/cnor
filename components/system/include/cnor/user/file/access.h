@@ -6,8 +6,8 @@
 #define CNOR_USER_FILE_ACCESS_H
 
 #include "cnor/user/memory.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
 
 /**
  * @brief Borrowed active-root copy binding independent of filesystem implementation.
@@ -33,11 +33,11 @@ struct cnor_user_file_access
     /**
      * @brief Separate kernel-owned transfer scratch.
      */
-    cnor_uint8_t *scratch;
+    lh_uint8_t *scratch;
     /**
      * @brief Maximum bytes per transfer, bounded by the scalar ABI.
      */
-    cnor_size_t capacity;
+    lh_size_t capacity;
 };
 /**
  * @brief Alias for a per-process checked copy binding.

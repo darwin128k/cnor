@@ -6,7 +6,7 @@
 #define CNOR_VERSATILE_CLOCK_DESCRIPTOR_H
 
 #include "cnor/device/descriptor.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Board-assigned identity of the SP804 channel-zero device.
@@ -82,7 +82,7 @@ typedef struct cnor_versatile_timer_description cnor_versatile_timer_description
  * @param[out] description Stable writable storage for the lifetime of the binding.
  * @return true on successful description, false when the selected source is invalid.
  */
-cnor_bool_t
+lh_bool_t
 cnor_versatile_timer_description(cnor_versatile_timer_description_t *description);
 
 #endif /* CNOR_VERSATILE_CLOCK_DESCRIPTOR_H */

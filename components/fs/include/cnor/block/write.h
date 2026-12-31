@@ -5,9 +5,9 @@
 #ifndef CNOR_BLOCK_WRITE_H
 #define CNOR_BLOCK_WRITE_H
 
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Write one validated contiguous block range.
@@ -17,7 +17,7 @@
  * @param[in] data Readable source bytes for the validated range.
  * @return true on complete transfer; a failed transfer may modify storage.
  */
-typedef cnor_bool_t (*cnor_block_write_fn_t)(void *context, cnor_uint64_t first, cnor_size_t count,
-                                             const cnor_uint8_t *data);
+typedef lh_bool_t (*cnor_block_write_fn_t)(void *context, lh_uint64_t first, lh_size_t count,
+                                           const lh_uint8_t *data);
 
 #endif /* CNOR_BLOCK_WRITE_H */

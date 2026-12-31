@@ -1,3 +1,3 @@
 cnor_part(cnor_user_service service.c)
 target_link_libraries(cnor_user_service PUBLIC cnor_service)
-target_link_libraries(cnor_user_service PUBLIC cnor_foundation cnor_types)
+target_link_libraries(cnor_user_service PUBLIC lh_headers lh_types)

@@ -5,34 +5,34 @@
 #include "cnor/user/service.h"
 #include "cnor/user/service/abi.h"
 #include "cnor/service.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
-#include "cnor/types/null.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
+#include "lh/types/null.h"
 
-cnor_bool_t
+lh_bool_t
 cnor_user_service_init(cnor_user_service_t *table, cnor_service_registry_t *registry,
-                       const cnor_user_service_grant_t *grants, cnor_size_t count,
-                       cnor_user_service_slot_t *slots, cnor_size_t capacity)
+                       const cnor_user_service_grant_t *grants, lh_size_t count,
+                       cnor_user_service_slot_t *slots, lh_size_t capacity)
 {
     if (!table || !registry || !registry->slots || (!grants && count) || !slots || !capacity ||
-        capacity > CNOR_SIZE_MAX / sizeof(*slots) || count > CNOR_SIZE_MAX / sizeof(*grants))
+        capacity > LH_SIZE_MAX / sizeof(*slots) || count > LH_SIZE_MAX / sizeof(*grants))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    for (cnor_size_t i = 0; i < count; ++i)
+    for (lh_size_t i = 0; i < count; ++i)
     {
         const cnor_user_service_grant_t *grant = &grants[i];
         if (!grant->id || !grant->service || !grant->contract || !*grant->contract ||
             !grant->version || !grant->invoke)
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
-        for (cnor_size_t j = 0; j < i; ++j)
+        for (lh_size_t j = 0; j < i; ++j)
         {
             if (grant->id == grants[j].id)
             {
-                return CNOR_FALSE;
+                return LH_FALSE;
             }
         }
     }
@@ -42,17 +42,17 @@ cnor_user_service_init(cnor_user_service_t *table, cnor_service_registry_t *regi
     table->slots = slots;
     table->capacity = capacity;
     table->next = 1u;
-    table->sealed = CNOR_FALSE;
-    for (cnor_size_t i = 0; i < capacity; ++i)
+    table->sealed = LH_FALSE;
+    for (lh_size_t i = 0; i < capacity; ++i)
     {
         slots[i].token = 0;
-        slots[i].grant = CNOR_NULL;
-        slots[i].lease.registry = CNOR_NULL;
-        slots[i].lease.next = CNOR_NULL;
+        slots[i].grant = LH_NULL;
+        slots[i].lease.registry = LH_NULL;
+        slots[i].lease.next = LH_NULL;
         slots[i].lease.id = 0;
-        slots[i].lease.capability = CNOR_NULL;
+        slots[i].lease.capability = LH_NULL;
     }
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
 /**
@@ -62,16 +62,16 @@ cnor_user_service_init(cnor_user_service_t *table, cnor_service_registry_t *regi
  * @return Borrowed grant or null if not authorized.
  */
 static const cnor_user_service_grant_t *
-grant_of(const cnor_user_service_t *table, cnor_uint32_t id)
+grant_of(const cnor_user_service_t *table, lh_uint32_t id)
 {
-    for (cnor_size_t i = 0; i < table->grant_count; ++i)
+    for (lh_size_t i = 0; i < table->grant_count; ++i)
     {
         if (table->grants[i].id == id)
         {
             return &table->grants[i];
         }
     }
-    return CNOR_NULL;
+    return LH_NULL;
 }
 
 /**
@@ -81,11 +81,11 @@ grant_of(const cnor_user_service_t *table, cnor_uint32_t id)
  * @return Live slot or null.
  */
 static cnor_user_service_slot_t *
-slot_of(cnor_user_service_t *table, cnor_uint32_t token)
+slot_of(cnor_user_service_t *table, lh_uint32_t token)
 {
     if (token)
     {
-        for (cnor_size_t i = 0; i < table->capacity; ++i)
+        for (lh_size_t i = 0; i < table->capacity; ++i)
         {
             if (table->slots[i].token == token)
             {
@@ -93,7 +93,7 @@ slot_of(cnor_user_service_t *table, cnor_uint32_t token)
             }
         }
     }
-    return CNOR_NULL;
+    return LH_NULL;
 }
 
 /**
@@ -103,7 +103,7 @@ slot_of(cnor_user_service_t *table, cnor_uint32_t token)
  * @return Scalar status and nonzero handle on success.
  */
 static cnor_syscall_result_t
-open_grant(cnor_user_service_t *table, cnor_uint32_t id)
+open_grant(cnor_user_service_t *table, lh_uint32_t id)
 {
     cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
     const cnor_user_service_grant_t *grant = grant_of(table, id);
@@ -116,7 +116,7 @@ open_grant(cnor_user_service_t *table, cnor_uint32_t id)
     {
         return result;
     }
-    for (cnor_size_t i = 0; i < table->capacity; ++i)
+    for (lh_size_t i = 0; i < table->capacity; ++i)
     {
         cnor_user_service_slot_t *slot = &table->slots[i];
         if (!slot->token)
@@ -140,16 +140,16 @@ open_grant(cnor_user_service_t *table, cnor_uint32_t id)
  * @param[in,out] slot Live slot or empty initialized slot.
  * @return true on release, false for untracked storage.
  */
-static cnor_bool_t
+static lh_bool_t
 close_slot(cnor_user_service_slot_t *slot)
 {
     if (!cnor_service_release(&slot->lease))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    slot->grant = CNOR_NULL;
+    slot->grant = LH_NULL;
     slot->token = 0;
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
 cnor_syscall_result_t
@@ -210,16 +210,16 @@ cnor_user_service_call(void *context, const cnor_syscall_request_t *request)
     return result;
 }
 
-cnor_bool_t
+lh_bool_t
 cnor_user_service_close_all(cnor_user_service_t *table)
 {
     if (!table || !table->slots)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    table->sealed = CNOR_TRUE;
-    cnor_bool_t ok = CNOR_TRUE;
-    for (cnor_size_t i = 0; i < table->capacity; ++i)
+    table->sealed = LH_TRUE;
+    lh_bool_t ok = LH_TRUE;
+    for (lh_size_t i = 0; i < table->capacity; ++i)
     {
         ok = close_slot(&table->slots[i]) && ok;
     }

@@ -6,13 +6,14 @@
 # and it builds the same libraries and the same hosted tests.
 #
 # Internal CNOR projects live in components/. Configure from the repository
-# root; no reserved Meson dependency directory needs to be overridden.
+# root; libs/ contains the independently configurable LH subproject.
 #
 # The platform project is deliberately absent: it is the external hardware and
 # boot composition, not a portable project.
 
 project('cnor', 'c',
     version: '0.1.0',
+    subproject_dir: 'libs',
     default_options: [
         'c_std=c99',
         'c_ext=off',
@@ -22,16 +23,16 @@ project('cnor', 'c',
 
 # Dependency order of the portable projects. Meson evaluates variables where
 # they are assigned, so a project may only use the projects before it.
-cnor_project_order = ['foundation', 'core', 'fs', 'device', 'runtime', 'system']
+cnor_project_order = ['lh', 'core', 'fs', 'device', 'runtime', 'system']
 
 # The projects each entry point imports, as declared by its own CMake file.
 cnor_project_requires = {
-    'foundation': [],
-    'core': ['foundation'],
-    'fs': ['foundation'],
-    'device': ['foundation', 'core'],
-    'runtime': ['foundation', 'core', 'device'],
-    'system': ['foundation', 'core', 'fs', 'device', 'runtime'],
+    'lh': [],
+    'core': ['lh'],
+    'fs': ['lh'],
+    'device': ['lh', 'core'],
+    'runtime': ['lh', 'core', 'device'],
+    'system': ['lh', 'core', 'fs', 'device', 'runtime'],
 }
 
 cnor_selected_projects = []
@@ -72,6 +73,23 @@ cnor_part_args = meson.get_compiler('c').get_supported_arguments([
 
 foreach cnor_project : cnor_project_order
     if cnor_selected_projects.contains(cnor_project)
-        subdir('components' / cnor_project)
+        if cnor_project == 'lh'
+            lh_project = subproject('lh')
+            lh_headers_dep = lh_project.get_variable('lh_headers_dep')
+            lh_types_dep = lh_project.get_variable('lh_types_dep')
+            lh_binary_dep = lh_project.get_variable('lh_binary_dep')
+            lh_checksum_crc32_dep = lh_project.get_variable('lh_checksum_crc32_dep')
+            lh_memory_bytes_dep = lh_project.get_variable('lh_memory_bytes_dep')
+            lh_math_dep = lh_project.get_variable('lh_math_dep')
+            lh_memory_view_dep = lh_project.get_variable('lh_memory_view_dep')
+            lh_text_utf8_dep = lh_project.get_variable('lh_text_utf8_dep')
+            lh_text_utf16_dep = lh_project.get_variable('lh_text_utf16_dep')
+            lh_text_dep = lh_project.get_variable('lh_text_dep')
+            lh_pixel_dep = lh_project.get_variable('lh_pixel_dep')
+            lh_elf32_dep = lh_project.get_variable('lh_elf32_dep')
+            lh_elf32_fixture_dep = lh_project.get_variable('lh_elf32_fixture_dep')
+        else
+            subdir('components' / cnor_project)
+        endif
     endif
 endforeach

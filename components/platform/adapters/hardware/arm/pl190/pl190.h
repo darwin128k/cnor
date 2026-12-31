@@ -7,9 +7,9 @@
 
 #include "cnor/irq.h"
 #include "cnor/irq/post.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/address.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/address.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief One native controller with one enabled source for the smoke target.
@@ -19,11 +19,11 @@ struct cnor_pl190
     /**
      * @brief Native register base.
      */
-    cnor_uintptr_t base;
+    lh_uintptr_t base;
     /**
      * @brief Selected native IRQ source index.
      */
-    cnor_uint32_t source;
+    lh_uint32_t source;
     /**
      * @brief Borrowed portable dispatcher.
      */
@@ -41,7 +41,7 @@ typedef struct cnor_pl190 cnor_pl190_t;
  *
  * Requires CPU IRQs masked until the device is ready.
  */
-cnor_bool_t
+lh_bool_t
 cnor_pl190_attach(cnor_pl190_t *controller);
 
 /**
@@ -56,7 +56,7 @@ cnor_pl190_detach(cnor_pl190_t *controller);
  * @param[in] controller Initialized native controller.
  * @return true when its selected source is pending.
  */
-cnor_bool_t
+lh_bool_t
 cnor_pl190_pending(const cnor_pl190_t *controller);
 
 /**
@@ -65,14 +65,14 @@ cnor_pl190_pending(const cnor_pl190_t *controller);
  * @param[in] source Controller-local source identifier.
  */
 void
-cnor_pl190_complete(void *context, cnor_uint32_t source);
+cnor_pl190_complete(void *context, lh_uint32_t source);
 /**
  * @brief Attach a post-acknowledgment hook with normal IRQs masked.
  * @param[in] hook Required post-delivery callback.
  * @param[in,out] context Borrowed callback state.
  * @return true when attached, false when inactive or occupied.
  */
-cnor_bool_t
+lh_bool_t
 cnor_pl190_post_attach(cnor_irq_post_fn_t hook, void *context);
 
 /**

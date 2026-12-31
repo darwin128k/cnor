@@ -4,41 +4,41 @@
  */
 #include "adapters/storage/mstick/attributes.h"
 #include "adapters/storage/mstick/format.h"
-#include "cnor/binary.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
+#include "lh/binary.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
 
-cnor_bool_t
-cnor_mstick_system_offset(const cnor_uint8_t *sector, cnor_uint32_t *offset)
+lh_bool_t
+cnor_mstick_system_offset(const lh_uint8_t *sector, lh_uint32_t *offset)
 {
-    if (!sector || !offset || cnor_binary_read_be16(sector) != CNOR_MSTICK_ATTR_SIGNATURE)
+    if (!sector || !offset || lh_binary_read_be16(sector) != CNOR_MSTICK_ATTR_SIGNATURE)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_uint32_t count = sector[CNOR_MSTICK_ATTR_COUNT];
+    lh_uint32_t count = sector[CNOR_MSTICK_ATTR_COUNT];
     if (!count ||
         count > (CNOR_MSTICK_SECTOR - CNOR_MSTICK_ATTR_FIRST) / CNOR_MSTICK_ATTR_ENTRY_BYTES)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_bool_t found = CNOR_FALSE;
-    cnor_uint32_t position = 0;
-    for (cnor_uint32_t i = 0; i < count; ++i)
+    lh_bool_t found = LH_FALSE;
+    lh_uint32_t position = 0;
+    for (lh_uint32_t i = 0; i < count; ++i)
     {
-        const cnor_uint8_t *entry =
+        const lh_uint8_t *entry =
             sector + CNOR_MSTICK_ATTR_FIRST + i * CNOR_MSTICK_ATTR_ENTRY_BYTES;
         if (entry[CNOR_MSTICK_ATTR_ID] == CNOR_MSTICK_ATTR_SYSINFO)
         {
-            cnor_uint32_t at = cnor_binary_read_be32(entry);
-            cnor_uint32_t size = cnor_binary_read_be32(entry + CNOR_MSTICK_ATTR_SIZE);
+            lh_uint32_t at = lh_binary_read_be32(entry);
+            lh_uint32_t size = lh_binary_read_be32(entry + CNOR_MSTICK_ATTR_SIZE);
             if (found || size < CNOR_MSTICK_SYSINFO_BYTES ||
                 at < CNOR_MSTICK_ATTR_FIRST + count * CNOR_MSTICK_ATTR_ENTRY_BYTES ||
                 at >= CNOR_MSTICK_ATTRIBUTE_LIMIT || size > CNOR_MSTICK_ATTRIBUTE_LIMIT - at)
             {
-                return CNOR_FALSE;
+                return LH_FALSE;
             }
             position = at;
-            found = CNOR_TRUE;
+            found = LH_TRUE;
         }
     }
     if (found)
@@ -48,21 +48,21 @@ cnor_mstick_system_offset(const cnor_uint8_t *sector, cnor_uint32_t *offset)
     return found;
 }
 
-cnor_bool_t
-cnor_mstick_system_capacity(const cnor_uint8_t *info, cnor_uint32_t *sectors)
+lh_bool_t
+cnor_mstick_system_capacity(const lh_uint8_t *info, lh_uint32_t *sectors)
 {
     if (!info || !sectors ||
-        cnor_binary_read_be16(info + CNOR_MSTICK_SYSINFO_UNIT_SIZE) != CNOR_MSTICK_SECTOR)
+        lh_binary_read_be16(info + CNOR_MSTICK_SYSINFO_UNIT_SIZE) != CNOR_MSTICK_SECTOR)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_uint32_t blocks = cnor_binary_read_be16(info + CNOR_MSTICK_SYSINFO_BLOCK_COUNT);
-    cnor_uint32_t user = cnor_binary_read_be16(info + CNOR_MSTICK_SYSINFO_USER_COUNT);
-    cnor_uint32_t unit = cnor_binary_read_be16(info + CNOR_MSTICK_SYSINFO_BLOCK_SIZE);
+    lh_uint32_t blocks = lh_binary_read_be16(info + CNOR_MSTICK_SYSINFO_BLOCK_COUNT);
+    lh_uint32_t user = lh_binary_read_be16(info + CNOR_MSTICK_SYSINFO_USER_COUNT);
+    lh_uint32_t unit = lh_binary_read_be16(info + CNOR_MSTICK_SYSINFO_BLOCK_SIZE);
     if (!unit || !user || user > blocks)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     *sectors = user * unit;
-    return CNOR_TRUE;
+    return LH_TRUE;
 }

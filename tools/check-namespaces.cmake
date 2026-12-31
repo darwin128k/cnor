@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.10)
 
 get_filename_component(root "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
-set(parts foundation core fs device runtime system platform)
-set(organization components)
+set(parts core fs device runtime system platform)
+set(organization components libs libs/lh/include libs/lh/src libs/lh/tests libs/lh/tests/src)
 foreach(part IN LISTS parts)
     set(project "components/${part}")
     list(APPEND organization "${project}")
@@ -33,14 +33,25 @@ endforeach()
 
 # Keep all markers empty, including any organizational directories added later.
 file(GLOB_RECURSE markers LIST_DIRECTORIES false
-    "${root}/components/.namespace-ignore")
+    "${root}/components/.namespace-ignore" "${root}/libs/.namespace-ignore")
 foreach(marker IN LISTS markers)
     file(READ "${marker}" content LIMIT 1 HEX)
     if(NOT content STREQUAL "")
         message(FATAL_ERROR "Namespace marker is not empty: ${marker}")
     endif()
-    if(marker MATCHES "/cnor/\\.namespace-ignore$")
-        message(FATAL_ERROR "The logical cnor namespace must not be excluded: ${marker}")
+    if(marker MATCHES "/(cnor|lh)/\\.namespace-ignore$")
+        message(FATAL_ERROR "A logical cnor or lh namespace must not be excluded: ${marker}")
+    endif()
+endforeach()
+# LH must remain extractable without any CNOR source or build contract.
+file(GLOB_RECURSE lh_files LIST_DIRECTORIES false
+    "${root}/libs/lh/*.c" "${root}/libs/lh/*.h" "${root}/libs/lh/*.S"
+    "${root}/libs/lh/*.cmake" "${root}/libs/lh/CMakeLists.txt"
+    "${root}/libs/lh/meson.build" "${root}/libs/lh/meson_options.txt")
+foreach(source IN LISTS lh_files)
+    file(READ "${source}" content)
+    if(content MATCHES "(^|[^A-Za-z0-9_])(cnor_|CNOR_|cnor/)")
+        message(FATAL_ERROR "LH references a CNOR namespace: ${source}")
     endif()
 endforeach()
 list(LENGTH markers count)

@@ -210,7 +210,7 @@ main(int argc, char **argv)
     memory.bytes[16] = 0x1f;
     memory.bytes[17] = 0xf8;
     cnor_user_device_display_t binding = {&pages, read, &memory, scratch, sizeof(scratch)};
-    cnor_display_t display = {{8, 8, CNOR_PIXEL_RGB565}, present, &memory};
+    cnor_display_t display = {{8, 8, LH_PIXEL_RGB565}, present, &memory};
     cnor_input_source_t source = {poll, &memory};
     if (!strcmp(argv[1], "cross_page"))
     {

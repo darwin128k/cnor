@@ -6,7 +6,7 @@
 #define CNOR_TIME_DEADLINE_SLOT_H
 
 #include "cnor/time/deadline/handler.h"
-#include "cnor/types/numeric.h"
+#include "lh/types/numeric.h"
 
 /**
  * @brief One active or empty deadline registration.
@@ -16,7 +16,7 @@ struct cnor_deadline_slot
     /**
      * @brief Absolute expiration tick.
      */
-    cnor_uint64_t due;
+    lh_uint64_t due;
     /**
      * @brief Required callback while active; NULL marks an empty slot.
      */

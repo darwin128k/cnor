@@ -5,115 +5,115 @@ cnor_inc_include = include_directories('include')
 
 cnor_device_headers_dep = declare_dependency(
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_core_headers_dep, cnor_types_dep],
+    dependencies: [cnor_core_headers_dep, lh_types_dep],
 )
 
 cnor_resource_lib = static_library('cnor_resource',
     'src/cnor/device/resource/resource.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_types_dep],
+    dependencies: [lh_types_dep],
 )
 cnor_resource_dep = declare_dependency(
     link_with: cnor_resource_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_types_dep],
+    dependencies: [lh_types_dep],
 )
 
 cnor_device_lib = static_library('cnor_device',
     'src/cnor/device/device.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_resource_dep, cnor_text_dep, cnor_types_dep],
+    dependencies: [cnor_resource_dep, lh_text_dep, lh_types_dep],
 )
 cnor_device_dep = declare_dependency(
     link_with: cnor_device_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_resource_dep, cnor_text_dep, cnor_types_dep],
+    dependencies: [cnor_resource_dep, lh_text_dep, lh_types_dep],
 )
 
 cnor_device_binding_lib = static_library('cnor_device_binding',
     'src/cnor/device/binding/binding.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_device_dep, cnor_types_dep],
+    dependencies: [cnor_device_dep, lh_types_dep],
 )
 cnor_device_binding_dep = declare_dependency(
     link_with: cnor_device_binding_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_device_dep, cnor_types_dep],
+    dependencies: [cnor_device_dep, lh_types_dep],
 )
 
 cnor_display_lib = static_library('cnor_display',
     'src/cnor/display/display.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_pixel_dep, cnor_math_dep, cnor_types_dep],
+    dependencies: [lh_pixel_dep, lh_math_dep, lh_types_dep],
 )
 cnor_display_dep = declare_dependency(
     link_with: cnor_display_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_pixel_dep, cnor_math_dep, cnor_types_dep],
+    dependencies: [lh_pixel_dep, lh_math_dep, lh_types_dep],
 )
 
 cnor_input_lib = static_library('cnor_input',
     'src/cnor/input/input.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_types_dep],
+    dependencies: [lh_types_dep],
 )
 cnor_input_dep = declare_dependency(
     link_with: cnor_input_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_types_dep],
+    dependencies: [lh_types_dep],
 )
 
 cnor_input_wait_lib = static_library('cnor_input_wait',
     'src/cnor/input/wait/wait.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_scheduler_dep, cnor_types_dep],
+    dependencies: [cnor_scheduler_dep, lh_types_dep],
 )
 cnor_input_wait_dep = declare_dependency(
     link_with: cnor_input_wait_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_scheduler_dep, cnor_types_dep],
+    dependencies: [cnor_scheduler_dep, lh_types_dep],
 )
 
 cnor_user_device_input_lib = static_library('cnor_user_device_input',
     'src/cnor/user/device/input.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_core_headers_dep, cnor_input_dep, cnor_types_dep],
+    dependencies: [cnor_core_headers_dep, cnor_input_dep, lh_types_dep],
 )
 cnor_user_device_input_dep = declare_dependency(
     link_with: cnor_user_device_input_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_core_headers_dep, cnor_input_dep, cnor_types_dep],
+    dependencies: [cnor_core_headers_dep, cnor_input_dep, lh_types_dep],
 )
 
 cnor_user_device_display_lib = static_library('cnor_user_device_display',
     'src/cnor/user/device/display.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_user_memory_dep, cnor_display_dep, cnor_types_dep, cnor_binary_dep],
+    dependencies: [cnor_user_memory_dep, cnor_display_dep, lh_types_dep, lh_binary_dep],
 )
 cnor_user_device_display_dep = declare_dependency(
     link_with: cnor_user_device_display_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_user_memory_dep, cnor_display_dep, cnor_types_dep, cnor_binary_dep],
+    dependencies: [cnor_user_memory_dep, cnor_display_dep, lh_types_dep, lh_binary_dep],
 )
 
 cnor_user_device_input_wait_lib = static_library('cnor_user_device_input_wait',
     'src/cnor/user/device/input/wait/wait.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_input_wait_dep, cnor_types_dep],
+    dependencies: [cnor_input_wait_dep, lh_types_dep],
 )
 cnor_user_device_input_wait_dep = declare_dependency(
     link_with: cnor_user_device_input_wait_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_input_wait_dep, cnor_types_dep],
+    dependencies: [cnor_input_wait_dep, lh_types_dep],
 )
 
 cnor_device_tests_exe = executable('cnor_device_tests',
@@ -183,24 +183,24 @@ cnor_flash_nor_lib = static_library('cnor_flash_nor',
     'src/cnor/flash/nor/nor.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_types_dep],
+    dependencies: [lh_types_dep],
 )
 cnor_flash_nor_dep = declare_dependency(
     link_with: cnor_flash_nor_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_types_dep],
+    dependencies: [lh_types_dep],
 )
 
 cnor_xip_lib = static_library('cnor_xip',
     'src/cnor/xip/xip.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_types_dep],
+    dependencies: [lh_types_dep],
 )
 cnor_xip_dep = declare_dependency(
     link_with: cnor_xip_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_types_dep],
+    dependencies: [lh_types_dep],
 )
 
 cnor_flash_nor_tests_exe = executable('cnor_flash_nor_tests',

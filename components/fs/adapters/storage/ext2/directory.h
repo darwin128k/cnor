@@ -6,9 +6,9 @@
 #define CNOR_EXT2_DIRECTORY_H
 
 #include "adapters/storage/ext2/inode.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Maximum length of one directory entry name in bytes.
@@ -26,15 +26,15 @@ struct cnor_ext2_dirent
     /**
      * @brief Inode number of the entry.
      */
-    cnor_uint32_t inode;
+    lh_uint32_t inode;
     /**
      * @brief File type stored in the entry.
      */
-    cnor_uint8_t file_type;
+    lh_uint8_t file_type;
     /**
      * @brief Length of the name in bytes.
      */
-    cnor_size_t name_length;
+    lh_size_t name_length;
     /**
      * @brief Name of the entry, without a terminator.
      */
@@ -57,9 +57,9 @@ typedef struct cnor_ext2_dirent cnor_ext2_dirent_t;
  * Entries without an inode, the links to the current and the parent
  * directory and malformed records are not reported.
  */
-cnor_bool_t
+lh_bool_t
 cnor_ext2_directory_next(const cnor_ext2_reader_t *reader, const cnor_ext2_super_t *super,
-                         const cnor_ext2_inode_t *directory, cnor_uint64_t *offset,
+                         const cnor_ext2_inode_t *directory, lh_uint64_t *offset,
                          cnor_ext2_dirent_t *result);
 
 /**
@@ -71,9 +71,9 @@ cnor_ext2_directory_next(const cnor_ext2_reader_t *reader, const cnor_ext2_super
  * @param[out] result Writable entry, unchanged on failure.
  * @return true when the entry exists and was reported.
  */
-cnor_bool_t
+lh_bool_t
 cnor_ext2_directory_read(const cnor_ext2_reader_t *reader, const cnor_ext2_super_t *super,
-                         const cnor_ext2_inode_t *directory, cnor_size_t index,
+                         const cnor_ext2_inode_t *directory, lh_size_t index,
                          cnor_ext2_dirent_t *result);
 
 /**
@@ -86,9 +86,9 @@ cnor_ext2_directory_read(const cnor_ext2_reader_t *reader, const cnor_ext2_super
  * @param[out] result Writable entry, unchanged on failure.
  * @return true when an entry with that exact name was reported.
  */
-cnor_bool_t
+lh_bool_t
 cnor_ext2_directory_find(const cnor_ext2_reader_t *reader, const cnor_ext2_super_t *super,
-                         const cnor_ext2_inode_t *directory, const char *name, cnor_size_t length,
+                         const cnor_ext2_inode_t *directory, const char *name, lh_size_t length,
                          cnor_ext2_dirent_t *result);
 
 #endif /* CNOR_EXT2_DIRECTORY_H */

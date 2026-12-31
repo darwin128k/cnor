@@ -6,7 +6,7 @@
 #define CNOR_USER_DEVICE_INPUT_H
 
 #include "cnor/user/service/invoke.h"
-#include "cnor/types/numeric.h"
+#include "lh/types/numeric.h"
 
 /**
  * @brief Consume one normalized key event, without exposing native pointers.
@@ -16,6 +16,6 @@
  * @return Packed event, explicit loss indication, unavailable or denied.
  */
 cnor_syscall_result_t
-cnor_user_device_input(void *context, const void *provider, cnor_uint32_t argument);
+cnor_user_device_input(void *context, const void *provider, lh_uint32_t argument);
 
 #endif /* CNOR_USER_DEVICE_INPUT_H */

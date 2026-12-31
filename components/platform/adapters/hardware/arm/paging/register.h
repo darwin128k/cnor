@@ -5,8 +5,8 @@
 #ifndef CNOR_ARM_PAGING_REGISTER_H
 #define CNOR_ARM_PAGING_REGISTER_H
 
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Install a prepared ARM coarse page directory and enable paging.
@@ -16,8 +16,8 @@
  * Requires paging disabled on entry and code, stack and control structures
  * identity mapped in the new address space.
  */
-cnor_bool_t
-cnor_arm_paging_enable_register(cnor_uint32_t directory);
+lh_bool_t
+cnor_arm_paging_enable_register(lh_uint32_t directory);
 
 /**
  * @brief Disable paging while executing identity-mapped code and stack.
@@ -35,6 +35,6 @@ cnor_arm_paging_invalidate(void);
  * @param[in] directory Physical base of the new directory.
  */
 void
-cnor_arm_paging_switch_register(cnor_uint32_t directory);
+cnor_arm_paging_switch_register(lh_uint32_t directory);
 
 #endif /* CNOR_ARM_PAGING_REGISTER_H */

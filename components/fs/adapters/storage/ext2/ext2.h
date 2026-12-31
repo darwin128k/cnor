@@ -9,9 +9,9 @@
 #include "adapters/storage/ext2/superblock.h"
 #include "cnor/block.h"
 #include "cnor/fs.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief One stable open-file slot of an ext2 volume.
@@ -21,15 +21,15 @@ struct cnor_ext2_slot
     /**
      * @brief Inode number of the open object.
      */
-    cnor_uint32_t inode;
+    lh_uint32_t inode;
     /**
      * @brief Length of the open object in bytes.
      */
-    cnor_uint64_t size;
+    lh_uint64_t size;
     /**
      * @brief Whether the slot holds an open object.
      */
-    cnor_bool_t open;
+    lh_bool_t open;
 };
 /**
  * @brief Alias for one open-file slot.
@@ -49,19 +49,19 @@ struct cnor_ext2
     /**
      * @brief Byte offset of the filesystem on the block provider.
      */
-    cnor_uint64_t base;
+    lh_uint64_t base;
     /**
      * @brief Accessible volume length in bytes.
      */
-    cnor_uint64_t length;
+    lh_uint64_t length;
     /**
      * @brief Disjoint logical-block transfer scratch.
      */
-    cnor_uint8_t *scratch;
+    lh_uint8_t *scratch;
     /**
      * @brief Accessible scratch size in bytes.
      */
-    cnor_size_t scratch_size;
+    lh_size_t scratch_size;
     /**
      * @brief Bounded view used by the filesystem mechanisms.
      */
@@ -77,7 +77,7 @@ struct cnor_ext2
     /**
      * @brief Number of accessible slots.
      */
-    cnor_size_t count;
+    lh_size_t count;
     /**
      * @brief Native provider to mount through VFS.
      */
@@ -101,10 +101,10 @@ typedef struct cnor_ext2 cnor_ext2_t;
  * @param[in] scratch_size Accessible scratch bytes.
  * @return true for a supported filesystem inside the supplied extent.
  */
-cnor_bool_t
-cnor_ext2_init(cnor_ext2_t *volume, const cnor_block_t *block, cnor_uint64_t base,
-               cnor_uint64_t length, cnor_ext2_slot_t *slots, cnor_size_t count,
-               cnor_uint8_t *scratch, cnor_size_t scratch_size);
+lh_bool_t
+cnor_ext2_init(cnor_ext2_t *volume, const cnor_block_t *block, lh_uint64_t base, lh_uint64_t length,
+               cnor_ext2_slot_t *slots, lh_size_t count, lh_uint8_t *scratch,
+               lh_size_t scratch_size);
 
 /**
  * @brief Resolve a live native cookie to its stable open slot.
@@ -113,6 +113,6 @@ cnor_ext2_init(cnor_ext2_t *volume, const cnor_block_t *block, cnor_uint64_t bas
  * @return Borrowed open slot or null.
  */
 cnor_ext2_slot_t *
-cnor_ext2_open_slot(cnor_ext2_t *volume, cnor_uint32_t cookie);
+cnor_ext2_open_slot(cnor_ext2_t *volume, lh_uint32_t cookie);
 
 #endif /* CNOR_EXT2_H */

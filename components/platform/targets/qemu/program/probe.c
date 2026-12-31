@@ -8,11 +8,11 @@
 #include "cnor/process/load.h"
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
-#include "cnor/elf32/layout.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
-#include "cnor/types/null.h"
+#include "lh/elf32/layout.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
+#include "lh/types/null.h"
 
 /**
  * @brief Maximum scheduler intervals for the rendezvous.
@@ -36,11 +36,11 @@ struct cnor_qemu_program_shared
     /**
      * @brief First process phase.
      */
-    cnor_uint32_t first;
+    lh_uint32_t first;
     /**
      * @brief Second process phase.
      */
-    cnor_uint32_t second;
+    lh_uint32_t second;
 };
 /**
  * @brief Alias for trusted probe coordination.
@@ -55,7 +55,7 @@ struct cnor_qemu_program_caller
     /**
      * @brief Nonzero trusted process identifier.
      */
-    cnor_uint32_t role;
+    lh_uint32_t role;
     /**
      * @brief Shared kernel-only coordination.
      */
@@ -67,7 +67,7 @@ struct cnor_qemu_program_caller
     /**
      * @brief Native root/continuation lease returned after private mappings.
      */
-    cnor_bool_t returned;
+    lh_bool_t returned;
 };
 /**
  * @brief Alias for trusted process binding.
@@ -85,10 +85,10 @@ call(void *context, const cnor_syscall_request_t *request)
 {
     cnor_qemu_program_caller_t *caller = context;
     cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_OK, 0};
-    cnor_uint32_t *own = caller->role == CNOR_QEMU_PROGRAM_PRIMARY ? &caller->shared->first
-                                                                   : &caller->shared->second;
-    cnor_uint32_t *peer = caller->role == CNOR_QEMU_PROGRAM_PRIMARY ? &caller->shared->second
-                                                                    : &caller->shared->first;
+    lh_uint32_t *own = caller->role == CNOR_QEMU_PROGRAM_PRIMARY ? &caller->shared->first
+                                                                 : &caller->shared->second;
+    lh_uint32_t *peer = caller->role == CNOR_QEMU_PROGRAM_PRIMARY ? &caller->shared->second
+                                                                  : &caller->shared->first;
     switch (request->number)
     {
     case CNOR_QEMU_PROGRAM_ROLE:
@@ -124,7 +124,7 @@ call(void *context, const cnor_syscall_request_t *request)
  * @param[in] image Inactive image whose private frames have been released.
  * @return true with all required user mappings absent.
  */
-static cnor_bool_t
+static lh_bool_t
 reclaim(void *context, const cnor_process_image_t *image)
 {
     cnor_qemu_program_caller_t *caller = context;
@@ -134,23 +134,22 @@ reclaim(void *context, const cnor_process_image_t *image)
         cnor_virtual_lookup(image->space, CNOR_QEMU_PROGRAM_DATA, &ignored) ||
         cnor_virtual_lookup(image->space, CNOR_QEMU_PROGRAM_STACK, &ignored))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    caller->returned = CNOR_TRUE;
-    return CNOR_TRUE;
+    caller->returned = LH_TRUE;
+    return LH_TRUE;
 }
 
-cnor_bool_t
+lh_bool_t
 cnor_qemu_program_probe(cnor_physical_t *physical, const cnor_process_image_t *first,
                         const cnor_process_image_t *second, cnor_space_select_fn_t select,
-                        cnor_process_enter_fn_t enter, cnor_uint16_t machine,
-                        cnor_uint32_t alignment)
+                        cnor_process_enter_fn_t enter, lh_uint16_t machine, lh_uint32_t alignment)
 {
     cnor_process_page_t storage_a[CNOR_QEMU_PROGRAM_PAGES], storage_b[CNOR_QEMU_PROGRAM_PAGES];
     cnor_process_pages_t a, b;
     cnor_qemu_program_shared_t shared = {0, 0};
-    cnor_qemu_program_caller_t caller_a = {CNOR_QEMU_PROGRAM_PRIMARY, &shared, &a, CNOR_FALSE};
-    cnor_qemu_program_caller_t caller_b = {CNOR_QEMU_PROGRAM_SECONDARY, &shared, &b, CNOR_FALSE};
+    cnor_qemu_program_caller_t caller_a = {CNOR_QEMU_PROGRAM_PRIMARY, &shared, &a, LH_FALSE};
+    cnor_qemu_program_caller_t caller_b = {CNOR_QEMU_PROGRAM_SECONDARY, &shared, &b, LH_FALSE};
     cnor_process_image_t image_a, image_b;
     cnor_space_t cpu;
     cnor_syscall_t calls;
@@ -160,37 +159,37 @@ cnor_qemu_program_probe(cnor_physical_t *physical, const cnor_process_image_t *f
                                             {CNOR_QEMU_PROGRAM_EXIT, call}};
     if (!first || !second || first->native == second->native ||
         !cnor_process_pages_init(&a, physical, first->space, storage_a, CNOR_QEMU_PROGRAM_PAGES,
-                                 cnor_qemu_program_fill, CNOR_NULL) ||
+                                 cnor_qemu_program_fill, LH_NULL) ||
         !cnor_process_pages_init(&b, physical, second->space, storage_b, CNOR_QEMU_PROGRAM_PAGES,
-                                 cnor_qemu_program_fill, CNOR_NULL) ||
+                                 cnor_qemu_program_fill, LH_NULL) ||
         !cnor_space_init(&cpu, select) ||
         !cnor_syscall_init(&calls, entries, sizeof(entries) / sizeof(entries[0])))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     if (!cnor_qemu_program_load(&a, first, machine, alignment, &caller_a, &image_a) ||
         !cnor_qemu_program_load(&b, second, machine, alignment, &caller_b, &image_b))
     {
         (void)cnor_process_pages_release(&a);
         (void)cnor_process_pages_release(&b);
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_uint64_t expected[CNOR_QEMU_PROGRAM_PAGES * CNOR_QEMU_PROGRAM_INSTANCES];
-    cnor_size_t count = 0;
-    for (cnor_size_t i = 0; i < a.count; ++i)
+    lh_uint64_t expected[CNOR_QEMU_PROGRAM_PAGES * CNOR_QEMU_PROGRAM_INSTANCES];
+    lh_size_t count = 0;
+    for (lh_size_t i = 0; i < a.count; ++i)
     {
         expected[count++] = a.slots[i].physical;
     }
-    for (cnor_size_t i = 0; i < b.count; ++i)
+    for (lh_size_t i = 0; i < b.count; ++i)
     {
         expected[count++] = b.slots[i].physical;
     }
 
     cnor_process_instance_t process_a, process_b;
     cnor_process_instance_config_t config_a = {
-        &cpu, &calls, enter, CNOR_QEMU_PROGRAM_QUANTUM, reclaim, &caller_a, CNOR_NULL};
+        &cpu, &calls, enter, CNOR_QEMU_PROGRAM_QUANTUM, reclaim, &caller_a, LH_NULL};
     cnor_process_instance_config_t config_b = {
-        &cpu, &calls, enter, CNOR_QEMU_PROGRAM_QUANTUM, reclaim, &caller_b, CNOR_NULL};
+        &cpu, &calls, enter, CNOR_QEMU_PROGRAM_QUANTUM, reclaim, &caller_b, LH_NULL};
     cnor_scheduler_t scheduler;
     cnor_task_slot_t slots[CNOR_QEMU_PROGRAM_INSTANCES];
     if (!cnor_process_instance_init(&process_a, &a, &image_a, &config_a) ||
@@ -201,10 +200,10 @@ cnor_qemu_program_probe(cnor_physical_t *physical, const cnor_process_image_t *f
     {
         (void)cnor_process_pages_release(&a);
         (void)cnor_process_pages_release(&b);
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     cnor_scheduler_result_t result = CNOR_SCHEDULER_PROGRESS;
-    for (cnor_size_t i = 0; i < CNOR_QEMU_PROGRAM_STEPS && result == CNOR_SCHEDULER_PROGRESS; ++i)
+    for (lh_size_t i = 0; i < CNOR_QEMU_PROGRAM_STEPS && result == CNOR_SCHEDULER_PROGRESS; ++i)
     {
         result = cnor_scheduler_step(&scheduler);
     }

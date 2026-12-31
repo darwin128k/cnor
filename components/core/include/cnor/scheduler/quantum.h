@@ -6,8 +6,8 @@
 #define CNOR_SCHEDULER_QUANTUM_H
 
 #include "cnor/scheduler/quantum/state.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Initialize a time slice with a nonzero event budget.
@@ -15,8 +15,8 @@
  * @param[in] ticks Number of actual timer notifications per slice.
  * @return true on valid input, false otherwise.
  */
-cnor_bool_t
-cnor_quantum_init(cnor_quantum_t *quantum, cnor_uint32_t ticks);
+lh_bool_t
+cnor_quantum_init(cnor_quantum_t *quantum, lh_uint32_t ticks);
 
 /**
  * @brief Start a fresh slice.
@@ -33,7 +33,7 @@ cnor_quantum_reset(cnor_quantum_t *quantum);
  * The expired counter stays at zero until explicitly reset.
  * The caller decides when and how to switch contexts.
  */
-cnor_bool_t
+lh_bool_t
 cnor_quantum_tick(cnor_quantum_t *quantum);
 
 #endif /* CNOR_SCHEDULER_QUANTUM_H */

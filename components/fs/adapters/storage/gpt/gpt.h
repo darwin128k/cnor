@@ -6,9 +6,9 @@
 #define CNOR_GPT_H
 
 #include "cnor/block.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Validated partition extent and identity from a GUID partition table.
@@ -21,23 +21,23 @@ struct cnor_gpt_partition
     /**
      * @brief Partition type identifier bytes, in table order.
      */
-    cnor_uint8_t type[16u];
+    lh_uint8_t type[16u];
     /**
      * @brief Partition unique identifier bytes, in table order.
      */
-    cnor_uint8_t id[16u];
+    lh_uint8_t id[16u];
     /**
      * @brief Byte offset of the partition on the provider.
      */
-    cnor_uint64_t base;
+    lh_uint64_t base;
     /**
      * @brief Accessible partition length in bytes.
      */
-    cnor_uint64_t length;
+    lh_uint64_t length;
     /**
      * @brief Raw partition attributes field.
      */
-    cnor_uint64_t attributes;
+    lh_uint64_t attributes;
 };
 /**
  * @brief Alias for one validated GUID partition extent.
@@ -56,11 +56,11 @@ struct cnor_gpt_range
     /**
      * @brief First logical block of the partition.
      */
-    cnor_uint64_t first;
+    lh_uint64_t first;
     /**
      * @brief Last logical block of the partition.
      */
-    cnor_uint64_t last;
+    lh_uint64_t last;
 };
 /**
  * @brief Alias for one validated partition range.
@@ -82,9 +82,9 @@ typedef struct cnor_gpt_range cnor_gpt_range_t;
  * @param[in] scratch_size Accessible scratch bytes.
  * @return true for a valid allocated in-range partition.
  */
-cnor_bool_t
+lh_bool_t
 cnor_gpt_read(const cnor_block_t *block, unsigned index, cnor_gpt_partition_t *partition,
-              cnor_gpt_range_t *ranges, cnor_size_t range_capacity, cnor_uint8_t *scratch,
-              cnor_size_t scratch_size);
+              cnor_gpt_range_t *ranges, lh_size_t range_capacity, lh_uint8_t *scratch,
+              lh_size_t scratch_size);
 
 #endif /* CNOR_GPT_H */

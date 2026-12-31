@@ -6,7 +6,7 @@
 #define CNOR_VFS_FILE_H
 
 #include "cnor/vfs/mount.h"
-#include "cnor/types/numeric.h"
+#include "lh/types/numeric.h"
 
 /**
  * @brief Intrusive live open file, initially zero and never copied.
@@ -24,11 +24,11 @@ struct cnor_vfs_file
     /**
      * @brief Native provider-local cookie, not exposed to user code.
      */
-    cnor_uint32_t cookie;
+    lh_uint32_t cookie;
     /**
      * @brief Current byte cursor.
      */
-    cnor_uint64_t position;
+    lh_uint64_t position;
     /**
      * @brief Granted access mode.
      */

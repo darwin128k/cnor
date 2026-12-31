@@ -114,7 +114,7 @@ main(int argc, char **argv)
     }
     else if (!strcmp(argv[1], "framebuffer"))
     {
-        cnor_framebuffer_t fb = {0x400000, 800u * 600u * 4u, 800, 600, 3200, CNOR_PIXEL_RGBX8888};
+        cnor_framebuffer_t fb = {0x400000, 800u * 600u * 4u, 800, 600, 3200, LH_PIXEL_RGBX8888};
         boot.framebuffer = &fb;
         CHECK(cnor_boot_validate(&boot));
         --fb.stride;

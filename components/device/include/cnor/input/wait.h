@@ -6,7 +6,7 @@
 #define CNOR_INPUT_WAIT_H
 
 #include "cnor/input/wait/state.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Attach exclusive readiness notifications to a fresh scheduler binding.
@@ -16,7 +16,7 @@
  * @param[in,out] scheduler Initialized scheduler.
  * @return true when exclusively subscribed.
  */
-cnor_bool_t
+lh_bool_t
 cnor_input_wait_init(cnor_input_wait_t *wait, const cnor_input_notification_t *notification,
                      cnor_scheduler_t *scheduler);
 
@@ -38,7 +38,7 @@ cnor_input_wait_for(cnor_input_wait_t *wait, const cnor_input_source_t *source);
  * @param[in,out] wait Initialized binding; already closed is accepted.
  * @return true on successful detach or already closed, false while borrowed.
  */
-cnor_bool_t
+lh_bool_t
 cnor_input_wait_close(cnor_input_wait_t *wait);
 
 #endif /* CNOR_INPUT_WAIT_H */

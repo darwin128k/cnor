@@ -5,49 +5,49 @@
 #include "cnor/user/file.h"
 #include "cnor/user/file/abi.h"
 #include "cnor/fs/path.h"
-#include "cnor/binary.h"
-#include "cnor/text.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
-#include "cnor/types/null.h"
+#include "lh/binary.h"
+#include "lh/text.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
+#include "lh/types/null.h"
 
 /**
  * @brief Validate one scalar file access mode.
  * @param[in] mode Requested numeric mode.
  * @return true for a supported access mode.
  */
-static cnor_bool_t
-mode_valid(cnor_uint32_t mode)
+static lh_bool_t
+mode_valid(lh_uint32_t mode)
 {
     return mode == CNOR_FS_READ || mode == CNOR_FS_WRITE || mode == CNOR_FS_READ_WRITE;
 }
 
-cnor_bool_t
+lh_bool_t
 cnor_user_file_init(cnor_user_file_t *table, cnor_vfs_t *vfs, const cnor_user_file_grant_t *grants,
-                    cnor_size_t count, cnor_user_file_slot_t *slots, cnor_size_t capacity,
+                    lh_size_t count, cnor_user_file_slot_t *slots, lh_size_t capacity,
                     const cnor_user_file_access_t *access)
 {
     if (!table || !vfs || (!grants && count) || !slots || !capacity ||
-        count > CNOR_SIZE_MAX / sizeof(*grants) || capacity > CNOR_SIZE_MAX / sizeof(*slots) ||
+        count > LH_SIZE_MAX / sizeof(*grants) || capacity > LH_SIZE_MAX / sizeof(*slots) ||
         !access || !access->pages || !access->read || !access->write || !access->scratch ||
-        !access->capacity || access->capacity > CNOR_UINT32_MAX)
+        !access->capacity || access->capacity > LH_UINT32_MAX)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    for (cnor_size_t i = 0; i < count; ++i)
+    for (lh_size_t i = 0; i < count; ++i)
     {
         const cnor_user_file_grant_t *grant = &grants[i];
         if (!grant->path || *grant->path != '/' || !cnor_fs_path_valid(grant->path + 1) ||
             !mode_valid(grant->mode))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
-        for (cnor_size_t j = 0; j < i; ++j)
+        for (lh_size_t j = 0; j < i; ++j)
         {
-            if (cnor_text_equal(grant->path, grants[j].path))
+            if (lh_text_equal(grant->path, grants[j].path))
             {
-                return CNOR_FALSE;
+                return LH_FALSE;
             }
         }
     }
@@ -58,13 +58,13 @@ cnor_user_file_init(cnor_user_file_t *table, cnor_vfs_t *vfs, const cnor_user_fi
     table->capacity = capacity;
     table->access = access;
     table->next = 1u;
-    table->sealed = CNOR_FALSE;
-    for (cnor_size_t i = 0; i < capacity; ++i)
+    table->sealed = LH_FALSE;
+    for (lh_size_t i = 0; i < capacity; ++i)
     {
         slots[i].token = 0;
-        slots[i].file.mount = CNOR_NULL;
+        slots[i].file.mount = LH_NULL;
     }
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
 /**
@@ -74,11 +74,11 @@ cnor_user_file_init(cnor_user_file_t *table, cnor_vfs_t *vfs, const cnor_user_fi
  * @return Borrowed live slot or null.
  */
 static cnor_user_file_slot_t *
-slot_of(cnor_user_file_t *table, cnor_uint32_t token)
+slot_of(cnor_user_file_t *table, lh_uint32_t token)
 {
     if (token)
     {
-        for (cnor_size_t i = 0; i < table->capacity; ++i)
+        for (lh_size_t i = 0; i < table->capacity; ++i)
         {
             if (table->slots[i].token == token)
             {
@@ -86,7 +86,7 @@ slot_of(cnor_user_file_t *table, cnor_uint32_t token)
             }
         }
     }
-    return CNOR_NULL;
+    return LH_NULL;
 }
 
 /**
@@ -96,17 +96,17 @@ slot_of(cnor_user_file_t *table, cnor_uint32_t token)
  * @param[out] path Writable buffer of CNOR_USER_FILE_PATH_BYTES bytes.
  * @return true only for a complete terminated pathname.
  */
-static cnor_bool_t
-copy_path(const cnor_user_file_access_t *access, cnor_uint32_t address, char *path)
+static lh_bool_t
+copy_path(const cnor_user_file_access_t *access, lh_uint32_t address, char *path)
 {
-    for (cnor_size_t i = 0; i < CNOR_USER_FILE_PATH_BYTES; ++i)
+    for (lh_size_t i = 0; i < CNOR_USER_FILE_PATH_BYTES; ++i)
     {
-        cnor_uint8_t byte;
-        if (i > CNOR_UINT32_MAX - address ||
+        lh_uint8_t byte;
+        if (i > LH_UINT32_MAX - address ||
             !cnor_user_memory_read(access->pages, access->read, access->context,
-                                   address + (cnor_uint32_t)i, &byte, sizeof(byte)))
+                                   address + (lh_uint32_t)i, &byte, sizeof(byte)))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
         path[i] = (char)byte;
         if (!byte)
@@ -114,7 +114,7 @@ copy_path(const cnor_user_file_access_t *access, cnor_uint32_t address, char *pa
             return i != 0;
         }
     }
-    return CNOR_FALSE;
+    return LH_FALSE;
 }
 
 /**
@@ -124,18 +124,18 @@ copy_path(const cnor_user_file_access_t *access, cnor_uint32_t address, char *pa
  * @param[in] mode Valid requested access.
  * @return true when explicitly authorized.
  */
-static cnor_bool_t
+static lh_bool_t
 granted(const cnor_user_file_t *table, const char *path, cnor_fs_mode_t mode)
 {
-    for (cnor_size_t i = 0; i < table->grant_count; ++i)
+    for (lh_size_t i = 0; i < table->grant_count; ++i)
     {
         const cnor_user_file_grant_t *grant = &table->grants[i];
-        if (cnor_text_equal(grant->path, path))
+        if (lh_text_equal(grant->path, path))
         {
             return grant->mode == CNOR_FS_READ_WRITE || grant->mode == mode;
         }
     }
-    return CNOR_FALSE;
+    return LH_FALSE;
 }
 
 /**
@@ -146,7 +146,7 @@ granted(const cnor_user_file_t *table, const char *path, cnor_fs_mode_t mode)
  * @return Scalar status and token.
  */
 static cnor_syscall_result_t
-open_file(cnor_user_file_t *table, cnor_uint32_t address, cnor_uint32_t mode)
+open_file(cnor_user_file_t *table, lh_uint32_t address, lh_uint32_t mode)
 {
     cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
     char path[CNOR_USER_FILE_PATH_BYTES];
@@ -160,7 +160,7 @@ open_file(cnor_user_file_t *table, cnor_uint32_t address, cnor_uint32_t mode)
     {
         return result;
     }
-    for (cnor_size_t i = 0; i < table->capacity; ++i)
+    for (lh_size_t i = 0; i < table->capacity; ++i)
     {
         cnor_user_file_slot_t *slot = &table->slots[i];
         if (!slot->token)
@@ -186,24 +186,24 @@ open_file(cnor_user_file_t *table, cnor_uint32_t address, cnor_uint32_t mode)
  * @return Scalar status and actual byte count.
  */
 static cnor_syscall_result_t
-transfer(const cnor_user_file_access_t *access, cnor_vfs_file_t *file, cnor_uint32_t argument,
-         cnor_bool_t writing)
+transfer(const cnor_user_file_access_t *access, cnor_vfs_file_t *file, lh_uint32_t argument,
+         lh_bool_t writing)
 {
     cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
-    cnor_uint8_t wire[CNOR_USER_FILE_IO_BYTES];
+    lh_uint8_t wire[CNOR_USER_FILE_IO_BYTES];
     if (!cnor_user_memory_read(access->pages, access->read, access->context, argument, wire,
                                sizeof(wire)))
     {
         return result;
     }
-    cnor_uint32_t address = cnor_binary_read_le32(wire);
-    cnor_uint32_t size = cnor_binary_read_le32(wire + CNOR_USER_FILE_IO_BYTES / 2u);
+    lh_uint32_t address = lh_binary_read_le32(wire);
+    lh_uint32_t size = lh_binary_read_le32(wire + CNOR_USER_FILE_IO_BYTES / 2u);
     if (size > access->capacity ||
         (size && !cnor_user_memory_validate(access->pages, address, size, !writing)))
     {
         return result;
     }
-    cnor_size_t actual;
+    lh_size_t actual;
     if (writing)
     {
         if ((size && !cnor_user_memory_read(access->pages, access->read, access->context, address,
@@ -215,7 +215,7 @@ transfer(const cnor_user_file_access_t *access, cnor_vfs_file_t *file, cnor_uint
     }
     else
     {
-        cnor_uint64_t before;
+        lh_uint64_t before;
         if (!cnor_vfs_tell(file, &before) || !cnor_vfs_read(file, access->scratch, size, &actual))
         {
             return result;
@@ -229,7 +229,7 @@ transfer(const cnor_user_file_access_t *access, cnor_vfs_file_t *file, cnor_uint
         }
     }
     result.status = CNOR_SYSCALL_OK;
-    result.value = (cnor_uint32_t)actual;
+    result.value = (lh_uint32_t)actual;
     return result;
 }
 
@@ -238,15 +238,15 @@ transfer(const cnor_user_file_access_t *access, cnor_vfs_file_t *file, cnor_uint
  * @param[in,out] slot Stable live or unused slot.
  * @return true once closed or already unused.
  */
-static cnor_bool_t
+static lh_bool_t
 close_slot(cnor_user_file_slot_t *slot)
 {
     if (slot->token && !cnor_vfs_close(&slot->file))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     slot->token = 0;
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
 cnor_syscall_result_t
@@ -293,11 +293,11 @@ cnor_user_file_call(void *context, const cnor_syscall_request_t *request)
     case CNOR_USER_FILE_SIZE:
         if (!request->second)
         {
-            cnor_uint64_t size;
-            if (cnor_vfs_size(&slot->file, &size) && size <= CNOR_UINT32_MAX)
+            lh_uint64_t size;
+            if (cnor_vfs_size(&slot->file, &size) && size <= LH_UINT32_MAX)
             {
                 result.status = CNOR_SYSCALL_OK;
-                result.value = (cnor_uint32_t)size;
+                result.value = (lh_uint32_t)size;
             }
             else
             {
@@ -312,16 +312,16 @@ cnor_user_file_call(void *context, const cnor_syscall_request_t *request)
     return result;
 }
 
-cnor_bool_t
+lh_bool_t
 cnor_user_file_close_all(cnor_user_file_t *table)
 {
     if (!table || !table->slots)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    table->sealed = CNOR_TRUE;
-    cnor_bool_t ok = CNOR_TRUE;
-    for (cnor_size_t i = 0; i < table->capacity; ++i)
+    table->sealed = LH_TRUE;
+    lh_bool_t ok = LH_TRUE;
+    for (lh_size_t i = 0; i < table->capacity; ++i)
     {
         ok = close_slot(&table->slots[i]) && ok;
     }

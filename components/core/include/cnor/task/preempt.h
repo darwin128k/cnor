@@ -6,9 +6,9 @@
 #define CNOR_TASK_PREEMPT_H
 
 #include "cnor/task/preempt/state.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Configure one inactive preemption session.
@@ -17,9 +17,9 @@
  * @param[in] ticks Number of actual IRQ deliveries per slice.
  * @return true on valid input, false otherwise.
  */
-cnor_bool_t
+lh_bool_t
 cnor_preempt_init(cnor_preempt_session_t *session, const cnor_irq_mask_backend_t *mask,
-                  cnor_uint32_t ticks);
+                  lh_uint32_t ticks);
 
 /**
  * @brief Prepare a new preemptible stackful task.
@@ -37,10 +37,10 @@ cnor_preempt_init(cnor_preempt_session_t *session, const cnor_irq_mask_backend_t
  * Task code must not manipulate IRQ flags or use unsynchronized shared state.
  * Supply enough stack space for full native interrupt frames.
  */
-cnor_bool_t
+lh_bool_t
 cnor_preempt_task_init(cnor_preempt_task_t *task, cnor_preempt_session_t *session,
                        const cnor_stack_backend_t *backend, void *task_context, void *host_context,
-                       void *stack, cnor_size_t size, cnor_task_entry_fn_t entry, void *argument);
+                       void *stack, lh_size_t size, cnor_task_entry_fn_t entry, void *argument);
 
 /**
  * @brief Enable optional event controls before the task is first resumed.
@@ -48,7 +48,7 @@ cnor_preempt_task_init(cnor_preempt_task_t *task, cnor_preempt_session_t *sessio
  * @param[in,out] scheduler Borrowed scheduler owning this task's registration.
  * @return true when bound, false otherwise.
  */
-cnor_bool_t
+lh_bool_t
 cnor_preempt_bind_wait(cnor_preempt_task_t *task, cnor_scheduler_t *scheduler);
 
 /**

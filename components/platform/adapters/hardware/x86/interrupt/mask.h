@@ -6,7 +6,7 @@
 #define CNOR_X86_INTERRUPT_MASK_H
 
 #include "cnor/irq/mask/backend.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Enable maskable interrupts on the current CPU.
@@ -24,7 +24,7 @@ cnor_x86_interrupt_disable(void);
  * @brief Inspect the current CPU interrupt-enable flag.
  * @return true when maskable interrupts are enabled.
  */
-cnor_bool_t
+lh_bool_t
 cnor_x86_interrupt_enabled(void);
 /**
  * @brief x86 mask backend for supervisor execution.

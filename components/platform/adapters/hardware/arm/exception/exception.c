@@ -4,34 +4,34 @@
  */
 #include "adapters/hardware/arm/exception/exception.h"
 #include "adapters/hardware/arm/exception/layout.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
-#include "cnor/types/null.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
+#include "lh/types/null.h"
 
 /**
  * @brief Borrowed synchronous exception policy on the current CPU.
  */
 static cnor_exception_dispatcher_t *current;
 
-cnor_bool_t
+lh_bool_t
 cnor_arm_exception_attach(cnor_exception_dispatcher_t *dispatcher)
 {
     if (!dispatcher || !dispatcher->handler || current)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     current = dispatcher;
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
 void
 cnor_arm_exception_detach(void)
 {
-    current = CNOR_NULL;
+    current = LH_NULL;
 }
 
-cnor_uint32_t
-cnor_arm_data_abort_resume(cnor_uint32_t address, cnor_uint32_t instruction, cnor_uint32_t status)
+lh_uint32_t
+cnor_arm_data_abort_resume(lh_uint32_t address, lh_uint32_t instruction, lh_uint32_t status)
 {
     cnor_exception_reason_t reason;
     switch (status & CNOR_ARM_FAULT_STATUS_MASK)
@@ -52,9 +52,9 @@ cnor_arm_data_abort_resume(cnor_uint32_t address, cnor_uint32_t instruction, cno
                                     CNOR_EXCEPTION_ACCESS_UNKNOWN,
                                     instruction,
                                     address,
-                                    CNOR_FALSE};
-    cnor_uint64_t resume = cnor_exception_resume_address(current, &event);
-    return resume <= CNOR_UINT32_MAX && !(resume & (CNOR_ARM_EXCEPTION_PC_ALIGNMENT - 1u))
-               ? (cnor_uint32_t)resume
+                                    LH_FALSE};
+    lh_uint64_t resume = cnor_exception_resume_address(current, &event);
+    return resume <= LH_UINT32_MAX && !(resume & (CNOR_ARM_EXCEPTION_PC_ALIGNMENT - 1u))
+               ? (lh_uint32_t)resume
                : 0;
 }

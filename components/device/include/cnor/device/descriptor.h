@@ -6,8 +6,8 @@
 #define CNOR_DEVICE_DESCRIPTOR_H
 
 #include "cnor/device/resource.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
 
 /**
  * @brief Immutable description supplied by a trusted platform adapter.
@@ -18,7 +18,7 @@ struct cnor_device
     /**
      * @brief Nonzero platform-assigned identifier of the device instance.
      */
-    cnor_uint32_t id;
+    lh_uint32_t id;
     /**
      * @brief Ordered compatible strings, most specific first.
      */
@@ -26,7 +26,7 @@ struct cnor_device
     /**
      * @brief Nonzero number of compatible strings.
      */
-    cnor_size_t compatible_count;
+    lh_size_t compatible_count;
     /**
      * @brief Named resource array; may be null when empty.
      */
@@ -34,7 +34,7 @@ struct cnor_device
     /**
      * @brief Number of resources.
      */
-    cnor_size_t resource_count;
+    lh_size_t resource_count;
 };
 /**
  * @brief Alias for an immutable device description.

@@ -5,8 +5,8 @@
 #ifndef CNOR_FDT_VIEW_H
 #define CNOR_FDT_VIEW_H
 
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
 
 /**
  * @brief Immutable block ranges and root offset after complete validation.
@@ -17,23 +17,23 @@ struct cnor_fdt
     /**
      * @brief Readable structure block.
      */
-    const cnor_uint8_t *structure;
+    const lh_uint8_t *structure;
     /**
      * @brief Structure block length in bytes.
      */
-    cnor_size_t structure_size;
+    lh_size_t structure_size;
     /**
      * @brief Readable property name string table.
      */
-    const cnor_uint8_t *strings;
+    const lh_uint8_t *strings;
     /**
      * @brief String table length in bytes.
      */
-    cnor_size_t strings_size;
+    lh_size_t strings_size;
     /**
      * @brief Root node token offset relative to the structure block.
      */
-    cnor_size_t root;
+    lh_size_t root;
 };
 /**
  * @brief Alias for a flattened tree view.

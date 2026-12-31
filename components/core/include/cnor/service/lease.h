@@ -6,7 +6,7 @@
 #define CNOR_SERVICE_LEASE_H
 
 #include "cnor/service/capability.h"
-#include "cnor/types/numeric.h"
+#include "lh/types/numeric.h"
 
 struct cnor_service_registry;
 
@@ -28,7 +28,7 @@ struct cnor_service_lease
     /**
      * @brief Service identity held by this lease.
      */
-    cnor_uint32_t id;
+    lh_uint32_t id;
     /**
      * @brief Borrowed selected capability while acquired.
      */

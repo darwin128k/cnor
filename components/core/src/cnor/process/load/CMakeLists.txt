@@ -1,3 +1,3 @@
 cnor_part(cnor_process_load load.c)
-target_link_libraries(cnor_process_load PUBLIC cnor_elf32 cnor_process_pages cnor_process)
-target_link_libraries(cnor_process_load PUBLIC cnor_foundation cnor_types)
+target_link_libraries(cnor_process_load PUBLIC lh_elf32 cnor_process_pages cnor_process)
+target_link_libraries(cnor_process_load PUBLIC lh_headers lh_types)

@@ -5,10 +5,10 @@
 #include "targets/qemu/program/image.h"
 #include "targets/qemu/program/layout.h"
 #include "cnor/process/load.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/address.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/address.h"
+#include "lh/types/boolean.h"
 #if defined(CNOR_QEMU_USE_FAT16) || defined(CNOR_QEMU_USE_FAT32)
 #    include "targets/qemu/program/storage/fatload.h"
 #elif defined(CNOR_QEMU_USE_VFS)
@@ -19,38 +19,37 @@
 /**
  * @brief Complete independently linked ELF byte range.
  */
-extern cnor_uint8_t cnor_qemu_program_elf[];
+extern lh_uint8_t cnor_qemu_program_elf[];
 /**
  * @brief Exclusive end of ELF file bytes.
  */
-extern cnor_uint8_t cnor_qemu_program_elf_end[];
+extern lh_uint8_t cnor_qemu_program_elf_end[];
 
-cnor_bool_t
-cnor_qemu_program_fill(void *context, cnor_uint64_t physical, cnor_size_t page_bytes,
-                       cnor_size_t offset, const cnor_uint8_t *source, cnor_size_t count)
+lh_bool_t
+cnor_qemu_program_fill(void *context, lh_uint64_t physical, lh_size_t page_bytes, lh_size_t offset,
+                       const lh_uint8_t *source, lh_size_t count)
 {
     (void)context;
-    if (!page_bytes || physical > CNOR_UINTPTR_MAX ||
-        page_bytes - 1u > CNOR_UINTPTR_MAX - physical || offset > page_bytes ||
-        count > page_bytes - offset || (count && !source))
+    if (!page_bytes || physical > LH_UINTPTR_MAX || page_bytes - 1u > LH_UINTPTR_MAX - physical ||
+        offset > page_bytes || count > page_bytes - offset || (count && !source))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    volatile cnor_uint8_t *frame = (volatile cnor_uint8_t *)(cnor_uintptr_t)physical;
-    for (cnor_size_t i = 0; i < page_bytes; ++i)
+    volatile lh_uint8_t *frame = (volatile lh_uint8_t *)(lh_uintptr_t)physical;
+    for (lh_size_t i = 0; i < page_bytes; ++i)
     {
         frame[i] = 0;
     }
-    for (cnor_size_t i = 0; i < count; ++i)
+    for (lh_size_t i = 0; i < count; ++i)
     {
         frame[offset + i] = source[i];
     }
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
-cnor_bool_t
+lh_bool_t
 cnor_qemu_program_load(cnor_process_pages_t *pages, const cnor_process_image_t *native,
-                       cnor_uint16_t machine, cnor_uint32_t alignment, void *context,
+                       lh_uint16_t machine, lh_uint32_t alignment, void *context,
                        cnor_process_image_t *image)
 {
     cnor_process_load_config_t config = {machine,
@@ -64,33 +63,33 @@ cnor_qemu_program_load(cnor_process_pages_t *pages, const cnor_process_image_t *
                                          context};
 #if defined(CNOR_QEMU_USE_FAT16) || defined(CNOR_QEMU_USE_FAT32)
     return cnor_qemu_program_fat_load(pages, cnor_qemu_program_elf,
-                                      (cnor_uintptr_t)cnor_qemu_program_elf_end -
-                                          (cnor_uintptr_t)cnor_qemu_program_elf,
+                                      (lh_uintptr_t)cnor_qemu_program_elf_end -
+                                          (lh_uintptr_t)cnor_qemu_program_elf,
                                       &config, image);
 #elif defined(CNOR_QEMU_USE_VFS)
     return cnor_qemu_program_storage_load(pages, cnor_qemu_program_elf,
-                                          (cnor_uintptr_t)cnor_qemu_program_elf_end -
-                                              (cnor_uintptr_t)cnor_qemu_program_elf,
+                                          (lh_uintptr_t)cnor_qemu_program_elf_end -
+                                              (lh_uintptr_t)cnor_qemu_program_elf,
                                           &config, image);
 #else
     return cnor_process_load_elf32(pages, cnor_qemu_program_elf,
-                                   (cnor_uintptr_t)cnor_qemu_program_elf_end -
-                                       (cnor_uintptr_t)cnor_qemu_program_elf,
+                                   (lh_uintptr_t)cnor_qemu_program_elf_end -
+                                       (lh_uintptr_t)cnor_qemu_program_elf,
                                    &config, image);
 
 #endif /* defined(CNOR_QEMU_USE_FAT16) || defined(CNOR_QEMU_USE_FAT32) */
 }
 
-cnor_bool_t
-cnor_qemu_program_reuse(cnor_physical_t *physical, const cnor_uint64_t *expected, cnor_size_t count)
+lh_bool_t
+cnor_qemu_program_reuse(cnor_physical_t *physical, const lh_uint64_t *expected, lh_size_t count)
 {
-    cnor_uint64_t frames[CNOR_QEMU_PROGRAM_PAGES * CNOR_QEMU_PROGRAM_INSTANCES];
+    lh_uint64_t frames[CNOR_QEMU_PROGRAM_PAGES * CNOR_QEMU_PROGRAM_INSTANCES];
     if (!expected || count > sizeof(frames) / sizeof(frames[0]))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_size_t allocated = 0;
-    cnor_bool_t ok = CNOR_TRUE;
+    lh_size_t allocated = 0;
+    lh_bool_t ok = LH_TRUE;
     while (allocated < count && cnor_physical_allocate(physical, &frames[allocated]))
     {
         ok = frames[allocated] == expected[allocated] && ok;

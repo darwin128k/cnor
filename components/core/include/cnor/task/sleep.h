@@ -6,8 +6,8 @@
 #define CNOR_TASK_SLEEP_H
 
 #include "cnor/task/sleep/state.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Initialize one idle sleep descriptor.
@@ -16,7 +16,7 @@
  * @param[in,out] scheduler Borrowed initialized scheduler.
  * @return true on valid input, false otherwise.
  */
-cnor_bool_t
+lh_bool_t
 cnor_sleep_init(cnor_sleep_t *sleep, cnor_deadline_queue_t *queue, cnor_scheduler_t *scheduler);
 
 /**
@@ -29,8 +29,8 @@ cnor_sleep_init(cnor_sleep_t *sleep, cnor_deadline_queue_t *queue, cnor_schedule
  * the scheduler's task wait control. Early expiration remains pending.
  * No external producer may signal this private event.
  */
-cnor_bool_t
-cnor_sleep_arm(cnor_sleep_t *sleep, cnor_uint64_t delay);
+lh_bool_t
+cnor_sleep_arm(cnor_sleep_t *sleep, lh_uint64_t delay);
 
 /**
  * @brief Complete a sleep after its private event has been consumed.
@@ -39,7 +39,7 @@ cnor_sleep_arm(cnor_sleep_t *sleep, cnor_uint64_t delay);
  *
  * The same descriptor can be armed again only after successful completion.
  */
-cnor_bool_t
+lh_bool_t
 cnor_sleep_finish(cnor_sleep_t *sleep);
 
 /**
@@ -51,7 +51,7 @@ cnor_sleep_finish(cnor_sleep_t *sleep);
  * on the event. Remove the deadline before releasing its borrowed context.
  * No callback is delivered, and a failed cancellation may be retried.
  */
-cnor_bool_t
+lh_bool_t
 cnor_sleep_cancel(cnor_sleep_t *sleep);
 
 #endif /* CNOR_TASK_SLEEP_H */

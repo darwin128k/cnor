@@ -6,7 +6,7 @@
 #define CNOR_MEMORY_VIRTUAL_STATE_H
 
 #include "cnor/memory/virtual/backend.h"
-#include "cnor/types/numeric.h"
+#include "lh/types/numeric.h"
 
 /**
  * @brief One initialized address space backed by caller-selected operations.
@@ -18,7 +18,7 @@ struct cnor_virtual
     /**
      * @brief Power-of-two page size in bytes.
      */
-    cnor_uint32_t page_size;
+    lh_uint32_t page_size;
     /**
      * @brief Borrowed backend descriptor.
      */

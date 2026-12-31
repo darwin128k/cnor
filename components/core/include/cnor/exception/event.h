@@ -8,8 +8,8 @@
 #include "cnor/exception/kind.h"
 #include "cnor/exception/reason.h"
 #include "cnor/exception/access.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Borrowed exception description, not a native register frame.
@@ -31,15 +31,15 @@ struct cnor_exception_event
     /**
      * @brief Saved continuation instruction address; on a page fault, the faulting instruction.
      */
-    cnor_uint64_t instruction;
+    lh_uint64_t instruction;
     /**
      * @brief Faulting virtual byte address for page faults; zero for breakpoints.
      */
-    cnor_uint64_t address;
+    lh_uint64_t address;
     /**
      * @brief Whether the event originated in user mode.
      */
-    cnor_bool_t user_mode;
+    lh_bool_t user_mode;
 };
 /**
  * @brief Alias for a normalized exception event.

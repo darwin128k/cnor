@@ -8,8 +8,8 @@
 #include "cnor/scheduler/state.h"
 #include "cnor/scheduler/result.h"
 #include "cnor/scheduler/wait.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Initialize an empty scheduler without allocating storage.
@@ -18,8 +18,8 @@
  * @param[in] capacity Nonzero number of slots.
  * @return true for valid input, false otherwise.
  */
-cnor_bool_t
-cnor_scheduler_init(cnor_scheduler_t *scheduler, cnor_task_slot_t *slots, cnor_size_t capacity);
+lh_bool_t
+cnor_scheduler_init(cnor_scheduler_t *scheduler, cnor_task_slot_t *slots, lh_size_t capacity);
 
 /**
  * @brief Append a runnable task while no callback is executing.
@@ -31,7 +31,7 @@ cnor_scheduler_init(cnor_scheduler_t *scheduler, cnor_task_slot_t *slots, cnor_s
  * A binding is identified by its callback and context. Slots remain registered
  * after completion, cancellation or failure until explicitly removed.
  */
-cnor_bool_t
+lh_bool_t
 cnor_scheduler_add(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume, void *context);
 
 /**
@@ -45,7 +45,7 @@ cnor_scheduler_add(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume, vo
  * without consuming or changing its event; other waiters remain untouched.
  * The registration is terminal and must be removed before its storage is freed.
  */
-cnor_bool_t
+lh_bool_t
 cnor_scheduler_cancel(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume, void *context);
 
 /**
@@ -58,7 +58,7 @@ cnor_scheduler_cancel(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume,
  * Ready, running and waiting registrations cannot be removed directly.
  * Remaining tasks retain round-robin order. No callback is invoked.
  */
-cnor_bool_t
+lh_bool_t
 cnor_scheduler_remove(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume, void *context);
 
 /**
@@ -67,7 +67,7 @@ cnor_scheduler_remove(cnor_scheduler_t *scheduler, cnor_task_resume_fn_t resume,
  * @param[in] event Borrowed event.
  * @return true if a waiting task still holds this event.
  */
-cnor_bool_t
+lh_bool_t
 cnor_scheduler_has_waiter(const cnor_scheduler_t *scheduler, const cnor_event_t *event);
 
 /**
@@ -103,7 +103,7 @@ cnor_scheduler_wait(cnor_scheduler_t *scheduler, cnor_event_t *event);
  * tasks are waiting, selects one in registration order. Posts coalesce when
  * nobody is waiting. A wake never runs a task synchronously.
  */
-cnor_bool_t
+lh_bool_t
 cnor_scheduler_signal(cnor_scheduler_t *scheduler, cnor_event_t *event);
 
 #endif /* CNOR_SCHEDULER_H */

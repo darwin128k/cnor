@@ -6,9 +6,9 @@
 #define CNOR_FAT_NAME_H
 
 #include "adapters/storage/fat/format.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief One validated path component in UTF-16 units and optional ASCII 8.3 form.
@@ -18,19 +18,19 @@ struct cnor_fat_name
     /**
      * @brief Folded UTF-16 units of the requested name.
      */
-    cnor_uint16_t units[CNOR_FAT_LFN_MAX];
+    lh_uint16_t units[CNOR_FAT_LFN_MAX];
     /**
      * @brief Number of meaningful UTF-16 units.
      */
-    cnor_size_t count;
+    lh_size_t count;
     /**
      * @brief Whether an ASCII 8.3 alias can represent the name.
      */
-    cnor_bool_t short_valid;
+    lh_bool_t short_valid;
     /**
      * @brief Space-padded ASCII short alias when representable.
      */
-    cnor_uint8_t short_name[CNOR_FAT_NAME_BYTES];
+    lh_uint8_t short_name[CNOR_FAT_NAME_BYTES];
 };
 /**
  * @brief Alias for one bounded component.
@@ -42,8 +42,8 @@ typedef struct cnor_fat_name cnor_fat_name_t;
  * @param[in] unit One code unit.
  * @return Folded unit.
  */
-cnor_uint16_t
-cnor_fat_fold(cnor_uint16_t unit);
+lh_uint16_t
+cnor_fat_fold(lh_uint16_t unit);
 
 /**
  * @brief Decode a valid UTF-8 component without allocation or locale dependencies.
@@ -51,7 +51,7 @@ cnor_fat_fold(cnor_uint16_t unit);
  * @param[out] name Validated name, including an alias when possible.
  * @return true for a supported canonical name at most 255 UTF-16 units long.
  */
-cnor_bool_t
+lh_bool_t
 cnor_fat_name_parse(const char **path, cnor_fat_name_t *name);
 
 /**
@@ -60,7 +60,7 @@ cnor_fat_name_parse(const char **path, cnor_fat_name_t *name);
  * @param[in] name Validated requested name.
  * @return true for an exact match of the normalized 8.3 alias.
  */
-cnor_bool_t
-cnor_fat_short_matches(const cnor_uint8_t *entry, const cnor_fat_name_t *name);
+lh_bool_t
+cnor_fat_short_matches(const lh_uint8_t *entry, const cnor_fat_name_t *name);
 
 #endif /* CNOR_FAT_NAME_H */

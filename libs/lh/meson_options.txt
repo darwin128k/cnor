@@ -1,0 +1,1 @@
+option('lh_tests', type: 'boolean', value: true, description: 'Build LH hosted tests')

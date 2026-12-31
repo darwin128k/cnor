@@ -6,7 +6,7 @@
 #define CNOR_DEVICE_DRIVER_PROBE_H
 
 #include "cnor/device/descriptor.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Initialize one device instance from its validated description.
@@ -16,6 +16,6 @@
  * @param[in] device Immutable validated description.
  * @return true on successful activation, false after complete failure cleanup.
  */
-typedef cnor_bool_t (*cnor_driver_probe_fn_t)(void *context, const cnor_device_t *device);
+typedef lh_bool_t (*cnor_driver_probe_fn_t)(void *context, const cnor_device_t *device);
 
 #endif /* CNOR_DEVICE_DRIVER_PROBE_H */

@@ -8,9 +8,9 @@
 #include "cnor/module/image/backend.h"
 #include "cnor/module/image/format.h"
 #include "cnor/module/runtime.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Stable caller-owned loaded module; do not copy, move or reinitialize while prepared.
@@ -21,7 +21,7 @@ struct cnor_module_image
     /**
      * @brief True after successful staging, until the backend releases code.
      */
-    cnor_bool_t prepared;
+    lh_bool_t prepared;
     /**
      * @brief Identity of this stable prepared storage, preventing copied releases.
      */
@@ -37,7 +37,7 @@ struct cnor_module_image
     /**
      * @brief Decoded stable dependency storage.
      */
-    cnor_uint32_t
+    lh_uint32_t
         requires[
             CNOR_MODULE_IMAGE_MAX_REQUIRES];
     /**
@@ -63,7 +63,7 @@ typedef struct cnor_module_image cnor_module_image_t;
  */
 cnor_status_t
 cnor_module_image_load(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
-                       const cnor_uint8_t *bytes, cnor_size_t size,
+                       const lh_uint8_t *bytes, lh_size_t size,
                        const cnor_module_image_backend_t *backend, void *context);
 
 /**
@@ -80,7 +80,7 @@ cnor_module_image_load(cnor_module_image_t *image, cnor_module_runtime_t *runtim
  */
 cnor_status_t
 cnor_module_image_load_bound(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
-                             const cnor_uint8_t *bytes, cnor_size_t size,
+                             const lh_uint8_t *bytes, lh_size_t size,
                              const cnor_module_image_backend_t *backend, void *context,
                              const cnor_module_bindings_t *bindings);
 

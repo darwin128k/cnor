@@ -1,5 +1,8 @@
 # 0050 — Independent CMake projects
 
+The former foundation was subsequently extracted as the independent LH
+library; see [Decision 0077](0077-independent-lh.md).
+
 The internal project directory was subsequently renamed to `components/`;
 see [Decision 0075](0075-components-layout.md). The paths below record this decision at the time.
 

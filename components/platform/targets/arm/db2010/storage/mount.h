@@ -6,7 +6,7 @@
 #define CNOR_DB2010_CARD_MOUNT_H
 
 #include "targets/arm/db2010/storage/visit.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Bind and mount the card for a synchronous visitor, then release all storage.
@@ -15,7 +15,7 @@
  * @param[in,out] context Trusted visitor state.
  * @return true on successful visit, unmount and card power release.
  */
-cnor_bool_t
+lh_bool_t
 cnor_db2010_card_visit(cnor_db2010_card_visit_fn_t visit, void *context);
 
 #endif /* CNOR_DB2010_CARD_MOUNT_H */

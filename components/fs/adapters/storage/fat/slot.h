@@ -6,8 +6,8 @@
 #define CNOR_FAT_SLOT_H
 
 #include "cnor/fs/mode.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Metadata of an open regular file.
@@ -18,7 +18,7 @@ struct cnor_fat_slot
     /**
      * @brief Whether this slot holds an open file.
      */
-    cnor_bool_t open;
+    lh_bool_t open;
     /**
      * @brief Access granted at open time.
      */
@@ -26,11 +26,11 @@ struct cnor_fat_slot
     /**
      * @brief First data cluster, zero for an empty file.
      */
-    cnor_uint32_t first;
+    lh_uint32_t first;
     /**
      * @brief Directory entry file length in bytes.
      */
-    cnor_uint32_t size;
+    lh_uint32_t size;
 };
 /**
  * @brief Alias for one open-file slot.

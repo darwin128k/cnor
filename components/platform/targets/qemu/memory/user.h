@@ -7,10 +7,10 @@
 
 #include "cnor/memory/physical.h"
 #include "cnor/process.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/address.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/address.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Run two private user images, messages, and deliberate access faults.
@@ -27,10 +27,10 @@
  * Requires flat addressing and masked IRQs. The images must have distinct
  * native contexts. The code is shared read-only and data pages are private.
  */
-cnor_bool_t
+lh_bool_t
 cnor_qemu_user_probe(cnor_physical_t *physical, cnor_process_image_t *first,
                      cnor_process_image_t *second, cnor_space_select_fn_t select,
-                     cnor_process_enter_fn_t enter, const cnor_uint8_t *code, cnor_size_t code_size,
-                     cnor_uintptr_t kernel_address);
+                     cnor_process_enter_fn_t enter, const lh_uint8_t *code, lh_size_t code_size,
+                     lh_uintptr_t kernel_address);
 
 #endif /* CNOR_QEMU_MEMORY_USER_H */

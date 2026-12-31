@@ -5,8 +5,8 @@
 #ifndef CNOR_X86_INTERRUPT_TABLE_H
 #define CNOR_X86_INTERRUPT_TABLE_H
 
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Install a flat GDT and the initially empty native IDT.
@@ -24,8 +24,8 @@ cnor_x86_interrupt_prepare(void);
  *
  * The caller masks deliveries while changing the table.
  */
-cnor_bool_t
-cnor_x86_interrupt_gate(cnor_uint32_t vector, void (*entry)(void));
+lh_bool_t
+cnor_x86_interrupt_gate(lh_uint32_t vector, void (*entry)(void));
 /**
  * @brief Install a user-callable interrupt gate in the native IDT.
  * @param[in] vector Native vector number in the range from zero to 255.
@@ -34,7 +34,7 @@ cnor_x86_interrupt_gate(cnor_uint32_t vector, void (*entry)(void));
  *
  * The caller masks deliveries while changing the table.
  */
-cnor_bool_t
-cnor_x86_interrupt_user_gate(cnor_uint32_t vector, void (*entry)(void));
+lh_bool_t
+cnor_x86_interrupt_user_gate(lh_uint32_t vector, void (*entry)(void));
 
 #endif /* CNOR_X86_INTERRUPT_TABLE_H */

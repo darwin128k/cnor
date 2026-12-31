@@ -6,15 +6,15 @@
 #define CNOR_DEVICE_H
 
 #include "cnor/device/descriptor.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Validate device identity, compatibility and resource names.
  * @param[in] device Trusted readable description and borrowed arrays.
  * @return true for nonempty unique compatible strings and valid named resources.
  */
-cnor_bool_t
+lh_bool_t
 cnor_device_validate(const cnor_device_t *device);
 
 /**
@@ -23,7 +23,7 @@ cnor_device_validate(const cnor_device_t *device);
  * @param[in] compatible Nonempty terminated compatibility string.
  * @return Zero-based preference rank, or SIZE_MAX when absent or invalid.
  */
-cnor_size_t
+lh_size_t
 cnor_device_compatible_rank(const cnor_device_t *device, const char *compatible);
 
 /**

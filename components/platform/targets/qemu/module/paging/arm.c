@@ -4,14 +4,14 @@
  */
 #include "targets/qemu/module/paging/arm.h"
 #include "adapters/hardware/arm/paging/layout.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
-cnor_bool_t
+lh_bool_t
 cnor_qemu_module_arm_space(cnor_arm_paging_t *native, cnor_virtual_backend_t *backend,
                            cnor_virtual_t *space, const cnor_qemu_arm_memory_t *layout,
-                           const cnor_uint32_t *extra, cnor_size_t count)
+                           const lh_uint32_t *extra, lh_size_t count)
 {
     if (!layout || (count && !extra) ||
         !cnor_arm_paging_init(native, backend, layout->first.directory, layout->first.tables,
@@ -19,13 +19,13 @@ cnor_qemu_module_arm_space(cnor_arm_paging_t *native, cnor_virtual_backend_t *ba
         !cnor_virtual_init(space, CNOR_ARM_PAGE_SIZE, backend) ||
         !cnor_qemu_arm_map_kernel(space, layout))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    for (cnor_size_t i = 0; i < count; ++i)
+    for (lh_size_t i = 0; i < count; ++i)
     {
-        if (!cnor_virtual_map(space, extra[i], extra[i], CNOR_TRUE))
+        if (!cnor_virtual_map(space, extra[i], extra[i], LH_TRUE))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
     }
     return cnor_arm_paging_activate(native);

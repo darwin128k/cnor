@@ -6,8 +6,8 @@
 #define CNOR_MEMORY_VIRTUAL_H
 
 #include "cnor/memory/virtual/state.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Initialize an address-space interface.
@@ -18,8 +18,8 @@
  *
  * Does not activate hardware or allocate physical frames.
  */
-cnor_bool_t
-cnor_virtual_init(cnor_virtual_t *space, cnor_uint32_t page_size,
+lh_bool_t
+cnor_virtual_init(cnor_virtual_t *space, lh_uint32_t page_size,
                   const cnor_virtual_backend_t *backend);
 
 /**
@@ -30,9 +30,9 @@ cnor_virtual_init(cnor_virtual_t *space, cnor_uint32_t page_size,
  * @param[in] writable Whether writes through the mapping are permitted.
  * @return true on success, false for unaligned, occupied or unsupported addresses.
  */
-cnor_bool_t
-cnor_virtual_map(cnor_virtual_t *space, cnor_uint64_t virtual_base, cnor_uint64_t physical_base,
-                 cnor_bool_t writable);
+lh_bool_t
+cnor_virtual_map(cnor_virtual_t *space, lh_uint64_t virtual_base, lh_uint64_t physical_base,
+                 lh_bool_t writable);
 
 /**
  * @brief Map one readable user-mode page without replacing an existing entry.
@@ -42,9 +42,9 @@ cnor_virtual_map(cnor_virtual_t *space, cnor_uint64_t virtual_base, cnor_uint64_
  * @param[in] writable Whether user-mode writes through the mapping are permitted.
  * @return true on success, false for unaligned, occupied or unsupported addresses.
  */
-cnor_bool_t
-cnor_virtual_map_user(cnor_virtual_t *space, cnor_uint64_t virtual_base,
-                      cnor_uint64_t physical_base, cnor_bool_t writable);
+lh_bool_t
+cnor_virtual_map_user(cnor_virtual_t *space, lh_uint64_t virtual_base, lh_uint64_t physical_base,
+                      lh_bool_t writable);
 
 /**
  * @brief Remove an aligned mapping without releasing its physical page.
@@ -52,8 +52,8 @@ cnor_virtual_map_user(cnor_virtual_t *space, cnor_uint64_t virtual_base,
  * @param[in] virtual_base Mapped virtual page base.
  * @return true on success, false if invalid or not mapped.
  */
-cnor_bool_t
-cnor_virtual_unmap(cnor_virtual_t *space, cnor_uint64_t virtual_base);
+lh_bool_t
+cnor_virtual_unmap(cnor_virtual_t *space, lh_uint64_t virtual_base);
 
 /**
  * @brief Translate an arbitrary virtual byte address.
@@ -62,15 +62,15 @@ cnor_virtual_unmap(cnor_virtual_t *space, cnor_uint64_t virtual_base);
  * @param[out] mapping Writable result; unchanged on failure.
  * @return true for a mapped address, false for an absent or unsupported translation.
  */
-cnor_bool_t
-cnor_virtual_lookup(const cnor_virtual_t *space, cnor_uint64_t address,
+lh_bool_t
+cnor_virtual_lookup(const cnor_virtual_t *space, lh_uint64_t address,
                     cnor_virtual_mapping_t *mapping);
 /**
  * @brief Inspect the initialized space's mapping granularity.
  * @param[in] space Initialized virtual address space.
  * @return Page size in bytes, zero for NULL.
  */
-cnor_uint32_t
+lh_uint32_t
 cnor_virtual_page_size(const cnor_virtual_t *space);
 
 #endif /* CNOR_MEMORY_VIRTUAL_H */

@@ -3,29 +3,29 @@
  * @brief Bounds-checked block provider operations.
  */
 #include "cnor/block.h"
-#include "cnor/math.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/math.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
-cnor_bool_t
-cnor_block_shift(cnor_uint32_t bytes, cnor_uint32_t *shift)
+lh_bool_t
+cnor_block_shift(lh_uint32_t bytes, lh_uint32_t *shift)
 {
-    return cnor_math_pow2_shift_u32(bytes, shift);
+    return lh_math_pow2_shift_u32(bytes, shift);
 }
 
-cnor_bool_t
-cnor_block_capacity(const cnor_block_t *block, cnor_uint64_t *bytes)
+lh_bool_t
+cnor_block_capacity(const cnor_block_t *block, lh_uint64_t *bytes)
 {
-    cnor_uint32_t shift;
+    lh_uint32_t shift;
     if (!block || !bytes || !block->read || !block->geometry.count ||
         !cnor_block_shift(block->geometry.bytes, &shift) ||
-        block->geometry.count > (CNOR_UINT64_MAX >> shift))
+        block->geometry.count > (LH_UINT64_MAX >> shift))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     *bytes = block->geometry.count << shift;
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
 /**
@@ -37,35 +37,35 @@ cnor_block_capacity(const cnor_block_t *block, cnor_uint64_t *bytes)
  * @param[in] size Accessible extent in bytes.
  * @return true for a complete in-bounds transfer request.
  */
-static cnor_bool_t
-valid(const cnor_block_t *block, cnor_uint64_t first, cnor_size_t count, const void *data,
-      cnor_size_t size)
+static lh_bool_t
+valid(const cnor_block_t *block, lh_uint64_t first, lh_size_t count, const void *data,
+      lh_size_t size)
 {
-    cnor_uint64_t capacity;
+    lh_uint64_t capacity;
     return cnor_block_capacity(block, &capacity) && data && count &&
            first < block->geometry.count && count <= block->geometry.count - first &&
            count <= size / block->geometry.bytes;
 }
 
-cnor_bool_t
-cnor_block_read(const cnor_block_t *block, cnor_uint64_t first, cnor_size_t count,
-                cnor_uint8_t *data, cnor_size_t size)
+lh_bool_t
+cnor_block_read(const cnor_block_t *block, lh_uint64_t first, lh_size_t count, lh_uint8_t *data,
+                lh_size_t size)
 {
     return valid(block, first, count, data, size) &&
            block->read(block->context, first, count, data);
 }
 
-cnor_bool_t
-cnor_block_write(const cnor_block_t *block, cnor_uint64_t first, cnor_size_t count,
-                 const cnor_uint8_t *data, cnor_size_t size)
+lh_bool_t
+cnor_block_write(const cnor_block_t *block, lh_uint64_t first, lh_size_t count,
+                 const lh_uint8_t *data, lh_size_t size)
 {
     return valid(block, first, count, data, size) && block->write &&
            block->write(block->context, first, count, data);
 }
 
-cnor_bool_t
+lh_bool_t
 cnor_block_flush(const cnor_block_t *block)
 {
-    cnor_uint64_t bytes;
+    lh_uint64_t bytes;
     return cnor_block_capacity(block, &bytes) && block->flush && block->flush(block->context);
 }

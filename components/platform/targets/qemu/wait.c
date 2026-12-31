@@ -6,9 +6,9 @@
 #include "targets/qemu/stack.h"
 #include "cnor/scheduler.h"
 #include "cnor/event.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Shared wait demonstration state.
@@ -34,23 +34,23 @@ struct cnor_qemu_wait
     /**
      * @brief Whether the idle path has armed the next timer notification.
      */
-    volatile cnor_bool_t armed;
+    volatile lh_bool_t armed;
     /**
      * @brief Whether the timer signal was delivered successfully.
      */
-    volatile cnor_bool_t delivered;
+    volatile lh_bool_t delivered;
     /**
      * @brief Whether the first task has reached its peer wait.
      */
-    cnor_bool_t first_waiting;
+    lh_bool_t first_waiting;
     /**
      * @brief Whether the first task resumed after its peer signal.
      */
-    cnor_bool_t first_done;
+    lh_bool_t first_done;
     /**
      * @brief Whether the second task resumed after the timer signal.
      */
-    cnor_bool_t second_done;
+    lh_bool_t second_done;
 };
 /**
  * @brief Alias for demonstration state.
@@ -63,22 +63,22 @@ typedef struct cnor_qemu_wait cnor_qemu_wait_t;
  * @param[in] control Portable task controls with event operations enabled.
  * @return true only after both notifications and local-state checks succeed.
  */
-static cnor_bool_t
+static lh_bool_t
 first_entry(void *context, const cnor_task_control_t *control)
 {
     cnor_qemu_wait_t *state = context;
-    volatile cnor_uint32_t local = CNOR_QEMU_WAIT_PATTERN_FIRST;
+    volatile lh_uint32_t local = CNOR_QEMU_WAIT_PATTERN_FIRST;
     if (!control->wait || !control->signal || !control->wait(control->context, &state->early))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    state->first_waiting = CNOR_TRUE;
+    state->first_waiting = LH_TRUE;
     if (!control->wait(control->context, &state->peer) || local != CNOR_QEMU_WAIT_PATTERN_FIRST)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    state->first_done = CNOR_TRUE;
-    return CNOR_TRUE;
+    state->first_done = LH_TRUE;
+    return LH_TRUE;
 }
 
 /**
@@ -87,20 +87,20 @@ first_entry(void *context, const cnor_task_control_t *control)
  * @param[in] control Portable task controls with event operations enabled.
  * @return true when the peer finishes and the timer wake resumes the task.
  */
-static cnor_bool_t
+static lh_bool_t
 second_entry(void *context, const cnor_task_control_t *control)
 {
     cnor_qemu_wait_t *state = context;
-    volatile cnor_uint32_t local = CNOR_QEMU_WAIT_PATTERN_SECOND;
+    volatile lh_uint32_t local = CNOR_QEMU_WAIT_PATTERN_SECOND;
     if (!state->first_waiting || !control->signal || !control->wait ||
         !control->signal(control->context, &state->peer) ||
         !control->wait(control->context, &state->timer) || !state->first_done ||
         !state->delivered || local != CNOR_QEMU_WAIT_PATTERN_SECOND)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    state->second_done = CNOR_TRUE;
-    return CNOR_TRUE;
+    state->second_done = LH_TRUE;
+    return LH_TRUE;
 }
 
 /**
@@ -114,17 +114,17 @@ timer_wake(void *context)
     if (state->armed)
     {
         state->delivered = cnor_scheduler_signal(state->scheduler, &state->timer);
-        state->armed = CNOR_FALSE;
+        state->armed = LH_FALSE;
     }
 }
 
-cnor_bool_t
+lh_bool_t
 cnor_qemu_wait_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *runtime)
 {
     if (!physical || !runtime || !runtime->mask || !runtime->idle || !runtime->attach ||
         !runtime->detach || runtime->mask->enabled())
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     cnor_task_entry_fn_t entries[] = {first_entry, second_entry};
     cnor_qemu_stack_t stacks[sizeof(entries) / sizeof(entries[0])];
@@ -134,24 +134,24 @@ cnor_qemu_wait_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *runti
     cnor_scheduler_t scheduler;
     cnor_qemu_wait_t state;
     state.scheduler = &scheduler;
-    state.armed = CNOR_FALSE;
-    state.delivered = CNOR_FALSE;
-    state.first_waiting = CNOR_FALSE;
-    state.first_done = CNOR_FALSE;
-    state.second_done = CNOR_FALSE;
-    cnor_bool_t ok = cnor_event_init(&state.early) && cnor_event_init(&state.peer) &&
-                     cnor_event_init(&state.timer) &&
-                     cnor_scheduler_init(&scheduler, slots, sizeof(slots) / sizeof(slots[0])) &&
-                     cnor_preempt_init(&session, runtime->mask, CNOR_QEMU_PREEMPT_TICKS) &&
-                     cnor_scheduler_signal(&scheduler, &state.early);
+    state.armed = LH_FALSE;
+    state.delivered = LH_FALSE;
+    state.first_waiting = LH_FALSE;
+    state.first_done = LH_FALSE;
+    state.second_done = LH_FALSE;
+    lh_bool_t ok = cnor_event_init(&state.early) && cnor_event_init(&state.peer) &&
+                   cnor_event_init(&state.timer) &&
+                   cnor_scheduler_init(&scheduler, slots, sizeof(slots) / sizeof(slots[0])) &&
+                   cnor_preempt_init(&session, runtime->mask, CNOR_QEMU_PREEMPT_TICKS) &&
+                   cnor_scheduler_signal(&scheduler, &state.early);
 
-    cnor_size_t allocated = 0;
+    lh_size_t allocated = 0;
     while (ok && allocated < sizeof(entries) / sizeof(entries[0]))
     {
-        cnor_size_t i = allocated;
+        lh_size_t i = allocated;
         if (!cnor_qemu_stack_acquire(physical, &stacks[i]))
         {
-            ok = CNOR_FALSE;
+            ok = LH_FALSE;
             break;
         }
         ++allocated;
@@ -162,7 +162,7 @@ cnor_qemu_wait_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *runti
              cnor_scheduler_add(&scheduler, cnor_preempt_resume, &tasks[i]);
     }
 
-    cnor_bool_t attached = ok && runtime->attach(timer_wake, &state);
+    lh_bool_t attached = ok && runtime->attach(timer_wake, &state);
     ok = attached && cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS &&
          slots[0].status == CNOR_TASK_WAITING && state.first_waiting && !state.first_done &&
          cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS &&
@@ -174,14 +174,14 @@ cnor_qemu_wait_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *runti
     if (ok)
     {
         /* IRQs remain masked between the no-ready check and native idle boundary. */
-        state.armed = CNOR_TRUE;
-        for (cnor_size_t i = 0; state.armed && i < CNOR_QEMU_WAIT_MAX_IDLE; ++i)
+        state.armed = LH_TRUE;
+        for (lh_size_t i = 0; state.armed && i < CNOR_QEMU_WAIT_MAX_IDLE; ++i)
         {
             runtime->idle();
             if (runtime->mask->enabled())
             {
                 runtime->mask->disable();
-                ok = CNOR_FALSE;
+                ok = LH_FALSE;
                 break;
             }
         }
@@ -194,11 +194,11 @@ cnor_qemu_wait_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *runti
     {
         runtime->detach();
     }
-    for (cnor_size_t i = 0; i < allocated; ++i)
+    for (lh_size_t i = 0; i < allocated; ++i)
     {
         if (!cnor_qemu_stack_release(physical, &stacks[i]))
         {
-            ok = CNOR_FALSE;
+            ok = LH_FALSE;
         }
     }
     return ok;

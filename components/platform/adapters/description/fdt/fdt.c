@@ -4,15 +4,15 @@
  */
 #include "adapters/description/fdt/fdt.h"
 #include "adapters/description/fdt/format.h"
-#include "cnor/text.h"
-#include "cnor/binary.h"
-#include "cnor/math.h"
-#include "cnor/memory/bytes.h"
-#include "cnor/memory/view.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
-#include "cnor/types/null.h"
+#include "lh/text.h"
+#include "lh/binary.h"
+#include "lh/math.h"
+#include "lh/memory/bytes.h"
+#include "lh/memory/view.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
+#include "lh/types/null.h"
 
 /**
  * @brief Decoded structure token with bounded borrowed data.
@@ -22,11 +22,11 @@ struct token
     /**
      * @brief Native token code.
      */
-    cnor_uint32_t kind;
+    lh_uint32_t kind;
     /**
      * @brief Next token offset.
      */
-    cnor_size_t next;
+    lh_size_t next;
     /**
      * @brief Name of node or property, otherwise null.
      */
@@ -48,18 +48,18 @@ typedef struct token token_t;
  * @param[in] length Payload extent in bytes.
  * @return true if payload and padding fit.
  */
-static cnor_bool_t
-advance(const cnor_fdt_t *view, cnor_size_t *pos, cnor_size_t length)
+static lh_bool_t
+advance(const cnor_fdt_t *view, lh_size_t *pos, lh_size_t length)
 {
-    cnor_size_t aligned;
-    if (!cnor_math_align_up_size(length, CNOR_FDT_CELL_BYTES, &aligned) ||
-        !cnor_math_range_size(view->structure_size, *pos, aligned) ||
-        !cnor_memory_bytes_is_zero(view->structure + *pos + length, aligned - length))
+    lh_size_t aligned;
+    if (!lh_math_align_up_size(length, CNOR_FDT_CELL_BYTES, &aligned) ||
+        !lh_math_range_size(view->structure_size, *pos, aligned) ||
+        !lh_memory_bytes_is_zero(view->structure + *pos + length, aligned - length))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     *pos += aligned;
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
 /**
@@ -69,34 +69,33 @@ advance(const cnor_fdt_t *view, cnor_size_t *pos, cnor_size_t length)
  * @param[out] token Writable decoded token.
  * @return true on successful decoding.
  */
-static cnor_bool_t
-decode(const cnor_fdt_t *view, cnor_size_t pos, token_t *token)
+static lh_bool_t
+decode(const cnor_fdt_t *view, lh_size_t pos, token_t *token)
 {
     if (!view || pos % CNOR_FDT_CELL_BYTES)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    const cnor_uint8_t *cell =
-        cnor_memory_view_read(view->structure, view->structure_size, pos, CNOR_FDT_CELL_BYTES);
+    const lh_uint8_t *cell =
+        lh_memory_view_read(view->structure, view->structure_size, pos, CNOR_FDT_CELL_BYTES);
     if (!cell)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    token->kind = cnor_binary_read_be32(cell);
+    token->kind = lh_binary_read_be32(cell);
     pos += CNOR_FDT_CELL_BYTES;
-    token->name = CNOR_NULL;
-    token->property.bytes = CNOR_NULL;
+    token->name = LH_NULL;
+    token->property.bytes = LH_NULL;
     token->property.size = 0;
     switch (token->kind)
     {
     case CNOR_FDT_BEGIN_NODE:
     {
-        cnor_size_t length =
-            cnor_text_terminated(view->structure + pos, view->structure_size - pos);
+        lh_size_t length = lh_text_terminated(view->structure + pos, view->structure_size - pos);
         token->name = (const char *)(view->structure + pos);
         if (!length || !advance(view, &pos, length))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
         break;
     }
@@ -104,23 +103,23 @@ decode(const cnor_fdt_t *view, cnor_size_t pos, token_t *token)
     {
         if (view->structure_size - pos < 2u * CNOR_FDT_CELL_BYTES)
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
-        cnor_uint32_t length = cnor_binary_read_be32(view->structure + pos);
-        cnor_uint32_t name = cnor_binary_read_be32(view->structure + pos + CNOR_FDT_CELL_BYTES);
+        lh_uint32_t length = lh_binary_read_be32(view->structure + pos);
+        lh_uint32_t name = lh_binary_read_be32(view->structure + pos + CNOR_FDT_CELL_BYTES);
         pos += 2u * CNOR_FDT_CELL_BYTES;
         if (name >= view->strings_size || !view->strings[name] ||
-            !cnor_text_terminated(view->strings + name, view->strings_size - name) ||
+            !lh_text_terminated(view->strings + name, view->strings_size - name) ||
             length > view->structure_size - pos)
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
         token->name = (const char *)(view->strings + name);
         token->property.bytes = view->structure + pos;
         token->property.size = length;
         if (!advance(view, &pos, length))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
         break;
     }
@@ -129,55 +128,54 @@ decode(const cnor_fdt_t *view, cnor_size_t pos, token_t *token)
     case CNOR_FDT_END:
         break;
     default:
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     token->next = pos;
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
-cnor_bool_t
-cnor_fdt_open(cnor_fdt_t *view, const void *bytes, cnor_size_t size)
+lh_bool_t
+cnor_fdt_open(cnor_fdt_t *view, const void *bytes, lh_size_t size)
 {
-    const cnor_uint8_t *p = bytes;
-    if (!view || !p || size < CNOR_FDT_HEADER_SIZE || cnor_binary_read_be32(p) != CNOR_FDT_MAGIC ||
-        cnor_binary_read_be32(p + CNOR_FDT_VERSION_OFFSET) != CNOR_FDT_VERSION ||
-        cnor_binary_read_be32(p + CNOR_FDT_COMPAT_OFFSET) != CNOR_FDT_COMPAT_VERSION)
+    const lh_uint8_t *p = bytes;
+    if (!view || !p || size < CNOR_FDT_HEADER_SIZE || lh_binary_read_be32(p) != CNOR_FDT_MAGIC ||
+        lh_binary_read_be32(p + CNOR_FDT_VERSION_OFFSET) != CNOR_FDT_VERSION ||
+        lh_binary_read_be32(p + CNOR_FDT_COMPAT_OFFSET) != CNOR_FDT_COMPAT_VERSION)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_uint32_t total = cnor_binary_read_be32(p + CNOR_FDT_TOTAL_OFFSET);
-    cnor_uint32_t structure = cnor_binary_read_be32(p + CNOR_FDT_STRUCT_OFFSET);
-    cnor_uint32_t strings = cnor_binary_read_be32(p + CNOR_FDT_STRINGS_OFFSET);
-    cnor_uint32_t reserve = cnor_binary_read_be32(p + CNOR_FDT_RESERVE_OFFSET);
-    cnor_uint32_t structure_size = cnor_binary_read_be32(p + CNOR_FDT_STRUCT_SIZE_OFFSET);
-    cnor_uint32_t strings_size = cnor_binary_read_be32(p + CNOR_FDT_STRINGS_SIZE_OFFSET);
+    lh_uint32_t total = lh_binary_read_be32(p + CNOR_FDT_TOTAL_OFFSET);
+    lh_uint32_t structure = lh_binary_read_be32(p + CNOR_FDT_STRUCT_OFFSET);
+    lh_uint32_t strings = lh_binary_read_be32(p + CNOR_FDT_STRINGS_OFFSET);
+    lh_uint32_t reserve = lh_binary_read_be32(p + CNOR_FDT_RESERVE_OFFSET);
+    lh_uint32_t structure_size = lh_binary_read_be32(p + CNOR_FDT_STRUCT_SIZE_OFFSET);
+    lh_uint32_t strings_size = lh_binary_read_be32(p + CNOR_FDT_STRINGS_SIZE_OFFSET);
     if (total > size || total < CNOR_FDT_HEADER_SIZE || reserve < CNOR_FDT_HEADER_SIZE ||
         reserve % CNOR_FDT_RESERVE_ALIGNMENT || reserve > structure ||
         structure % CNOR_FDT_CELL_BYTES || structure > strings || strings > total ||
         structure_size > strings - structure || structure_size % CNOR_FDT_CELL_BYTES ||
         strings_size > total - strings)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_bool_t ended = CNOR_FALSE;
-    for (cnor_size_t i = reserve; structure - i >= CNOR_FDT_RESERVE_ENTRY_BYTES;
+    lh_bool_t ended = LH_FALSE;
+    for (lh_size_t i = reserve; structure - i >= CNOR_FDT_RESERVE_ENTRY_BYTES;
          i += CNOR_FDT_RESERVE_ENTRY_BYTES)
     {
-        if (!(cnor_binary_read_be32(p + i) | cnor_binary_read_be32(p + i + 4u) |
-              cnor_binary_read_be32(p + i + 8u) | cnor_binary_read_be32(p + i + 12u)))
+        if (!(lh_binary_read_be32(p + i) | lh_binary_read_be32(p + i + 4u) |
+              lh_binary_read_be32(p + i + 8u) | lh_binary_read_be32(p + i + 12u)))
         {
-            ended = CNOR_TRUE;
+            ended = LH_TRUE;
             break;
         }
     }
     if (!ended)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_fdt_t candidate = {p + structure, structure_size, p + strings, strings_size,
-                            CNOR_SIZE_MAX};
-    cnor_bool_t child_seen[CNOR_FDT_MAX_DEPTH];
-    cnor_size_t depth = 0, pos = 0;
+    cnor_fdt_t candidate = {p + structure, structure_size, p + strings, strings_size, LH_SIZE_MAX};
+    lh_bool_t child_seen[CNOR_FDT_MAX_DEPTH];
+    lh_size_t depth = 0, pos = 0;
     token_t token;
     while (decode(&candidate, pos, &token))
     {
@@ -186,13 +184,13 @@ cnor_fdt_open(cnor_fdt_t *view, const void *bytes, cnor_size_t size)
         case CNOR_FDT_BEGIN_NODE:
             if (depth == CNOR_FDT_MAX_DEPTH)
             {
-                return CNOR_FALSE;
+                return LH_FALSE;
             }
             if (!depth)
             {
-                if (candidate.root != CNOR_SIZE_MAX || *token.name)
+                if (candidate.root != LH_SIZE_MAX || *token.name)
                 {
-                    return CNOR_FALSE;
+                    return LH_FALSE;
                 }
                 candidate.root = pos;
             }
@@ -200,65 +198,65 @@ cnor_fdt_open(cnor_fdt_t *view, const void *bytes, cnor_size_t size)
             {
                 if (!*token.name)
                 {
-                    return CNOR_FALSE;
+                    return LH_FALSE;
                 }
                 for (const char *name = token.name; *name; ++name)
                 {
                     if (*name == '/')
                     {
-                        return CNOR_FALSE;
+                        return LH_FALSE;
                     }
                 }
-                child_seen[depth - 1u] = CNOR_TRUE;
+                child_seen[depth - 1u] = LH_TRUE;
             }
-            child_seen[depth++] = CNOR_FALSE;
+            child_seen[depth++] = LH_FALSE;
             break;
         case CNOR_FDT_PROP:
             if (!depth || child_seen[depth - 1u])
             {
-                return CNOR_FALSE;
+                return LH_FALSE;
             }
             break;
         case CNOR_FDT_END_NODE:
             if (!depth)
             {
-                return CNOR_FALSE;
+                return LH_FALSE;
             }
             --depth;
             break;
         case CNOR_FDT_END:
-            if (depth || candidate.root == CNOR_SIZE_MAX || token.next != candidate.structure_size)
+            if (depth || candidate.root == LH_SIZE_MAX || token.next != candidate.structure_size)
             {
-                return CNOR_FALSE;
+                return LH_FALSE;
             }
             *view = candidate;
-            return CNOR_TRUE;
+            return LH_TRUE;
         default:
             break;
         }
         pos = token.next;
     }
-    return CNOR_FALSE;
+    return LH_FALSE;
 }
 
-cnor_size_t
-cnor_fdt_child(const cnor_fdt_t *view, cnor_size_t parent, const char *name)
+lh_size_t
+cnor_fdt_child(const cnor_fdt_t *view, lh_size_t parent, const char *name)
 {
     token_t token;
     if (!name || !*name || !decode(view, parent, &token) || token.kind != CNOR_FDT_BEGIN_NODE)
     {
-        return CNOR_SIZE_MAX;
+        return LH_SIZE_MAX;
     }
-    cnor_size_t result = CNOR_SIZE_MAX, depth = 0, pos = token.next;
+    lh_size_t result = LH_SIZE_MAX, depth = 0, pos = token.next;
     while (decode(view, pos, &token))
     {
         if (token.kind == CNOR_FDT_BEGIN_NODE)
         {
-            if (!depth && cnor_text_equal(token.name, name))
+            if (!depth && lh_text_equal(token.name, name))
             {
-                if (result != CNOR_SIZE_MAX)
+                if (result != LH_SIZE_MAX)
                 {
-                    return CNOR_SIZE_MAX;
+                    return LH_SIZE_MAX;
                 }
                 result = pos;
             }
@@ -278,11 +276,11 @@ cnor_fdt_child(const cnor_fdt_t *view, cnor_size_t parent, const char *name)
         }
         pos = token.next;
     }
-    return CNOR_SIZE_MAX;
+    return LH_SIZE_MAX;
 }
 
 cnor_fdt_result_t
-cnor_fdt_property(const cnor_fdt_t *view, cnor_size_t node, const char *name,
+cnor_fdt_property(const cnor_fdt_t *view, lh_size_t node, const char *name,
                   cnor_fdt_property_t *property)
 {
     token_t token;
@@ -291,18 +289,18 @@ cnor_fdt_property(const cnor_fdt_t *view, cnor_size_t node, const char *name,
     {
         return CNOR_FDT_INVALID;
     }
-    cnor_bool_t found = CNOR_FALSE;
+    lh_bool_t found = LH_FALSE;
     cnor_fdt_property_t value;
-    cnor_size_t pos = token.next;
+    lh_size_t pos = token.next;
     while (decode(view, pos, &token))
     {
-        if (token.kind == CNOR_FDT_PROP && cnor_text_equal(token.name, name))
+        if (token.kind == CNOR_FDT_PROP && lh_text_equal(token.name, name))
         {
             if (found)
             {
                 return CNOR_FDT_INVALID;
             }
-            found = CNOR_TRUE;
+            found = LH_TRUE;
             value = token.property;
         }
         else if (token.kind == CNOR_FDT_BEGIN_NODE || token.kind == CNOR_FDT_END_NODE)
@@ -318,37 +316,37 @@ cnor_fdt_property(const cnor_fdt_t *view, cnor_size_t node, const char *name,
     return CNOR_FDT_INVALID;
 }
 
-cnor_bool_t
-cnor_fdt_cell(const cnor_fdt_property_t *property, cnor_size_t index, cnor_uint32_t *cell)
+lh_bool_t
+cnor_fdt_cell(const cnor_fdt_property_t *property, lh_size_t index, lh_uint32_t *cell)
 {
     if (!property || !property->bytes || !cell || property->size % CNOR_FDT_CELL_BYTES ||
         index >= property->size / CNOR_FDT_CELL_BYTES)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    *cell = cnor_binary_read_be32(property->bytes + index * CNOR_FDT_CELL_BYTES);
-    return CNOR_TRUE;
+    *cell = lh_binary_read_be32(property->bytes + index * CNOR_FDT_CELL_BYTES);
+    return LH_TRUE;
 }
 
-cnor_bool_t
-cnor_fdt_strings(const cnor_fdt_property_t *property, const char **strings, cnor_size_t capacity,
-                 cnor_size_t *count)
+lh_bool_t
+cnor_fdt_strings(const cnor_fdt_property_t *property, const char **strings, lh_size_t capacity,
+                 lh_size_t *count)
 {
     if (!property || !property->bytes || !property->size || !strings || !capacity || !count)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_size_t pos = 0, used = 0;
+    lh_size_t pos = 0, used = 0;
     while (pos < property->size)
     {
-        cnor_size_t length = cnor_text_terminated(property->bytes + pos, property->size - pos);
+        lh_size_t length = lh_text_terminated(property->bytes + pos, property->size - pos);
         if (!length || length == 1u || used == capacity)
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
         strings[used++] = (const char *)(property->bytes + pos);
         pos += length;
     }
     *count = used;
-    return CNOR_TRUE;
+    return LH_TRUE;
 }

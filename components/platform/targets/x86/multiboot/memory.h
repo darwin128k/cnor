@@ -8,7 +8,7 @@
 #include "cnor/boot/info.h"
 #include "cnor/memory/physical.h"
 #include "adapters/boot/multiboot/storage.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Allocate, touch and release actual guest physical pages.
@@ -19,7 +19,7 @@
  *
  * Requires the target's flat, paging-disabled address space and masked IRQs.
  */
-cnor_bool_t
+lh_bool_t
 cnor_qemu_memory_test(const cnor_boot_info_t *boot, const cnor_multiboot_storage_t *storage,
                       cnor_physical_t *state);
 

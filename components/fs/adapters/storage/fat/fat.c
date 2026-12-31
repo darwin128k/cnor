@@ -8,18 +8,18 @@
 #include "adapters/storage/fat/chain.h"
 #include "adapters/storage/fat/directory.h"
 #include "cnor/fs/path.h"
-#include "cnor/text/utf16.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
-#include "cnor/types/null.h"
+#include "lh/text/utf16.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
+#include "lh/types/null.h"
 
 cnor_fat_slot_t *
-cnor_fat_open_slot(cnor_fat_t *volume, cnor_uint32_t cookie)
+cnor_fat_open_slot(cnor_fat_t *volume, lh_uint32_t cookie)
 {
     return volume && cookie && cookie <= volume->count && volume->slots[cookie - 1u].open
                ? &volume->slots[cookie - 1u]
-               : CNOR_NULL;
+               : LH_NULL;
 }
 
 /**
@@ -30,68 +30,67 @@ cnor_fat_open_slot(cnor_fat_t *volume, cnor_uint32_t cookie)
  * @param[out] file Writable native cookie.
  * @return true only after successful lookup and chain validation.
  */
-static cnor_bool_t
-open_file(void *context, const char *path, cnor_fs_mode_t mode, cnor_uint32_t *file)
+static lh_bool_t
+open_file(void *context, const char *path, cnor_fs_mode_t mode, lh_uint32_t *file)
 {
     cnor_fat_t *volume = context;
     if (!volume || !file || !cnor_fs_path_valid(path) ||
         (mode != CNOR_FS_READ &&
          (!volume->fs.write || (mode != CNOR_FS_WRITE && mode != CNOR_FS_READ_WRITE))))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_size_t index = 0;
+    lh_size_t index = 0;
     while (index < volume->count && volume->slots[index].open)
     {
         ++index;
     }
     if (index == volume->count)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_uint8_t entry[CNOR_FAT_ENTRY_BYTES];
-    cnor_uint32_t directory = volume->geometry.root_cluster;
+    lh_uint8_t entry[CNOR_FAT_ENTRY_BYTES];
+    lh_uint32_t directory = volume->geometry.root_cluster;
     for (;;)
     {
         cnor_fat_name_t name;
         if (!cnor_fat_name_parse(&path, &name) || !cnor_fat_lookup(volume, directory, &name, entry))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
-        cnor_uint16_t high = cnor_fat_word(entry + CNOR_FAT_HIGH_OFFSET);
+        lh_uint16_t high = cnor_fat_word(entry + CNOR_FAT_HIGH_OFFSET);
         if ((volume->kind == CNOR_FAT_KIND_16 && high) || (high & CNOR_FAT_HIGH_RESERVED))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
-        cnor_uint32_t first = cnor_fat_word(entry + CNOR_FAT_LOW_OFFSET);
-        first |= (cnor_uint32_t)high << (CNOR_FAT_BYTE_SHIFT * sizeof(cnor_uint16_t));
-        cnor_bool_t is_directory = (entry[CNOR_FAT_ATTR_OFFSET] & CNOR_FAT_ATTR_DIRECTORY) != 0;
+        lh_uint32_t first = cnor_fat_word(entry + CNOR_FAT_LOW_OFFSET);
+        first |= (lh_uint32_t)high << (CNOR_FAT_BYTE_SHIFT * sizeof(lh_uint16_t));
+        lh_bool_t is_directory = (entry[CNOR_FAT_ATTR_OFFSET] & CNOR_FAT_ATTR_DIRECTORY) != 0;
         if (!*path)
         {
             if (is_directory ||
                 (mode != CNOR_FS_READ && (entry[CNOR_FAT_ATTR_OFFSET] & CNOR_FAT_ATTR_READ_ONLY)))
             {
-                return CNOR_FALSE;
+                return LH_FALSE;
             }
-            cnor_uint32_t size = cnor_fat_dword(entry + CNOR_FAT_SIZE_OFFSET);
-            cnor_uint32_t expected =
-                size ? ((size - 1u) >> volume->geometry.cluster_shift) + 1u : 0;
-            cnor_uint32_t count;
+            lh_uint32_t size = cnor_fat_dword(entry + CNOR_FAT_SIZE_OFFSET);
+            lh_uint32_t expected = size ? ((size - 1u) >> volume->geometry.cluster_shift) + 1u : 0;
+            lh_uint32_t count;
             if ((size && !cnor_fat_chain_length(volume, first, expected, &count)) ||
                 (!size && first))
             {
-                return CNOR_FALSE;
+                return LH_FALSE;
             }
             volume->slots[index].first = first;
             volume->slots[index].size = size;
             volume->slots[index].mode = mode;
-            volume->slots[index].open = CNOR_TRUE;
-            *file = (cnor_uint32_t)(index + 1u);
-            return CNOR_TRUE;
+            volume->slots[index].open = LH_TRUE;
+            *file = (lh_uint32_t)(index + 1u);
+            return LH_TRUE;
         }
         if (!is_directory || !cnor_fat_valid_cluster(volume, first))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
         directory = first;
     }
@@ -107,50 +106,50 @@ open_file(void *context, const char *path, cnor_fs_mode_t mode, cnor_uint32_t *f
  * @param[out] actual Number transferred on success.
  * @return true on successful read or EOF; partial data possible on I/O failure.
  */
-static cnor_bool_t
-read_file(void *context, cnor_uint32_t file, cnor_uint64_t offset, cnor_uint8_t *data,
-          cnor_size_t size, cnor_size_t *actual)
+static lh_bool_t
+read_file(void *context, lh_uint32_t file, lh_uint64_t offset, lh_uint8_t *data, lh_size_t size,
+          lh_size_t *actual)
 {
     cnor_fat_t *volume = context;
     cnor_fat_slot_t *s = cnor_fat_open_slot(volume, file);
     if (!s || (s->mode != CNOR_FS_READ && s->mode != CNOR_FS_READ_WRITE) || !actual ||
         (!data && size))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     if (offset >= s->size || !size)
     {
         *actual = 0;
-        return CNOR_TRUE;
+        return LH_TRUE;
     }
-    cnor_uint32_t available = s->size - (cnor_uint32_t)offset;
-    cnor_size_t take = available < size ? (cnor_size_t)available : size;
-    cnor_uint32_t within = (cnor_uint32_t)offset & (volume->geometry.cluster_bytes - 1u);
-    cnor_uint32_t cluster;
-    if (!cnor_fat_chain_seek(volume, s->first, (cnor_uint32_t)offset, &cluster))
+    lh_uint32_t available = s->size - (lh_uint32_t)offset;
+    lh_size_t take = available < size ? (lh_size_t)available : size;
+    lh_uint32_t within = (lh_uint32_t)offset & (volume->geometry.cluster_bytes - 1u);
+    lh_uint32_t cluster;
+    if (!cnor_fat_chain_seek(volume, s->first, (lh_uint32_t)offset, &cluster))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_size_t done = 0;
+    lh_size_t done = 0;
     while (done < take)
     {
-        cnor_uint32_t room = volume->geometry.cluster_bytes - within;
-        cnor_size_t chunk = room < take - done ? (cnor_size_t)room : take - done;
+        lh_uint32_t room = volume->geometry.cluster_bytes - within;
+        lh_size_t chunk = room < take - done ? (lh_size_t)room : take - done;
         if (!cnor_fat_read_bytes(volume, cnor_fat_cluster_offset(volume, cluster) + within,
                                  data + done, chunk))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
         done += chunk;
         within = 0;
         if (done < take && (!cnor_fat_next_cluster(volume, cluster, &cluster) ||
                             !cnor_fat_valid_cluster(volume, cluster)))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
     }
     *actual = done;
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
 /**
@@ -160,16 +159,16 @@ read_file(void *context, cnor_uint32_t file, cnor_uint64_t offset, cnor_uint8_t 
  * @param[out] size Current length in bytes.
  * @return true for a live cookie.
  */
-static cnor_bool_t
-file_size(void *context, cnor_uint32_t file, cnor_uint64_t *size)
+static lh_bool_t
+file_size(void *context, lh_uint32_t file, lh_uint64_t *size)
 {
     cnor_fat_slot_t *s = cnor_fat_open_slot(context, file);
     if (!s || !size)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     *size = s->size;
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
 /**
@@ -178,16 +177,16 @@ file_size(void *context, cnor_uint32_t file, cnor_uint64_t *size)
  * @param[in] file Native cookie.
  * @return true if a slot was released.
  */
-static cnor_bool_t
-close_file(void *context, cnor_uint32_t file)
+static lh_bool_t
+close_file(void *context, lh_uint32_t file)
 {
     cnor_fat_slot_t *s = cnor_fat_open_slot(context, file);
     if (!s)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    s->open = CNOR_FALSE;
-    return CNOR_TRUE;
+    s->open = LH_FALSE;
+    return LH_TRUE;
 }
 
 /**
@@ -197,18 +196,18 @@ close_file(void *context, cnor_uint32_t file)
  * @param[out] cluster Writable first cluster of the record.
  * @return true for a supported cluster identifier.
  */
-static cnor_bool_t
-first_cluster(const cnor_fat_t *volume, const cnor_uint8_t *record, cnor_uint32_t *cluster)
+static lh_bool_t
+first_cluster(const cnor_fat_t *volume, const lh_uint8_t *record, lh_uint32_t *cluster)
 {
-    cnor_uint16_t high = cnor_fat_word(record + CNOR_FAT_HIGH_OFFSET);
+    lh_uint16_t high = cnor_fat_word(record + CNOR_FAT_HIGH_OFFSET);
     if ((volume->kind == CNOR_FAT_KIND_16 && high) || (high & CNOR_FAT_HIGH_RESERVED))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
-    cnor_uint32_t first = cnor_fat_word(record + CNOR_FAT_LOW_OFFSET);
-    first |= (cnor_uint32_t)high << (CNOR_FAT_BYTE_SHIFT * sizeof(cnor_uint16_t));
+    lh_uint32_t first = cnor_fat_word(record + CNOR_FAT_LOW_OFFSET);
+    first |= (lh_uint32_t)high << (CNOR_FAT_BYTE_SHIFT * sizeof(lh_uint16_t));
     *cluster = first;
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
 /**
@@ -219,29 +218,29 @@ first_cluster(const cnor_fat_t *volume, const cnor_uint8_t *record, cnor_uint32_
  * @param[out] cluster Writable first cluster of the record.
  * @return true when the path exists and every parent component is a directory.
  */
-static cnor_bool_t
-resolve(void *context, const char *path, cnor_uint8_t *record, cnor_uint32_t *cluster)
+static lh_bool_t
+resolve(void *context, const char *path, lh_uint8_t *record, lh_uint32_t *cluster)
 {
     cnor_fat_t *volume = context;
     const char *cursor = path;
-    cnor_uint32_t directory = volume->geometry.root_cluster;
+    lh_uint32_t directory = volume->geometry.root_cluster;
     for (;;)
     {
         cnor_fat_name_t name;
         if (!cnor_fat_name_parse(&cursor, &name) ||
             !cnor_fat_lookup(volume, directory, &name, record))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
         if (!*cursor)
         {
             break;
         }
-        cnor_uint32_t next;
+        lh_uint32_t next;
         if (!(record[CNOR_FAT_ATTR_OFFSET] & CNOR_FAT_ATTR_DIRECTORY) ||
             !first_cluster(volume, record, &next) || !cnor_fat_valid_cluster(volume, next))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
         directory = next;
     }
@@ -254,29 +253,29 @@ resolve(void *context, const char *path, cnor_uint8_t *record, cnor_uint32_t *cl
  * @param[out] entry Writable filesystem entry.
  * @return true when the name was written.
  */
-static cnor_bool_t
+static lh_bool_t
 listing_name(const cnor_fat_listing_t *listing, cnor_fs_entry_t *entry)
 {
-    cnor_size_t length = 0;
+    lh_size_t length = 0;
     if (listing->long_name)
     {
-        cnor_size_t written = cnor_text_utf16_to_utf8(
-            listing->units, listing->count, (cnor_uint8_t *)entry->name, CNOR_FS_NAME_BYTES - 1u);
+        lh_size_t written = lh_text_utf16_to_utf8(
+            listing->units, listing->count, (lh_uint8_t *)entry->name, CNOR_FS_NAME_BYTES - 1u);
         if (!written)
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
         entry->name[written] = '\0';
         length = written;
     }
     else
     {
-        cnor_size_t stem = 0;
+        lh_size_t stem = 0;
         while (stem < CNOR_FAT_BASE_BYTES && listing->entry[stem] != ' ')
         {
             ++stem;
         }
-        cnor_size_t extension = 0;
+        lh_size_t extension = 0;
         while (extension < CNOR_FAT_EXT_BYTES &&
                listing->entry[CNOR_FAT_BASE_BYTES + extension] != ' ')
         {
@@ -284,9 +283,9 @@ listing_name(const cnor_fat_listing_t *listing, cnor_fs_entry_t *entry)
         }
         if (!stem || stem + extension + 2u > CNOR_FS_NAME_BYTES)
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
-        for (cnor_size_t i = 0; i < stem; ++i)
+        for (lh_size_t i = 0; i < stem; ++i)
         {
             entry->name[i] = (char)listing->entry[i];
         }
@@ -294,7 +293,7 @@ listing_name(const cnor_fat_listing_t *listing, cnor_fs_entry_t *entry)
         if (extension)
         {
             entry->name[length++] = '.';
-            for (cnor_size_t i = 0; i < extension; ++i)
+            for (lh_size_t i = 0; i < extension; ++i)
             {
                 entry->name[length++] = (char)listing->entry[CNOR_FAT_BASE_BYTES + i];
             }
@@ -302,7 +301,7 @@ listing_name(const cnor_fat_listing_t *listing, cnor_fs_entry_t *entry)
         entry->name[length] = '\0';
     }
     entry->length = length;
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
 /**
@@ -312,25 +311,25 @@ listing_name(const cnor_fat_listing_t *listing, cnor_fs_entry_t *entry)
  * @param[out] metadata Writable metadata, unchanged on failure.
  * @return true when the path exists and its metadata was reported.
  */
-static cnor_bool_t
+static lh_bool_t
 stat_path(void *context, const char *path, cnor_fs_metadata_t *metadata)
 {
     cnor_fat_t *volume = context;
-    cnor_uint8_t record[CNOR_FAT_ENTRY_BYTES];
-    cnor_uint32_t cluster;
+    lh_uint8_t record[CNOR_FAT_ENTRY_BYTES];
+    lh_uint32_t cluster;
     if (!volume || !metadata || !path)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     if (!*path)
     {
         metadata->kind = CNOR_FS_KIND_DIRECTORY;
         metadata->size = 0;
-        return CNOR_TRUE;
+        return LH_TRUE;
     }
     if (!resolve(volume, path, record, &cluster))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     if (record[CNOR_FAT_ATTR_OFFSET] & CNOR_FAT_ATTR_DIRECTORY)
     {
@@ -342,7 +341,7 @@ stat_path(void *context, const char *path, cnor_fs_metadata_t *metadata)
         metadata->kind = CNOR_FS_KIND_FILE;
         metadata->size = cnor_fat_dword(record + CNOR_FAT_SIZE_OFFSET);
     }
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
 /**
@@ -353,16 +352,16 @@ stat_path(void *context, const char *path, cnor_fs_metadata_t *metadata)
  * @param[out] entry Writable entry, unchanged on failure.
  * @return true when the entry exists and was reported.
  */
-static cnor_bool_t
-readdir_path(void *context, const char *path, cnor_size_t index, cnor_fs_entry_t *entry)
+static lh_bool_t
+readdir_path(void *context, const char *path, lh_size_t index, cnor_fs_entry_t *entry)
 {
     cnor_fat_t *volume = context;
-    cnor_uint8_t record[CNOR_FAT_ENTRY_BYTES];
-    cnor_uint32_t cluster = 0;
+    lh_uint8_t record[CNOR_FAT_ENTRY_BYTES];
+    lh_uint32_t cluster = 0;
     cnor_fat_listing_t listing;
     if (!volume || !entry || !path)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     if (*path)
     {
@@ -370,7 +369,7 @@ readdir_path(void *context, const char *path, cnor_size_t index, cnor_fs_entry_t
             !(record[CNOR_FAT_ATTR_OFFSET] & CNOR_FAT_ATTR_DIRECTORY) ||
             !cnor_fat_valid_cluster(volume, cluster))
         {
-            return CNOR_FALSE;
+            return LH_FALSE;
         }
     }
     else
@@ -379,7 +378,7 @@ readdir_path(void *context, const char *path, cnor_size_t index, cnor_fs_entry_t
     }
     if (!cnor_fat_list(volume, cluster, index, &listing) || !listing_name(&listing, entry))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     if (listing.entry[CNOR_FAT_ATTR_OFFSET] & CNOR_FAT_ATTR_DIRECTORY)
     {
@@ -391,21 +390,21 @@ readdir_path(void *context, const char *path, cnor_size_t index, cnor_fs_entry_t
         entry->metadata.kind = CNOR_FS_KIND_FILE;
         entry->metadata.size = cnor_fat_dword(listing.entry + CNOR_FAT_SIZE_OFFSET);
     }
-    return CNOR_TRUE;
+    return LH_TRUE;
 }
 
-cnor_bool_t
-cnor_fat_init(cnor_fat_t *volume, cnor_fat_kind_t kind, const cnor_block_t *block,
-              cnor_uint64_t base, cnor_uint64_t length, cnor_fat_slot_t *slots, cnor_size_t count,
-              cnor_uint8_t *scratch, cnor_size_t scratch_size)
+lh_bool_t
+cnor_fat_init(cnor_fat_t *volume, cnor_fat_kind_t kind, const cnor_block_t *block, lh_uint64_t base,
+              lh_uint64_t length, cnor_fat_slot_t *slots, lh_size_t count, lh_uint8_t *scratch,
+              lh_size_t scratch_size)
 {
-    cnor_uint64_t capacity;
+    lh_uint64_t capacity;
     if (!volume || (kind != CNOR_FAT_KIND_16 && kind != CNOR_FAT_KIND_32) ||
         !cnor_block_capacity(block, &capacity) || base > capacity || length > capacity - base ||
-        length < CNOR_FAT_BOOT_BYTES || !slots || !count || count > CNOR_UINT32_MAX ||
-        count > CNOR_SIZE_MAX / sizeof(*slots) || !scratch || scratch_size < block->geometry.bytes)
+        length < CNOR_FAT_BOOT_BYTES || !slots || !count || count > LH_UINT32_MAX ||
+        count > LH_SIZE_MAX / sizeof(*slots) || !scratch || scratch_size < block->geometry.bytes)
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     volume->kind = kind;
     volume->block = block;
@@ -415,24 +414,24 @@ cnor_fat_init(cnor_fat_t *volume, cnor_fat_kind_t kind, const cnor_block_t *bloc
     volume->scratch_size = scratch_size;
     if (!cnor_fat_geometry(volume))
     {
-        return CNOR_FALSE;
+        return LH_FALSE;
     }
     volume->slots = slots;
     volume->count = count;
-    for (cnor_size_t i = 0; i < count; ++i)
+    for (lh_size_t i = 0; i < count; ++i)
     {
-        slots[i].open = CNOR_FALSE;
+        slots[i].open = LH_FALSE;
         slots[i].mode = CNOR_FS_READ;
         slots[i].first = 0;
         slots[i].size = 0;
     }
     volume->fs.open = open_file;
     volume->fs.read = read_file;
-    volume->fs.write = CNOR_NULL;
+    volume->fs.write = LH_NULL;
     volume->fs.size = file_size;
     volume->fs.close = close_file;
     volume->fs.stat = stat_path;
     volume->fs.readdir = readdir_path;
     volume->fs.context = volume;
-    return CNOR_TRUE;
+    return LH_TRUE;
 }

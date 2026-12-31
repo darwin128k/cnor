@@ -7,9 +7,9 @@
 
 #include "adapters/hardware/x86/paging/state.h"
 #include "cnor/memory/virtual/backend.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Initialize one inactive native address space.
@@ -23,10 +23,10 @@
  * The storage must remain reserved for the lifetime of the space.
  * Caller must serialize and not initialize a currently active directory.
  */
-cnor_bool_t
+lh_bool_t
 cnor_x86_paging_init(cnor_x86_paging_t *state, cnor_virtual_backend_t *backend,
-                     volatile cnor_uint32_t *directory, volatile cnor_uint32_t *tables,
-                     cnor_size_t capacity);
+                     volatile lh_uint32_t *directory, volatile lh_uint32_t *tables,
+                     lh_size_t capacity);
 
 /**
  * @brief Activate the prepared space on this CPU.
@@ -36,7 +36,7 @@ cnor_x86_paging_init(cnor_x86_paging_t *state, cnor_virtual_backend_t *backend,
  * Requires paging disabled, masked interrupts, identity-mapped executing code,
  * stack, GDT, IDT and all directory/table storage. No fault recovery exists.
  */
-cnor_bool_t
+lh_bool_t
 cnor_x86_paging_activate(cnor_x86_paging_t *state);
 
 /**
@@ -56,7 +56,7 @@ cnor_x86_paging_deactivate(cnor_x86_paging_t *state);
  * Requires masked interrupts and the executing supervisor environment
  * identity mapped in both spaces.
  */
-cnor_bool_t
+lh_bool_t
 cnor_x86_paging_select(void *previous, void *next);
 /**
  * @brief Update write permission of an active supervisor identity page in place.
@@ -67,8 +67,7 @@ cnor_x86_paging_select(void *previous, void *next);
  * @param[in] writable Desired supervisor write permission.
  * @return true on success, false without changing the mapping otherwise.
  */
-cnor_bool_t
-cnor_x86_paging_protect_identity(cnor_x86_paging_t *state, cnor_uint32_t address,
-                                 cnor_bool_t writable);
+lh_bool_t
+cnor_x86_paging_protect_identity(cnor_x86_paging_t *state, lh_uint32_t address, lh_bool_t writable);
 
 #endif /* CNOR_X86_PAGING_H */

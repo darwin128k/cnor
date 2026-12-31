@@ -5,16 +5,16 @@
 #ifndef CNOR_HARDWARE_MMIO_H
 #define CNOR_HARDWARE_MMIO_H
 
-#include "cnor/types/numeric.h"
-#include "cnor/types/address.h"
+#include "lh/types/numeric.h"
+#include "lh/types/address.h"
 
 /**
  * @brief Read an accessible, aligned 32-bit device register.
  * @param[in] address Native mapped register address.
  * @return Register value.
  */
-cnor_uint32_t
-cnor_mmio_read32(cnor_uintptr_t address);
+lh_uint32_t
+cnor_mmio_read32(lh_uintptr_t address);
 
 /**
  * @brief Write an accessible, aligned 32-bit device register.
@@ -22,6 +22,6 @@ cnor_mmio_read32(cnor_uintptr_t address);
  * @param[in] value Register value.
  */
 void
-cnor_mmio_write32(cnor_uintptr_t address, cnor_uint32_t value);
+cnor_mmio_write32(lh_uintptr_t address, lh_uint32_t value);
 
 #endif /* CNOR_HARDWARE_MMIO_H */

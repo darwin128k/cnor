@@ -5,8 +5,8 @@
 #ifndef CNOR_FS_SIZE_H
 #define CNOR_FS_SIZE_H
 
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Query a live file's current size.
@@ -15,6 +15,6 @@
  * @param[out] bytes Writable file length in bytes.
  * @return true on success.
  */
-typedef cnor_bool_t (*cnor_fs_size_fn_t)(void *context, cnor_uint32_t file, cnor_uint64_t *bytes);
+typedef lh_bool_t (*cnor_fs_size_fn_t)(void *context, lh_uint32_t file, lh_uint64_t *bytes);
 
 #endif /* CNOR_FS_SIZE_H */

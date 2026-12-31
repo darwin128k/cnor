@@ -8,7 +8,7 @@
 #ifndef CNOR_GPT_FORMAT_H
 #define CNOR_GPT_FORMAT_H
 
-#include "cnor/types/numeric.h"
+#include "lh/types/numeric.h"
 
 /**
  * @brief Smallest logical sector size accepted for a GUID partition table.

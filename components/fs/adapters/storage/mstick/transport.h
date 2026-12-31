@@ -5,9 +5,9 @@
 #ifndef CNOR_MSTICK_TRANSPORT_H
 #define CNOR_MSTICK_TRANSPORT_H
 
-#include "cnor/types/numeric.h"
-#include "cnor/types/size.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/size.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Complete a single synchronous TPC packet.
@@ -19,9 +19,8 @@
  * @param[in] bytes Packet length in bytes, nonzero.
  * @return true on complete transfer; a failed receive may be partial.
  */
-typedef cnor_bool_t (*cnor_mstick_exchange_fn_t)(void *context, cnor_uint8_t tpc,
-                                                 const cnor_uint8_t *tx, cnor_uint8_t *rx,
-                                                 cnor_size_t bytes);
+typedef lh_bool_t (*cnor_mstick_exchange_fn_t)(void *context, lh_uint8_t tpc, const lh_uint8_t *tx,
+                                               lh_uint8_t *rx, lh_size_t bytes);
 
 /**
  * @brief Borrowed synchronous card transport.

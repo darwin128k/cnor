@@ -6,7 +6,7 @@
 #define CNOR_QEMU_SLEEP_PROBE_H
 
 #include "targets/qemu/runtime.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Short task sleep measured in actual timer notifications.
@@ -38,7 +38,7 @@
  * @param[in] runtime Borrowed common runtime binding.
  * @return true when both tasks finish at their requested deadlines.
  */
-cnor_bool_t
+lh_bool_t
 cnor_qemu_sleep_probe(cnor_physical_t *physical, const cnor_qemu_runtime_t *runtime);
 
 #endif /* CNOR_QEMU_SLEEP_PROBE_H */

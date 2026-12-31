@@ -844,7 +844,7 @@ main(int argc, char **argv)
         CHECK(!cnor_ext2_inode_read(reader, super, TEST_INODES + 1u, &inode));
         CHECK(!cnor_ext2_inode_read(reader, super, 2, NULL));
         CHECK(cnor_ext2_inode_read(reader, super, 16, &inode));
-        cnor_uint32_t physical = 0;
+        lh_uint32_t physical = 0;
         CHECK(!cnor_ext2_inode_map(NULL, super, &inode, 0, &physical));
         CHECK(!cnor_ext2_inode_map(reader, NULL, &inode, 0, &physical));
         CHECK(!cnor_ext2_inode_map(reader, super, NULL, 0, &physical));
@@ -853,7 +853,7 @@ main(int argc, char **argv)
                                    12u + TEST_POINTERS + TEST_POINTERS * TEST_POINTERS, &physical));
         CHECK(cnor_ext2_inode_map(reader, super, &inode, 12u + TEST_POINTERS, &physical) &&
               physical == TEST_DOUBLE_DATA);
-        cnor_bool_t directory = CNOR_TRUE;
+        lh_bool_t directory = LH_TRUE;
         CHECK(!cnor_ext2_inode_kind(NULL, &directory));
         CHECK(!cnor_ext2_inode_kind(&inode, NULL));
         CHECK(cnor_ext2_inode_kind(&inode, &directory) && !directory);
@@ -863,7 +863,7 @@ main(int argc, char **argv)
         CHECK(!cnor_ext2_group_read(reader, super, 0, NULL));
         CHECK(!cnor_ext2_group_read(reader, super, super->groups, &descriptor));
         cnor_ext2_dirent_t found;
-        cnor_uint64_t offset = 0;
+        lh_uint64_t offset = 0;
         CHECK(!cnor_ext2_directory_next(NULL, super, &inode, &offset, &found));
         CHECK(!cnor_ext2_directory_read(reader, super, &inode, 0, NULL));
         CHECK(!cnor_ext2_directory_find(reader, super, &inode, NULL, 1, &found));

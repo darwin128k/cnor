@@ -7,8 +7,8 @@
 
 #include "cnor/irq.h"
 #include "cnor/irq/post.h"
-#include "cnor/types/numeric.h"
-#include "cnor/types/boolean.h"
+#include "lh/types/numeric.h"
+#include "lh/types/boolean.h"
 
 /**
  * @brief Normalized local TIMER1 source identifier.
@@ -37,7 +37,7 @@
  * @param[in,out] dispatcher Borrowed initialized dispatcher, live until detach.
  * @return true when attached with CPU IRQs still masked.
  */
-cnor_bool_t
+lh_bool_t
 cnor_db2010_irq_attach(cnor_irq_dispatcher_t *dispatcher);
 
 /**
@@ -48,8 +48,8 @@ cnor_db2010_irq_attach(cnor_irq_dispatcher_t *dispatcher);
  * @param[in] enabled True to unmask the keypad, false to mask it.
  * @return true on a valid route change, false for invalid state.
  */
-cnor_bool_t
-cnor_db2010_irq_keypad_route(cnor_irq_dispatcher_t *dispatcher, cnor_bool_t enabled);
+lh_bool_t
+cnor_db2010_irq_keypad_route(cnor_irq_dispatcher_t *dispatcher, lh_bool_t enabled);
 
 /**
  * @brief Mask all installed cascades and release the borrowed dispatcher.
@@ -63,7 +63,7 @@ cnor_db2010_irq_detach(void);
  * @param[in] source Delivered normalized source.
  */
 void
-cnor_db2010_irq_complete(void *context, cnor_uint32_t source);
+cnor_db2010_irq_complete(void *context, lh_uint32_t source);
 
 /**
  * @brief Attach a post-acknowledgment supervisor timer scheduling hook.
@@ -71,7 +71,7 @@ cnor_db2010_irq_complete(void *context, cnor_uint32_t source);
  * @param[in,out] context Borrowed hook state.
  * @return true when attached; false when inactive or occupied.
  */
-cnor_bool_t
+lh_bool_t
 cnor_db2010_irq_post_attach(cnor_irq_post_fn_t hook, void *context);
 
 /**

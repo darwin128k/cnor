@@ -9,17 +9,17 @@
 #include "cnor/flash/nor.h"
 #include "cnor/xip.h"
 #include "cnor/kernel.h"
-#include "cnor/types/null.h"
+#include "lh/types/null.h"
 
 /**
  * @brief Writable initialized data, physically placed in RAM.
  */
-static volatile cnor_uint32_t data_value = CNOR_ARM_VERSATILE_XIP_DATA_INITIAL;
+static volatile lh_uint32_t data_value = CNOR_ARM_VERSATILE_XIP_DATA_INITIAL;
 
 /**
  * @brief Writable zero-initialized RAM state.
  */
-static volatile cnor_uint32_t bss_value;
+static volatile lh_uint32_t bss_value;
 
 /**
  * @brief Check and modify RAM while the module's code executes from flash.
@@ -32,8 +32,8 @@ cnor_arm_versatile_xip_module_start(void *context, const cnor_boot_info_t *boot)
 {
     (void)context;
     if (!boot || data_value != CNOR_ARM_VERSATILE_XIP_DATA_INITIAL || bss_value != 0 ||
-        (cnor_uintptr_t)&data_value >= CNOR_ARM_VERSATILE_XIP_RAM_SIZE ||
-        (cnor_uintptr_t)&bss_value >= CNOR_ARM_VERSATILE_XIP_RAM_SIZE)
+        (lh_uintptr_t)&data_value >= CNOR_ARM_VERSATILE_XIP_RAM_SIZE ||
+        (lh_uintptr_t)&bss_value >= CNOR_ARM_VERSATILE_XIP_RAM_SIZE)
     {
         return CNOR_INVALID;
     }
@@ -71,10 +71,10 @@ cnor_arm_versatile_xip_entry(void)
     cnor_flash_nor_mapped_t flash;
     const cnor_xip_t mapping = {CNOR_ARM_VERSATILE_XIP_NOR_BASE, CNOR_ARM_VERSATILE_XIP_NOR_SIZE,
                                 CNOR_ARM_VERSATILE_XIP_ALIGNMENT};
-    cnor_uintptr_t text = (cnor_uintptr_t)cnor_arm_versatile_xip_text_start;
-    cnor_uintptr_t end = (cnor_uintptr_t)cnor_arm_versatile_xip_text_end;
-    cnor_uintptr_t pc = cnor_arm_versatile_xip_pc();
-    cnor_uintptr_t resolved;
+    lh_uintptr_t text = (lh_uintptr_t)cnor_arm_versatile_xip_text_start;
+    lh_uintptr_t end = (lh_uintptr_t)cnor_arm_versatile_xip_text_end;
+    lh_uintptr_t pc = cnor_arm_versatile_xip_pc();
+    lh_uintptr_t resolved;
     if (text != mapping.base || end <= text || pc < text || pc >= end ||
         !cnor_xip_locate(&mapping, 0, end - text, &resolved) || resolved != text ||
         !cnor_flash_nor_mapped_init(&flash, mapping.base, mapping.length))
@@ -82,16 +82,16 @@ cnor_arm_versatile_xip_entry(void)
         cnor_arm_versatile_xip_fail("XIP placement failed\n");
         return;
     }
-    cnor_uint8_t probe[CNOR_ARM_VERSATILE_XIP_PROBE_SIZE];
-    const cnor_uint8_t expected[CNOR_ARM_VERSATILE_XIP_PROBE_SIZE] = {'C', 'N', 'O', 'R'};
-    cnor_uintptr_t probe_address = (cnor_uintptr_t)cnor_arm_versatile_xip_probe;
+    lh_uint8_t probe[CNOR_ARM_VERSATILE_XIP_PROBE_SIZE];
+    const lh_uint8_t expected[CNOR_ARM_VERSATILE_XIP_PROBE_SIZE] = {'C', 'N', 'O', 'R'};
+    lh_uintptr_t probe_address = (lh_uintptr_t)cnor_arm_versatile_xip_probe;
     if (probe_address < mapping.base ||
         !cnor_flash_nor_read(&flash.nor, probe_address - mapping.base, probe, sizeof(probe)))
     {
         cnor_arm_versatile_xip_fail("NOR read failed\n");
         return;
     }
-    for (cnor_size_t i = 0; i < sizeof(probe); ++i)
+    for (lh_size_t i = 0; i < sizeof(probe); ++i)
     {
         if (probe[i] != expected[i])
         {
@@ -104,14 +104,14 @@ cnor_arm_versatile_xip_entry(void)
         {0, CNOR_ARM_VERSATILE_XIP_RAM_SIZE, CNOR_MEMORY_RESERVED},
         {CNOR_ARM_VERSATILE_XIP_NOR_BASE, CNOR_ARM_VERSATILE_XIP_NOR_SIZE, CNOR_MEMORY_RESERVED}};
     const cnor_boot_info_t boot = {CNOR_BOOT_VERSION, ranges, sizeof(ranges) / sizeof(ranges[0]),
-                                   CNOR_NULL};
+                                   LH_NULL};
     const cnor_module_t module = {CNOR_MODULE_VERSION,
                                   CNOR_ARM_VERSATILE_XIP_MODULE_ID,
-                                  CNOR_NULL,
+                                  LH_NULL,
                                   0,
                                   cnor_arm_versatile_xip_module_start,
                                   cnor_arm_versatile_xip_module_stop,
-                                  CNOR_NULL};
+                                  LH_NULL};
     const cnor_module_t *modules[] = {&module};
     const cnor_module_t *started[sizeof(modules) / sizeof(modules[0])];
     cnor_module_session_t session = {started, sizeof(started) / sizeof(started[0]), 0};
