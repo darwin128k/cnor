@@ -5,6 +5,7 @@
 #ifndef CNOR_SYS_USER_DIRECTORY_STATE_H
 #define CNOR_SYS_USER_DIRECTORY_STATE_H
 
+#include "cnor/sys/user/directory/grant.h"
 #include "cnor/fs/entry.h"
 #include "cnor/fs/vfs.h"
 #include "cnor/user/memory/access.h"
@@ -20,11 +21,11 @@ struct cnor_sys_user_directory
      */
     cnor_fs_vfs_t *vfs;
     /**
-     * @brief Borrowed immutable canonical absolute paths.
+     * @brief Borrowed immutable permissions.
      */
-    const char *const *paths;
+    const cnor_sys_user_directory_grant_t *grants;
     /**
-     * @brief Number of paths.
+     * @brief Number of permissions.
      */
     lh_usize_t count;
     /**

@@ -4,6 +4,7 @@
  */
 #include "cnor/sys/user/file.h"
 #include "cnor/sys/user/file/abi.h"
+#include "cnor/sys/user/path.h"
 #include "cnor/user/memory/string.h"
 #include "cnor/user/memory.h"
 #include "cnor/fs/path.h"
@@ -103,17 +104,8 @@ slot_of(cnor_sys_user_file_t *table, lh_u32_t token)
 static lh_bool_t
 covers(const cnor_sys_user_file_grant_t *grant, const char *path)
 {
-    if (!grant->below)
-    {
-        return lh_str_ptr_equals(grant->path, path, lh_bool_false);
-    }
-    const char *prefix = grant->path;
-    while (*prefix && *prefix == *path)
-    {
-        ++prefix;
-        ++path;
-    }
-    return !*prefix && *path == '/';
+    return grant->below ? cnor_sys_user_path_below(grant->path, path)
+                        : lh_str_ptr_equals(grant->path, path, lh_bool_false);
 }
 
 /**
@@ -179,13 +171,15 @@ open_file(cnor_sys_user_file_t *table, lh_u32_t address, lh_u32_t mode)
 }
 
 /**
- * @brief Create one explicitly granted file without opening it.
+ * @brief Create or remove one explicitly granted path without opening it.
  * @param[in,out] table Initialized file table.
  * @param[in] address Untrusted pathname pointer.
+ * @param[in] change Trusted VFS operation on the copied path.
  * @return Scalar status.
  */
 static cnor_syscall_result_t
-create_file(cnor_sys_user_file_t *table, lh_u32_t address)
+change_path(cnor_sys_user_file_t *table, lh_u32_t address,
+            lh_bool_t (*change)(cnor_fs_vfs_t *vfs, const char *path))
 {
     cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
     char path[CNOR_SYS_USER_FILE_PATH_BYTES];
@@ -193,8 +187,7 @@ create_file(cnor_sys_user_file_t *table, lh_u32_t address)
                                 address, path, sizeof(path)) &&
         granted(table, path, CNOR_FS_WRITE))
     {
-        result.status =
-            cnor_fs_vfs_create(table->vfs, path) ? CNOR_SYSCALL_OK : CNOR_SYSCALL_UNAVAILABLE;
+        result.status = change(table->vfs, path) ? CNOR_SYSCALL_OK : CNOR_SYSCALL_UNAVAILABLE;
     }
     return result;
 }
@@ -301,13 +294,18 @@ cnor_sys_user_file_call(void *context, const cnor_syscall_request_t *request)
     {
         return result;
     }
-    if (request->number == CNOR_SYS_USER_FILE_OPEN)
+    switch (request->number)
     {
+    case CNOR_SYS_USER_FILE_OPEN:
         return open_file(table, request->first, request->second);
-    }
-    if (request->number == CNOR_SYS_USER_FILE_CREATE)
-    {
-        return request->second ? result : create_file(table, request->first);
+    case CNOR_SYS_USER_FILE_CREATE:
+        return request->second ? result : change_path(table, request->first, cnor_fs_vfs_create);
+    case CNOR_SYS_USER_FILE_REMOVE:
+        return request->second ? result : change_path(table, request->first, cnor_fs_vfs_remove);
+    case CNOR_SYS_USER_FILE_MKDIR:
+        return request->second ? result : change_path(table, request->first, cnor_fs_vfs_mkdir);
+    default:
+        break;
     }
     if (request->number < CNOR_SYS_USER_FILE_READ || request->number > CNOR_SYS_USER_FILE_RESIZE)
     {

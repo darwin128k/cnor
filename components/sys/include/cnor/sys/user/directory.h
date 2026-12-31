@@ -5,6 +5,7 @@
 #ifndef CNOR_SYS_USER_DIRECTORY_H
 #define CNOR_SYS_USER_DIRECTORY_H
 
+#include "cnor/sys/user/directory/grant.h"
 #include "cnor/sys/user/directory/state.h"
 #include "cnor/syscall/request.h"
 #include "cnor/syscall/result.h"
@@ -12,19 +13,19 @@
 #include "lh/core/bool.h"
 
 /**
- * @brief Bind the exact directories of one process.
+ * @brief Bind the permitted directories of one process.
  * @param[out] table Writable binding.
  * @param[in,out] vfs Initialized borrowed namespace.
- * @param[in] paths Borrowed canonical absolute paths, NULL only when count is zero.
- * A permission covers the directory itself, not the directories below it.
- * @param[in] count Number of paths.
+ * @param[in] grants Borrowed permissions with canonical absolute paths,
+ * NULL only when count is zero.
+ * @param[in] count Number of permissions.
  * @param[in] access Borrowed checked user memory with reader and writer.
  * @param[out] entry Borrowed writable scratch, exclusive during a call.
  * @return true on valid input.
  */
 lh_bool_t
 cnor_sys_user_directory_init(cnor_sys_user_directory_t *table, cnor_fs_vfs_t *vfs,
-                             const char *const *paths, lh_usize_t count,
+                             const cnor_sys_user_directory_grant_t *grants, lh_usize_t count,
                              const cnor_user_memory_access_t *access, cnor_fs_entry_t *entry);
 
 /**

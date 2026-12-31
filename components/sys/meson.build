@@ -39,12 +39,25 @@ cnor_sys_process_load_file_dep = declare_dependency(
     dependencies: [lh_dep, cnor_process_load_dep, cnor_fs_vfs_dep],
 )
 
+cnor_sys_user_path_lib = static_library('cnor_sys_user_path',
+    'src/cnor/sys/user/path/path.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep],
+)
+cnor_sys_user_path_dep = declare_dependency(
+    link_with: cnor_sys_user_path_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep],
+)
+
 cnor_sys_user_file_lib = static_library('cnor_sys_user_file',
     'src/cnor/sys/user/file/file.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
     dependencies: [
         lh_dep,
+        cnor_sys_user_path_dep,
         cnor_user_memory_string_dep,
         cnor_fs_vfs_dep,
         cnor_fs_path_dep,
@@ -55,6 +68,7 @@ cnor_sys_user_file_dep = declare_dependency(
     include_directories: [cnor_inc_include],
     dependencies: [
         lh_dep,
+        cnor_sys_user_path_dep,
         cnor_user_memory_string_dep,
         cnor_fs_vfs_dep,
         cnor_fs_path_dep,
@@ -89,12 +103,12 @@ cnor_sys_user_directory_lib = static_library('cnor_sys_user_directory',
     'src/cnor/sys/user/directory/directory.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_user_memory_string_dep, cnor_fs_vfs_dep, cnor_fs_path_dep],
+    dependencies: [lh_dep, cnor_sys_user_path_dep, cnor_user_memory_string_dep, cnor_fs_vfs_dep, cnor_fs_path_dep],
 )
 cnor_sys_user_directory_dep = declare_dependency(
     link_with: cnor_sys_user_directory_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_user_memory_string_dep, cnor_fs_vfs_dep, cnor_fs_path_dep],
+    dependencies: [lh_dep, cnor_sys_user_path_dep, cnor_user_memory_string_dep, cnor_fs_vfs_dep, cnor_fs_path_dep],
 )
 
 cnor_sys_module_image_file_lib = static_library('cnor_sys_module_image_file',
@@ -252,5 +266,6 @@ test('sys.user_process.argument', cnor_sys_user_process_tests_exe, args: ['argum
 test('sys.user_directory.list', cnor_sys_user_directory_tests_exe, args: ['list'])
 test('sys.user_directory.end', cnor_sys_user_directory_tests_exe, args: ['end'])
 test('sys.user_directory.rights', cnor_sys_user_directory_tests_exe, args: ['rights'])
+test('sys.user_directory.below', cnor_sys_user_directory_tests_exe, args: ['below'])
 test('sys.user_directory.bounds', cnor_sys_user_directory_tests_exe, args: ['bounds'])
 test('sys.user_directory.invalid', cnor_sys_user_directory_tests_exe, args: ['invalid'])

@@ -4,6 +4,7 @@
  */
 #include "cnor/sys/user/directory.h"
 #include "cnor/sys/user/directory/abi.h"
+#include "cnor/sys/user/path.h"
 #include "cnor/user/memory.h"
 #include "cnor/user/memory/string.h"
 #include "cnor/fs/path.h"
@@ -28,23 +29,24 @@
 
 lh_bool_t
 cnor_sys_user_directory_init(cnor_sys_user_directory_t *table, cnor_fs_vfs_t *vfs,
-                             const char *const *paths, lh_usize_t count,
+                             const cnor_sys_user_directory_grant_t *grants, lh_usize_t count,
                              const cnor_user_memory_access_t *access, cnor_fs_entry_t *entry)
 {
-    if (!table || !vfs || (!paths && count) || !access || !access->pages || !access->read ||
+    if (!table || !vfs || (!grants && count) || !access || !access->pages || !access->read ||
         !access->write || !entry)
     {
         return lh_bool_false;
     }
     for (lh_usize_t i = 0; i < count; ++i)
     {
-        if (!paths[i] || *paths[i] != '/' || !cnor_fs_path_valid(paths[i] + 1))
+        const char *path = grants[i].path;
+        if (!path || *path != '/' || !cnor_fs_path_valid(path + 1))
         {
             return lh_bool_false;
         }
     }
     table->vfs = vfs;
-    table->paths = paths;
+    table->grants = grants;
     table->count = count;
     table->access = access;
     table->entry = entry;
@@ -109,7 +111,9 @@ cnor_sys_user_directory_call(void *context, const cnor_syscall_request_t *reques
     }
     for (lh_usize_t i = 0; i < table->count; ++i)
     {
-        if (!lh_str_ptr_equals(table->paths[i], path, lh_bool_false))
+        const cnor_sys_user_directory_grant_t *grant = &table->grants[i];
+        if (!lh_str_ptr_equals(grant->path, path, lh_bool_false) &&
+            !(grant->below && cnor_sys_user_path_below(grant->path, path)))
         {
             continue;
         }

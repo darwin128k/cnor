@@ -131,14 +131,33 @@ if(CNOR_SMOKE_SHELL)
             "cat /disk/notes.txt\n"
             "ls /disk\n"
             "write /boot/readme.txt changed\n"
-            "write /disk/missing/file text\n")
+            "write /disk/missing/file text\n"
+            "mkdir /disk/made\n"
+            "mkdir /disk/made/in\n"
+            "write /disk/made/in/a.txt kept\n"
+            "ls /disk/made\n"
+            "ls /disk/made/in\n"
+            "rm /disk/made/in\n"
+            "mkdir /disk/made\n"
+            "write /disk/made/b.txt gone\n"
+            "rm /disk/made/b.txt\n"
+            "cat /disk/made/b.txt\n"
+            "rm /boot/readme.txt\n"
+            "mkdir /boot/new\n")
         list(APPEND transcript
             "Hello, disk!"
             "cnor> cat /disk/notes.txt\nfirst line\nsecond line\ncnor> ls /disk\n"
             "bin/\n"
             "notes.txt 23 bytes\n"
             "/boot/readme.txt: cannot be written"
-            "/disk/missing/file: cannot be written")
+            "/disk/missing/file: cannot be written"
+            "cnor> ls /disk/made\nin/\ncnor> ls /disk/made/in\na.txt 5 bytes\ncnor> "
+            "/disk/made/in: cannot be removed"
+            "/disk/made: cannot be created"
+            "cnor> rm /disk/made/b.txt\ncnor> cat /disk/made/b.txt\n"
+            "/disk/made/b.txt: not permitted or missing"
+            "/boot/readme.txt: cannot be removed"
+            "/boot/new: cannot be created")
     endif()
     string(APPEND session "exit\n")
     list(APPEND transcript "cnor> exit\n")
@@ -250,8 +269,21 @@ check_session("${session}" ${markers})
 
 # Start the machine again with the same disk, then let independent tools judge it.
 if(CNOR_DISK_FAT)
-    check_session("cat /disk/notes.txt\nappend /disk/notes.txt after the restart\nexit\n"
-        "cnor> cat /disk/notes.txt\nfirst line\nsecond line\ncnor> append" "cnor> exit\n"
+    string(CONCAT session
+        "cat /disk/notes.txt\n"
+        "cat /disk/made/in/a.txt\n"
+        "rm /disk/made/in/a.txt\n"
+        "rm /disk/made/in\n"
+        "ls /disk/made\n"
+        "rm /disk/made\n"
+        "ls /disk\n"
+        "append /disk/notes.txt after the restart\n"
+        "exit\n")
+    check_session("${session}"
+        "cnor> cat /disk/notes.txt\nfirst line\nsecond line\n"
+        "cnor> cat /disk/made/in/a.txt\nkept\n"
+        "cnor> ls /disk/made\ncnor> rm /disk/made\ncnor> ls /disk\nbin/\nnotes.txt 23 bytes\ncnor> append"
+        "cnor> exit\n"
         "${prefix}: shell OK")
     execute_process(COMMAND "${CNOR_FSCK}" -n "${CNOR_DISK}" RESULT_VARIABLE result)
     if(NOT result STREQUAL "0")

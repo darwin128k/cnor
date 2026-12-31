@@ -5,6 +5,7 @@
 #ifndef CNOR_QEMU_SHELL_RIGHTS_H
 #define CNOR_QEMU_SHELL_RIGHTS_H
 
+#include "cnor/sys/user/directory/grant.h"
 #include "cnor/sys/user/file/grant.h"
 #include "cnor/sys/user/process/grant.h"
 #include "lh/core/size.h"
@@ -26,7 +27,7 @@ struct cnor_qemu_shell_rights
     /**
      * @brief Directories that it may list.
      */
-    const char *const *directories;
+    const cnor_sys_user_directory_grant_t *directories;
     /**
      * @brief Number of directories.
      */

@@ -248,11 +248,11 @@ main(int argc, char **argv)
     cnor_fs_vfs_t vfs;
     cnor_fs_vfs_mount_t mount = {0}, *mounts[1];
     CHECK(cnor_fs_vfs_init(&vfs, mounts, 1) && cnor_fs_vfs_mount(&vfs, &mount, "ram", &volume.fs));
-    const char *const paths[] = {"/ram", "/ram/bin"};
+    const cnor_sys_user_directory_grant_t grants[] = {{"/ram", false}, {"/ram/bin", false}};
     const uint32_t buffer = CNOR_TEST_DATA + CNOR_TEST_BUFFER;
     const uint8_t *record = bytes + CNOR_TEST_BUFFER;
     cnor_sys_user_directory_t table;
-    CHECK(cnor_sys_user_directory_init(&table, &vfs, paths, 2, &access, &entry));
+    CHECK(cnor_sys_user_directory_init(&table, &vfs, grants, 2, &access, &entry));
     if (!strcmp(name, "list"))
     {
         cnor_syscall_result_t result = list(&table, "/ram", 0, buffer, 64);
@@ -275,8 +275,8 @@ main(int argc, char **argv)
     }
     else if (!strcmp(name, "rights"))
     {
-        /* One permission does not extend to directories below it. */
-        CHECK(cnor_sys_user_directory_init(&table, &vfs, paths, 1, &access, &entry));
+        /* A plain permission does not extend to directories below it. */
+        CHECK(cnor_sys_user_directory_init(&table, &vfs, grants, 1, &access, &entry));
         CHECK(list(&table, "/ram", 0, buffer, 64).status == CNOR_SYSCALL_OK);
         CHECK(list(&table, "/ram/bin", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
         CHECK(list(&table, "/ram/none", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
@@ -284,6 +284,23 @@ main(int argc, char **argv)
         CHECK(list(&table, "", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
         CHECK(cnor_sys_user_directory_init(&table, &vfs, NULL, 0, &access, &entry));
         CHECK(list(&table, "/ram", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
+    }
+    else if (!strcmp(name, "below"))
+    {
+        const cnor_sys_user_directory_grant_t tree[] = {{"/ram", true}};
+        const cnor_sys_user_directory_grant_t branch[] = {{"/ram/bin", true}};
+        CHECK(cnor_sys_user_directory_init(&table, &vfs, tree, 1, &access, &entry));
+        CHECK(list(&table, "/ram", 0, buffer, 64).status == CNOR_SYSCALL_OK);
+        CHECK(list(&table, "/ram/bin", 1, buffer, 64).status == CNOR_SYSCALL_OK);
+        CHECK(list(&table, "/ram/none", 0, buffer, 64).status == CNOR_SYSCALL_UNAVAILABLE);
+        CHECK(list(&table, "/ram/", 0, buffer, 64).status == CNOR_SYSCALL_UNAVAILABLE);
+        CHECK(list(&table, "/ram/../ram", 0, buffer, 64).status == CNOR_SYSCALL_UNAVAILABLE);
+        CHECK(list(&table, "/rambo", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
+        CHECK(list(&table, "/", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
+        CHECK(cnor_sys_user_directory_init(&table, &vfs, branch, 1, &access, &entry));
+        CHECK(list(&table, "/ram/bin", 0, buffer, 64).status == CNOR_SYSCALL_OK);
+        CHECK(list(&table, "/ram", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
+        CHECK(list(&table, "/ram/binary", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
     }
     else if (!strcmp(name, "bounds"))
     {
@@ -307,18 +324,19 @@ main(int argc, char **argv)
     }
     else if (!strcmp(name, "invalid"))
     {
-        const char *const relative[] = {"ram"}, *const open[] = {"/ram/../ram"},
-                          *const missing[] = {NULL};
+        const cnor_sys_user_directory_grant_t relative[] = {{"ram", false}},
+                                              open[] = {{"/ram/../ram", false}},
+                                              missing[] = {{NULL, false}};
         cnor_user_memory_access_t blind = {&pages, read_user, NULL, NULL};
         CHECK(!cnor_sys_user_directory_init(&table, &vfs, relative, 1, &access, &entry));
         CHECK(!cnor_sys_user_directory_init(&table, &vfs, open, 1, &access, &entry));
         CHECK(!cnor_sys_user_directory_init(&table, &vfs, missing, 1, &access, &entry));
         CHECK(!cnor_sys_user_directory_init(&table, &vfs, NULL, 1, &access, &entry));
-        CHECK(!cnor_sys_user_directory_init(&table, NULL, paths, 2, &access, &entry));
-        CHECK(!cnor_sys_user_directory_init(&table, &vfs, paths, 2, NULL, &entry));
-        CHECK(!cnor_sys_user_directory_init(&table, &vfs, paths, 2, &blind, &entry));
-        CHECK(!cnor_sys_user_directory_init(&table, &vfs, paths, 2, &access, NULL));
-        CHECK(!cnor_sys_user_directory_init(NULL, &vfs, paths, 2, &access, &entry));
+        CHECK(!cnor_sys_user_directory_init(&table, NULL, grants, 2, &access, &entry));
+        CHECK(!cnor_sys_user_directory_init(&table, &vfs, grants, 2, NULL, &entry));
+        CHECK(!cnor_sys_user_directory_init(&table, &vfs, grants, 2, &blind, &entry));
+        CHECK(!cnor_sys_user_directory_init(&table, &vfs, grants, 2, &access, NULL));
+        CHECK(!cnor_sys_user_directory_init(NULL, &vfs, grants, 2, &access, &entry));
         cnor_syscall_request_t request = {CNOR_SYS_USER_DIRECTORY_READ + 1u, 0, 0};
         CHECK(cnor_sys_user_directory_call(&table, &request).status == CNOR_SYSCALL_UNSUPPORTED);
         CHECK(cnor_sys_user_directory_call(&table, NULL).status == CNOR_SYSCALL_DENIED);

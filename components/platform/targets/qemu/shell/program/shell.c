@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief Small command interpreter: list, print and write files, run programs.
+ * @brief Small command interpreter: list, print, write and remove files, run programs.
  */
 #include "targets/qemu/shell/program/line.h"
 #include "targets/qemu/shell/program/print.h"
@@ -325,6 +325,8 @@ execute(char *line)
                               "cat file              print a file\n"
                               "write file text       replace a file by one line\n"
                               "append file text      add one line to a file\n"
+                              "rm path               remove a file or an empty directory\n"
+                              "mkdir path            create a directory\n"
                               "run program [text]    run a program and wait for it\n"
                               "exit                  end the shell\n");
         return lh_bool_true;
@@ -345,6 +347,20 @@ execute(char *line)
     else if (lh_str_ptr_equals(command, "append", lh_bool_false) && *path)
     {
         write_file(path, line, lh_bool_true);
+    }
+    else if (lh_str_ptr_equals(command, "rm", lh_bool_false) && *path)
+    {
+        if (call(CNOR_SYS_USER_FILE_REMOVE, address(path)) != CNOR_SYSCALL_OK)
+        {
+            report(path, "cannot be removed");
+        }
+    }
+    else if (lh_str_ptr_equals(command, "mkdir", lh_bool_false) && *path)
+    {
+        if (call(CNOR_SYS_USER_FILE_MKDIR, address(path)) != CNOR_SYSCALL_OK)
+        {
+            report(path, "cannot be created");
+        }
     }
     else if (lh_str_ptr_equals(command, "run", lh_bool_false) && *path)
     {

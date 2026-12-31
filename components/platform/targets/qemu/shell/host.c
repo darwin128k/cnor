@@ -345,8 +345,8 @@ cnor_qemu_shell(cnor_physical_t *physical, const cnor_qemu_program_native_t *nat
                 const cnor_console_writer_t *writer, const cnor_fs_t *disk)
 {
     static cnor_qemu_shell_owner_t owner;
-    static const char *const directories[] = {CNOR_QEMU_SHELL_ROOT, CNOR_QEMU_SHELL_ROOT "/bin",
-                                              CNOR_QEMU_SHELL_DISK, CNOR_QEMU_SHELL_DISK "/bin"};
+    static const cnor_sys_user_directory_grant_t directories[] = {
+        {CNOR_QEMU_SHELL_ROOT, lh_bool_true}, {CNOR_QEMU_SHELL_DISK, lh_bool_true}};
     static const cnor_sys_user_file_grant_t files[] = {
         {CNOR_QEMU_SHELL_ROOT "/readme.txt", CNOR_FS_READ, lh_bool_false},
         {CNOR_QEMU_SHELL_DISK, CNOR_FS_READ_WRITE, lh_bool_true}};
@@ -376,6 +376,8 @@ cnor_qemu_shell(cnor_physical_t *physical, const cnor_qemu_program_native_t *nat
                                                  {CNOR_SYS_USER_FILE_SIZE, file_call},
                                                  {CNOR_SYS_USER_FILE_CREATE, file_call},
                                                  {CNOR_SYS_USER_FILE_RESIZE, file_call},
+                                                 {CNOR_SYS_USER_FILE_REMOVE, file_call},
+                                                 {CNOR_SYS_USER_FILE_MKDIR, file_call},
                                                  {CNOR_SYS_USER_DIRECTORY_READ, directory_call},
                                                  {CNOR_USER_CONSOLE_READ, console_call},
                                                  {CNOR_USER_CONSOLE_WAIT, console_call},
