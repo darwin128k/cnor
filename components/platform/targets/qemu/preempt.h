@@ -15,7 +15,6 @@
  */
 #ifndef CNOR_QEMU_PREEMPT_TICKS
 #    define CNOR_QEMU_PREEMPT_TICKS 2u
-
 #endif /* CNOR_QEMU_PREEMPT_TICKS */
 
 /**
@@ -23,7 +22,6 @@
  */
 #ifndef CNOR_QEMU_PREEMPT_ROUNDS
 #    define CNOR_QEMU_PREEMPT_ROUNDS 3u
-
 #endif /* CNOR_QEMU_PREEMPT_ROUNDS */
 
 /**
@@ -31,7 +29,6 @@
  */
 #ifndef CNOR_QEMU_PREEMPT_MAX_STEPS
 #    define CNOR_QEMU_PREEMPT_MAX_STEPS 128u
-
 #endif /* CNOR_QEMU_PREEMPT_MAX_STEPS */
 
 /**

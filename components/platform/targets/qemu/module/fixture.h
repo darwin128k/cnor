@@ -16,14 +16,12 @@
  */
 #ifndef CNOR_QEMU_MODULE_STARTED
 #    define CNOR_QEMU_MODULE_STARTED 0xc041a11eu
-
 #endif /* CNOR_QEMU_MODULE_STARTED */
 /**
  * @brief Sentinel set by the module's actual native stop callback.
  */
 #ifndef CNOR_QEMU_MODULE_STOPPED
 #    define CNOR_QEMU_MODULE_STOPPED 0xc041deadU
-
 #endif /* CNOR_QEMU_MODULE_STOPPED */
 /**
  * @brief Result capability owned and written by the loaded module.

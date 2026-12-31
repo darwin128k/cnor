@@ -23,7 +23,6 @@
  */
 #ifndef CNOR_QEMU_MODULE_FILE_BYTES
 #    define CNOR_QEMU_MODULE_FILE_BYTES 8192u
-
 #endif /* CNOR_QEMU_MODULE_FILE_BYTES */
 /**
  * @brief Caller-owned image buffer, never used for execution.

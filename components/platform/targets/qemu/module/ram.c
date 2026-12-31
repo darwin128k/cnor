@@ -17,7 +17,6 @@
  */
 #ifndef CNOR_QEMU_MODULE_RAM_BLOCK
 #    define CNOR_QEMU_MODULE_RAM_BLOCK 16u
-
 #endif /* CNOR_QEMU_MODULE_RAM_BLOCK */
 /**
  * @brief Independently generated raw module file.

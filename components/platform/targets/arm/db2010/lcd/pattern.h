@@ -10,7 +10,6 @@
  */
 #ifndef CNOR_DB2010_LCD_RED
 #    define CNOR_DB2010_LCD_RED 0xf800u
-
 #endif /* CNOR_DB2010_LCD_RED */
 
 /**
@@ -18,7 +17,6 @@
  */
 #ifndef CNOR_DB2010_LCD_GREEN
 #    define CNOR_DB2010_LCD_GREEN 0x07e0u
-
 #endif /* CNOR_DB2010_LCD_GREEN */
 
 /**
@@ -26,7 +24,6 @@
  */
 #ifndef CNOR_DB2010_LCD_BLUE
 #    define CNOR_DB2010_LCD_BLUE 0x001fu
-
 #endif /* CNOR_DB2010_LCD_BLUE */
 
 /**
@@ -34,7 +31,6 @@
  */
 #ifndef CNOR_DB2010_LCD_WHITE
 #    define CNOR_DB2010_LCD_WHITE 0xffffu
-
 #endif /* CNOR_DB2010_LCD_WHITE */
 
 /**
@@ -42,7 +38,6 @@
  */
 #ifndef CNOR_DB2010_LCD_YELLOW
 #    define CNOR_DB2010_LCD_YELLOW 0xffe0u
-
 #endif /* CNOR_DB2010_LCD_YELLOW */
 
 /**
@@ -50,7 +45,6 @@
  */
 #ifndef CNOR_DB2010_LCD_OVERLAY_X
 #    define CNOR_DB2010_LCD_OVERLAY_X 72u
-
 #endif /* CNOR_DB2010_LCD_OVERLAY_X */
 
 /**
@@ -58,7 +52,6 @@
  */
 #ifndef CNOR_DB2010_LCD_OVERLAY_Y
 #    define CNOR_DB2010_LCD_OVERLAY_Y 98u
-
 #endif /* CNOR_DB2010_LCD_OVERLAY_Y */
 
 /**
@@ -66,7 +59,6 @@
  */
 #ifndef CNOR_DB2010_LCD_OVERLAY_WIDTH
 #    define CNOR_DB2010_LCD_OVERLAY_WIDTH 32u
-
 #endif /* CNOR_DB2010_LCD_OVERLAY_WIDTH */
 
 /**
@@ -74,7 +66,6 @@
  */
 #ifndef CNOR_DB2010_LCD_OVERLAY_HEIGHT
 #    define CNOR_DB2010_LCD_OVERLAY_HEIGHT 24u
-
 #endif /* CNOR_DB2010_LCD_OVERLAY_HEIGHT */
 
 /**
@@ -82,7 +73,6 @@
  */
 #ifndef CNOR_DB2010_LCD_PADDING
 #    define CNOR_DB2010_LCD_PADDING 4u
-
 #endif /* CNOR_DB2010_LCD_PADDING */
 
 /**
@@ -90,7 +80,6 @@
  */
 #ifndef CNOR_DB2010_LCD_BOARD_SERVICE
 #    define CNOR_DB2010_LCD_BOARD_SERVICE 1u
-
 #endif /* CNOR_DB2010_LCD_BOARD_SERVICE */
 
 /**
@@ -98,7 +87,6 @@
  */
 #ifndef CNOR_DB2010_LCD_DISPLAY_SERVICE
 #    define CNOR_DB2010_LCD_DISPLAY_SERVICE 2u
-
 #endif /* CNOR_DB2010_LCD_DISPLAY_SERVICE */
 
 /**
@@ -106,7 +94,6 @@
  */
 #ifndef CNOR_DB2010_LCD_DEVICE
 #    define CNOR_DB2010_LCD_DEVICE 1u
-
 #endif /* CNOR_DB2010_LCD_DEVICE */
 
 #endif /* CNOR_DB2010_LCD_PATTERN_H */

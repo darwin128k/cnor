@@ -15,7 +15,6 @@
  */
 #ifndef CNOR_EXT2_NAME_MAX
 #    define CNOR_EXT2_NAME_MAX 255u
-
 #endif /* CNOR_EXT2_NAME_MAX */
 
 /**

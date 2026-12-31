@@ -21,14 +21,12 @@
  */
 #ifndef CNOR_QEMU_FAT_EXECUTABLE_BYTES
 #    define CNOR_QEMU_FAT_EXECUTABLE_BYTES 131072u
-
 #endif /* CNOR_QEMU_FAT_EXECUTABLE_BYTES */
 /**
  * @brief Logical block size of the embedded disk image.
  */
 #ifndef CNOR_QEMU_FAT_BLOCK
 #    define CNOR_QEMU_FAT_BLOCK 512u
-
 #endif /* CNOR_QEMU_FAT_BLOCK */
 /**
  * @brief Disjoint sector scratch.

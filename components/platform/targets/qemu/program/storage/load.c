@@ -16,14 +16,12 @@
  */
 #ifndef CNOR_QEMU_STORAGE_BYTES
 #    define CNOR_QEMU_STORAGE_BYTES 131072u
-
 #endif /* CNOR_QEMU_STORAGE_BYTES */
 /**
  * @brief Logical block size of the test RAM disk.
  */
 #ifndef CNOR_QEMU_STORAGE_BLOCK
 #    define CNOR_QEMU_STORAGE_BLOCK 512u
-
 #endif /* CNOR_QEMU_STORAGE_BLOCK */
 
 /**

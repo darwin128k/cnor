@@ -13,7 +13,6 @@
  */
 #ifndef CNOR_FS_NAME_UNITS
 #    define CNOR_FS_NAME_UNITS 255u
-
 #endif /* CNOR_FS_NAME_UNITS */
 
 /**
@@ -25,7 +24,6 @@
  */
 #ifndef CNOR_FS_NAME_BYTES
 #    define CNOR_FS_NAME_BYTES (CNOR_FS_NAME_UNITS * 3u + 1u)
-
 #endif /* CNOR_FS_NAME_BYTES */
 
 /**

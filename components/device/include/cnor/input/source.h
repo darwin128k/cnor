@@ -12,14 +12,12 @@
  */
 #ifndef CNOR_INPUT_SOURCE_CONTRACT
 #    define CNOR_INPUT_SOURCE_CONTRACT "cnor.input.source"
-
 #endif /* CNOR_INPUT_SOURCE_CONTRACT */
 /**
  * @brief Native input source interface version.
  */
 #ifndef CNOR_INPUT_SOURCE_VERSION
 #    define CNOR_INPUT_SOURCE_VERSION 1u
-
 #endif /* CNOR_INPUT_SOURCE_VERSION */
 
 /**

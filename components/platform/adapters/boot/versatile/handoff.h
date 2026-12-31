@@ -14,7 +14,6 @@
  */
 #ifndef CNOR_VERSATILE_BOOT_RANGES
 #    define CNOR_VERSATILE_BOOT_RANGES 2u
-
 #endif /* CNOR_VERSATILE_BOOT_RANGES */
 
 /**

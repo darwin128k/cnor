@@ -17,7 +17,6 @@
  */
 #ifndef LH_CHECKSUM_CRC32_POLYNOMIAL
 #    define LH_CHECKSUM_CRC32_POLYNOMIAL 0xedb88320u
-
 #endif /* LH_CHECKSUM_CRC32_POLYNOMIAL */
 
 /**
@@ -25,7 +24,6 @@
  */
 #ifndef LH_CHECKSUM_CRC32_INITIAL
 #    define LH_CHECKSUM_CRC32_INITIAL 0xffffffffu
-
 #endif /* LH_CHECKSUM_CRC32_INITIAL */
 
 /**
@@ -33,7 +31,6 @@
  */
 #ifndef LH_CHECKSUM_CRC32_XOR_OUT
 #    define LH_CHECKSUM_CRC32_XOR_OUT 0xffffffffu
-
 #endif /* LH_CHECKSUM_CRC32_XOR_OUT */
 
 /**
@@ -41,7 +38,6 @@
  */
 #ifndef LH_CHECKSUM_CRC32_BITS
 #    define LH_CHECKSUM_CRC32_BITS 8u
-
 #endif /* LH_CHECKSUM_CRC32_BITS */
 
 /**

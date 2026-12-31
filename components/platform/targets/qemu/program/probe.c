@@ -19,14 +19,12 @@
  */
 #ifndef CNOR_QEMU_PROGRAM_STEPS
 #    define CNOR_QEMU_PROGRAM_STEPS 64u
-
 #endif /* CNOR_QEMU_PROGRAM_STEPS */
 /**
  * @brief Actual timer deliveries per interval.
  */
 #ifndef CNOR_QEMU_PROGRAM_QUANTUM
 #    define CNOR_QEMU_PROGRAM_QUANTUM 2u
-
 #endif /* CNOR_QEMU_PROGRAM_QUANTUM */
 /**
  * @brief Two trusted rendezvous words, not mapped into either user space.

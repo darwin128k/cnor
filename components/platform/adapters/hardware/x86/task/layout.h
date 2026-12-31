@@ -10,7 +10,6 @@
  */
 #ifndef CNOR_X86_TASK_ALIGNMENT
 #    define CNOR_X86_TASK_ALIGNMENT 16u
-
 #endif /* CNOR_X86_TASK_ALIGNMENT */
 
 /**
@@ -20,7 +19,6 @@
  */
 #ifndef CNOR_X86_TASK_STACK_MIN
 #    define CNOR_X86_TASK_STACK_MIN 256u
-
 #endif /* CNOR_X86_TASK_STACK_MIN */
 
 #endif /* CNOR_X86_TASK_LAYOUT_H */

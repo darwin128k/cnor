@@ -10,7 +10,6 @@
  */
 #ifndef CNOR_DB2010_TIMER_CONTROL
 #    define CNOR_DB2010_TIMER_CONTROL 0xf9010000u
-
 #endif /* CNOR_DB2010_TIMER_CONTROL */
 
 /**
@@ -18,7 +17,6 @@
  */
 #ifndef CNOR_DB2010_TIMER_LOAD
 #    define CNOR_DB2010_TIMER_LOAD 0xf9010004u
-
 #endif /* CNOR_DB2010_TIMER_LOAD */
 
 /**
@@ -26,7 +24,6 @@
  */
 #ifndef CNOR_DB2010_TIMER_ENABLE
 #    define CNOR_DB2010_TIMER_ENABLE 1u
-
 #endif /* CNOR_DB2010_TIMER_ENABLE */
 
 /**
@@ -34,7 +31,6 @@
  */
 #ifndef CNOR_DB2010_TIMER_INPUT_HZ
 #    define CNOR_DB2010_TIMER_INPUT_HZ 32768u
-
 #endif /* CNOR_DB2010_TIMER_INPUT_HZ */
 
 #endif /* CNOR_DB2010_TIMER_REGISTER_H */

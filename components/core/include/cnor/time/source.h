@@ -13,7 +13,6 @@
  */
 #ifndef CNOR_TIME_SOURCE_CONTRACT
 #    define CNOR_TIME_SOURCE_CONTRACT "cnor.time.source"
-
 #endif /* CNOR_TIME_SOURCE_CONTRACT */
 
 /**
@@ -21,7 +20,6 @@
  */
 #ifndef CNOR_TIME_SOURCE_VERSION
 #    define CNOR_TIME_SOURCE_VERSION 1u
-
 #endif /* CNOR_TIME_SOURCE_VERSION */
 
 /**

@@ -10,7 +10,6 @@
  */
 #ifndef CNOR_X86_BREAKPOINT_VECTOR
 #    define CNOR_X86_BREAKPOINT_VECTOR 3u
-
 #endif /* CNOR_X86_BREAKPOINT_VECTOR */
 
 /**
@@ -18,7 +17,6 @@
  */
 #ifndef CNOR_X86_PAGE_FAULT_VECTOR
 #    define CNOR_X86_PAGE_FAULT_VECTOR 14u
-
 #endif /* CNOR_X86_PAGE_FAULT_VECTOR */
 
 /**
@@ -26,7 +24,6 @@
  */
 #ifndef CNOR_X86_FAULT_PRESENT
 #    define CNOR_X86_FAULT_PRESENT 1u
-
 #endif /* CNOR_X86_FAULT_PRESENT */
 
 /**
@@ -34,7 +31,6 @@
  */
 #ifndef CNOR_X86_FAULT_WRITE
 #    define CNOR_X86_FAULT_WRITE (1u << 1)
-
 #endif /* CNOR_X86_FAULT_WRITE */
 
 /**
@@ -42,7 +38,6 @@
  */
 #ifndef CNOR_X86_FAULT_USER
 #    define CNOR_X86_FAULT_USER (1u << 2)
-
 #endif /* CNOR_X86_FAULT_USER */
 
 /**
@@ -50,7 +45,6 @@
  */
 #ifndef CNOR_X86_FAULT_RESERVED
 #    define CNOR_X86_FAULT_RESERVED (1u << 3)
-
 #endif /* CNOR_X86_FAULT_RESERVED */
 
 /**
@@ -58,7 +52,6 @@
  */
 #ifndef CNOR_X86_FAULT_EXECUTE
 #    define CNOR_X86_FAULT_EXECUTE (1u << 4)
-
 #endif /* CNOR_X86_FAULT_EXECUTE */
 
 /**
@@ -66,7 +59,6 @@
  */
 #ifndef CNOR_X86_SELECTOR_PRIVILEGE
 #    define CNOR_X86_SELECTOR_PRIVILEGE 3u
-
 #endif /* CNOR_X86_SELECTOR_PRIVILEGE */
 
 #endif /* CNOR_X86_EXCEPTION_LAYOUT_H */

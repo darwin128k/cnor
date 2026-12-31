@@ -15,7 +15,6 @@ typedef _Bool lh_bool_t;
  */
 #ifndef LH_FALSE
 #    define LH_FALSE 0
-
 #endif /* LH_FALSE */
 
 /**
@@ -23,7 +22,6 @@ typedef _Bool lh_bool_t;
  */
 #ifndef LH_TRUE
 #    define LH_TRUE 1
-
 #endif /* LH_TRUE */
 
 #if LH_FALSE != 0 || LH_TRUE != 1

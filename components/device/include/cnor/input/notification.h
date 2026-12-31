@@ -14,14 +14,12 @@
  */
 #ifndef CNOR_INPUT_NOTIFICATION_CONTRACT
 #    define CNOR_INPUT_NOTIFICATION_CONTRACT "cnor.input.notification"
-
 #endif /* CNOR_INPUT_NOTIFICATION_CONTRACT */
 /**
  * @brief Native readiness capability version.
  */
 #ifndef CNOR_INPUT_NOTIFICATION_VERSION
 #    define CNOR_INPUT_NOTIFICATION_VERSION 1u
-
 #endif /* CNOR_INPUT_NOTIFICATION_VERSION */
 
 /**

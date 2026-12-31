@@ -10,7 +10,6 @@
  */
 #ifndef CNOR_DB2010_LCD_WIDTH
 #    define CNOR_DB2010_LCD_WIDTH 176u
-
 #endif /* CNOR_DB2010_LCD_WIDTH */
 
 /**
@@ -18,7 +17,6 @@
  */
 #ifndef CNOR_DB2010_LCD_HEIGHT
 #    define CNOR_DB2010_LCD_HEIGHT 220u
-
 #endif /* CNOR_DB2010_LCD_HEIGHT */
 
 /**
@@ -26,7 +24,6 @@
  */
 #ifndef CNOR_DB2010_LCD_START
 #    define CNOR_DB2010_LCD_START 0x15u
-
 #endif /* CNOR_DB2010_LCD_START */
 
 /**
@@ -34,7 +31,6 @@
  */
 #ifndef CNOR_DB2010_LCD_END
 #    define CNOR_DB2010_LCD_END 0x75u
-
 #endif /* CNOR_DB2010_LCD_END */
 
 /**
@@ -42,7 +38,6 @@
  */
 #ifndef CNOR_DB2010_LCD_WRITE
 #    define CNOR_DB2010_LCD_WRITE 0x5cu
-
 #endif /* CNOR_DB2010_LCD_WRITE */
 
 /**
@@ -50,7 +45,6 @@
  */
 #ifndef CNOR_DB2010_LCD_WINDOW_DATA_BITS
 #    define CNOR_DB2010_LCD_WINDOW_DATA_BITS 6u
-
 #endif /* CNOR_DB2010_LCD_WINDOW_DATA_BITS */
 
 /**
@@ -58,7 +52,6 @@
  */
 #ifndef CNOR_DB2010_LCD_WINDOW_BYTES
 #    define CNOR_DB2010_LCD_WINDOW_BYTES 3u
-
 #endif /* CNOR_DB2010_LCD_WINDOW_BYTES */
 
 #if CNOR_DB2010_LCD_WIDTH != 176u || CNOR_DB2010_LCD_HEIGHT != 220u

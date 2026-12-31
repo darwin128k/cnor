@@ -20,7 +20,6 @@
  */
 #    ifndef CNOR_SIGNED_MODULE_MESSAGE
 #        define CNOR_SIGNED_MODULE_MESSAGE ""
-
 #    endif /* CNOR_SIGNED_MODULE_MESSAGE */
 
 #endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */

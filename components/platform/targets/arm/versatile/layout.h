@@ -10,7 +10,6 @@
  */
 #ifndef CNOR_VERSATILE_RAM_SIZE
 #    define CNOR_VERSATILE_RAM_SIZE 0x02000000u
-
 #endif /* CNOR_VERSATILE_RAM_SIZE */
 
 /**
@@ -18,7 +17,6 @@
  */
 #ifndef CNOR_VERSATILE_UART_BASE
 #    define CNOR_VERSATILE_UART_BASE 0x101F1000u
-
 #endif /* CNOR_VERSATILE_UART_BASE */
 
 /**
@@ -26,7 +24,6 @@
  */
 #ifndef CNOR_VERSATILE_UART_INTEGER
 #    define CNOR_VERSATILE_UART_INTEGER 13u
-
 #endif /* CNOR_VERSATILE_UART_INTEGER */
 
 /**
@@ -34,7 +31,6 @@
  */
 #ifndef CNOR_VERSATILE_UART_FRACTION
 #    define CNOR_VERSATILE_UART_FRACTION 1u
-
 #endif /* CNOR_VERSATILE_UART_FRACTION */
 
 /**
@@ -42,7 +38,6 @@
  */
 #ifndef CNOR_VERSATILE_VIC_BASE
 #    define CNOR_VERSATILE_VIC_BASE 0x10140000u
-
 #endif /* CNOR_VERSATILE_VIC_BASE */
 
 /**
@@ -50,7 +45,6 @@
  */
 #ifndef CNOR_VERSATILE_TIMER_BASE
 #    define CNOR_VERSATILE_TIMER_BASE 0x101E2000u
-
 #endif /* CNOR_VERSATILE_TIMER_BASE */
 
 /**
@@ -58,7 +52,6 @@
  */
 #ifndef CNOR_VERSATILE_TIMER_SOURCE
 #    define CNOR_VERSATILE_TIMER_SOURCE 4u
-
 #endif /* CNOR_VERSATILE_TIMER_SOURCE */
 
 /**
@@ -66,7 +59,6 @@
  */
 #ifndef CNOR_VERSATILE_TIMER_INPUT
 #    define CNOR_VERSATILE_TIMER_INPUT 1000000u
-
 #endif /* CNOR_VERSATILE_TIMER_INPUT */
 
 /**
@@ -74,7 +66,6 @@
  */
 #ifndef CNOR_VERSATILE_TIMER_HZ
 #    define CNOR_VERSATILE_TIMER_HZ 100u
-
 #endif /* CNOR_VERSATILE_TIMER_HZ */
 
 /**
@@ -82,7 +73,6 @@
  */
 #ifndef CNOR_VERSATILE_TIMER_TICKS
 #    define CNOR_VERSATILE_TIMER_TICKS 3u
-
 #endif /* CNOR_VERSATILE_TIMER_TICKS */
 
 /**
@@ -90,7 +80,6 @@
  */
 #ifndef CNOR_VERSATILE_ARENA_BASE
 #    define CNOR_VERSATILE_ARENA_BASE 0x10000u
-
 #endif /* CNOR_VERSATILE_ARENA_BASE */
 
 /**
@@ -98,7 +87,6 @@
  */
 #ifndef CNOR_VERSATILE_ARENA_LIMIT
 #    define CNOR_VERSATILE_ARENA_LIMIT 0x100000u
-
 #endif /* CNOR_VERSATILE_ARENA_LIMIT */
 
 /**
@@ -106,7 +94,6 @@
  */
 #ifndef CNOR_VERSATILE_PAGE_SIZE
 #    define CNOR_VERSATILE_PAGE_SIZE 4096u
-
 #endif /* CNOR_VERSATILE_PAGE_SIZE */
 
 /**
@@ -123,7 +110,6 @@
  */
 #ifndef CNOR_VERSATILE_REPORT_MODULE
 #    define CNOR_VERSATILE_REPORT_MODULE 1u
-
 #endif /* CNOR_VERSATILE_REPORT_MODULE */
 
 /**
@@ -131,7 +117,6 @@
  */
 #ifndef CNOR_VERSATILE_CLOCK_MODULE
 #    define CNOR_VERSATILE_CLOCK_MODULE 2u
-
 #endif /* CNOR_VERSATILE_CLOCK_MODULE */
 
 /**
@@ -139,7 +124,6 @@
  */
 #ifndef CNOR_VERSATILE_RAM_PATTERN
 #    define CNOR_VERSATILE_RAM_PATTERN 0xC4A01234u
-
 #endif /* CNOR_VERSATILE_RAM_PATTERN */
 
 /**
@@ -147,7 +131,6 @@
  */
 #ifndef CNOR_VERSATILE_ENTRY_MESSAGE
 #    define CNOR_VERSATILE_ENTRY_MESSAGE "CNOR ARM: kernel entry OK\n"
-
 #endif /* CNOR_VERSATILE_ENTRY_MESSAGE */
 
 /**
@@ -155,7 +138,6 @@
  */
 #ifndef CNOR_VERSATILE_MEMORY_MESSAGE
 #    define CNOR_VERSATILE_MEMORY_MESSAGE "CNOR ARM: physical memory OK\n"
-
 #endif /* CNOR_VERSATILE_MEMORY_MESSAGE */
 
 /**
@@ -163,7 +145,6 @@
  */
 #ifndef CNOR_VERSATILE_TIMER_MESSAGE
 #    define CNOR_VERSATILE_TIMER_MESSAGE "CNOR ARM: timer IRQ and deadline OK\n"
-
 #endif /* CNOR_VERSATILE_TIMER_MESSAGE */
 
 /**
@@ -171,7 +152,6 @@
  */
 #ifndef CNOR_VERSATILE_BINDING_MESSAGE
 #    define CNOR_VERSATILE_BINDING_MESSAGE "CNOR ARM: described timer binding OK\n"
-
 #endif /* CNOR_VERSATILE_BINDING_MESSAGE */
 
 /**
@@ -179,7 +159,6 @@
  */
 #ifndef CNOR_VERSATILE_DTB_MESSAGE
 #    define CNOR_VERSATILE_DTB_MESSAGE "CNOR ARM: DTB timer binding OK\n"
-
 #endif /* CNOR_VERSATILE_DTB_MESSAGE */
 
 /**
@@ -187,7 +166,6 @@
  */
 #ifndef CNOR_VERSATILE_SERVICE_MESSAGE
 #    define CNOR_VERSATILE_SERVICE_MESSAGE "CNOR ARM: native time service OK\n"
-
 #endif /* CNOR_VERSATILE_SERVICE_MESSAGE */
 
 /**
@@ -195,7 +173,6 @@
  */
 #ifndef CNOR_VERSATILE_SUCCESS_MESSAGE
 #    define CNOR_VERSATILE_SUCCESS_MESSAGE "CNOR ARM: smoke OK\n"
-
 #endif /* CNOR_VERSATILE_SUCCESS_MESSAGE */
 
 /**
@@ -203,7 +180,6 @@
  */
 #ifndef CNOR_VERSATILE_TASK_MESSAGE
 #    define CNOR_VERSATILE_TASK_MESSAGE "CNOR ARM: tasks OK\n"
-
 #endif /* CNOR_VERSATILE_TASK_MESSAGE */
 
 /**
@@ -211,7 +187,6 @@
  */
 #ifndef CNOR_VERSATILE_PREEMPT_MESSAGE
 #    define CNOR_VERSATILE_PREEMPT_MESSAGE "CNOR ARM: preemption OK\n"
-
 #endif /* CNOR_VERSATILE_PREEMPT_MESSAGE */
 
 /**
@@ -219,7 +194,6 @@
  */
 #ifndef CNOR_VERSATILE_WAIT_MESSAGE
 #    define CNOR_VERSATILE_WAIT_MESSAGE "CNOR ARM: wait/wake OK\n"
-
 #endif /* CNOR_VERSATILE_WAIT_MESSAGE */
 
 /**
@@ -227,7 +201,6 @@
  */
 #ifndef CNOR_VERSATILE_SLEEP_MESSAGE
 #    define CNOR_VERSATILE_SLEEP_MESSAGE "CNOR ARM: timed sleep OK\n"
-
 #endif /* CNOR_VERSATILE_SLEEP_MESSAGE */
 
 /**
@@ -235,7 +208,6 @@
  */
 #ifndef CNOR_VERSATILE_PENDING_IDLE_LIMIT
 #    define CNOR_VERSATILE_PENDING_IDLE_LIMIT 32u
-
 #endif /* CNOR_VERSATILE_PENDING_IDLE_LIMIT */
 
 /**
@@ -243,7 +215,6 @@
  */
 #ifndef CNOR_VERSATILE_VIRTUAL_MESSAGE
 #    define CNOR_VERSATILE_VIRTUAL_MESSAGE "CNOR ARM: virtual memory and exceptions OK\n"
-
 #endif /* CNOR_VERSATILE_VIRTUAL_MESSAGE */
 /**
  * @brief Optional native file-loader proof marker.

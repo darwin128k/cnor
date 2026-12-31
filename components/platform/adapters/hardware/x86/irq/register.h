@@ -10,7 +10,6 @@
  */
 #ifndef CNOR_X86_PIC_MASTER_COMMAND
 #    define CNOR_X86_PIC_MASTER_COMMAND 0x20u
-
 #endif /* CNOR_X86_PIC_MASTER_COMMAND */
 
 /**
@@ -18,7 +17,6 @@
  */
 #ifndef CNOR_X86_PIC_MASTER_DATA
 #    define CNOR_X86_PIC_MASTER_DATA 0x21u
-
 #endif /* CNOR_X86_PIC_MASTER_DATA */
 
 /**
@@ -26,7 +24,6 @@
  */
 #ifndef CNOR_X86_PIC_SLAVE_COMMAND
 #    define CNOR_X86_PIC_SLAVE_COMMAND 0xA0u
-
 #endif /* CNOR_X86_PIC_SLAVE_COMMAND */
 
 /**
@@ -34,7 +31,6 @@
  */
 #ifndef CNOR_X86_PIC_SLAVE_DATA
 #    define CNOR_X86_PIC_SLAVE_DATA 0xA1u
-
 #endif /* CNOR_X86_PIC_SLAVE_DATA */
 
 /**
@@ -42,7 +38,6 @@
  */
 #ifndef CNOR_X86_PIC_ICW1
 #    define CNOR_X86_PIC_ICW1 0x11u
-
 #endif /* CNOR_X86_PIC_ICW1 */
 
 /**
@@ -50,7 +45,6 @@
  */
 #ifndef CNOR_X86_PIC_MASTER_VECTOR
 #    define CNOR_X86_PIC_MASTER_VECTOR 32u
-
 #endif /* CNOR_X86_PIC_MASTER_VECTOR */
 
 /**
@@ -58,7 +52,6 @@
  */
 #ifndef CNOR_X86_PIC_SLAVE_VECTOR
 #    define CNOR_X86_PIC_SLAVE_VECTOR 40u
-
 #endif /* CNOR_X86_PIC_SLAVE_VECTOR */
 
 /**
@@ -66,7 +59,6 @@
  */
 #ifndef CNOR_X86_PIC_MASTER_CASCADE
 #    define CNOR_X86_PIC_MASTER_CASCADE 0x04u
-
 #endif /* CNOR_X86_PIC_MASTER_CASCADE */
 
 /**
@@ -74,7 +66,6 @@
  */
 #ifndef CNOR_X86_PIC_SLAVE_CASCADE
 #    define CNOR_X86_PIC_SLAVE_CASCADE 0x02u
-
 #endif /* CNOR_X86_PIC_SLAVE_CASCADE */
 
 /**
@@ -82,7 +73,6 @@
  */
 #ifndef CNOR_X86_PIC_ICW4
 #    define CNOR_X86_PIC_ICW4 0x01u
-
 #endif /* CNOR_X86_PIC_ICW4 */
 
 /**
@@ -90,7 +80,6 @@
  */
 #ifndef CNOR_X86_PIC_MASK_ALL
 #    define CNOR_X86_PIC_MASK_ALL 0xFFu
-
 #endif /* CNOR_X86_PIC_MASK_ALL */
 
 /**
@@ -98,7 +87,6 @@
  */
 #ifndef CNOR_X86_PIC_EOI
 #    define CNOR_X86_PIC_EOI 0x20u
-
 #endif /* CNOR_X86_PIC_EOI */
 
 /**
@@ -106,7 +94,6 @@
  */
 #ifndef CNOR_X86_PIT_PORT
 #    define CNOR_X86_PIT_PORT 0x40u
-
 #endif /* CNOR_X86_PIT_PORT */
 
 /**
@@ -114,7 +101,6 @@
  */
 #ifndef CNOR_X86_PIT_CONTROL
 #    define CNOR_X86_PIT_CONTROL 0x43u
-
 #endif /* CNOR_X86_PIT_CONTROL */
 
 /**
@@ -122,7 +108,6 @@
  */
 #ifndef CNOR_X86_PIT_RATE_MODE
 #    define CNOR_X86_PIT_RATE_MODE 0x34u
-
 #endif /* CNOR_X86_PIT_RATE_MODE */
 
 /**
@@ -130,7 +115,6 @@
  */
 #ifndef CNOR_X86_PIT_INPUT_HZ
 #    define CNOR_X86_PIT_INPUT_HZ 1193182u
-
 #endif /* CNOR_X86_PIT_INPUT_HZ */
 
 /**
@@ -138,7 +122,6 @@
  */
 #ifndef CNOR_X86_PIT_DIVISOR_MIN
 #    define CNOR_X86_PIT_DIVISOR_MIN 2u
-
 #endif /* CNOR_X86_PIT_DIVISOR_MIN */
 
 /**
@@ -146,7 +129,6 @@
  */
 #ifndef CNOR_X86_PIT_DIVISOR_MAX
 #    define CNOR_X86_PIT_DIVISOR_MAX 65535u
-
 #endif /* CNOR_X86_PIT_DIVISOR_MAX */
 
 /**
@@ -154,7 +136,6 @@
  */
 #ifndef CNOR_X86_PIT_IRQ
 #    define CNOR_X86_PIT_IRQ 0u
-
 #endif /* CNOR_X86_PIT_IRQ */
 
 /**
@@ -162,7 +143,6 @@
  */
 #ifndef CNOR_X86_PIT_IRQ_MASK
 #    define CNOR_X86_PIT_IRQ_MASK 0x01u
-
 #endif /* CNOR_X86_PIT_IRQ_MASK */
 
 /**
@@ -170,7 +150,6 @@
  */
 #ifndef CNOR_X86_PIT_DIVISOR_BYTE_BITS
 #    define CNOR_X86_PIT_DIVISOR_BYTE_BITS 8u
-
 #endif /* CNOR_X86_PIT_DIVISOR_BYTE_BITS */
 
 #endif /* CNOR_X86_IRQ_REGISTER_H */

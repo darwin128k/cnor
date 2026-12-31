@@ -10,7 +10,6 @@
  */
 #ifndef LH_CHAR_BITS
 #    define LH_CHAR_BITS 8u
-
 #endif /* LH_CHAR_BITS */
 
 #if LH_CHAR_BITS != 8u
@@ -23,7 +22,6 @@
  */
 #ifndef LH_INT8_BITS
 #    define LH_INT8_BITS 8u
-
 #endif /* LH_INT8_BITS */
 
 /**
@@ -31,7 +29,6 @@
  */
 #ifndef LH_INT8_MAX
 #    define LH_INT8_MAX 127
-
 #endif /* LH_INT8_MAX */
 
 /**
@@ -39,7 +36,6 @@
  */
 #ifndef LH_INT8_MIN
 #    define LH_INT8_MIN (-LH_INT8_MAX - 1)
-
 #endif /* LH_INT8_MIN */
 
 /**
@@ -47,7 +43,6 @@
  */
 #ifndef LH_UINT8_MAX
 #    define LH_UINT8_MAX 0xffu
-
 #endif /* LH_UINT8_MAX */
 
 #if LH_INT8_BITS != 8u || LH_INT8_MAX != 127 || LH_INT8_MIN != (-127 - 1) || LH_UINT8_MAX != 0xffu
@@ -60,7 +55,6 @@
  */
 #ifndef LH_INT16_BITS
 #    define LH_INT16_BITS 16u
-
 #endif /* LH_INT16_BITS */
 
 /**
@@ -68,7 +62,6 @@
  */
 #ifndef LH_INT16_MAX
 #    define LH_INT16_MAX 32767
-
 #endif /* LH_INT16_MAX */
 
 /**
@@ -76,7 +69,6 @@
  */
 #ifndef LH_INT16_MIN
 #    define LH_INT16_MIN (-LH_INT16_MAX - 1)
-
 #endif /* LH_INT16_MIN */
 
 /**
@@ -84,7 +76,6 @@
  */
 #ifndef LH_UINT16_MAX
 #    define LH_UINT16_MAX 0xffffu
-
 #endif /* LH_UINT16_MAX */
 
 #if LH_INT16_BITS != 16u || LH_INT16_MAX != 32767 || LH_INT16_MIN != (-32767 - 1) ||               \
@@ -98,7 +89,6 @@
  */
 #ifndef LH_INT32_BITS
 #    define LH_INT32_BITS 32u
-
 #endif /* LH_INT32_BITS */
 
 /**
@@ -106,7 +96,6 @@
  */
 #ifndef LH_INT32_MAX
 #    define LH_INT32_MAX 2147483647
-
 #endif /* LH_INT32_MAX */
 
 /**
@@ -114,7 +103,6 @@
  */
 #ifndef LH_INT32_MIN
 #    define LH_INT32_MIN (-LH_INT32_MAX - 1)
-
 #endif /* LH_INT32_MIN */
 
 /**
@@ -122,7 +110,6 @@
  */
 #ifndef LH_UINT32_MAX
 #    define LH_UINT32_MAX 0xffffffffu
-
 #endif /* LH_UINT32_MAX */
 
 #if LH_INT32_BITS != 32u || LH_INT32_MAX != 2147483647 || LH_INT32_MIN != (-2147483647 - 1) ||     \
@@ -136,7 +123,6 @@
  */
 #ifndef LH_INT64_BITS
 #    define LH_INT64_BITS 64u
-
 #endif /* LH_INT64_BITS */
 
 /**
@@ -144,7 +130,6 @@
  */
 #ifndef LH_INT64_MAX
 #    define LH_INT64_MAX 9223372036854775807LL
-
 #endif /* LH_INT64_MAX */
 
 /**
@@ -152,7 +137,6 @@
  */
 #ifndef LH_INT64_MIN
 #    define LH_INT64_MIN (-LH_INT64_MAX - 1)
-
 #endif /* LH_INT64_MIN */
 
 /**
@@ -160,7 +144,6 @@
  */
 #ifndef LH_UINT64_MAX
 #    define LH_UINT64_MAX 0xffffffffffffffffULL
-
 #endif /* LH_UINT64_MAX */
 
 #if LH_INT64_BITS != 64u || LH_INT64_MAX != 9223372036854775807LL ||                               \

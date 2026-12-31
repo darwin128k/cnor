@@ -15,7 +15,6 @@
  */
 #ifndef CNOR_GPT_MIN_SECTOR_BYTES
 #    define CNOR_GPT_MIN_SECTOR_BYTES 512u
-
 #endif /* CNOR_GPT_MIN_SECTOR_BYTES */
 
 /**
@@ -23,7 +22,6 @@
  */
 #ifndef CNOR_GPT_HEADER_BLOCK
 #    define CNOR_GPT_HEADER_BLOCK 1u
-
 #endif /* CNOR_GPT_HEADER_BLOCK */
 
 /**
@@ -31,7 +29,6 @@
  */
 #ifndef CNOR_GPT_HEADER_MIN_BYTES
 #    define CNOR_GPT_HEADER_MIN_BYTES 92u
-
 #endif /* CNOR_GPT_HEADER_MIN_BYTES */
 
 /**
@@ -42,7 +39,6 @@
  */
 #ifndef CNOR_GPT_MAX_ENTRIES
 #    define CNOR_GPT_MAX_ENTRIES 128u
-
 #endif /* CNOR_GPT_MAX_ENTRIES */
 
 /**
@@ -50,7 +46,6 @@
  */
 #ifndef CNOR_GPT_ENTRY_MIN_BYTES
 #    define CNOR_GPT_ENTRY_MIN_BYTES 128u
-
 #endif /* CNOR_GPT_ENTRY_MIN_BYTES */
 
 /**
@@ -58,7 +53,6 @@
  */
 #ifndef CNOR_GPT_SIGNATURE_OFFSET
 #    define CNOR_GPT_SIGNATURE_OFFSET 0u
-
 #endif /* CNOR_GPT_SIGNATURE_OFFSET */
 
 /**
@@ -66,7 +60,6 @@
  */
 #ifndef CNOR_GPT_SIGNATURE_BYTES
 #    define CNOR_GPT_SIGNATURE_BYTES 8u
-
 #endif /* CNOR_GPT_SIGNATURE_BYTES */
 
 /**
@@ -74,7 +67,6 @@
  */
 #ifndef CNOR_GPT_SIGNATURE
 #    define CNOR_GPT_SIGNATURE "EFI PART"
-
 #endif /* CNOR_GPT_SIGNATURE */
 
 /**
@@ -82,7 +74,6 @@
  */
 #ifndef CNOR_GPT_REVISION_OFFSET
 #    define CNOR_GPT_REVISION_OFFSET 8u
-
 #endif /* CNOR_GPT_REVISION_OFFSET */
 
 /**
@@ -90,7 +81,6 @@
  */
 #ifndef CNOR_GPT_REVISION
 #    define CNOR_GPT_REVISION 0x00010000u
-
 #endif /* CNOR_GPT_REVISION */
 
 /**
@@ -98,7 +88,6 @@
  */
 #ifndef CNOR_GPT_HEADER_SIZE_OFFSET
 #    define CNOR_GPT_HEADER_SIZE_OFFSET 12u
-
 #endif /* CNOR_GPT_HEADER_SIZE_OFFSET */
 
 /**
@@ -106,7 +95,6 @@
  */
 #ifndef CNOR_GPT_HEADER_CRC_OFFSET
 #    define CNOR_GPT_HEADER_CRC_OFFSET 16u
-
 #endif /* CNOR_GPT_HEADER_CRC_OFFSET */
 
 /**
@@ -114,7 +102,6 @@
  */
 #ifndef CNOR_GPT_CRC_BYTES
 #    define CNOR_GPT_CRC_BYTES 4u
-
 #endif /* CNOR_GPT_CRC_BYTES */
 
 /**
@@ -122,7 +109,6 @@
  */
 #ifndef CNOR_GPT_CURRENT_OFFSET
 #    define CNOR_GPT_CURRENT_OFFSET 24u
-
 #endif /* CNOR_GPT_CURRENT_OFFSET */
 
 /**
@@ -130,7 +116,6 @@
  */
 #ifndef CNOR_GPT_BACKUP_OFFSET
 #    define CNOR_GPT_BACKUP_OFFSET 32u
-
 #endif /* CNOR_GPT_BACKUP_OFFSET */
 
 /**
@@ -138,7 +123,6 @@
  */
 #ifndef CNOR_GPT_FIRST_USABLE_OFFSET
 #    define CNOR_GPT_FIRST_USABLE_OFFSET 40u
-
 #endif /* CNOR_GPT_FIRST_USABLE_OFFSET */
 
 /**
@@ -146,7 +130,6 @@
  */
 #ifndef CNOR_GPT_LAST_USABLE_OFFSET
 #    define CNOR_GPT_LAST_USABLE_OFFSET 48u
-
 #endif /* CNOR_GPT_LAST_USABLE_OFFSET */
 
 /**
@@ -154,7 +137,6 @@
  */
 #ifndef CNOR_GPT_ENTRY_BLOCK_OFFSET
 #    define CNOR_GPT_ENTRY_BLOCK_OFFSET 72u
-
 #endif /* CNOR_GPT_ENTRY_BLOCK_OFFSET */
 
 /**
@@ -162,7 +144,6 @@
  */
 #ifndef CNOR_GPT_ENTRY_COUNT_OFFSET
 #    define CNOR_GPT_ENTRY_COUNT_OFFSET 80u
-
 #endif /* CNOR_GPT_ENTRY_COUNT_OFFSET */
 
 /**
@@ -170,7 +151,6 @@
  */
 #ifndef CNOR_GPT_ENTRY_SIZE_OFFSET
 #    define CNOR_GPT_ENTRY_SIZE_OFFSET 84u
-
 #endif /* CNOR_GPT_ENTRY_SIZE_OFFSET */
 
 /**
@@ -178,7 +158,6 @@
  */
 #ifndef CNOR_GPT_ENTRY_CRC_OFFSET
 #    define CNOR_GPT_ENTRY_CRC_OFFSET 88u
-
 #endif /* CNOR_GPT_ENTRY_CRC_OFFSET */
 
 /**
@@ -186,7 +165,6 @@
  */
 #ifndef CNOR_GPT_ENTRY_TYPE_OFFSET
 #    define CNOR_GPT_ENTRY_TYPE_OFFSET 0u
-
 #endif /* CNOR_GPT_ENTRY_TYPE_OFFSET */
 
 /**
@@ -194,7 +172,6 @@
  */
 #ifndef CNOR_GPT_ENTRY_ID_OFFSET
 #    define CNOR_GPT_ENTRY_ID_OFFSET 16u
-
 #endif /* CNOR_GPT_ENTRY_ID_OFFSET */
 
 /**
@@ -202,7 +179,6 @@
  */
 #ifndef CNOR_GPT_GUID_BYTES
 #    define CNOR_GPT_GUID_BYTES 16u
-
 #endif /* CNOR_GPT_GUID_BYTES */
 
 /**
@@ -210,7 +186,6 @@
  */
 #ifndef CNOR_GPT_ENTRY_FIRST_OFFSET
 #    define CNOR_GPT_ENTRY_FIRST_OFFSET 32u
-
 #endif /* CNOR_GPT_ENTRY_FIRST_OFFSET */
 
 /**
@@ -218,7 +193,6 @@
  */
 #ifndef CNOR_GPT_ENTRY_LAST_OFFSET
 #    define CNOR_GPT_ENTRY_LAST_OFFSET 40u
-
 #endif /* CNOR_GPT_ENTRY_LAST_OFFSET */
 
 /**
@@ -226,7 +200,6 @@
  */
 #ifndef CNOR_GPT_ENTRY_ATTRIBUTES_OFFSET
 #    define CNOR_GPT_ENTRY_ATTRIBUTES_OFFSET 48u
-
 #endif /* CNOR_GPT_ENTRY_ATTRIBUTES_OFFSET */
 
 /**
@@ -234,7 +207,6 @@
  */
 #ifndef CNOR_GPT_PROTECTIVE_TYPE_OFFSET
 #    define CNOR_GPT_PROTECTIVE_TYPE_OFFSET 450u
-
 #endif /* CNOR_GPT_PROTECTIVE_TYPE_OFFSET */
 
 /**
@@ -242,7 +214,6 @@
  */
 #ifndef CNOR_GPT_PROTECTIVE_TYPE
 #    define CNOR_GPT_PROTECTIVE_TYPE 0xeeu
-
 #endif /* CNOR_GPT_PROTECTIVE_TYPE */
 
 /**
@@ -250,7 +221,6 @@
  */
 #ifndef CNOR_GPT_PROTECTIVE_SIGNATURE_OFFSET
 #    define CNOR_GPT_PROTECTIVE_SIGNATURE_OFFSET 510u
-
 #endif /* CNOR_GPT_PROTECTIVE_SIGNATURE_OFFSET */
 
 /**
@@ -258,7 +228,6 @@
  */
 #ifndef CNOR_GPT_PROTECTIVE_SIGNATURE
 #    define CNOR_GPT_PROTECTIVE_SIGNATURE 0xaa55u
-
 #endif /* CNOR_GPT_PROTECTIVE_SIGNATURE */
 
 #endif /* CNOR_GPT_FORMAT_H */

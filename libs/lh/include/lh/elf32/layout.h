@@ -11,7 +11,6 @@
  */
 #ifndef LH_ELF32_HEADER_BYTES
 #    define LH_ELF32_HEADER_BYTES 52u
-
 #endif /* LH_ELF32_HEADER_BYTES */
 
 /**
@@ -19,7 +18,6 @@
  */
 #ifndef LH_ELF32_PROGRAM_BYTES
 #    define LH_ELF32_PROGRAM_BYTES 32u
-
 #endif /* LH_ELF32_PROGRAM_BYTES */
 
 /**
@@ -27,7 +25,6 @@
  */
 #ifndef LH_ELF32_MAX_PROGRAMS
 #    define LH_ELF32_MAX_PROGRAMS 128u
-
 #endif /* LH_ELF32_MAX_PROGRAMS */
 
 /**
@@ -35,7 +32,6 @@
  */
 #ifndef LH_ELF32_MAGIC
 #    define LH_ELF32_MAGIC 0x464c457fu
-
 #endif /* LH_ELF32_MAGIC */
 
 /**
@@ -43,7 +39,6 @@
  */
 #ifndef LH_ELF32_CLASS_OFFSET
 #    define LH_ELF32_CLASS_OFFSET 4u
-
 #endif /* LH_ELF32_CLASS_OFFSET */
 
 /**
@@ -51,7 +46,6 @@
  */
 #ifndef LH_ELF32_DATA_OFFSET
 #    define LH_ELF32_DATA_OFFSET 5u
-
 #endif /* LH_ELF32_DATA_OFFSET */
 
 /**
@@ -59,7 +53,6 @@
  */
 #ifndef LH_ELF32_IDENT_VERSION_OFFSET
 #    define LH_ELF32_IDENT_VERSION_OFFSET 6u
-
 #endif /* LH_ELF32_IDENT_VERSION_OFFSET */
 
 /**
@@ -67,7 +60,6 @@
  */
 #ifndef LH_ELF32_CLASS
 #    define LH_ELF32_CLASS 1u
-
 #endif /* LH_ELF32_CLASS */
 
 /**
@@ -75,7 +67,6 @@
  */
 #ifndef LH_ELF32_LITTLE_ENDIAN
 #    define LH_ELF32_LITTLE_ENDIAN 1u
-
 #endif /* LH_ELF32_LITTLE_ENDIAN */
 
 /**
@@ -83,7 +74,6 @@
  */
 #ifndef LH_ELF32_VERSION
 #    define LH_ELF32_VERSION 1u
-
 #endif /* LH_ELF32_VERSION */
 
 /**
@@ -91,7 +81,6 @@
  */
 #ifndef LH_ELF32_TYPE_OFFSET
 #    define LH_ELF32_TYPE_OFFSET 16u
-
 #endif /* LH_ELF32_TYPE_OFFSET */
 
 /**
@@ -99,7 +88,6 @@
  */
 #ifndef LH_ELF32_MACHINE_OFFSET
 #    define LH_ELF32_MACHINE_OFFSET 18u
-
 #endif /* LH_ELF32_MACHINE_OFFSET */
 
 /**
@@ -107,7 +95,6 @@
  */
 #ifndef LH_ELF32_VERSION_OFFSET
 #    define LH_ELF32_VERSION_OFFSET 20u
-
 #endif /* LH_ELF32_VERSION_OFFSET */
 
 /**
@@ -115,7 +102,6 @@
  */
 #ifndef LH_ELF32_ENTRY_OFFSET
 #    define LH_ELF32_ENTRY_OFFSET 24u
-
 #endif /* LH_ELF32_ENTRY_OFFSET */
 
 /**
@@ -123,7 +109,6 @@
  */
 #ifndef LH_ELF32_PROGRAM_OFFSET
 #    define LH_ELF32_PROGRAM_OFFSET 28u
-
 #endif /* LH_ELF32_PROGRAM_OFFSET */
 
 /**
@@ -131,7 +116,6 @@
  */
 #ifndef LH_ELF32_HEADER_SIZE_OFFSET
 #    define LH_ELF32_HEADER_SIZE_OFFSET 40u
-
 #endif /* LH_ELF32_HEADER_SIZE_OFFSET */
 
 /**
@@ -139,7 +123,6 @@
  */
 #ifndef LH_ELF32_PROGRAM_SIZE_OFFSET
 #    define LH_ELF32_PROGRAM_SIZE_OFFSET 42u
-
 #endif /* LH_ELF32_PROGRAM_SIZE_OFFSET */
 
 /**
@@ -147,7 +130,6 @@
  */
 #ifndef LH_ELF32_PROGRAM_COUNT_OFFSET
 #    define LH_ELF32_PROGRAM_COUNT_OFFSET 44u
-
 #endif /* LH_ELF32_PROGRAM_COUNT_OFFSET */
 
 /**
@@ -155,7 +137,6 @@
  */
 #ifndef LH_ELF32_EXECUTABLE
 #    define LH_ELF32_EXECUTABLE 2u
-
 #endif /* LH_ELF32_EXECUTABLE */
 
 /**
@@ -163,7 +144,6 @@
  */
 #ifndef LH_ELF32_LOAD
 #    define LH_ELF32_LOAD 1u
-
 #endif /* LH_ELF32_LOAD */
 
 /**
@@ -171,7 +151,6 @@
  */
 #ifndef LH_ELF32_NULL
 #    define LH_ELF32_NULL 0u
-
 #endif /* LH_ELF32_NULL */
 
 /**
@@ -179,7 +158,6 @@
  */
 #ifndef LH_ELF32_P_TYPE
 #    define LH_ELF32_P_TYPE 0u
-
 #endif /* LH_ELF32_P_TYPE */
 
 /**
@@ -187,7 +165,6 @@
  */
 #ifndef LH_ELF32_P_OFFSET
 #    define LH_ELF32_P_OFFSET 4u
-
 #endif /* LH_ELF32_P_OFFSET */
 
 /**
@@ -195,7 +172,6 @@
  */
 #ifndef LH_ELF32_P_VADDR
 #    define LH_ELF32_P_VADDR 8u
-
 #endif /* LH_ELF32_P_VADDR */
 
 /**
@@ -203,7 +179,6 @@
  */
 #ifndef LH_ELF32_P_FILESZ
 #    define LH_ELF32_P_FILESZ 16u
-
 #endif /* LH_ELF32_P_FILESZ */
 
 /**
@@ -211,7 +186,6 @@
  */
 #ifndef LH_ELF32_P_MEMSZ
 #    define LH_ELF32_P_MEMSZ 20u
-
 #endif /* LH_ELF32_P_MEMSZ */
 
 /**
@@ -219,7 +193,6 @@
  */
 #ifndef LH_ELF32_P_FLAGS
 #    define LH_ELF32_P_FLAGS 24u
-
 #endif /* LH_ELF32_P_FLAGS */
 
 /**
@@ -227,7 +200,6 @@
  */
 #ifndef LH_ELF32_P_ALIGN
 #    define LH_ELF32_P_ALIGN 28u
-
 #endif /* LH_ELF32_P_ALIGN */
 
 /**
@@ -235,7 +207,6 @@
  */
 #ifndef LH_ELF32_FLAG_EXECUTE
 #    define LH_ELF32_FLAG_EXECUTE 1u
-
 #endif /* LH_ELF32_FLAG_EXECUTE */
 
 /**
@@ -243,7 +214,6 @@
  */
 #ifndef LH_ELF32_FLAG_WRITE
 #    define LH_ELF32_FLAG_WRITE 2u
-
 #endif /* LH_ELF32_FLAG_WRITE */
 
 /**
@@ -251,7 +221,6 @@
  */
 #ifndef LH_ELF32_FLAG_READ
 #    define LH_ELF32_FLAG_READ 4u
-
 #endif /* LH_ELF32_FLAG_READ */
 
 /**
@@ -259,7 +228,6 @@
  */
 #ifndef LH_ELF32_ADDRESS_LIMIT
 #    define LH_ELF32_ADDRESS_LIMIT LH_UINT64_C(0x100000000)
-
 #endif /* LH_ELF32_ADDRESS_LIMIT */
 
 /**
@@ -267,7 +235,6 @@
  */
 #ifndef LH_ELF32_MACHINE_X86
 #    define LH_ELF32_MACHINE_X86 3u
-
 #endif /* LH_ELF32_MACHINE_X86 */
 
 /**
@@ -275,7 +242,6 @@
  */
 #ifndef LH_ELF32_MACHINE_ARM
 #    define LH_ELF32_MACHINE_ARM 40u
-
 #endif /* LH_ELF32_MACHINE_ARM */
 
 #endif /* LH_ELF32_LAYOUT_H */

@@ -10,56 +10,48 @@
  */
 #ifndef CNOR_USER_FILE_OPEN
 #    define CNOR_USER_FILE_OPEN 0x110u
-
 #endif /* CNOR_USER_FILE_OPEN */
 /**
  * @brief Read through a file token and user I/O descriptor address.
  */
 #ifndef CNOR_USER_FILE_READ
 #    define CNOR_USER_FILE_READ 0x111u
-
 #endif /* CNOR_USER_FILE_READ */
 /**
  * @brief Write through a file token and user I/O descriptor address.
  */
 #ifndef CNOR_USER_FILE_WRITE
 #    define CNOR_USER_FILE_WRITE 0x112u
-
 #endif /* CNOR_USER_FILE_WRITE */
 /**
  * @brief Seek a file token to an absolute unsigned 32-bit byte offset.
  */
 #ifndef CNOR_USER_FILE_SEEK
 #    define CNOR_USER_FILE_SEEK 0x113u
-
 #endif /* CNOR_USER_FILE_SEEK */
 /**
  * @brief Close a file token; the second argument must be zero.
  */
 #ifndef CNOR_USER_FILE_CLOSE
 #    define CNOR_USER_FILE_CLOSE 0x114u
-
 #endif /* CNOR_USER_FILE_CLOSE */
 /**
  * @brief Query size of a live file fitting the 32-bit scalar result.
  */
 #ifndef CNOR_USER_FILE_SIZE
 #    define CNOR_USER_FILE_SIZE 0x115u
-
 #endif /* CNOR_USER_FILE_SIZE */
 /**
  * @brief Maximum pathname byte count including its terminating zero.
  */
 #ifndef CNOR_USER_FILE_PATH_BYTES
 #    define CNOR_USER_FILE_PATH_BYTES 128u
-
 #endif /* CNOR_USER_FILE_PATH_BYTES */
 /**
  * @brief Byte count of two little-endian 32-bit words: buffer address and length.
  */
 #ifndef CNOR_USER_FILE_IO_BYTES
 #    define CNOR_USER_FILE_IO_BYTES 8u
-
 #endif /* CNOR_USER_FILE_IO_BYTES */
 #if CNOR_USER_FILE_OPEN != 0x110u || CNOR_USER_FILE_READ != 0x111u ||                              \
     CNOR_USER_FILE_WRITE != 0x112u || CNOR_USER_FILE_SEEK != 0x113u ||                             \

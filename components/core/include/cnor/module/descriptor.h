@@ -18,7 +18,6 @@
  */
 #ifndef CNOR_MODULE_VERSION
 #    define CNOR_MODULE_VERSION 1u
-
 #endif /* CNOR_MODULE_VERSION */
 
 /**
@@ -26,7 +25,6 @@
  */
 #ifndef CNOR_MODULE_ID_INVALID
 #    define CNOR_MODULE_ID_INVALID 0u
-
 #endif /* CNOR_MODULE_ID_INVALID */
 
 /**

@@ -12,7 +12,6 @@
  */
 #ifndef CNOR_QEMU_UART_PORT
 #    define CNOR_QEMU_UART_PORT 0x3F8u
-
 #endif /* CNOR_QEMU_UART_PORT */
 
 /**
@@ -20,7 +19,6 @@
  */
 #ifndef CNOR_QEMU_EXIT_PORT
 #    define CNOR_QEMU_EXIT_PORT 0xF4u
-
 #endif /* CNOR_QEMU_EXIT_PORT */
 
 /**
@@ -28,7 +26,6 @@
  */
 #ifndef CNOR_QEMU_EXIT_SUCCESS
 #    define CNOR_QEMU_EXIT_SUCCESS 0x10u
-
 #endif /* CNOR_QEMU_EXIT_SUCCESS */
 
 /**
@@ -36,7 +33,6 @@
  */
 #ifndef CNOR_QEMU_EXIT_FAILURE
 #    define CNOR_QEMU_EXIT_FAILURE 0x11u
-
 #endif /* CNOR_QEMU_EXIT_FAILURE */
 
 /**
@@ -44,7 +40,6 @@
  */
 #ifndef CNOR_QEMU_MEMORY_CAPACITY
 #    define CNOR_QEMU_MEMORY_CAPACITY 64u
-
 #endif /* CNOR_QEMU_MEMORY_CAPACITY */
 
 /**
@@ -52,14 +47,12 @@
  */
 #ifndef CNOR_QEMU_REPORT_MODULE
 #    define CNOR_QEMU_REPORT_MODULE 1u
-
 #endif /* CNOR_QEMU_REPORT_MODULE */
 /**
  * @brief Output emitted only by successful kernel module initialization.
  */
 #ifndef CNOR_QEMU_ENTRY_MESSAGE
 #    define CNOR_QEMU_ENTRY_MESSAGE "CNOR: kernel entry OK\n"
-
 #endif /* CNOR_QEMU_ENTRY_MESSAGE */
 
 /**
@@ -67,7 +60,6 @@
  */
 #ifndef CNOR_QEMU_CLOCK_MODULE
 #    define CNOR_QEMU_CLOCK_MODULE 2u
-
 #endif /* CNOR_QEMU_CLOCK_MODULE */
 
 /**
@@ -75,7 +67,6 @@
  */
 #ifndef CNOR_QEMU_CLOCK_HZ
 #    define CNOR_QEMU_CLOCK_HZ 100u
-
 #endif /* CNOR_QEMU_CLOCK_HZ */
 
 /**
@@ -83,7 +74,6 @@
  */
 #ifndef CNOR_QEMU_CLOCK_TICKS
 #    define CNOR_QEMU_CLOCK_TICKS 3u
-
 #endif /* CNOR_QEMU_CLOCK_TICKS */
 
 /**
@@ -91,7 +81,6 @@
  */
 #ifndef CNOR_QEMU_CLOCK_MESSAGE
 #    define CNOR_QEMU_CLOCK_MESSAGE "CNOR: timer IRQ OK\n"
-
 #endif /* CNOR_QEMU_CLOCK_MESSAGE */
 
 /**
@@ -99,7 +88,6 @@
  */
 #ifndef CNOR_QEMU_PHYSICAL_BASE
 #    define CNOR_QEMU_PHYSICAL_BASE 0x100000u
-
 #endif /* CNOR_QEMU_PHYSICAL_BASE */
 
 /**
@@ -107,7 +95,6 @@
  */
 #ifndef CNOR_QEMU_PHYSICAL_LIMIT
 #    define CNOR_QEMU_PHYSICAL_LIMIT 0x4000000u
-
 #endif /* CNOR_QEMU_PHYSICAL_LIMIT */
 
 /**
@@ -115,7 +102,6 @@
  */
 #ifndef CNOR_QEMU_PAGE_SIZE
 #    define CNOR_QEMU_PAGE_SIZE 4096u
-
 #endif /* CNOR_QEMU_PAGE_SIZE */
 
 /**
@@ -132,7 +118,6 @@
  */
 #ifndef CNOR_QEMU_MEMORY_MESSAGE
 #    define CNOR_QEMU_MEMORY_MESSAGE "CNOR: physical memory OK\n"
-
 #endif /* CNOR_QEMU_MEMORY_MESSAGE */
 
 /**
@@ -140,7 +125,6 @@
  */
 #ifndef CNOR_QEMU_VIRTUAL_MESSAGE
 #    define CNOR_QEMU_VIRTUAL_MESSAGE "CNOR: virtual memory OK\n"
-
 #endif /* CNOR_QEMU_VIRTUAL_MESSAGE */
 
 /**
@@ -148,7 +132,6 @@
  */
 #ifndef CNOR_QEMU_EXCEPTION_MESSAGE
 #    define CNOR_QEMU_EXCEPTION_MESSAGE "CNOR: exceptions OK\n"
-
 #endif /* CNOR_QEMU_EXCEPTION_MESSAGE */
 
 /**
@@ -156,7 +139,6 @@
  */
 #ifndef CNOR_QEMU_TASK_MESSAGE
 #    define CNOR_QEMU_TASK_MESSAGE "CNOR: tasks OK\n"
-
 #endif /* CNOR_QEMU_TASK_MESSAGE */
 
 /**
@@ -164,7 +146,6 @@
  */
 #ifndef CNOR_QEMU_PREEMPT_MESSAGE
 #    define CNOR_QEMU_PREEMPT_MESSAGE "CNOR: preemption OK\n"
-
 #endif /* CNOR_QEMU_PREEMPT_MESSAGE */
 
 /**
@@ -172,7 +153,6 @@
  */
 #ifndef CNOR_QEMU_WAIT_MESSAGE
 #    define CNOR_QEMU_WAIT_MESSAGE "CNOR: wait/wake OK\n"
-
 #endif /* CNOR_QEMU_WAIT_MESSAGE */
 
 /**
@@ -180,7 +160,6 @@
  */
 #ifndef CNOR_QEMU_SLEEP_MESSAGE
 #    define CNOR_QEMU_SLEEP_MESSAGE "CNOR: timed sleep OK\n"
-
 #endif /* CNOR_QEMU_SLEEP_MESSAGE */
 
 /**

@@ -15,21 +15,18 @@
  */
 #ifndef CNOR_DB2010_IRQ_TIMER
 #    define CNOR_DB2010_IRQ_TIMER 0u
-
 #endif /* CNOR_DB2010_IRQ_TIMER */
 /**
  * @brief Normalized local keypad source identifier.
  */
 #ifndef CNOR_DB2010_IRQ_KEYPAD
 #    define CNOR_DB2010_IRQ_KEYPAD 1u
-
 #endif /* CNOR_DB2010_IRQ_KEYPAD */
 /**
  * @brief Number of supported normalized sources.
  */
 #ifndef CNOR_DB2010_IRQ_SOURCES
 #    define CNOR_DB2010_IRQ_SOURCES 2u
-
 #endif /* CNOR_DB2010_IRQ_SOURCES */
 
 /**

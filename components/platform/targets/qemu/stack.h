@@ -15,7 +15,6 @@
  */
 #ifndef CNOR_QEMU_TASK_GUARD
 #    define CNOR_QEMU_TASK_GUARD 0xC0A57AC5u
-
 #endif /* CNOR_QEMU_TASK_GUARD */
 
 /**

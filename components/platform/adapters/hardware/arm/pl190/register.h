@@ -10,7 +10,6 @@
  */
 #ifndef CNOR_PL190_IRQ_STATUS
 #    define CNOR_PL190_IRQ_STATUS 0x00u
-
 #endif /* CNOR_PL190_IRQ_STATUS */
 
 /**
@@ -18,7 +17,6 @@
  */
 #ifndef CNOR_PL190_SELECT
 #    define CNOR_PL190_SELECT 0x0Cu
-
 #endif /* CNOR_PL190_SELECT */
 
 /**
@@ -26,7 +24,6 @@
  */
 #ifndef CNOR_PL190_ENABLE
 #    define CNOR_PL190_ENABLE 0x10u
-
 #endif /* CNOR_PL190_ENABLE */
 
 /**
@@ -34,7 +31,6 @@
  */
 #ifndef CNOR_PL190_CLEAR
 #    define CNOR_PL190_CLEAR 0x14u
-
 #endif /* CNOR_PL190_CLEAR */
 
 /**
@@ -42,7 +38,6 @@
  */
 #ifndef CNOR_PL190_VECTOR
 #    define CNOR_PL190_VECTOR 0x30u
-
 #endif /* CNOR_PL190_VECTOR */
 
 /**
@@ -50,7 +45,6 @@
  */
 #ifndef CNOR_PL190_SOURCES
 #    define CNOR_PL190_SOURCES 32u
-
 #endif /* CNOR_PL190_SOURCES */
 
 #endif /* CNOR_ARM_PL190_REGISTER_H */

@@ -10,7 +10,6 @@
  */
 #ifndef LH_ABI_INT8_TYPE
 #    define LH_ABI_INT8_TYPE __INT8_TYPE__
-
 #endif /* LH_ABI_INT8_TYPE */
 
 /**
@@ -18,7 +17,6 @@
  */
 #ifndef LH_ABI_UINT8_TYPE
 #    define LH_ABI_UINT8_TYPE __UINT8_TYPE__
-
 #endif /* LH_ABI_UINT8_TYPE */
 
 /**
@@ -26,7 +24,6 @@
  */
 #ifndef LH_ABI_INT16_TYPE
 #    define LH_ABI_INT16_TYPE __INT16_TYPE__
-
 #endif /* LH_ABI_INT16_TYPE */
 
 /**
@@ -34,7 +31,6 @@
  */
 #ifndef LH_ABI_UINT16_TYPE
 #    define LH_ABI_UINT16_TYPE __UINT16_TYPE__
-
 #endif /* LH_ABI_UINT16_TYPE */
 
 /**
@@ -42,7 +38,6 @@
  */
 #ifndef LH_ABI_INT32_TYPE
 #    define LH_ABI_INT32_TYPE __INT32_TYPE__
-
 #endif /* LH_ABI_INT32_TYPE */
 
 /**
@@ -50,7 +45,6 @@
  */
 #ifndef LH_ABI_UINT32_TYPE
 #    define LH_ABI_UINT32_TYPE __UINT32_TYPE__
-
 #endif /* LH_ABI_UINT32_TYPE */
 
 /**
@@ -58,7 +52,6 @@
  */
 #ifndef LH_ABI_INT64_TYPE
 #    define LH_ABI_INT64_TYPE __INT64_TYPE__
-
 #endif /* LH_ABI_INT64_TYPE */
 
 /**
@@ -66,7 +59,6 @@
  */
 #ifndef LH_ABI_UINT64_TYPE
 #    define LH_ABI_UINT64_TYPE __UINT64_TYPE__
-
 #endif /* LH_ABI_UINT64_TYPE */
 
 /**
@@ -74,7 +66,6 @@
  */
 #ifndef LH_ABI_SIZE_TYPE
 #    define LH_ABI_SIZE_TYPE __SIZE_TYPE__
-
 #endif /* LH_ABI_SIZE_TYPE */
 
 /**
@@ -82,7 +73,6 @@
  */
 #ifndef LH_ABI_PTRDIFF_TYPE
 #    define LH_ABI_PTRDIFF_TYPE __PTRDIFF_TYPE__
-
 #endif /* LH_ABI_PTRDIFF_TYPE */
 
 /**
@@ -90,7 +80,6 @@
  */
 #ifndef LH_ABI_INTPTR_TYPE
 #    define LH_ABI_INTPTR_TYPE __INTPTR_TYPE__
-
 #endif /* LH_ABI_INTPTR_TYPE */
 
 /**
@@ -98,7 +87,6 @@
  */
 #ifndef LH_ABI_UINTPTR_TYPE
 #    define LH_ABI_UINTPTR_TYPE __UINTPTR_TYPE__
-
 #endif /* LH_ABI_UINTPTR_TYPE */
 
 /**
@@ -106,7 +94,6 @@
  */
 #ifndef LH_ABI_SIZE_MAX
 #    define LH_ABI_SIZE_MAX __SIZE_MAX__
-
 #endif /* LH_ABI_SIZE_MAX */
 
 /**
@@ -114,7 +101,6 @@
  */
 #ifndef LH_ABI_PTRDIFF_MAX
 #    define LH_ABI_PTRDIFF_MAX __PTRDIFF_MAX__
-
 #endif /* LH_ABI_PTRDIFF_MAX */
 
 /**
@@ -122,7 +108,6 @@
  */
 #ifndef LH_ABI_INTPTR_MAX
 #    define LH_ABI_INTPTR_MAX __INTPTR_MAX__
-
 #endif /* LH_ABI_INTPTR_MAX */
 
 /**
@@ -130,7 +115,6 @@
  */
 #ifndef LH_ABI_UINTPTR_MAX
 #    define LH_ABI_UINTPTR_MAX __UINTPTR_MAX__
-
 #endif /* LH_ABI_UINTPTR_MAX */
 
 #endif /* LH_COMPILER_BUILTIN_H */

@@ -10,7 +10,6 @@
  */
 #ifndef CNOR_X86_UART_DATA
 #    define CNOR_X86_UART_DATA 0u
-
 #endif /* CNOR_X86_UART_DATA */
 
 /**
@@ -18,7 +17,6 @@
  */
 #ifndef CNOR_X86_UART_IER
 #    define CNOR_X86_UART_IER 1u
-
 #endif /* CNOR_X86_UART_IER */
 
 /**
@@ -26,7 +24,6 @@
  */
 #ifndef CNOR_X86_UART_FIFO
 #    define CNOR_X86_UART_FIFO 2u
-
 #endif /* CNOR_X86_UART_FIFO */
 
 /**
@@ -34,7 +31,6 @@
  */
 #ifndef CNOR_X86_UART_LCR
 #    define CNOR_X86_UART_LCR 3u
-
 #endif /* CNOR_X86_UART_LCR */
 
 /**
@@ -42,7 +38,6 @@
  */
 #ifndef CNOR_X86_UART_MCR
 #    define CNOR_X86_UART_MCR 4u
-
 #endif /* CNOR_X86_UART_MCR */
 
 /**
@@ -50,7 +45,6 @@
  */
 #ifndef CNOR_X86_UART_LSR
 #    define CNOR_X86_UART_LSR 5u
-
 #endif /* CNOR_X86_UART_LSR */
 
 /**
@@ -58,7 +52,6 @@
  */
 #ifndef CNOR_X86_UART_DLAB
 #    define CNOR_X86_UART_DLAB 0x80u
-
 #endif /* CNOR_X86_UART_DLAB */
 
 /**
@@ -66,7 +59,6 @@
  */
 #ifndef CNOR_X86_UART_DIVISOR_LOW
 #    define CNOR_X86_UART_DIVISOR_LOW 1u
-
 #endif /* CNOR_X86_UART_DIVISOR_LOW */
 
 /**
@@ -74,7 +66,6 @@
  */
 #ifndef CNOR_X86_UART_DIVISOR_HIGH
 #    define CNOR_X86_UART_DIVISOR_HIGH 0u
-
 #endif /* CNOR_X86_UART_DIVISOR_HIGH */
 
 /**
@@ -82,7 +73,6 @@
  */
 #ifndef CNOR_X86_UART_LINE_8N1
 #    define CNOR_X86_UART_LINE_8N1 0x03u
-
 #endif /* CNOR_X86_UART_LINE_8N1 */
 
 /**
@@ -90,7 +80,6 @@
  */
 #ifndef CNOR_X86_UART_FIFO_INIT
 #    define CNOR_X86_UART_FIFO_INIT 0xC7u
-
 #endif /* CNOR_X86_UART_FIFO_INIT */
 
 /**
@@ -98,7 +87,6 @@
  */
 #ifndef CNOR_X86_UART_MCR_INIT
 #    define CNOR_X86_UART_MCR_INIT 0x0Bu
-
 #endif /* CNOR_X86_UART_MCR_INIT */
 
 /**
@@ -106,7 +94,6 @@
  */
 #ifndef CNOR_X86_UART_TRANSMITTER_READY
 #    define CNOR_X86_UART_TRANSMITTER_READY 0x20u
-
 #endif /* CNOR_X86_UART_TRANSMITTER_READY */
 
 /**
@@ -114,7 +101,6 @@
  */
 #ifndef CNOR_X86_UART_POLL_LIMIT
 #    define CNOR_X86_UART_POLL_LIMIT 100000u
-
 #endif /* CNOR_X86_UART_POLL_LIMIT */
 
 /**
@@ -122,7 +108,6 @@
  */
 #ifndef CNOR_X86_UART_INTERRUPTS_DISABLED
 #    define CNOR_X86_UART_INTERRUPTS_DISABLED 0u
-
 #endif /* CNOR_X86_UART_INTERRUPTS_DISABLED */
 
 #endif /* CNOR_X86_UART_REGISTER_H */

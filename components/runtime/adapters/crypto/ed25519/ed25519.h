@@ -16,7 +16,6 @@
  */
 #ifndef CNOR_ED25519_MAX_KEYS
 #    define CNOR_ED25519_MAX_KEYS 32u
-
 #endif /* CNOR_ED25519_MAX_KEYS */
 
 /**

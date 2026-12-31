@@ -21,7 +21,6 @@
  */
 #ifndef CNOR_GPT_ENTRY_MAX_BYTES
 #    define CNOR_GPT_ENTRY_MAX_BYTES 256u
-
 #endif /* CNOR_GPT_ENTRY_MAX_BYTES */
 
 /**
@@ -29,7 +28,6 @@
  */
 #ifndef CNOR_GPT_SIGNATURE_LENGTH
 #    define CNOR_GPT_SIGNATURE_LENGTH 8u
-
 #endif /* CNOR_GPT_SIGNATURE_LENGTH */
 
 /**
@@ -37,7 +35,6 @@
  */
 #ifndef CNOR_GPT_SIGNATURE_VALUE
 #    define CNOR_GPT_SIGNATURE_VALUE "EFI PART"
-
 #endif /* CNOR_GPT_SIGNATURE_VALUE */
 
 /**

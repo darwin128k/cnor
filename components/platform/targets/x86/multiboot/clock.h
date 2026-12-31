@@ -16,7 +16,6 @@
  */
 #ifndef CNOR_QEMU_CLOCK_SOURCES
 #    define CNOR_QEMU_CLOCK_SOURCES 1u
-
 #endif /* CNOR_QEMU_CLOCK_SOURCES */
 
 /**

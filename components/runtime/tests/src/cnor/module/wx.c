@@ -43,7 +43,6 @@
  */
 #ifndef EXPECTED
 #    define EXPECTED 42
-
 #endif /* EXPECTED */
 
 /**

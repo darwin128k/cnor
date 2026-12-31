@@ -10,14 +10,12 @@
  */
 #ifndef CNOR_DISPLAY_CONTRACT
 #    define CNOR_DISPLAY_CONTRACT "cnor.display"
-
 #endif /* CNOR_DISPLAY_CONTRACT */
 /**
  * @brief Exact display capability version.
  */
 #ifndef CNOR_DISPLAY_VERSION
 #    define CNOR_DISPLAY_VERSION 1u
-
 #endif /* CNOR_DISPLAY_VERSION */
 
 #endif /* CNOR_DISPLAY_CONTRACT_H */

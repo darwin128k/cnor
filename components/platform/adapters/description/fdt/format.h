@@ -10,7 +10,6 @@
  */
 #ifndef CNOR_FDT_MAGIC
 #    define CNOR_FDT_MAGIC 0xd00dfeedu
-
 #endif /* CNOR_FDT_MAGIC */
 
 /**
@@ -18,7 +17,6 @@
  */
 #ifndef CNOR_FDT_VERSION
 #    define CNOR_FDT_VERSION 17u
-
 #endif /* CNOR_FDT_VERSION */
 
 /**
@@ -26,7 +24,6 @@
  */
 #ifndef CNOR_FDT_COMPAT_VERSION
 #    define CNOR_FDT_COMPAT_VERSION 16u
-
 #endif /* CNOR_FDT_COMPAT_VERSION */
 
 /**
@@ -34,7 +31,6 @@
  */
 #ifndef CNOR_FDT_HEADER_SIZE
 #    define CNOR_FDT_HEADER_SIZE 40u
-
 #endif /* CNOR_FDT_HEADER_SIZE */
 
 /**
@@ -42,7 +38,6 @@
  */
 #ifndef CNOR_FDT_TOTAL_OFFSET
 #    define CNOR_FDT_TOTAL_OFFSET 4u
-
 #endif /* CNOR_FDT_TOTAL_OFFSET */
 
 /**
@@ -50,7 +45,6 @@
  */
 #ifndef CNOR_FDT_STRUCT_OFFSET
 #    define CNOR_FDT_STRUCT_OFFSET 8u
-
 #endif /* CNOR_FDT_STRUCT_OFFSET */
 
 /**
@@ -58,7 +52,6 @@
  */
 #ifndef CNOR_FDT_STRINGS_OFFSET
 #    define CNOR_FDT_STRINGS_OFFSET 12u
-
 #endif /* CNOR_FDT_STRINGS_OFFSET */
 
 /**
@@ -66,7 +59,6 @@
  */
 #ifndef CNOR_FDT_RESERVE_OFFSET
 #    define CNOR_FDT_RESERVE_OFFSET 16u
-
 #endif /* CNOR_FDT_RESERVE_OFFSET */
 
 /**
@@ -74,7 +66,6 @@
  */
 #ifndef CNOR_FDT_VERSION_OFFSET
 #    define CNOR_FDT_VERSION_OFFSET 20u
-
 #endif /* CNOR_FDT_VERSION_OFFSET */
 
 /**
@@ -82,7 +73,6 @@
  */
 #ifndef CNOR_FDT_COMPAT_OFFSET
 #    define CNOR_FDT_COMPAT_OFFSET 24u
-
 #endif /* CNOR_FDT_COMPAT_OFFSET */
 
 /**
@@ -90,7 +80,6 @@
  */
 #ifndef CNOR_FDT_STRINGS_SIZE_OFFSET
 #    define CNOR_FDT_STRINGS_SIZE_OFFSET 32u
-
 #endif /* CNOR_FDT_STRINGS_SIZE_OFFSET */
 
 /**
@@ -98,7 +87,6 @@
  */
 #ifndef CNOR_FDT_STRUCT_SIZE_OFFSET
 #    define CNOR_FDT_STRUCT_SIZE_OFFSET 36u
-
 #endif /* CNOR_FDT_STRUCT_SIZE_OFFSET */
 
 /**
@@ -106,7 +94,6 @@
  */
 #ifndef CNOR_FDT_CELL_BYTES
 #    define CNOR_FDT_CELL_BYTES 4u
-
 #endif /* CNOR_FDT_CELL_BYTES */
 
 /**
@@ -114,7 +101,6 @@
  */
 #ifndef CNOR_FDT_RESERVE_ENTRY_BYTES
 #    define CNOR_FDT_RESERVE_ENTRY_BYTES 16u
-
 #endif /* CNOR_FDT_RESERVE_ENTRY_BYTES */
 
 /**
@@ -122,7 +108,6 @@
  */
 #ifndef CNOR_FDT_RESERVE_ALIGNMENT
 #    define CNOR_FDT_RESERVE_ALIGNMENT 8u
-
 #endif /* CNOR_FDT_RESERVE_ALIGNMENT */
 
 /**
@@ -130,7 +115,6 @@
  */
 #ifndef CNOR_FDT_BEGIN_NODE
 #    define CNOR_FDT_BEGIN_NODE 1u
-
 #endif /* CNOR_FDT_BEGIN_NODE */
 
 /**
@@ -138,7 +122,6 @@
  */
 #ifndef CNOR_FDT_END_NODE
 #    define CNOR_FDT_END_NODE 2u
-
 #endif /* CNOR_FDT_END_NODE */
 
 /**
@@ -146,7 +129,6 @@
  */
 #ifndef CNOR_FDT_PROP
 #    define CNOR_FDT_PROP 3u
-
 #endif /* CNOR_FDT_PROP */
 
 /**
@@ -154,7 +136,6 @@
  */
 #ifndef CNOR_FDT_NOP
 #    define CNOR_FDT_NOP 4u
-
 #endif /* CNOR_FDT_NOP */
 
 /**
@@ -162,7 +143,6 @@
  */
 #ifndef CNOR_FDT_END
 #    define CNOR_FDT_END 9u
-
 #endif /* CNOR_FDT_END */
 
 /**
@@ -170,7 +150,6 @@
  */
 #ifndef CNOR_FDT_MAX_DEPTH
 #    define CNOR_FDT_MAX_DEPTH 32u
-
 #endif /* CNOR_FDT_MAX_DEPTH */
 
 #if CNOR_FDT_MAX_DEPTH < 1u

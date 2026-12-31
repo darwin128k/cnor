@@ -14,7 +14,6 @@
  */
 #ifndef CNOR_FAT_NAME_DEL
 #    define CNOR_FAT_NAME_DEL 0x7fu
-
 #endif /* CNOR_FAT_NAME_DEL */
 
 /**
@@ -22,7 +21,6 @@
  */
 #ifndef CNOR_FAT_NAME_UTF8_MAX
 #    define CNOR_FAT_NAME_UTF8_MAX (CNOR_FAT_LFN_MAX * LH_TEXT_UTF8_MAX_BYTES)
-
 #endif /* CNOR_FAT_NAME_UTF8_MAX */
 
 lh_uint16_t

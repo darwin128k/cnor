@@ -12,7 +12,6 @@
  */
 #ifndef LH_SIZE_MAX
 #    define LH_SIZE_MAX LH_ABI_SIZE_MAX
-
 #endif /* LH_SIZE_MAX */
 
 /**
@@ -20,7 +19,6 @@
  */
 #ifndef LH_PTRDIFF_MAX
 #    define LH_PTRDIFF_MAX LH_ABI_PTRDIFF_MAX
-
 #endif /* LH_PTRDIFF_MAX */
 
 /**
@@ -28,7 +26,6 @@
  */
 #ifndef LH_PTRDIFF_MIN
 #    define LH_PTRDIFF_MIN (-LH_PTRDIFF_MAX - 1)
-
 #endif /* LH_PTRDIFF_MIN */
 
 #endif /* LH_SIZE_LIMITS_H */

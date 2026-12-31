@@ -38,70 +38,60 @@
  */
 #ifndef TEST_BLOCK
 #    define TEST_BLOCK 1024u
-
 #endif /* TEST_BLOCK */
 /**
  * @brief Number of blocks of the deterministic test filesystem.
  */
 #ifndef TEST_BLOCKS
 #    define TEST_BLOCKS 512u
-
 #endif /* TEST_BLOCKS */
 /**
  * @brief Inode size of the deterministic test filesystem.
  */
 #ifndef TEST_INODE
 #    define TEST_INODE 128u
-
 #endif /* TEST_INODE */
 /**
  * @brief Number of inodes of the deterministic test filesystem.
  */
 #ifndef TEST_INODES
 #    define TEST_INODES 16u
-
 #endif /* TEST_INODES */
 /**
  * @brief First block of the inode table.
  */
 #ifndef TEST_INODE_TABLE
 #    define TEST_INODE_TABLE 5u
-
 #endif /* TEST_INODE_TABLE */
 /**
  * @brief First block of the root directory.
  */
 #ifndef TEST_ROOT_BLOCK
 #    define TEST_ROOT_BLOCK 7u
-
 #endif /* TEST_ROOT_BLOCK */
 /**
  * @brief First block of the single indirect pointer block of the indirect file.
  */
 #ifndef TEST_INDIRECT_TABLE
 #    define TEST_INDIRECT_TABLE 49u
-
 #endif /* TEST_INDIRECT_TABLE */
 /**
  * @brief First block of the double indirect pointer block of the large file.
  */
 #ifndef TEST_DOUBLE_TABLE
 #    define TEST_DOUBLE_TABLE 33u
-
 #endif /* TEST_DOUBLE_TABLE */
 /**
  * @brief First block of the second level pointer block of the large file.
  */
 #ifndef TEST_DOUBLE_LEVEL
 #    define TEST_DOUBLE_LEVEL 34u
-
 #endif /* TEST_DOUBLE_LEVEL */
 /**
  * @brief First block reached through the double indirect mapping.
  */
 #ifndef TEST_DOUBLE_DATA
 #    define TEST_DOUBLE_DATA 306u
-
 #endif /* TEST_DOUBLE_DATA */
 /**
  * @brief Number of pointers in one indirect block.

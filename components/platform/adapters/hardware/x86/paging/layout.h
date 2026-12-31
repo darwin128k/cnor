@@ -10,7 +10,6 @@
  */
 #ifndef CNOR_X86_PAGE_SIZE
 #    define CNOR_X86_PAGE_SIZE 4096u
-
 #endif /* CNOR_X86_PAGE_SIZE */
 
 /**
@@ -18,7 +17,6 @@
  */
 #ifndef CNOR_X86_PAGE_ENTRIES
 #    define CNOR_X86_PAGE_ENTRIES 1024u
-
 #endif /* CNOR_X86_PAGE_ENTRIES */
 
 /**
@@ -26,7 +24,6 @@
  */
 #ifndef CNOR_X86_DIRECTORY_SHIFT
 #    define CNOR_X86_DIRECTORY_SHIFT 22u
-
 #endif /* CNOR_X86_DIRECTORY_SHIFT */
 
 /**
@@ -34,7 +31,6 @@
  */
 #ifndef CNOR_X86_TABLE_SHIFT
 #    define CNOR_X86_TABLE_SHIFT 12u
-
 #endif /* CNOR_X86_TABLE_SHIFT */
 
 /**
@@ -42,7 +38,6 @@
  */
 #ifndef CNOR_X86_FRAME_MASK
 #    define CNOR_X86_FRAME_MASK 0xFFFFF000u
-
 #endif /* CNOR_X86_FRAME_MASK */
 
 /**
@@ -50,7 +45,6 @@
  */
 #ifndef CNOR_X86_PAGE_PRESENT
 #    define CNOR_X86_PAGE_PRESENT 1u
-
 #endif /* CNOR_X86_PAGE_PRESENT */
 
 /**
@@ -58,7 +52,6 @@
  */
 #ifndef CNOR_X86_PAGE_WRITABLE
 #    define CNOR_X86_PAGE_WRITABLE (1u << 1)
-
 #endif /* CNOR_X86_PAGE_WRITABLE */
 
 /**
@@ -66,7 +59,6 @@
  */
 #ifndef CNOR_X86_PAGE_USER
 #    define CNOR_X86_PAGE_USER (1u << 2)
-
 #endif /* CNOR_X86_PAGE_USER */
 
 #endif /* CNOR_X86_PAGING_LAYOUT_H */

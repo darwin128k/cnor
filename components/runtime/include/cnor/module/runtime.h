@@ -16,7 +16,6 @@
  */
 #ifndef CNOR_MODULE_RUNTIME_CONTRACT
 #    define CNOR_MODULE_RUNTIME_CONTRACT "cnor.module.active"
-
 #endif /* CNOR_MODULE_RUNTIME_CONTRACT */
 
 /**

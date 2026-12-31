@@ -34,7 +34,6 @@
  */
 #ifndef IMAGE_SECTOR
 #    define IMAGE_SECTOR 4096u
-
 #endif /* IMAGE_SECTOR */
 /**
  * @brief Read an ordinary host file into test-only allocated storage.

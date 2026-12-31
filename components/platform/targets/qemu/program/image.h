@@ -16,7 +16,6 @@
  */
 #ifndef CNOR_QEMU_PROGRAM_PAGES
 #    define CNOR_QEMU_PROGRAM_PAGES 8u
-
 #endif /* CNOR_QEMU_PROGRAM_PAGES */
 
 /**

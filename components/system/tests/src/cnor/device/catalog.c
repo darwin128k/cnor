@@ -34,14 +34,12 @@
  */
 #ifndef IMAGE_BYTES
 #    define IMAGE_BYTES (CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES + CNOR_MODULE_IMAGE_CAP_BYTES + 8u)
-
 #endif /* IMAGE_BYTES */
 /**
  * @brief Test signed envelope length.
  */
 #ifndef ENVELOPE_BYTES
 #    define ENVELOPE_BYTES (CNOR_MODULE_SIGNED_HEADER_BYTES + IMAGE_BYTES + 1u)
-
 #endif /* ENVELOPE_BYTES */
 
 /**

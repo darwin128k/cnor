@@ -37,7 +37,6 @@ typedef enum lh_pixel_format lh_pixel_format_t;
  */
 #ifndef LH_PIXEL_8888_BYTES
 #    define LH_PIXEL_8888_BYTES 4u
-
 #endif /* LH_PIXEL_8888_BYTES */
 
 /**
@@ -45,7 +44,6 @@ typedef enum lh_pixel_format lh_pixel_format_t;
  */
 #ifndef LH_PIXEL_RGB565_BYTES
 #    define LH_PIXEL_RGB565_BYTES 2u
-
 #endif /* LH_PIXEL_RGB565_BYTES */
 
 #endif /* LH_PIXEL_FORMAT_H */

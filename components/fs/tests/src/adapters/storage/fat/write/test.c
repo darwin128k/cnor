@@ -31,28 +31,24 @@
  */
 #ifndef SECTOR
 #    define SECTOR 512u
-
 #endif /* SECTOR */
 /**
  * @brief Larger logical block size and partition offset.
  */
 #ifndef BASE
 #    define BASE 4096u
-
 #endif /* BASE */
 /**
  * @brief FAT32 volume sectors, sufficient for more than 65525 clusters.
  */
 #ifndef WIDE_SECTORS
 #    define WIDE_SECTORS 67072u
-
 #endif /* WIDE_SECTORS */
 /**
  * @brief FAT16 volume sectors.
  */
 #ifndef SMALL_SECTORS
 #    define SMALL_SECTORS 5000u
-
 #endif /* SMALL_SECTORS */
 /**
  * @brief Fixture medium plus guard blocks on both sides.
@@ -99,7 +95,6 @@ static size_t data_offset;
  */
 #ifndef FIRST_CLUSTER
 #    define FIRST_CLUSTER 3u
-
 #endif /* FIRST_CLUSTER */
 /**
  * @brief Last cluster of the writable fragmented file.

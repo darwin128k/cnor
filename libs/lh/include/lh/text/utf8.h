@@ -13,7 +13,6 @@
  */
 #ifndef LH_TEXT_UTF8_MAX_BYTES
 #    define LH_TEXT_UTF8_MAX_BYTES 4u
-
 #endif /* LH_TEXT_UTF8_MAX_BYTES */
 
 /**

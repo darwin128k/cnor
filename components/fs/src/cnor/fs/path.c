@@ -11,7 +11,6 @@
  */
 #ifndef CNOR_FS_PATH_DELETE
 #    define CNOR_FS_PATH_DELETE 127u
-
 #endif /* CNOR_FS_PATH_DELETE */
 
 lh_bool_t

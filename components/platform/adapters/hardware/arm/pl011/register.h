@@ -10,7 +10,6 @@
  */
 #ifndef CNOR_PL011_DATA
 #    define CNOR_PL011_DATA 0x00u
-
 #endif /* CNOR_PL011_DATA */
 
 /**
@@ -18,7 +17,6 @@
  */
 #ifndef CNOR_PL011_FLAGS
 #    define CNOR_PL011_FLAGS 0x18u
-
 #endif /* CNOR_PL011_FLAGS */
 
 /**
@@ -26,7 +24,6 @@
  */
 #ifndef CNOR_PL011_INTEGER
 #    define CNOR_PL011_INTEGER 0x24u
-
 #endif /* CNOR_PL011_INTEGER */
 
 /**
@@ -34,7 +31,6 @@
  */
 #ifndef CNOR_PL011_FRACTION
 #    define CNOR_PL011_FRACTION 0x28u
-
 #endif /* CNOR_PL011_FRACTION */
 
 /**
@@ -42,7 +38,6 @@
  */
 #ifndef CNOR_PL011_LINE
 #    define CNOR_PL011_LINE 0x2Cu
-
 #endif /* CNOR_PL011_LINE */
 
 /**
@@ -50,7 +45,6 @@
  */
 #ifndef CNOR_PL011_CONTROL
 #    define CNOR_PL011_CONTROL 0x30u
-
 #endif /* CNOR_PL011_CONTROL */
 
 /**
@@ -58,7 +52,6 @@
  */
 #ifndef CNOR_PL011_MASK
 #    define CNOR_PL011_MASK 0x38u
-
 #endif /* CNOR_PL011_MASK */
 
 /**
@@ -66,7 +59,6 @@
  */
 #ifndef CNOR_PL011_CLEAR
 #    define CNOR_PL011_CLEAR 0x44u
-
 #endif /* CNOR_PL011_CLEAR */
 
 /**
@@ -74,7 +66,6 @@
  */
 #ifndef CNOR_PL011_CLEAR_ALL
 #    define CNOR_PL011_CLEAR_ALL 0x7FFu
-
 #endif /* CNOR_PL011_CLEAR_ALL */
 
 /**
@@ -82,7 +73,6 @@
  */
 #ifndef CNOR_PL011_TX_FULL
 #    define CNOR_PL011_TX_FULL (1u << 5)
-
 #endif /* CNOR_PL011_TX_FULL */
 
 /**
@@ -90,7 +80,6 @@
  */
 #ifndef CNOR_PL011_LINE_8_FIFO
 #    define CNOR_PL011_LINE_8_FIFO 0x70u
-
 #endif /* CNOR_PL011_LINE_8_FIFO */
 
 /**
@@ -98,7 +87,6 @@
  */
 #ifndef CNOR_PL011_ENABLE
 #    define CNOR_PL011_ENABLE 0x301u
-
 #endif /* CNOR_PL011_ENABLE */
 
 /**
@@ -106,7 +94,6 @@
  */
 #ifndef CNOR_PL011_POLL_LIMIT
 #    define CNOR_PL011_POLL_LIMIT 1000000u
-
 #endif /* CNOR_PL011_POLL_LIMIT */
 
 #endif /* CNOR_ARM_PL011_REGISTER_H */

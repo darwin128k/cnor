@@ -10,7 +10,6 @@
  */
 #ifndef LH_NULL
 #    define LH_NULL ((void *)0)
-
 #endif /* LH_NULL */
 
 #endif /* LH_NULL_H */

@@ -19,7 +19,6 @@
  */
 #ifndef CNOR_BOOT_VERSION
 #    define CNOR_BOOT_VERSION 1u
-
 #endif /* CNOR_BOOT_VERSION */
 
 /**

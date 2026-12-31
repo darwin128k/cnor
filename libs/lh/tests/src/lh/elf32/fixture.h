@@ -14,35 +14,30 @@
  */
 #ifndef LH_TEST_ELF_BYTES
 #    define LH_TEST_ELF_BYTES 0x2010u
-
 #endif /* LH_TEST_ELF_BYTES */
 /**
  * @brief Text virtual base.
  */
 #ifndef LH_TEST_ELF_CODE
 #    define LH_TEST_ELF_CODE 0x40000000u
-
 #endif /* LH_TEST_ELF_CODE */
 /**
  * @brief Writable data virtual base.
  */
 #ifndef LH_TEST_ELF_DATA
 #    define LH_TEST_ELF_DATA 0x40001000u
-
 #endif /* LH_TEST_ELF_DATA */
 /**
  * @brief File offset of text.
  */
 #ifndef LH_TEST_ELF_CODE_OFFSET
 #    define LH_TEST_ELF_CODE_OFFSET 0x1000u
-
 #endif /* LH_TEST_ELF_CODE_OFFSET */
 /**
  * @brief File offset of data.
  */
 #ifndef LH_TEST_ELF_DATA_OFFSET
 #    define LH_TEST_ELF_DATA_OFFSET 0x2000u
-
 #endif /* LH_TEST_ELF_DATA_OFFSET */
 
 /**

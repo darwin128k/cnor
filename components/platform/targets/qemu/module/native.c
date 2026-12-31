@@ -37,14 +37,12 @@
  */
 #ifndef CNOR_QEMU_MODULE_ARM_CACHE
 #    define CNOR_QEMU_MODULE_ARM_CACHE 0x1004u
-
 #endif /* CNOR_QEMU_MODULE_ARM_CACHE */
 /**
  * @brief CR0 write-protect bit for supervisor accesses on x86.
  */
 #ifndef CNOR_QEMU_MODULE_X86_WRITE_PROTECT
 #    define CNOR_QEMU_MODULE_X86_WRITE_PROTECT 0x10000u
-
 #endif /* CNOR_QEMU_MODULE_X86_WRITE_PROTECT */
 /**
  * @brief Required native callback alignment in bytes.

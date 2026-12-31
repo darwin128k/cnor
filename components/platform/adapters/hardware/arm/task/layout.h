@@ -10,7 +10,6 @@
  */
 #ifndef CNOR_ARM_TASK_ALIGNMENT
 #    define CNOR_ARM_TASK_ALIGNMENT 8u
-
 #endif /* CNOR_ARM_TASK_ALIGNMENT */
 
 /**
@@ -18,7 +17,6 @@
  */
 #ifndef CNOR_ARM_TASK_STACK_MIN
 #    define CNOR_ARM_TASK_STACK_MIN 256u
-
 #endif /* CNOR_ARM_TASK_STACK_MIN */
 
 #endif /* CNOR_ARM_TASK_LAYOUT_H */

@@ -31,14 +31,12 @@
  */
 #ifndef TRACE_MAX
 #    define TRACE_MAX 32u
-
 #endif /* TRACE_MAX */
 /**
  * @brief Maximum test image buffer in bytes.
  */
 #ifndef IMAGE_MAX
 #    define IMAGE_MAX 256u
-
 #endif /* IMAGE_MAX */
 
 /**

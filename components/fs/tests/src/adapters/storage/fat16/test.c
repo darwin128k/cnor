@@ -32,42 +32,36 @@
  */
 #ifndef TEST_SECTOR
 #    define TEST_SECTOR 512u
-
 #endif /* TEST_SECTOR */
 /**
  * @brief Number of sectors available to the test volume.
  */
 #ifndef TEST_SECTORS
 #    define TEST_SECTORS 5000u
-
 #endif /* TEST_SECTORS */
 /**
  * @brief Number of sectors per allocation table.
  */
 #ifndef TEST_FAT_SECTORS
 #    define TEST_FAT_SECTORS 20u
-
 #endif /* TEST_FAT_SECTORS */
 /**
  * @brief Fixed root offset in the test volume.
  */
 #ifndef TEST_ROOT
 #    define TEST_ROOT ((1u + 2u * TEST_FAT_SECTORS) * TEST_SECTOR)
-
 #endif /* TEST_ROOT */
 /**
  * @brief Data region begins after one root sector.
  */
 #ifndef TEST_DATA
 #    define TEST_DATA (TEST_ROOT + TEST_SECTOR)
-
 #endif /* TEST_DATA */
 /**
  * @brief Nonzero byte offset of the test partition.
  */
 #ifndef TEST_BASE
 #    define TEST_BASE TEST_SECTOR
-
 #endif /* TEST_BASE */
 /**
  * @brief Backing media, including one sector before the volume.

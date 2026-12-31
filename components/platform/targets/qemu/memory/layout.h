@@ -10,7 +10,6 @@
  */
 #ifndef CNOR_QEMU_MEMORY_PATTERN_FIRST
 #    define CNOR_QEMU_MEMORY_PATTERN_FIRST 0xC0DEC0DEu
-
 #endif /* CNOR_QEMU_MEMORY_PATTERN_FIRST */
 
 /**
@@ -18,7 +17,6 @@
  */
 #ifndef CNOR_QEMU_MEMORY_PATTERN_SECOND
 #    define CNOR_QEMU_MEMORY_PATTERN_SECOND 0x53A9F18Bu
-
 #endif /* CNOR_QEMU_MEMORY_PATTERN_SECOND */
 
 /**
@@ -26,7 +24,6 @@
  */
 #ifndef CNOR_QEMU_VIRTUAL_ALIAS
 #    define CNOR_QEMU_VIRTUAL_ALIAS 0x40000000u
-
 #endif /* CNOR_QEMU_VIRTUAL_ALIAS */
 
 /**
@@ -34,14 +31,12 @@
  */
 #ifndef CNOR_QEMU_VIRTUAL_OFFSET
 #    define CNOR_QEMU_VIRTUAL_OFFSET 64u
-
 #endif /* CNOR_QEMU_VIRTUAL_OFFSET */
 /**
  * @brief Untouched directory region used to fault before any second-level table exists.
  */
 #ifndef CNOR_QEMU_FAULT_ALIAS
 #    define CNOR_QEMU_FAULT_ALIAS 0x50000000u
-
 #endif /* CNOR_QEMU_FAULT_ALIAS */
 
 #endif /* CNOR_QEMU_MEMORY_LAYOUT_H */

@@ -14,7 +14,6 @@
  */
 #ifndef CNOR_QEMU_TASK_COUNT
 #    define CNOR_QEMU_TASK_COUNT 2u
-
 #endif /* CNOR_QEMU_TASK_COUNT */
 
 /**
@@ -22,7 +21,6 @@
  */
 #ifndef CNOR_QEMU_TASK_INTERVALS
 #    define CNOR_QEMU_TASK_INTERVALS 3u
-
 #endif /* CNOR_QEMU_TASK_INTERVALS */
 
 /**
@@ -30,7 +28,6 @@
  */
 #ifndef CNOR_QEMU_TASK_EVENTS
 #    define CNOR_QEMU_TASK_EVENTS (CNOR_QEMU_TASK_COUNT * CNOR_QEMU_TASK_INTERVALS)
-
 #endif /* CNOR_QEMU_TASK_EVENTS */
 
 /**

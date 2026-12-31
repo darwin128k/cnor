@@ -14,7 +14,6 @@
  */
 #ifndef LH_CONFIG_C_STANDARD_UNKNOWN
 #    define LH_CONFIG_C_STANDARD_UNKNOWN 0L
-
 #endif /* LH_CONFIG_C_STANDARD_UNKNOWN */
 
 /**
@@ -22,7 +21,6 @@
  */
 #ifndef LH_CONFIG_C99_STANDARD
 #    define LH_CONFIG_C99_STANDARD 199901L
-
 #endif /* LH_CONFIG_C99_STANDARD */
 
 /**

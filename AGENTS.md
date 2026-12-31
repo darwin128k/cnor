@@ -144,9 +144,13 @@ Read before changing the project. These are design constraints, not just style.
   Leave exactly one empty line after the matching guard `#define`, before
   the first include, declaration or comment. Do not separate the two guard
   directives.
-- Leave one empty line before every closing preprocessor `#endif`, including
-  nested conditions and individually guarded constants. Append a C block
-  comment identifying the matching opening condition, for example
+- Leave one empty line before each closing preprocessor `#endif` for header
+  guards and substantive or nested conditional blocks. A short guard
+  containing only one matching, single-line object-like macro definition
+  (`#ifndef NAME`, `#define NAME value`, `#endif`) is compact: no empty
+  line before its closing directive. Function-like macros, multiline
+  definitions and other conditional bodies retain the empty line.
+  Always append a C block comment identifying the matching opening condition, for example
   `#endif /* CNOR_IRQ_H */`. Use the macro name for `#ifdef` and `#ifndef`,
   the expression for simple `#if` directives, or a concise, unambiguous
   description for multiline expressions. Never leave a bare `#endif`.

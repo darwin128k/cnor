@@ -15,14 +15,12 @@
  */
 #ifndef CNOR_BLOCK_CONTRACT
 #    define CNOR_BLOCK_CONTRACT "cnor.block"
-
 #endif /* CNOR_BLOCK_CONTRACT */
 /**
  * @brief Native block interface version.
  */
 #ifndef CNOR_BLOCK_VERSION
 #    define CNOR_BLOCK_VERSION 1u
-
 #endif /* CNOR_BLOCK_VERSION */
 
 /**

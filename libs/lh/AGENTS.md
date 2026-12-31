@@ -1,0 +1,72 @@
+# LH — standalone library rules
+
+Read before changing the library. This directory is a self-contained,
+freestanding C99 library and must remain usable outside its parent repository.
+
+## Architecture and build
+
+- Each small mechanism owns its public contract, implementation, dependencies
+  and focused tests. Reuse an existing mechanism rather than cloning it.
+- Public headers live under `include/lh/`; matching source files live under
+  `src/lh/`. Data-only contracts have headers, not empty source files.
+- Keep CMake 3.10 and strict ISO C99 as the reference. Meson is optional and
+  mirrors the same library targets and tests; no Python scripts, C++ or Google
+  Test are needed. Build and test this directory independently.
+- No dependency on a parent kernel, board, operating system, hosted libc or
+  standard library headers in production code. Hosted tests may use standard
+  headers as independent references. Compiler ABI differences belong only in
+  the dedicated compiler adapter. Consumers may pass native compiler flags
+  through `LH_COMPILE_OPTIONS`; do not infer their environment.
+- Each mechanism remains independently selectable. Hosted test fixtures are
+  never production dependencies. No global umbrella header or blanket
+  include dependencies.
+
+## Names and contracts
+
+- Use lowercase snake_case; public identifiers have the `lh_` prefix,
+  typedefs end in `_t`, and macro constants use uppercase `LH_` names.
+- Semantic folders contribute ordered namespace segments. A purely
+  organizational directory may have an empty `.namespace-ignore`; do not
+  use a marker to hide a semantic naming mismatch. The logical LH namespace
+  is never excluded.
+- Define a named structure or enum first, then its typedef. Separate type
+  declarations and limits into `types.h` and `limits.h` where appropriate.
+  A limits header can be included alone; its types header retains ABI
+  validation. Include the exact contract used, including the limits header
+  when consuming its constants.
+- Use named, individually guarded constants instead of unexplained numeric
+  literals or const objects as compile-time constants. Preserve const
+  qualifiers on read-only data access. Check invalid values at compile time.
+
+## Preprocessor and formatting
+
+- Use traditional header guards, not pragma once. Keep the matching opening
+  guard directives together, then exactly one empty line before contents.
+- A short guard containing only one matching single-line object-like macro
+  definition is compact, without an empty line before the closing directive:
+
+  ```c
+  #ifndef LH_EXAMPLE_LIMIT
+  #    define LH_EXAMPLE_LIMIT 16u
+  #endif /* LH_EXAMPLE_LIMIT */
+  ```
+
+- Leave one empty line before the closing directive of header guards and
+  all substantive, multiline or nested conditional bodies; function-like
+  macro blocks also retain the empty line. Every closing `#endif` has a C
+  block comment identifying its opening condition.
+- Use clang-format 19.1.7, Allman braces, four spaces, no tabs and 100-column
+  code width. Put function return types on their own line.
+- Use multiline Doxygen blocks throughout: `@file`, `@brief`, each actual
+  parameter with direction, and a return or explicit return values for
+  non-void results. Document fields, typedefs and constants. Keep descriptions
+  meaningful, and break prose at natural clause boundaries, not arbitrarily.
+
+## Verification
+
+- Test each mechanism using plain C99 and CTest; the optional Meson targets
+  must exercise the same cases. Check invalid inputs and independent
+  header compilation, including a build without standard include paths.
+- Keep library source and binary contracts stable unless the owner approves
+  an explicit migration. Record the reason and evidence for changes; run
+  formatting, Doxygen validation and the relevant standalone tests.

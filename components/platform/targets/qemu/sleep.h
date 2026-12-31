@@ -13,7 +13,6 @@
  */
 #ifndef CNOR_QEMU_SLEEP_SHORT
 #    define CNOR_QEMU_SLEEP_SHORT 4u
-
 #endif /* CNOR_QEMU_SLEEP_SHORT */
 
 /**
@@ -21,7 +20,6 @@
  */
 #ifndef CNOR_QEMU_SLEEP_LONG
 #    define CNOR_QEMU_SLEEP_LONG 8u
-
 #endif /* CNOR_QEMU_SLEEP_LONG */
 
 /**
@@ -29,7 +27,6 @@
  */
 #ifndef CNOR_QEMU_SLEEP_MAX_STEPS
 #    define CNOR_QEMU_SLEEP_MAX_STEPS 128u
-
 #endif /* CNOR_QEMU_SLEEP_MAX_STEPS */
 
 /**

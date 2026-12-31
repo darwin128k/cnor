@@ -14,7 +14,6 @@
  */
 #ifndef CNOR_MODULE_BINDING_MAX
 #    define CNOR_MODULE_BINDING_MAX 8u
-
 #endif /* CNOR_MODULE_BINDING_MAX */
 #if CNOR_MODULE_BINDING_MAX < 1u || CNOR_MODULE_BINDING_MAX > 32u
 #    error "CNOR module binding capacity must be between 1 and 32"

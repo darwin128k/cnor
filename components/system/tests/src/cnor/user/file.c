@@ -32,42 +32,36 @@
  */
 #ifndef CNOR_TEST_FILE_PAGE
 #    define CNOR_TEST_FILE_PAGE 4096u
-
 #endif /* CNOR_TEST_FILE_PAGE */
 /**
  * @brief Address of the user pathname.
  */
 #ifndef CNOR_TEST_FILE_PATH
 #    define CNOR_TEST_FILE_PATH 0x1000u
-
 #endif /* CNOR_TEST_FILE_PATH */
 /**
  * @brief Address of the transfer request.
  */
 #ifndef CNOR_TEST_FILE_IO
 #    define CNOR_TEST_FILE_IO 0x1100u
-
 #endif /* CNOR_TEST_FILE_IO */
 /**
  * @brief Writable cross-page buffer address.
  */
 #ifndef CNOR_TEST_FILE_BUFFER
 #    define CNOR_TEST_FILE_BUFFER 0x1ffcu
-
 #endif /* CNOR_TEST_FILE_BUFFER */
 /**
  * @brief Read-only private page address.
  */
 #ifndef CNOR_TEST_FILE_RO
 #    define CNOR_TEST_FILE_RO 0x3000u
-
 #endif /* CNOR_TEST_FILE_RO */
 /**
  * @brief Mapped but unowned foreign page address.
  */
 #ifndef CNOR_TEST_FILE_FOREIGN
 #    define CNOR_TEST_FILE_FOREIGN 0x4000u
-
 #endif /* CNOR_TEST_FILE_FOREIGN */
 
 /**

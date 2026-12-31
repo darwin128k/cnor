@@ -19,21 +19,18 @@
  */
 #ifndef CNOR_QEMU_USER_FRAMES
 #    define CNOR_QEMU_USER_FRAMES 4u
-
 #endif /* CNOR_QEMU_USER_FRAMES */
 /**
  * @brief Timer notifications per preemptible user interval.
  */
 #ifndef CNOR_QEMU_USER_QUANTUM
 #    define CNOR_QEMU_USER_QUANTUM 2u
-
 #endif /* CNOR_QEMU_USER_QUANTUM */
 /**
  * @brief Maximum scheduler intervals for the non-yielding rendezvous.
  */
 #ifndef CNOR_QEMU_USER_INTERVAL_LIMIT
 #    define CNOR_QEMU_USER_INTERVAL_LIMIT 64u
-
 #endif /* CNOR_QEMU_USER_INTERVAL_LIMIT */
 /**
  * @brief One kernel-owned address and mailbox binding for the running process.
