@@ -53,7 +53,7 @@ cnor_qemu_clock_start(void *context, const cnor_boot_info_t *boot)
     {
         return CNOR_START_FAILED;
     }
-    if (!cnor_x86_irq0_prepare())
+    if (!cnor_x86_irq_prepare())
     {
         return CNOR_START_FAILED;
     }

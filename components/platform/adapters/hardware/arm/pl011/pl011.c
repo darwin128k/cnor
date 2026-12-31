@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief PL011 polling serial operations.
+ * @brief PL011 serial register operations.
  */
 #include "adapters/hardware/arm/pl011/pl011.h"
 #include "adapters/hardware/arm/pl011/register.h"
@@ -42,4 +42,27 @@ cnor_pl011_write(void *context, const char *data, lh_usize_t size)
         cnor_mmio_write32(uart->base + CNOR_PL011_DATA, (lh_u8_t)data[i]);
     }
     return lh_bool_true;
+}
+
+void
+cnor_pl011_receive_enable(const cnor_pl011_t *uart, lh_bool_t enabled)
+{
+    cnor_mmio_write32(uart->base + CNOR_PL011_MASK, enabled ? CNOR_PL011_MASK_RECEIVE : 0);
+}
+
+void
+cnor_pl011_receive(const cnor_pl011_t *uart, cnor_console_input_t *input)
+{
+    while (!(cnor_mmio_read32(uart->base + CNOR_PL011_FLAGS) & CNOR_PL011_RX_EMPTY))
+    {
+        lh_u32_t data = cnor_mmio_read32(uart->base + CNOR_PL011_DATA);
+        if (data & CNOR_PL011_DATA_ERROR)
+        {
+            (void)cnor_console_input_lose(input);
+        }
+        else
+        {
+            (void)cnor_console_input_push(input, (char)(lh_u8_t)data);
+        }
+    }
 }

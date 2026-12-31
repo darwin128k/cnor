@@ -5,6 +5,7 @@
 #ifndef CNOR_QEMU_CLOCK_H
 #define CNOR_QEMU_CLOCK_H
 
+#include "adapters/hardware/x86/irq/register.h"
 #include "cnor/irq.h"
 #include "cnor/timer.h"
 #include "cnor/module/status.h"
@@ -12,10 +13,10 @@
 #include "lh/core/numeric/fixed/types.h"
 
 /**
- * @brief Number of source slots for the single-source demonstration.
+ * @brief Number of source slots, one for every line of the master controller.
  */
 #ifndef CNOR_QEMU_CLOCK_SOURCES
-#    define CNOR_QEMU_CLOCK_SOURCES 1u
+#    define CNOR_QEMU_CLOCK_SOURCES CNOR_X86_PIC_SOURCES
 #endif /* CNOR_QEMU_CLOCK_SOURCES */
 
 /**

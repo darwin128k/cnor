@@ -139,6 +139,20 @@
 #endif /* CNOR_X86_PIT_IRQ */
 
 /**
+ * @brief Controller-local source of the first serial port.
+ */
+#ifndef CNOR_X86_SERIAL_IRQ
+#    define CNOR_X86_SERIAL_IRQ 4u
+#endif /* CNOR_X86_SERIAL_IRQ */
+
+/**
+ * @brief Number of sources of the master controller.
+ */
+#ifndef CNOR_X86_PIC_SOURCES
+#    define CNOR_X86_PIC_SOURCES 8u
+#endif /* CNOR_X86_PIC_SOURCES */
+
+/**
  * @brief Mask bit for master IRQ0.
  */
 #ifndef CNOR_X86_PIT_IRQ_MASK

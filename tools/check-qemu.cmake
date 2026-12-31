@@ -27,7 +27,8 @@ if(CNOR_SMOKE_TARGET STREQUAL "x86")
         "CNOR: tasks OK"
         "CNOR: preemption OK"
         "CNOR: wait/wake OK"
-        "CNOR: timed sleep OK")
+        "CNOR: timed sleep OK"
+        "CNOR: console input OK")
 elseif(CNOR_SMOKE_TARGET STREQUAL "arm")
     set(qemu_name qemu-system-arm)
     set(expected_exit 0)
@@ -53,6 +54,7 @@ elseif(CNOR_SMOKE_TARGET STREQUAL "arm")
         "CNOR ARM: preemption OK"
         "CNOR ARM: wait/wake OK"
         "CNOR ARM: timed sleep OK"
+        "CNOR ARM: console input OK"
         "CNOR ARM: smoke OK")
     if(CNOR_SMOKE_DTB)
         list(FIND markers "CNOR ARM: native time service OK" service_index)
@@ -117,9 +119,16 @@ if(NOT CNOR_QEMU)
     message(FATAL_ERROR "Install ${qemu_name} or supply its path with CNOR_QEMU")
 endif()
 
+# The host side of the console probe. QEMU offers the bytes as soon as it starts and
+# holds back what does not fit in the port, so only the first ones can get lost while
+# the guest resets it: a filler line takes that.
+set(input "${elf}.input")
+file(WRITE "${input}" "################################################################\ncnor console input\n")
+
 execute_process(
     COMMAND "${CMAKE_COMMAND}" -E env QEMU_AUDIO_DRV=none
         "${CNOR_QEMU}" ${arguments}
+    INPUT_FILE "${input}"
     RESULT_VARIABLE result OUTPUT_VARIABLE serial ERROR_VARIABLE diagnostic
     TIMEOUT 25)
 message("${serial}")

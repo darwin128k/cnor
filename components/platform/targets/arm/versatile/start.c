@@ -30,6 +30,7 @@
 #include "targets/arm/versatile/start.h"
 #include "targets/arm/versatile/layout.h"
 #include "targets/arm/versatile/clock.h"
+#include "targets/arm/versatile/console.h"
 #include "targets/arm/versatile/service.h"
 #include "targets/arm/versatile/memory.h"
 #include "targets/arm/versatile/paging.h"
@@ -40,6 +41,7 @@
 #include "targets/qemu/preempt.h"
 #include "targets/qemu/wait.h"
 #include "targets/qemu/sleep.h"
+#include "targets/qemu/console.h"
 #include "targets/qemu/arm/semihost.h"
 #include "adapters/hardware/arm/pl011/pl011.h"
 #include "adapters/boot/versatile/handoff.h"
@@ -105,6 +107,8 @@ cnor_arm_versatile_entry(void)
     const cnor_qemu_runtime_t *runtime = &native_runtime.runtime;
     cnor_qemu_arm_memory_t paging;
     cnor_versatile_paging_layout(&paging);
+    cnor_versatile_console_t console = {&uart, &clock, lh_null};
+    cnor_qemu_serial_t serial = cnor_versatile_console_serial(&console);
     lh_bool_t ok =
         status == CNOR_OK && cnor_versatile_memory_test(&boot, &physical) &&
         writer.write(writer.context, CNOR_VERSATILE_MEMORY_MESSAGE,
@@ -139,7 +143,10 @@ cnor_arm_versatile_entry(void)
                      sizeof(CNOR_VERSATILE_WAIT_MESSAGE) - 1) &&
         cnor_qemu_sleep_probe(&physical, runtime) &&
         writer.write(writer.context, CNOR_VERSATILE_SLEEP_MESSAGE,
-                     sizeof(CNOR_VERSATILE_SLEEP_MESSAGE) - 1);
+                     sizeof(CNOR_VERSATILE_SLEEP_MESSAGE) - 1) &&
+        cnor_qemu_console_probe(&physical, runtime, &serial, &writer) &&
+        writer.write(writer.context, CNOR_VERSATILE_CONSOLE_MESSAGE,
+                     sizeof(CNOR_VERSATILE_CONSOLE_MESSAGE) - 1);
 #if defined(CNOR_QEMU_USE_DYNAMIC_MODULE)
     ok = ok && cnor_versatile_module_probe(&boot, &paging) &&
          writer.write(writer.context,

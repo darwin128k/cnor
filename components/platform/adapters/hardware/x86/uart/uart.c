@@ -44,3 +44,30 @@ cnor_x86_uart_write(void *context, const char *data, lh_usize_t size)
     }
     return lh_bool_true;
 }
+
+void
+cnor_x86_uart_receive_enable(const cnor_x86_uart_t *uart, lh_bool_t enabled)
+{
+    cnor_x86_port_write8(uart->base + CNOR_X86_UART_IER, enabled
+                                                             ? CNOR_X86_UART_INTERRUPTS_RECEIVE
+                                                             : CNOR_X86_UART_INTERRUPTS_DISABLED);
+}
+
+void
+cnor_x86_uart_receive(const cnor_x86_uart_t *uart, cnor_console_input_t *input)
+{
+    lh_u8_t status = cnor_x86_port_read8(uart->base + CNOR_X86_UART_LSR);
+    while (status & CNOR_X86_UART_RECEIVER_READY)
+    {
+        lh_u8_t byte = cnor_x86_port_read8(uart->base + CNOR_X86_UART_DATA);
+        if (status & CNOR_X86_UART_RECEIVER_ERROR)
+        {
+            (void)cnor_console_input_lose(input);
+        }
+        else
+        {
+            (void)cnor_console_input_push(input, (char)byte);
+        }
+        status = cnor_x86_port_read8(uart->base + CNOR_X86_UART_LSR);
+    }
+}

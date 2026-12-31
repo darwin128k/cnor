@@ -163,6 +163,13 @@
 #endif /* CNOR_QEMU_SLEEP_MESSAGE */
 
 /**
+ * @brief Interrupt-driven console input completion marker.
+ */
+#ifndef CNOR_QEMU_CONSOLE_MESSAGE
+#    define CNOR_QEMU_CONSOLE_MESSAGE "CNOR: console input OK\n"
+#endif /* CNOR_QEMU_CONSOLE_MESSAGE */
+
+/**
  * @brief Optional native file-loader proof marker.
  */
 #ifndef CNOR_X86_VFS_MESSAGE

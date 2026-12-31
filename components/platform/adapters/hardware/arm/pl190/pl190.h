@@ -12,7 +12,7 @@
 #include "lh/core/bool.h"
 
 /**
- * @brief One native controller with one enabled source for the smoke target.
+ * @brief One native controller: the scheduling timer and optional device sources.
  */
 struct cnor_pl190
 {
@@ -21,9 +21,13 @@ struct cnor_pl190
      */
     lh_uaddr_t base;
     /**
-     * @brief Selected native IRQ source index.
+     * @brief Native source index of the scheduling timer.
      */
     lh_u32_t source;
+    /**
+     * @brief Enabled sources, one bit each; owned by the adapter.
+     */
+    lh_u32_t routed;
     /**
      * @brief Borrowed portable dispatcher.
      */
@@ -45,6 +49,18 @@ lh_bool_t
 cnor_pl190_attach(cnor_pl190_t *controller);
 
 /**
+ * @brief Enable or disable a device source next to the scheduling timer.
+ * @param[in,out] controller The attached controller, with the source bound.
+ * @param[in] source Native source index other than the timer.
+ * @param[in] enabled True to enable the source, false to disable it.
+ * @return true on a route change, false for invalid or detached state.
+ *
+ * The caller masks CPU interrupts.
+ */
+lh_bool_t
+cnor_pl190_route(cnor_pl190_t *controller, lh_u32_t source, lh_bool_t enabled);
+
+/**
  * @brief Mask all sources and remove the native controller reference.
  * @param[in,out] controller Attached controller state.
  */
@@ -52,22 +68,22 @@ void
 cnor_pl190_detach(cnor_pl190_t *controller);
 
 /**
- * @brief Query whether the selected enabled IRQ is currently asserted.
+ * @brief Query whether the timer interrupt is currently asserted.
  * @param[in] controller Initialized native controller.
- * @return true when its selected source is pending.
+ * @return true when the timer source is pending.
  */
 lh_bool_t
 cnor_pl190_pending(const cnor_pl190_t *controller);
 
 /**
- * @brief Complete the selected controller interrupt after the handler.
+ * @brief Complete an enabled controller interrupt after the handler.
  * @param[in,out] context Borrowed native controller state.
  * @param[in] source Controller-local source identifier.
  */
 void
 cnor_pl190_complete(void *context, lh_u32_t source);
 /**
- * @brief Attach a post-acknowledgment hook with normal IRQs masked.
+ * @brief Attach a hook run after an acknowledged timer interrupt, with IRQs masked.
  * @param[in] hook Required post-delivery callback.
  * @param[in,out] context Borrowed callback state.
  * @return true when attached, false when inactive or occupied.

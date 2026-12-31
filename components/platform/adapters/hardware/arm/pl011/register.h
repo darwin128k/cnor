@@ -55,6 +55,13 @@
 #endif /* CNOR_PL011_MASK */
 
 /**
+ * @brief Receive level and receive timeout interrupt mask bits.
+ */
+#ifndef CNOR_PL011_MASK_RECEIVE
+#    define CNOR_PL011_MASK_RECEIVE 0x50u
+#endif /* CNOR_PL011_MASK_RECEIVE */
+
+/**
  * @brief Interrupt clear byte offset.
  */
 #ifndef CNOR_PL011_CLEAR
@@ -67,6 +74,20 @@
 #ifndef CNOR_PL011_CLEAR_ALL
 #    define CNOR_PL011_CLEAR_ALL 0x7FFu
 #endif /* CNOR_PL011_CLEAR_ALL */
+
+/**
+ * @brief Receive FIFO empty flag.
+ */
+#ifndef CNOR_PL011_RX_EMPTY
+#    define CNOR_PL011_RX_EMPTY (1u << 4)
+#endif /* CNOR_PL011_RX_EMPTY */
+
+/**
+ * @brief Framing, parity, break and overrun bits read together with a byte.
+ */
+#ifndef CNOR_PL011_DATA_ERROR
+#    define CNOR_PL011_DATA_ERROR 0xF00u
+#endif /* CNOR_PL011_DATA_ERROR */
 
 /**
  * @brief Transmit FIFO full flag.

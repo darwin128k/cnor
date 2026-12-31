@@ -16,7 +16,7 @@
 static cnor_irq_dispatcher_t *current_dispatcher;
 
 /**
- * @brief Optional hook invoked only after IRQ completion.
+ * @brief Optional hook invoked only after timer completion.
  */
 static cnor_irq_post_fn_t post_hook;
 
@@ -26,9 +26,12 @@ static cnor_irq_post_fn_t post_hook;
 static void *post_context;
 
 lh_bool_t
-cnor_x86_irq0_prepare(void)
+cnor_x86_irq_prepare(void)
 {
-    return cnor_x86_interrupt_gate(CNOR_X86_PIC_MASTER_VECTOR, cnor_x86_irq0_entry);
+    return cnor_x86_interrupt_gate(CNOR_X86_PIC_MASTER_VECTOR + CNOR_X86_PIT_IRQ,
+                                   cnor_x86_irq_timer_entry) &&
+           cnor_x86_interrupt_gate(CNOR_X86_PIC_MASTER_VECTOR + CNOR_X86_SERIAL_IRQ,
+                                   cnor_x86_irq_serial_entry);
 }
 
 void
@@ -49,11 +52,24 @@ cnor_x86_pic_prepare(cnor_irq_dispatcher_t *dispatcher)
     current_dispatcher = dispatcher;
 }
 
+lh_bool_t
+cnor_x86_pic_serial_route(const cnor_irq_dispatcher_t *dispatcher, lh_bool_t enabled)
+{
+    if (!dispatcher || dispatcher != current_dispatcher)
+    {
+        return lh_bool_false;
+    }
+    lh_u8_t mask = cnor_x86_port_read8(CNOR_X86_PIC_MASTER_DATA);
+    lh_u8_t bit = (lh_u8_t)(1u << CNOR_X86_SERIAL_IRQ);
+    cnor_x86_port_write8(CNOR_X86_PIC_MASTER_DATA, (lh_u8_t)(enabled ? mask & ~bit : mask | bit));
+    return lh_bool_true;
+}
+
 void
 cnor_x86_pic_complete(void *context, lh_u32_t source)
 {
     (void)context;
-    if (source == CNOR_X86_PIT_IRQ)
+    if (source == CNOR_X86_PIT_IRQ || source == CNOR_X86_SERIAL_IRQ)
     {
         cnor_x86_port_write8(CNOR_X86_PIC_MASTER_COMMAND, CNOR_X86_PIC_EOI);
     }
@@ -88,16 +104,18 @@ cnor_x86_pic_post_detach(void)
 }
 
 lh_bool_t
-cnor_x86_irq0_dispatch_user(void)
+cnor_x86_irq_dispatch_user(lh_u32_t source)
 {
-    return current_dispatcher && cnor_irq_dispatch(current_dispatcher, CNOR_X86_PIT_IRQ);
+    /* Only the timer consumes a scheduling quantum. */
+    return current_dispatcher && cnor_irq_dispatch(current_dispatcher, source) &&
+           source == CNOR_X86_PIT_IRQ;
 }
 
 lh_bool_t
-cnor_x86_irq0_dispatch(void)
+cnor_x86_irq_dispatch(lh_u32_t source)
 {
-    lh_bool_t delivered = cnor_x86_irq0_dispatch_user();
-    if (delivered && post_hook)
+    lh_bool_t delivered = current_dispatcher && cnor_irq_dispatch(current_dispatcher, source);
+    if (delivered && source == CNOR_X86_PIT_IRQ && post_hook)
     {
         post_hook(post_context);
     }

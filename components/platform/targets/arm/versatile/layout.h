@@ -20,6 +20,13 @@
 #endif /* CNOR_VERSATILE_UART_BASE */
 
 /**
+ * @brief PL190 source wired to UART0.
+ */
+#ifndef CNOR_VERSATILE_UART_SOURCE
+#    define CNOR_VERSATILE_UART_SOURCE 12u
+#endif /* CNOR_VERSATILE_UART_SOURCE */
+
+/**
  * @brief Integer divisor for board UART clock and 115200 baud.
  */
 #ifndef CNOR_VERSATILE_UART_INTEGER
@@ -202,6 +209,13 @@
 #ifndef CNOR_VERSATILE_SLEEP_MESSAGE
 #    define CNOR_VERSATILE_SLEEP_MESSAGE "CNOR ARM: timed sleep OK\n"
 #endif /* CNOR_VERSATILE_SLEEP_MESSAGE */
+
+/**
+ * @brief Interrupt-driven console input completion marker.
+ */
+#ifndef CNOR_VERSATILE_CONSOLE_MESSAGE
+#    define CNOR_VERSATILE_CONSOLE_MESSAGE "CNOR ARM: console input OK\n"
+#endif /* CNOR_VERSATILE_CONSOLE_MESSAGE */
 
 /**
  * @brief Bound the deliberate already-pending IRQ idle probe.

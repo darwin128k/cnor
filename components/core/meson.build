@@ -265,6 +265,18 @@ cnor_ipc_channel_dep = declare_dependency(
     dependencies: [cnor_ipc_dep, cnor_scheduler_dep, lh_dep],
 )
 
+cnor_console_input_lib = static_library('cnor_console_input',
+    'src/cnor/console/input/input.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep],
+)
+cnor_console_input_dep = declare_dependency(
+    link_with: cnor_console_input_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep],
+)
+
 cnor_boot_lib = static_library('cnor_boot',
     'src/cnor/boot/boot.c',
     c_args: cnor_part_args,
@@ -439,6 +451,11 @@ cnor_ipc_tests_exe = executable('cnor_ipc_tests',
     dependencies: [cnor_ipc_dep],
 )
 
+cnor_console_tests_exe = executable('cnor_console_tests',
+    'tests/src/cnor/console.c',
+    dependencies: [cnor_console_input_dep],
+)
+
 cnor_channel_tests_exe = executable('cnor_channel_tests',
     'tests/src/cnor/channel.c',
     dependencies: [cnor_ipc_channel_dep],
@@ -557,6 +574,13 @@ test('ipc.invalid', cnor_ipc_tests_exe, args: ['invalid'])
 test('ipc.empty', cnor_ipc_tests_exe, args: ['empty'])
 test('ipc.ownership', cnor_ipc_tests_exe, args: ['ownership'])
 test('ipc.wrap', cnor_ipc_tests_exe, args: ['wrap'])
+test('console.invalid', cnor_console_tests_exe, args: ['invalid'])
+test('console.empty', cnor_console_tests_exe, args: ['empty'])
+test('console.order', cnor_console_tests_exe, args: ['order'])
+test('console.wrap', cnor_console_tests_exe, args: ['wrap'])
+test('console.overflow', cnor_console_tests_exe, args: ['overflow'])
+test('console.lose', cnor_console_tests_exe, args: ['lose'])
+test('console.reader', cnor_console_tests_exe, args: ['reader'])
 test('channel.early', cnor_channel_tests_exe, args: ['early'])
 test('channel.blocked', cnor_channel_tests_exe, args: ['blocked'])
 test('channel.stale', cnor_channel_tests_exe, args: ['stale'])

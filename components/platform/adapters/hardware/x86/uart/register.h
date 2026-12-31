@@ -104,6 +104,27 @@
 #endif /* CNOR_X86_UART_POLL_LIMIT */
 
 /**
+ * @brief Received data ready bit.
+ */
+#ifndef CNOR_X86_UART_RECEIVER_READY
+#    define CNOR_X86_UART_RECEIVER_READY 0x01u
+#endif /* CNOR_X86_UART_RECEIVER_READY */
+
+/**
+ * @brief Overrun, parity, framing and break bits of the line status.
+ */
+#ifndef CNOR_X86_UART_RECEIVER_ERROR
+#    define CNOR_X86_UART_RECEIVER_ERROR 0x1Eu
+#endif /* CNOR_X86_UART_RECEIVER_ERROR */
+
+/**
+ * @brief Enable the received data and receive timeout interrupt.
+ */
+#ifndef CNOR_X86_UART_INTERRUPTS_RECEIVE
+#    define CNOR_X86_UART_INTERRUPTS_RECEIVE 0x01u
+#endif /* CNOR_X86_UART_INTERRUPTS_RECEIVE */
+
+/**
  * @brief Disable UART interrupts.
  */
 #ifndef CNOR_X86_UART_INTERRUPTS_DISABLED

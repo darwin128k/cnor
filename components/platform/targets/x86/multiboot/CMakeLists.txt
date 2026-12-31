@@ -2,8 +2,10 @@ enable_language(ASM)
 add_executable(cnor_x86_multiboot
     start.c
     clock.c
+    console.c
     runtime.c
     "${PROJECT_SOURCE_DIR}/targets/qemu/wait.c"
+    "${PROJECT_SOURCE_DIR}/targets/qemu/console.c"
     "${PROJECT_SOURCE_DIR}/targets/qemu/sleep.c"
     memory.c
     virtual.c
@@ -39,7 +41,7 @@ add_executable(cnor_x86_multiboot
 target_include_directories(cnor_x86_multiboot PRIVATE "${PROJECT_SOURCE_DIR}")
 target_link_libraries(cnor_x86_multiboot PRIVATE cnor_core lh_core cnor_multiboot cnor_irq cnor_exception
     cnor_timer cnor_scheduler cnor_quantum cnor_sleep cnor_stack_task cnor_preempt cnor_memory_physical
-    cnor_memory_virtual cnor_memory_space cnor_process_preempt cnor_ipc_channel)
+    cnor_memory_virtual cnor_memory_space cnor_process_preempt cnor_ipc_channel cnor_console_input)
 target_compile_options(cnor_x86_multiboot PRIVATE ${CNOR_X86_C_FLAGS})
 set_target_properties(cnor_x86_multiboot PROPERTIES LINK_FLAGS
     "-m32 -nostdlib -no-pie -Wl,-T,${CMAKE_CURRENT_SOURCE_DIR}/link.ld -Wl,--build-id=none -Wl,--no-undefined")

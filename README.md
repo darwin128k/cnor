@@ -182,6 +182,15 @@ A sticky binary event remembers an early notification or wakes one registered ta
 
 The optional deadline queue orders one-shot logical tick notifications, and the independent sleep composition turns expiration into a task-specific sticky event. The QEMU target sleeps two tasks for distinct numbers of actual PIT ticks, verifies their expiration, and reports `CNOR: timed sleep OK`. See [Decision 0015](docs/decisions/0015-timed-sleep.md). No wall-clock guarantee or SMP synchronization is implied.
 
+## Console input
+
+The optional console reader is the counterpart of the diagnostic writer: a
+nonblocking read of the bytes that have arrived. A bounded queue stands between
+the serial interrupt and its reader and marks the place where bytes were lost.
+On x86 and ARM a task sleeps until UART interrupts bring it a line from the
+host, and the targets report `console input OK`.
+See [Decision 0112](docs/decisions/0112-console-input.md).
+
 ## Second architecture: ARM926
 
 The Versatile/PB direct ELF target reuses the unchanged portable kernel, boot map, lifecycle, physical allocator, IRQ, timer and deadline components with ARMv5TEJ startup and PL011/SP804/PL190 adapters. It writes and reads guest RAM and receives three actual IRQs before reporting `CNOR ARM: smoke OK`. See [Decision 0016](docs/decisions/0016-arm-versatile.md). ARM virtual memory and data-abort recovery now use the same portable contracts (see below). This board is a staging target, not a W810i emulator.

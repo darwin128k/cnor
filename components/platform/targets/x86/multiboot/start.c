@@ -32,6 +32,7 @@
 #include "targets/x86/multiboot/start.h"
 #include "targets/x86/multiboot/layout.h"
 #include "targets/x86/multiboot/clock.h"
+#include "targets/x86/multiboot/console.h"
 #include "targets/x86/multiboot/memory.h"
 #include "targets/x86/multiboot/virtual.h"
 #include "targets/x86/multiboot/space.h"
@@ -40,6 +41,7 @@
 #include "targets/qemu/preempt.h"
 #include "targets/qemu/wait.h"
 #include "targets/qemu/sleep.h"
+#include "targets/qemu/console.h"
 #include "adapters/boot/multiboot/handoff.h"
 #include "adapters/hardware/x86/port.h"
 #include "adapters/hardware/x86/interrupt/table.h"
@@ -149,6 +151,14 @@ cnor_qemu_entry(lh_u32_t magic, lh_u32_t information)
     if (status == CNOR_OK && (!cnor_qemu_sleep_probe(&physical, runtime) ||
                               !writer.write(writer.context, CNOR_QEMU_SLEEP_MESSAGE,
                                             sizeof(CNOR_QEMU_SLEEP_MESSAGE) - 1)))
+    {
+        status = CNOR_START_FAILED;
+    }
+    cnor_qemu_x86_console_t console = {&uart, &clock, lh_null};
+    cnor_qemu_serial_t serial = cnor_qemu_x86_console_serial(&console);
+    if (status == CNOR_OK && (!cnor_qemu_console_probe(&physical, runtime, &serial, &writer) ||
+                              !writer.write(writer.context, CNOR_QEMU_CONSOLE_MESSAGE,
+                                            sizeof(CNOR_QEMU_CONSOLE_MESSAGE) - 1)))
     {
         status = CNOR_START_FAILED;
     }
