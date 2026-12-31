@@ -13,7 +13,7 @@
  * @return true on successful activation.
  */
 lh_bool_t
-cnor_qemu_native_driver_probe(void *context, const cnor_device_t *device)
+cnor_qemu_native_driver_probe(void *context, const cnor_dev_t *device)
 {
     cnor_qemu_module_fixture_t *fixture = context;
     if (!fixture || !device || !device->id || fixture->cookie != CNOR_QEMU_MODULE_STARTED ||
@@ -49,7 +49,8 @@ cnor_qemu_native_driver_remove(void *context)
  * @param[out] remove Driver remove callback.
  */
 void
-cnor_qemu_native_driver_callbacks(cnor_driver_probe_fn_t *probe, cnor_driver_remove_fn_t *remove)
+cnor_qemu_native_driver_callbacks(cnor_dev_driver_probe_fn_t *probe,
+                                  cnor_dev_driver_remove_fn_t *remove)
     __attribute__((visibility("hidden")));
 
 cnor_status_t

@@ -23,16 +23,16 @@ project('cnor', 'c',
 
 # Dependency order of the portable projects. Meson evaluates variables where
 # they are assigned, so a project may only use the projects before it.
-cnor_project_order = ['lh', 'core', 'fs', 'device', 'runtime', 'system']
+cnor_project_order = ['lh', 'core', 'fs', 'dev', 'runtime', 'system']
 
 # The projects each entry point imports, as declared by its own CMake file.
 cnor_project_requires = {
     'lh': [],
     'core': ['lh'],
     'fs': ['lh'],
-    'device': ['lh', 'core'],
-    'runtime': ['lh', 'core', 'device'],
-    'system': ['lh', 'core', 'fs', 'device', 'runtime'],
+    'dev': ['lh', 'core'],
+    'runtime': ['lh', 'core', 'dev'],
+    'system': ['lh', 'core', 'fs', 'dev', 'runtime'],
 }
 
 cnor_selected_projects = []

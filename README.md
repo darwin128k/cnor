@@ -41,7 +41,7 @@ libs/
 components/
   core/         boot, lifecycle, memory, execution, IPC, time
   fs/           block, filesystem, VFS and portable storage providers
-  device/       resources, driver binding, display, input
+  dev/          resources, driver binding, display, input
   runtime/      native modules, signatures, dependencies and driver catalog
   system/       optional file-backed bridges between these projects
   platform/     boot/hardware adapters and real board test compositions
@@ -119,7 +119,7 @@ it in C. The native x86 and ARM926 profiles require 32 bits; a contrary
 option fails before any kernel code is built. It is not a switch for
 changing the compiler's ABI.
 No standard names are redefined. All six portable projects (LH,
-core, fs, device, default runtime and system) now compile without standard
+core, fs, dev, default runtime and system) now compile without standard
 headers, both separately and as one selected build:
 
 ```sh
@@ -129,13 +129,13 @@ cmake -S components/core -B build-core-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAG
 cmake --build build-core-no-std
 cmake -S components/fs -B build-fs-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-fs-no-std
-cmake -S components/device -B build-device-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
-cmake --build build-device-no-std
+cmake -S components/dev -B build-dev-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
+cmake --build build-dev-no-std
 cmake -S components/runtime -B build-runtime-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-runtime-no-std
 cmake -S components/system -B build-system-no-std -DBUILD_TESTING=OFF -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-system-no-std
-cmake -S . -B build-portable-no-std -DBUILD_TESTING=OFF -DCNOR_PROJECTS="lh;core;fs;device;runtime;system" -DCMAKE_C_FLAGS=-nostdinc
+cmake -S . -B build-portable-no-std -DBUILD_TESTING=OFF -DCNOR_PROJECTS="lh;core;fs;dev;runtime;system" -DCMAKE_C_FLAGS=-nostdinc
 cmake --build build-portable-no-std
 ```
 
@@ -339,9 +339,15 @@ board targets require the `process cancellation OK` marker. See
 [Decision 0029](docs/decisions/0029-process-cancellation.md).
 
 ## Optional display and key input
+The device component is named `dev`; it owns the `cnor/dev/`
+include namespace and `cnor_dev_*` symbols and build targets. The
+root device descriptor is `cnor_dev_t` in `cnor/dev.h`. The external
+capability strings and wire values are unchanged. See
+[Decision 0088](docs/decisions/0088-dev-component-namespace.md).
 
-`cnor_display` validates synchronous rectangular pixel transfers independently
-of any graphics engine or native display transport. `cnor_input` queues normalized
+
+`cnor_dev_display` validates synchronous rectangular pixel transfers independently
+of any graphics engine or native display transport. `cnor_dev_input` queues normalized
 key transitions with explicit overflow recovery. Both remain optional, with
 no dependency on device discovery or Device Tree. A future board adapter
 can bind the same contracts from static data, DTB or other discovery.
@@ -349,7 +355,7 @@ See [Decision 0030](docs/decisions/0030-device-contracts.md).
 
 ## Optional resource descriptions and driver binding
 
-`cnor_resource`, `cnor_device` and `cnor_device_binding` describe named
+`cnor_dev_resource`, `cnor_dev` and `cnor_dev_binding` describe named
 hardware resources, select the unique driver matching the most specific
 compatible string, and track explicit activation and teardown. Versatile/PB
 now starts its native SP804 timer from a static device description rather
@@ -593,7 +599,7 @@ failure unwinds newly activated modules in reverse order. See
 
 ### Optional NOR and XIP proof
 
-The `cnor_flash_nor` and `cnor_xip` device targets are independent: read-only
+The `cnor_dev_flash_nor` and `cnor_dev_xip` device targets are independent: read-only
 NOR access is not equivalent to permission to execute mapped bytes.
 The `cnor_flash_nor_mapped` platform adapter reads an already mapped array
 without any program or erase operations. The independent ARM926 Versatile/PB

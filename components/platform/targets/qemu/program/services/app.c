@@ -7,8 +7,8 @@
 #include "targets/qemu/program/layout.h"
 #include "targets/qemu/program/call.h"
 #include "cnor/user/service/abi.h"
-#include "cnor/user/device/abi.h"
-#include "cnor/input/event.h"
+#include "cnor/dev/user/abi.h"
+#include "cnor/dev/input/event.h"
 #include "cnor/syscall/result.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
@@ -22,7 +22,7 @@
  * @return true for the expected event.
  */
 static lh_bool_t
-wait_event(lh_uint32_t handle, cnor_input_action_t action)
+wait_event(lh_uint32_t handle, cnor_dev_input_action_t action)
 {
     lh_uint32_t value;
     lh_uint32_t status;
@@ -35,7 +35,8 @@ wait_event(lh_uint32_t handle, cnor_input_action_t action)
         status = cnor_qemu_program_call(CNOR_USER_SERVICE_INVOKE, handle, 0, &value);
     } while (status == CNOR_SYSCALL_UNAVAILABLE);
     return status == CNOR_SYSCALL_OK &&
-           value == (((lh_uint32_t)action << CNOR_USER_INPUT_ACTION_SHIFT) | CNOR_KEY_UP);
+           value ==
+               (((lh_uint32_t)action << CNOR_DEV_USER_INPUT_ACTION_SHIFT) | CNOR_DEV_INPUT_KEY_UP);
 }
 
 lh_bool_t
@@ -67,13 +68,14 @@ cnor_qemu_program_services(void)
     {
         return LH_FALSE;
     }
-    if (!wait_event(input, CNOR_KEY_PRESS) || !wait_event(input, CNOR_KEY_RELEASE))
+    if (!wait_event(input, CNOR_DEV_INPUT_ACTION_PRESS) ||
+        !wait_event(input, CNOR_DEV_INPUT_ACTION_RELEASE))
     {
         return LH_FALSE;
     }
-    lh_uint32_t request[CNOR_USER_FILL_WORDS] = {CNOR_QEMU_SERVICE_X, CNOR_QEMU_SERVICE_Y,
-                                                 CNOR_QEMU_SERVICE_WIDTH, CNOR_QEMU_SERVICE_HEIGHT,
-                                                 CNOR_QEMU_SERVICE_COLOR};
+    lh_uint32_t request[CNOR_DEV_USER_FILL_WORDS] = {
+        CNOR_QEMU_SERVICE_X, CNOR_QEMU_SERVICE_Y, CNOR_QEMU_SERVICE_WIDTH, CNOR_QEMU_SERVICE_HEIGHT,
+        CNOR_QEMU_SERVICE_COLOR};
     request[2] = LH_UINT32_MAX;
     if (cnor_qemu_program_call(CNOR_USER_SERVICE_INVOKE, display,
                                (lh_uint32_t)(lh_uintptr_t)request, &ignored) != CNOR_SYSCALL_DENIED)

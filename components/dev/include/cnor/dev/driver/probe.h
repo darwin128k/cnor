@@ -1,0 +1,21 @@
+/**
+ * @file
+ * @brief Driver activation callback.
+ */
+#ifndef CNOR_DEV_DRIVER_PROBE_H
+#define CNOR_DEV_DRIVER_PROBE_H
+
+#include "cnor/dev/descriptor.h"
+#include "lh/bool.h"
+
+/**
+ * @brief Initialize one device instance from its validated description.
+ * The driver checks required resources and native limits before touching hardware.
+ * On failure it must roll back its partial work and leave no live references.
+ * @param[in,out] context Caller-owned per-instance state; may be null if unused.
+ * @param[in] device Immutable validated description.
+ * @return true on successful activation, false after complete failure cleanup.
+ */
+typedef lh_bool_t (*cnor_dev_driver_probe_fn_t)(void *context, const cnor_dev_t *device);
+
+#endif /* CNOR_DEV_DRIVER_PROBE_H */

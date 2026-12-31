@@ -6,7 +6,7 @@
 #include "targets/arm/versatile/layout.h"
 #include "adapters/description/fdt/fdt.h"
 #include "adapters/description/fdt/format.h"
-#include "cnor/device.h"
+#include "cnor/dev.h"
 #include "lh/text.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
@@ -38,7 +38,7 @@ one_cell(const cnor_fdt_t *tree, lh_size_t node, const char *name, lh_uint32_t *
  * @return true when exactly one tuple is supplied.
  */
 static lh_bool_t
-range(const cnor_fdt_t *tree, lh_size_t node, cnor_resource_range_t *range)
+range(const cnor_fdt_t *tree, lh_size_t node, cnor_dev_resource_range_t *range)
 {
     cnor_fdt_property_t p;
     lh_uint32_t base, size;
@@ -84,7 +84,7 @@ cnor_versatile_timer_from_dtb(cnor_versatile_timer_description_t *description, c
     lh_size_t vic = cnor_fdt_child(&tree, tree.root, "interrupt-controller@10140000");
     lh_uint32_t address_cells, size_cells, interrupt_cells, parent, phandle, irq, hz;
     cnor_fdt_property_t prop;
-    cnor_resource_range_t registers, controller;
+    cnor_dev_resource_range_t registers, controller;
     const char *vic_compatible[CNOR_VERSATILE_TIMER_COMPATIBLES];
     lh_size_t vic_count, count;
     if (timer == LH_SIZE_MAX || vic == LH_SIZE_MAX || !available(&tree, timer) ||
@@ -111,12 +111,12 @@ cnor_versatile_timer_from_dtb(cnor_versatile_timer_description_t *description, c
     }
     /* Translate the resolved PL190 node to the board-owned controller domain. */
     description->resources[0] =
-        (cnor_resource_t){"registers", CNOR_RESOURCE_MMIO, {.range = registers}};
-    description->resources[1] = (cnor_resource_t){
-        "interrupt", CNOR_RESOURCE_IRQ, {.irq = {CNOR_VERSATILE_VIC_DOMAIN, irq}}};
-    description->resources[2] = (cnor_resource_t){"input", CNOR_RESOURCE_CLOCK, {.clock_hz = hz}};
-    description->device =
-        (cnor_device_t){CNOR_VERSATILE_TIMER_DEVICE, description->compatible, count,
-                        description->resources, CNOR_VERSATILE_TIMER_RESOURCES};
-    return cnor_device_validate(&description->device);
+        (cnor_dev_resource_t){"registers", CNOR_DEV_RESOURCE_MMIO, {.range = registers}};
+    description->resources[1] = (cnor_dev_resource_t){
+        "interrupt", CNOR_DEV_RESOURCE_IRQ, {.irq = {CNOR_VERSATILE_VIC_DOMAIN, irq}}};
+    description->resources[2] =
+        (cnor_dev_resource_t){"input", CNOR_DEV_RESOURCE_CLOCK, {.clock_hz = hz}};
+    description->device = (cnor_dev_t){CNOR_VERSATILE_TIMER_DEVICE, description->compatible, count,
+                                       description->resources, CNOR_VERSATILE_TIMER_RESOURCES};
+    return cnor_dev_validate(&description->device);
 }

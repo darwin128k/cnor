@@ -3,7 +3,7 @@
  * @brief Hosted memory-mapped NOR adapter tests using ordinary read-only bytes.
  */
 #include "adapters/hardware/flash/nor/mapped/mapped.h"
-#include "cnor/flash/nor.h"
+#include "cnor/dev/flash/nor.h"
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
@@ -41,10 +41,10 @@ main(int argc, char **argv)
     CHECK(cnor_flash_nor_mapped_init(&mapped, (uintptr_t)array, sizeof(array)));
     if (!strcmp(argv[1], "read"))
     {
-        CHECK(cnor_flash_nor_read(&mapped.nor, 1, output + 1, 2));
+        CHECK(cnor_dev_flash_nor_read(&mapped.nor, 1, output + 1, 2));
         CHECK(output[0] == 0xa5 && output[1] == 5 && output[2] == 7 && output[3] == 0xa5);
-        CHECK(cnor_flash_nor_read(&mapped.nor, 4, NULL, 0));
-        CHECK(!cnor_flash_nor_read(&mapped.nor, 3, output, 2));
+        CHECK(cnor_dev_flash_nor_read(&mapped.nor, 4, NULL, 0));
+        CHECK(!cnor_dev_flash_nor_read(&mapped.nor, 3, output, 2));
         CHECK(array[0] == 3 && array[1] == 5 && array[2] == 7 && array[3] == 9);
     }
     else if (!strcmp(argv[1], "invalid"))

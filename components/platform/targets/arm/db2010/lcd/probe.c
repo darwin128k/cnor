@@ -7,8 +7,8 @@
 #include "adapters/hardware/db2010/lcd/lcd.h"
 #include "adapters/hardware/db2010/lcd/layout.h"
 #include "adapters/hardware/db2010/pdi/register.h"
-#include "cnor/device/binding.h"
-#include "cnor/display/contract.h"
+#include "cnor/dev/binding.h"
+#include "cnor/dev/display/contract.h"
 #include "cnor/service.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
@@ -45,7 +45,7 @@ pixel(lh_uint8_t *destination, lh_uint16_t color)
  * @return true only when both transfers succeed.
  */
 static lh_bool_t
-draw(const cnor_display_t *display)
+draw(const cnor_dev_display_t *display)
 {
     lh_size_t stride = CNOR_DB2010_LCD_WIDTH * LH_PIXEL_RGB565_BYTES;
     for (lh_uint32_t y = 0; y < CNOR_DB2010_LCD_HEIGHT; ++y)
@@ -60,9 +60,9 @@ draw(const cnor_display_t *display)
             pixel(frame + y * stride + x * LH_PIXEL_RGB565_BYTES, color);
         }
     }
-    cnor_display_region_t whole = {0, 0, CNOR_DB2010_LCD_WIDTH, CNOR_DB2010_LCD_HEIGHT};
-    cnor_display_image_t image = {frame, sizeof(frame), stride, LH_PIXEL_RGB565};
-    if (!cnor_display_present(display, &whole, &image))
+    cnor_dev_display_region_t whole = {0, 0, CNOR_DB2010_LCD_WIDTH, CNOR_DB2010_LCD_HEIGHT};
+    cnor_dev_display_image_t image = {frame, sizeof(frame), stride, LH_PIXEL_RGB565};
+    if (!cnor_dev_display_present(display, &whole, &image))
     {
         return LH_FALSE;
     }
@@ -74,50 +74,52 @@ draw(const cnor_display_t *display)
             pixel(overlay + y * stride + x * LH_PIXEL_RGB565_BYTES, CNOR_DB2010_LCD_YELLOW);
         }
     }
-    cnor_display_region_t tile = {CNOR_DB2010_LCD_OVERLAY_X, CNOR_DB2010_LCD_OVERLAY_Y,
-                                  CNOR_DB2010_LCD_OVERLAY_WIDTH, CNOR_DB2010_LCD_OVERLAY_HEIGHT};
-    image = (cnor_display_image_t){overlay, sizeof(overlay), stride, LH_PIXEL_RGB565};
-    return cnor_display_present(display, &tile, &image);
+    cnor_dev_display_region_t tile = {CNOR_DB2010_LCD_OVERLAY_X, CNOR_DB2010_LCD_OVERLAY_Y,
+                                      CNOR_DB2010_LCD_OVERLAY_WIDTH,
+                                      CNOR_DB2010_LCD_OVERLAY_HEIGHT};
+    image = (cnor_dev_display_image_t){overlay, sizeof(overlay), stride, LH_PIXEL_RGB565};
+    return cnor_dev_display_present(display, &tile, &image);
 }
 
 lh_bool_t
 cnor_db2010_lcd_probe(void)
 {
     const char *compatible[] = {"cnor,db2010-w810-pio"};
-    cnor_resource_t resource = {
-        "registers", CNOR_RESOURCE_MMIO, {.range = {CNOR_DB2010_PDI_BASE, CNOR_DB2010_PDI_EXTENT}}};
-    cnor_device_t device = {CNOR_DB2010_LCD_DEVICE, compatible, 1, &resource, 1};
-    const cnor_driver_t *drivers[] = {&cnor_db2010_lcd_driver};
-    cnor_device_binding_t binding = {0};
+    cnor_dev_resource_t resource = {"registers",
+                                    CNOR_DEV_RESOURCE_MMIO,
+                                    {.range = {CNOR_DB2010_PDI_BASE, CNOR_DB2010_PDI_EXTENT}}};
+    cnor_dev_t device = {CNOR_DB2010_LCD_DEVICE, compatible, 1, &resource, 1};
+    const cnor_dev_driver_t *drivers[] = {&cnor_db2010_lcd_driver};
+    cnor_dev_binding_t binding = {0};
     cnor_db2010_lcd_t lcd = {0};
-    if (cnor_device_bind(&binding, &device, drivers, 1, &lcd) != CNOR_BINDING_OK)
+    if (cnor_dev_bind(&binding, &device, drivers, 1, &lcd) != CNOR_DEV_BINDING_OK)
     {
         return LH_FALSE;
     }
     cnor_service_registry_t registry;
     const cnor_service_t *slots[2];
     cnor_service_t board = {CNOR_DB2010_LCD_BOARD_SERVICE, 0, LH_NULL, 0, LH_NULL, 0};
-    cnor_service_capability_t capability = {CNOR_DISPLAY_CONTRACT, CNOR_DISPLAY_VERSION,
+    cnor_service_capability_t capability = {CNOR_DEV_DISPLAY_CONTRACT, CNOR_DEV_DISPLAY_VERSION,
                                             &lcd.display};
     cnor_service_t screen = {CNOR_DB2010_LCD_DISPLAY_SERVICE, board.id, LH_NULL, 0, &capability, 1};
     cnor_service_lease_t lease = {0};
     if (!cnor_service_init(&registry, slots, sizeof(slots) / sizeof(slots[0])) ||
         cnor_service_publish(&registry, &board) != CNOR_SERVICE_OK)
     {
-        (void)cnor_device_unbind(&binding);
+        (void)cnor_dev_unbind(&binding);
         return LH_FALSE;
     }
     if (cnor_service_publish(&registry, &screen) != CNOR_SERVICE_OK)
     {
         (void)cnor_service_withdraw(&registry, board.id);
-        (void)cnor_device_unbind(&binding);
+        (void)cnor_dev_unbind(&binding);
         return LH_FALSE;
     }
-    lh_bool_t ok = cnor_service_acquire(&registry, screen.id, CNOR_DISPLAY_CONTRACT,
-                                        CNOR_DISPLAY_VERSION, &lease) == CNOR_SERVICE_OK;
+    lh_bool_t ok = cnor_service_acquire(&registry, screen.id, CNOR_DEV_DISPLAY_CONTRACT,
+                                        CNOR_DEV_DISPLAY_VERSION, &lease) == CNOR_SERVICE_OK;
     if (ok)
     {
-        const cnor_display_t *display = cnor_service_interface(&lease);
+        const cnor_dev_display_t *display = cnor_service_interface(&lease);
         ok = display && draw(display) &&
              cnor_service_withdraw(&registry, screen.id) == CNOR_SERVICE_BUSY;
     }
@@ -127,6 +129,6 @@ cnor_db2010_lcd_probe(void)
     {
         return LH_FALSE;
     }
-    lh_bool_t stopped = cnor_device_unbind(&binding) == CNOR_BINDING_OK;
+    lh_bool_t stopped = cnor_dev_unbind(&binding) == CNOR_DEV_BINDING_OK;
     return ok && stopped;
 }

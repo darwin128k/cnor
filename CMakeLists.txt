@@ -12,9 +12,9 @@ include(cmake/native.cmake)
 set(CNOR_AGGREGATE_TESTS ${BUILD_TESTING})
 
 # Canonical dependency order also covers a selected subset.
-set(CNOR_PROJECTS "lh;core;fs;device;runtime;system;platform"
+set(CNOR_PROJECTS "lh;core;fs;dev;runtime;system;platform"
     CACHE STRING "CNOR projects to configure (semicolon-separated)")
-set(known lh core fs device runtime system platform)
+set(known lh core fs dev runtime system platform)
 foreach(part IN LISTS CNOR_PROJECTS)
     if(NOT part IN_LIST known)
         message(FATAL_ERROR "Unknown CNOR project: ${part}")
@@ -29,7 +29,7 @@ if((CNOR_BUILD_X86_MULTIBOOT OR CNOR_BUILD_ARM_VERSATILE OR CNOR_BUILD_ARM_DB201
 endif()
 # An explicitly narrowed build builds its selected projects even without tests.
 set(CNOR_SELECTED_PROJECTS OFF)
-if(NOT CNOR_PROJECTS STREQUAL "lh;core;fs;device;runtime;system;platform")
+if(NOT CNOR_PROJECTS STREQUAL "lh;core;fs;dev;runtime;system;platform")
     set(CNOR_SELECTED_PROJECTS ON)
 endif()
 foreach(part IN LISTS known)

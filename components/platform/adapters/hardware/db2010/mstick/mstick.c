@@ -5,7 +5,7 @@
 #include "adapters/hardware/db2010/mstick/mstick.h"
 #include "adapters/hardware/db2010/mstick/register.h"
 #include "cnor/fs/mstick/format.h"
-#include "cnor/device.h"
+#include "cnor/dev.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/addr/types.h"
@@ -210,11 +210,13 @@ power_off(cnor_db2010_mstick_t *host)
  * @return true only after successful native card detect, power and capacity discovery.
  */
 static lh_bool_t
-probe(void *context, const cnor_device_t *device)
+probe(void *context, const cnor_dev_t *device)
 {
     cnor_db2010_mstick_t *host = context;
-    const cnor_resource_t *reg = cnor_device_resource(device, CNOR_RESOURCE_MMIO, "registers");
-    const cnor_resource_t *gpio = cnor_device_resource(device, CNOR_RESOURCE_MMIO, "gpio");
+    const cnor_dev_resource_t *reg =
+        cnor_dev_find_resource(device, CNOR_DEV_RESOURCE_MMIO, "registers");
+    const cnor_dev_resource_t *gpio =
+        cnor_dev_find_resource(device, CNOR_DEV_RESOURCE_MMIO, "gpio");
     if (!host || host->active || !reg || !gpio ||
         reg->value.range.base != CNOR_DB2010_MSTICK_BASE ||
         reg->value.range.size < CNOR_DB2010_MSTICK_EXTENT ||
@@ -273,4 +275,4 @@ remove_host(void *context)
     return LH_TRUE;
 }
 
-const cnor_driver_t cnor_db2010_mstick_driver = {"cnor,db2010-w810-mstick", probe, remove_host};
+const cnor_dev_driver_t cnor_db2010_mstick_driver = {"cnor,db2010-w810-mstick", probe, remove_host};

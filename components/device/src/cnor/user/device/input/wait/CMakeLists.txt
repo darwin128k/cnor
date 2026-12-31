@@ -1,3 +1,0 @@
-cnor_part(cnor_user_device_input_wait wait.c)
-target_link_libraries(cnor_user_device_input_wait PUBLIC cnor_input_wait)
-target_link_libraries(cnor_user_device_input_wait PUBLIC lh_base)

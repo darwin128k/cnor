@@ -16,15 +16,15 @@
 #include "adapters/hardware/db2010/keypad/keypad.h"
 #include "adapters/hardware/db2010/lcd/lcd.h"
 #include "adapters/hardware/db2010/pdi/register.h"
-#include "cnor/device/binding.h"
-#include "cnor/display/contract.h"
+#include "cnor/dev/binding.h"
+#include "cnor/dev/display/contract.h"
 #include "cnor/service.h"
 #include "cnor/user/service.h"
 #include "cnor/user/service/abi.h"
-#include "cnor/user/device/input.h"
-#include "cnor/user/device/input/wait.h"
-#include "cnor/input/wait.h"
-#include "cnor/user/device/display.h"
+#include "cnor/dev/user/input.h"
+#include "cnor/dev/user/input/wait.h"
+#include "cnor/dev/input/wait.h"
+#include "cnor/dev/user/display.h"
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
 #include "lh/elf32/layout.h"
@@ -71,7 +71,7 @@ struct cnor_db2010_user_caller
     /**
      * @brief Exclusive input subscription detached before handle reclamation.
      */
-    cnor_input_wait_t input_wait;
+    cnor_dev_input_wait_t input_wait;
     /**
      * @brief Current CPU address-space selector.
      */
@@ -148,7 +148,7 @@ static lh_bool_t
 detach(void *context, const cnor_process_image_t *image)
 {
     cnor_db2010_user_caller_t *caller = context;
-    return caller->cpu->active != image->native && cnor_input_wait_close(&caller->input_wait) &&
+    return caller->cpu->active != image->native && cnor_dev_input_wait_close(&caller->input_wait) &&
            cnor_user_service_close_all(&caller->handles);
 }
 
@@ -186,7 +186,7 @@ map_root(cnor_arm_paging_t *root, cnor_virtual_backend_t *backend, cnor_virtual_
  */
 static lh_bool_t
 run_app(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout,
-        cnor_service_registry_t *registry, const cnor_input_notification_t *notification,
+        cnor_service_registry_t *registry, const cnor_dev_input_notification_t *notification,
         lh_bool_t cancel)
 {
     cnor_arm_paging_t root;
@@ -205,13 +205,13 @@ run_app(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout,
     cnor_db2010_user_caller_t caller;
     caller.cpu = &cpu;
     caller.native = &root;
-    cnor_user_device_display_t display = {&pages, read_user, &caller, scratch, sizeof(scratch)};
+    cnor_dev_user_display_t display = {&pages, read_user, &caller, scratch, sizeof(scratch)};
     const cnor_user_service_grant_t grants[] = {
-        {CNOR_QEMU_SERVICE_INPUT, CNOR_DB2010_USER_INPUT_ID, CNOR_INPUT_SOURCE_CONTRACT,
-         CNOR_INPUT_SOURCE_VERSION, cnor_user_device_input, &caller.input_wait,
-         cnor_user_device_input_wait},
-        {CNOR_QEMU_SERVICE_DISPLAY, CNOR_DB2010_USER_DISPLAY_ID, CNOR_DISPLAY_CONTRACT,
-         CNOR_DISPLAY_VERSION, cnor_user_device_fill, &display, LH_NULL}};
+        {CNOR_QEMU_SERVICE_INPUT, CNOR_DB2010_USER_INPUT_ID, CNOR_DEV_INPUT_SOURCE_CONTRACT,
+         CNOR_DEV_INPUT_SOURCE_VERSION, cnor_dev_user_input, &caller.input_wait,
+         cnor_dev_user_input_wait},
+        {CNOR_QEMU_SERVICE_DISPLAY, CNOR_DB2010_USER_DISPLAY_ID, CNOR_DEV_DISPLAY_CONTRACT,
+         CNOR_DEV_DISPLAY_VERSION, cnor_dev_user_fill, &display, LH_NULL}};
     cnor_user_service_slot_t handles[CNOR_DB2010_USER_GRANTS];
     cnor_syscall_t calls;
     static const cnor_syscall_entry_t entries[] = {
@@ -240,14 +240,14 @@ run_app(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout,
     cnor_task_slot_t slot;
     if (!cnor_process_instance_init(&process, &pages, &image, &config) ||
         !cnor_scheduler_init(&scheduler, &slot, 1) ||
-        !cnor_input_wait_init(&caller.input_wait, notification, &scheduler))
+        !cnor_dev_input_wait_init(&caller.input_wait, notification, &scheduler))
     {
         (void)cnor_process_pages_release(&pages);
         return LH_FALSE;
     }
     if (!cnor_process_instance_register(&process, &scheduler))
     {
-        (void)cnor_input_wait_close(&caller.input_wait);
+        (void)cnor_dev_input_wait_close(&caller.input_wait);
         (void)cnor_process_pages_release(&pages);
         return LH_FALSE;
     }
@@ -319,36 +319,38 @@ cnor_db2010_user_service_probe(cnor_physical_t *physical, const cnor_qemu_arm_me
     keypad.dispatcher = &clock.dispatcher;
     static const char *const key_compatible[] = {"cnor,db2010-w810-keypad"};
     static const char *const lcd_compatible[] = {"cnor,db2010-w810-pio"};
-    static const cnor_resource_t key_resources[] = {
+    static const cnor_dev_resource_t key_resources[] = {
         {"registers",
-         CNOR_RESOURCE_MMIO,
+         CNOR_DEV_RESOURCE_MMIO,
          {.range = {CNOR_DB2010_KEYPAD_BASE, CNOR_DB2010_KEYPAD_EXTENT}}},
         {"interrupt",
-         CNOR_RESOURCE_IRQ,
+         CNOR_DEV_RESOURCE_IRQ,
          {.irq = {CNOR_DB2010_IRQ_TERTIARY_DOMAIN, CNOR_DB2010_IRQ_KEYPAD_LINE}}}};
-    static const cnor_resource_t lcd_resource = {
-        "registers", CNOR_RESOURCE_MMIO, {.range = {CNOR_DB2010_PDI_BASE, CNOR_DB2010_PDI_EXTENT}}};
-    const cnor_device_t key_device = {CNOR_DB2010_USER_INPUT_ID, key_compatible, 1, key_resources,
-                                      sizeof(key_resources) / sizeof(key_resources[0])};
-    const cnor_device_t lcd_device = {CNOR_DB2010_USER_DISPLAY_ID, lcd_compatible, 1, &lcd_resource,
-                                      1};
-    const cnor_driver_t *key_drivers[] = {&cnor_db2010_keypad_driver};
-    const cnor_driver_t *lcd_drivers[] = {&cnor_db2010_lcd_driver};
-    cnor_device_binding_t key_binding = {0}, lcd_binding = {0};
+    static const cnor_dev_resource_t lcd_resource = {
+        "registers",
+        CNOR_DEV_RESOURCE_MMIO,
+        {.range = {CNOR_DB2010_PDI_BASE, CNOR_DB2010_PDI_EXTENT}}};
+    const cnor_dev_t key_device = {CNOR_DB2010_USER_INPUT_ID, key_compatible, 1, key_resources,
+                                   sizeof(key_resources) / sizeof(key_resources[0])};
+    const cnor_dev_t lcd_device = {CNOR_DB2010_USER_DISPLAY_ID, lcd_compatible, 1, &lcd_resource,
+                                   1};
+    const cnor_dev_driver_t *key_drivers[] = {&cnor_db2010_keypad_driver};
+    const cnor_dev_driver_t *lcd_drivers[] = {&cnor_db2010_lcd_driver};
+    cnor_dev_binding_t key_binding = {0}, lcd_binding = {0};
     lh_bool_t key_bound =
-        cnor_device_bind(&key_binding, &key_device, key_drivers, 1, &keypad) == CNOR_BINDING_OK;
-    lh_bool_t lcd_bound = key_bound && cnor_device_bind(&lcd_binding, &lcd_device, lcd_drivers, 1,
-                                                        &lcd) == CNOR_BINDING_OK;
+        cnor_dev_bind(&key_binding, &key_device, key_drivers, 1, &keypad) == CNOR_DEV_BINDING_OK;
+    lh_bool_t lcd_bound = key_bound && cnor_dev_bind(&lcd_binding, &lcd_device, lcd_drivers, 1,
+                                                     &lcd) == CNOR_DEV_BINDING_OK;
     lh_bool_t ok = LH_FALSE;
     if (lcd_bound)
     {
         cnor_service_registry_t registry;
         const cnor_service_t *slots[CNOR_DB2010_USER_GRANTS];
         cnor_service_capability_t input[] = {
-            {CNOR_INPUT_SOURCE_CONTRACT, CNOR_INPUT_SOURCE_VERSION, &keypad.source},
-            {CNOR_INPUT_NOTIFICATION_CONTRACT, CNOR_INPUT_NOTIFICATION_VERSION,
+            {CNOR_DEV_INPUT_SOURCE_CONTRACT, CNOR_DEV_INPUT_SOURCE_VERSION, &keypad.source},
+            {CNOR_DEV_INPUT_NOTIFICATION_CONTRACT, CNOR_DEV_INPUT_NOTIFICATION_VERSION,
              &keypad.notification}};
-        cnor_service_capability_t screen = {CNOR_DISPLAY_CONTRACT, CNOR_DISPLAY_VERSION,
+        cnor_service_capability_t screen = {CNOR_DEV_DISPLAY_CONTRACT, CNOR_DEV_DISPLAY_VERSION,
                                             &lcd.display};
         cnor_service_t key_service = {CNOR_DB2010_USER_INPUT_ID,       0, LH_NULL, 0, input,
                                       sizeof(input) / sizeof(input[0])};
@@ -364,11 +366,11 @@ cnor_db2010_user_service_probe(cnor_physical_t *physical, const cnor_qemu_arm_me
     }
     if (lcd_bound)
     {
-        ok = cnor_device_unbind(&lcd_binding) == CNOR_BINDING_OK && ok;
+        ok = cnor_dev_unbind(&lcd_binding) == CNOR_DEV_BINDING_OK && ok;
     }
     if (key_bound)
     {
-        ok = cnor_device_unbind(&key_binding) == CNOR_BINDING_OK && ok;
+        ok = cnor_dev_unbind(&key_binding) == CNOR_DEV_BINDING_OK && ok;
     }
     cnor_db2010_clock_stop(&clock);
     if (ok)

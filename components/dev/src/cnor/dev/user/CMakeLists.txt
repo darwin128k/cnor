@@ -1,0 +1,8 @@
+cnor_part(cnor_dev_user_input input.c)
+cnor_part(cnor_dev_user_display display.c)
+target_link_libraries(cnor_dev_user_display PUBLIC cnor_user_memory cnor_dev_display)
+
+target_link_libraries(cnor_dev_user_input PUBLIC cnor_core_headers cnor_dev_input)
+target_link_libraries(cnor_dev_user_input PUBLIC lh_base)
+target_link_libraries(cnor_dev_user_display PUBLIC lh_base)
+target_link_libraries(cnor_dev_user_display PRIVATE lh_binary)

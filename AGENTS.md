@@ -31,7 +31,7 @@ Read before changing the project. These are design constraints, not just style.
   Meson composes the same internal projects under `components/` and uses
   its real standalone library subproject under `libs/`. Keep its use optional.
 - Dependency direction: LH knows no other project; core and fs use
-  LH independently. Device may use core, runtime may use device and
+  LH independently. Dev may use core, runtime may use dev and
   core. System owns optional bridges between fs and the kernel or runtime.
   Platform is the external hardware and boot composition, not a dependency
   of any portable project. Keep the public `cnor/...` include names stable.
@@ -50,7 +50,7 @@ Read before changing the project. These are design constraints, not just style.
   assembly belongs at a hardware boundary. No hosted libc requirement in the
   portable core.
 - LH owns the shared primitive types. Production code in LH,
-  core, fs, device, runtime, system and native platform code must not include
+  core, fs, dev, runtime, system and native platform code must not include
   standard library headers. Only hosted tests/tools and the optional external
   cryptography implementation may retain their standard-header dependency;
   the CNOR-facing verifier contract uses LH types. Include the individual
@@ -79,7 +79,7 @@ Read before changing the project. These are design constraints, not just style.
 - Use lowercase, preferably single-word directory names. Represent hierarchy
   through directories, not flattened folder names joined by underscores.
 - Prefer established, unambiguous systems abbreviations such as `addr`,
-  `irq`, `fs`, `ipc`, `mmu` and `bool`. Use the same abbreviation in
+  `dev`, `sys`, `irq`, `fs`, `ipc`, `mmu` and `bool`. Use the same abbreviation in
   the logical directory, module and corresponding identifier namespace.
   Use the full word if no common abbreviation is clear; do not invent
   opaque contractions. Preserve established ABI names unless a migration
@@ -89,7 +89,7 @@ Read before changing the project. These are design constraints, not just style.
   logical root namespace is `cnor` for CNOR, including adapters, and `lh`
   for LH. The independently owned library root must not be excluded. Do not duplicate
   a final source/header stem if it already names the containing mechanism.
-  For example, `src/cnor/flash/nor/nor.c` owns `cnor_flash_nor_*` symbols.
+  For example, `src/cnor/dev/flash/nor/nor.c` owns `cnor_dev_flash_nor_*` symbols.
 - A CNOR component identity is a semantic namespace segment. The migrated
   filesystem component owns `cnor/fs/...`, `cnor_fs_*` and `CNOR_FS_*`;
   its root filesystem interface remains `cnor/fs.h` and `cnor_fs_t`.
@@ -98,6 +98,10 @@ Read before changing the project. These are design constraints, not just style.
   implementation remains behind its independent adapter target. Keep
   established serialized and service identifiers unchanged unless
   explicitly migrating the protocol.
+- The device component is named `dev` and owns `cnor/dev/...`,
+  `cnor_dev_*` and `CNOR_DEV_*`. Its root descriptor is `cnor/dev.h`
+  and `cnor_dev_t`. Device catalogs and hardware adapters owned by other
+  components are not part of this namespace merely because they use it.
 - A directory used only for organization, packaging, discovery or build
   layout must contain a zero-byte `.namespace-ignore` marker. Ignore exactly
   that directory's name when deriving the namespace, not its children.

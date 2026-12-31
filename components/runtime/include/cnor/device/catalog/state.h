@@ -5,7 +5,7 @@
 #ifndef CNOR_DEVICE_CATALOG_STATE_H
 #define CNOR_DEVICE_CATALOG_STATE_H
 
-#include "cnor/device/binding/state.h"
+#include "cnor/dev/binding/state.h"
 #include "cnor/module/image.h"
 #include "cnor/module/resolver/state.h"
 #include "lh/bool.h"
@@ -39,7 +39,7 @@ struct cnor_device_catalog_binding
     /**
      * @brief Ordinary device binding using the acquired driver descriptor.
      */
-    cnor_device_binding_t binding;
+    cnor_dev_binding_t binding;
 };
 /**
  * @brief Alias for one catalog activation instance.

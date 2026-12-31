@@ -3,8 +3,8 @@
  * @brief Deterministic authenticated driver activation with retryable lifetime ownership.
  */
 #include "cnor/device/catalog.h"
-#include "cnor/device.h"
-#include "cnor/device/binding.h"
+#include "cnor/dev.h"
+#include "cnor/dev/binding.h"
 #include "cnor/module/image/parse.h"
 #include "cnor/module/image/signed.h"
 #include "cnor/module/resolver.h"
@@ -17,10 +17,10 @@
 #include "lh/null.h"
 
 cnor_device_catalog_status_t
-cnor_device_catalog_select(const cnor_device_t *device, const cnor_device_catalog_entry_t *entries,
+cnor_device_catalog_select(const cnor_dev_t *device, const cnor_device_catalog_entry_t *entries,
                            lh_size_t count, const cnor_device_catalog_entry_t **selected)
 {
-    if (!selected || !cnor_device_validate(device) || (count && !entries) ||
+    if (!selected || !cnor_dev_validate(device) || (count && !entries) ||
         count > LH_SIZE_MAX / sizeof(*entries))
     {
         return CNOR_CATALOG_INVALID;
@@ -36,7 +36,7 @@ cnor_device_catalog_select(const cnor_device_t *device, const cnor_device_catalo
         {
             return CNOR_CATALOG_INVALID;
         }
-        lh_size_t rank = cnor_device_compatible_rank(device, entry->compatible);
+        lh_size_t rank = cnor_dev_compatible_rank(device, entry->compatible);
         if (rank == LH_SIZE_MAX)
         {
             continue;
@@ -72,7 +72,7 @@ cnor_device_catalog_select(const cnor_device_t *device, const cnor_device_catalo
 static cnor_device_catalog_status_t
 cleanup(cnor_device_catalog_binding_t *instance)
 {
-    if (cnor_device_unbind(&instance->binding) != CNOR_BINDING_OK ||
+    if (cnor_dev_unbind(&instance->binding) != CNOR_DEV_BINDING_OK ||
         !cnor_service_release(&instance->lease))
     {
         return CNOR_CATALOG_CLEANUP_FAILED;
@@ -148,7 +148,7 @@ driver_plan(const cnor_device_catalog_entry_t *entry)
  */
 static cnor_device_catalog_status_t
 bind_loaded(cnor_device_catalog_binding_t *instance, cnor_module_runtime_t *runtime,
-            const cnor_device_t *device, const cnor_device_catalog_entry_t *entry,
+            const cnor_dev_t *device, const cnor_device_catalog_entry_t *entry,
             void *driver_context)
 {
     if (cnor_module_runtime_acquire_service(runtime, entry->module_id, CNOR_DEVICE_DRIVER_CONTRACT,
@@ -157,11 +157,12 @@ bind_loaded(cnor_device_catalog_binding_t *instance, cnor_module_runtime_t *runt
     {
         return fail(instance, CNOR_CATALOG_BIND_FAILED);
     }
-    const cnor_driver_t *driver = cnor_service_interface(&instance->lease);
+    const cnor_dev_driver_t *driver = cnor_service_interface(&instance->lease);
     if (!driver ||
-        cnor_device_compatible_rank(device, driver->compatible) !=
-            cnor_device_compatible_rank(device, entry->compatible) ||
-        cnor_device_bind(&instance->binding, device, &driver, 1, driver_context) != CNOR_BINDING_OK)
+        cnor_dev_compatible_rank(device, driver->compatible) !=
+            cnor_dev_compatible_rank(device, entry->compatible) ||
+        cnor_dev_bind(&instance->binding, device, &driver, 1, driver_context) !=
+            CNOR_DEV_BINDING_OK)
     {
         return fail(instance, CNOR_CATALOG_BIND_FAILED);
     }
@@ -171,7 +172,7 @@ bind_loaded(cnor_device_catalog_binding_t *instance, cnor_module_runtime_t *runt
 
 cnor_device_catalog_status_t
 cnor_device_catalog_attach(cnor_device_catalog_binding_t *instance, cnor_module_runtime_t *runtime,
-                           const cnor_device_t *device, const cnor_device_catalog_entry_t *entries,
+                           const cnor_dev_t *device, const cnor_device_catalog_entry_t *entries,
                            lh_size_t count, const cnor_device_catalog_source_t *source,
                            lh_uint8_t *scratch, lh_size_t capacity,
                            const cnor_module_verifier_t *verifier, void *driver_context)
@@ -238,7 +239,7 @@ cnor_device_catalog_attach(cnor_device_catalog_binding_t *instance, cnor_module_
 
 cnor_device_catalog_status_t
 cnor_device_catalog_attach_resolved(cnor_device_catalog_binding_t *instance,
-                                    cnor_module_runtime_t *runtime, const cnor_device_t *device,
+                                    cnor_module_runtime_t *runtime, const cnor_dev_t *device,
                                     const cnor_device_catalog_entry_t *entries, lh_size_t count,
                                     cnor_module_resolver_t *resolver,
                                     cnor_module_resolver_slot_t *slots, lh_size_t slot_count,

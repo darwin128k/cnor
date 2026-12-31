@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.10)
 project(cnor_runtime LANGUAGES C)
 include("../../cmake/parts.cmake")
 cnor_project_tests()
-cnor_require(device cnor_device)
+cnor_require(dev cnor_dev)
 
 add_subdirectory(src/cnor/device/catalog ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/module/runtime ${CNOR_PART_EXCLUDE})

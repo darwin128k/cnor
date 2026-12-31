@@ -87,7 +87,7 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
         return LH_FALSE;
     }
     static const char *compatible[] = {CNOR_QEMU_MODULE_COMPATIBLE};
-    static const cnor_device_t device = {1, compatible, 1, LH_NULL, 0};
+    static const cnor_dev_t device = {1, compatible, 1, LH_NULL, 0};
     cnor_device_catalog_entry_t entry = {CNOR_QEMU_MODULE_COMPATIBLE,
                                          path,
                                          CNOR_QEMU_MODULE_DYNAMIC_ID,

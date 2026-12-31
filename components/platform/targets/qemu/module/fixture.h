@@ -7,7 +7,7 @@
 
 #include "targets/qemu/module/entry.h"
 #include "targets/qemu/module/input.h"
-#include "cnor/device/driver.h"
+#include "cnor/dev/driver.h"
 #include "targets/qemu/module/contracts.h"
 #include "lh/numeric/fixed/types.h"
 
@@ -66,7 +66,7 @@ struct cnor_qemu_module_fixture
     /**
      * @brief Driver capability populated by the independently compiled module.
      */
-    cnor_driver_t driver;
+    cnor_dev_driver_t driver;
     /**
      * @brief Number of successful native device probes.
      */

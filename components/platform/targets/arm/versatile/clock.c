@@ -6,7 +6,7 @@
 #include "targets/arm/versatile/layout.h"
 #include "targets/arm/versatile/clock/descriptor.h"
 #include "adapters/hardware/arm/sp804/register.h"
-#include "cnor/device.h"
+#include "cnor/dev.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/numeric/fixed/limits.h"
@@ -65,12 +65,15 @@ timer_irq(void *context, lh_uint32_t source)
  * @return true on successful activation, otherwise no native attachment remains.
  */
 static lh_bool_t
-clock_probe(void *context, const cnor_device_t *device)
+clock_probe(void *context, const cnor_dev_t *device)
 {
     cnor_versatile_clock_t *clock = context;
-    const cnor_resource_t *reg = cnor_device_resource(device, CNOR_RESOURCE_MMIO, "registers");
-    const cnor_resource_t *irq = cnor_device_resource(device, CNOR_RESOURCE_IRQ, "interrupt");
-    const cnor_resource_t *input = cnor_device_resource(device, CNOR_RESOURCE_CLOCK, "input");
+    const cnor_dev_resource_t *reg =
+        cnor_dev_find_resource(device, CNOR_DEV_RESOURCE_MMIO, "registers");
+    const cnor_dev_resource_t *irq =
+        cnor_dev_find_resource(device, CNOR_DEV_RESOURCE_IRQ, "interrupt");
+    const cnor_dev_resource_t *input =
+        cnor_dev_find_resource(device, CNOR_DEV_RESOURCE_CLOCK, "input");
     if (!clock || !reg || !irq || !input || !reg->value.range.base ||
         reg->value.range.base % sizeof(lh_uint32_t) || reg->value.range.base > LH_UINTPTR_MAX ||
         reg->value.range.size < CNOR_SP804_MASKED_STATUS + sizeof(lh_uint32_t) ||
@@ -127,21 +130,21 @@ clock_remove(void *context)
 /**
  * @brief Explicit timer driver descriptor for the selected board composition.
  */
-static const cnor_driver_t clock_driver = {"arm,sp804", clock_probe, clock_remove};
+static const cnor_dev_driver_t clock_driver = {"arm,sp804", clock_probe, clock_remove};
 
 cnor_status_t
 cnor_versatile_clock_start(void *context, const cnor_boot_info_t *boot)
 {
     (void)boot;
     cnor_versatile_clock_t *clock = context;
-    const cnor_driver_t *drivers[] = {&clock_driver};
-    clock->binding = (cnor_device_binding_t){0};
+    const cnor_dev_driver_t *drivers[] = {&clock_driver};
+    clock->binding = (cnor_dev_binding_t){0};
     if (!cnor_versatile_timer_description(&clock->description))
     {
         return CNOR_START_FAILED;
     }
-    return cnor_device_bind(&clock->binding, &clock->description.device, drivers,
-                            sizeof(drivers) / sizeof(drivers[0]), clock) == CNOR_BINDING_OK
+    return cnor_dev_bind(&clock->binding, &clock->description.device, drivers,
+                         sizeof(drivers) / sizeof(drivers[0]), clock) == CNOR_DEV_BINDING_OK
                ? CNOR_OK
                : CNOR_START_FAILED;
 }
@@ -150,7 +153,7 @@ void
 cnor_versatile_clock_stop(void *context)
 {
     cnor_versatile_clock_t *clock = context;
-    (void)cnor_device_unbind(&clock->binding);
+    (void)cnor_dev_unbind(&clock->binding);
 }
 
 lh_bool_t

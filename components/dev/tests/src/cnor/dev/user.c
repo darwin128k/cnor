@@ -1,0 +1,271 @@
+/**
+ * @file
+ * @brief Hosted checked user-copy and bounded display/input operation tests.
+ */
+#include "cnor/dev/user/display.h"
+#include "cnor/dev/user/input.h"
+#include "cnor/dev/user/abi.h"
+#include "cnor/dev/display.h"
+#include "cnor/dev/input/source.h"
+#include <stdio.h>
+#include <string.h>
+#include <stdint.h>
+#include <stdbool.h>
+
+/**
+ * @brief Return a failing test result at the assertion site.
+ * @param[in] condition Test assertion.
+ */
+#ifndef CHECK
+#    define CHECK(condition)                                                                       \
+        do                                                                                         \
+        {                                                                                          \
+            if (!(condition))                                                                      \
+            {                                                                                      \
+                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
+                return 1;                                                                          \
+            }                                                                                      \
+        } while (0)
+
+#endif /* CHECK */
+
+/**
+ * @brief Mock page mapping and operation observations.
+ */
+struct cnor_test_user_memory
+{
+    /**
+     * @brief Whether the second page is mapped to the owned frame.
+     */
+    bool second;
+    /**
+     * @brief Whether mappings are user readable.
+     */
+    bool user;
+    /**
+     * @brief Whether the first page was replaced by a foreign frame.
+     */
+    bool foreign;
+    /**
+     * @brief Native read invocation count.
+     */
+    uint32_t reads;
+    /**
+     * @brief Display invocation count.
+     */
+    uint32_t presents;
+    /**
+     * @brief Fixed user wire request.
+     */
+    uint8_t bytes[20];
+    /**
+     * @brief Next input status.
+     */
+    cnor_dev_input_status_t input;
+};
+/**
+ * @brief Alias for the mock operation context.
+ */
+typedef struct cnor_test_user_memory cnor_test_user_memory_t;
+
+/**
+ * @brief Resolve only the test's two virtual pages.
+ * @param[in,out] context Mock state.
+ * @param[in] address Requested page base.
+ * @param[out] mapping Resolved mapping.
+ * @return true on a present mapping.
+ */
+static bool
+lookup(void *context, uint64_t address, cnor_virtual_mapping_t *mapping)
+{
+    cnor_test_user_memory_t *m = context;
+    if (address != 0x1000 && !(address == 0x2000 && m->second))
+    {
+        return false;
+    }
+    mapping->physical = address == 0x1000 ? (m->foreign ? 0x9000 : 0x5000) : 0x6000;
+    mapping->user = m->user;
+    mapping->writable = false;
+    return true;
+}
+
+/**
+ * @brief Reject unused map operations in this read-only test.
+ * @param[in,out] context Mock state.
+ * @param[in] address Virtual page base.
+ * @param[in] physical Physical page base.
+ * @param[in] writable Write permission.
+ * @param[in] user User visibility.
+ * @return false, no mapping made.
+ */
+static bool
+map(void *context, uint64_t address, uint64_t physical, bool writable, bool user)
+{
+    (void)context;
+    (void)address;
+    (void)physical;
+    (void)writable;
+    (void)user;
+    return false;
+}
+
+/**
+ * @brief Reject unused unmap operations.
+ * @param[in,out] context Mock state.
+ * @param[in] address Virtual page base.
+ * @return false.
+ */
+static bool
+unmap(void *context, uint64_t address)
+{
+    (void)context;
+    (void)address;
+    return false;
+}
+
+/**
+ * @brief Record one validated read and copy fixture bytes.
+ * @param[in,out] context Mock state.
+ * @param[in] address Validated virtual address.
+ * @param[out] destination Kernel output.
+ * @param[in] size Requested size.
+ * @return true for a supported read.
+ */
+static bool
+read(void *context, uint32_t address, uint8_t *destination, size_t size)
+{
+    (void)address;
+    cnor_test_user_memory_t *m = context;
+    ++m->reads;
+    if (size > sizeof(m->bytes))
+    {
+        return false;
+    }
+    memcpy(destination, m->bytes, size);
+    return true;
+}
+
+/**
+ * @brief Check a real validated rectangle and its packed RGB565 contents.
+ * @param[in,out] context Mock state.
+ * @param[in] region Requested rectangle.
+ * @param[in] image Prepared packed pixels.
+ * @return true for expected rectangle and color.
+ */
+static bool
+present(void *context, const cnor_dev_display_region_t *region,
+        const cnor_dev_display_image_t *image)
+{
+    cnor_test_user_memory_t *m = context;
+    ++m->presents;
+    return region->x == 1 && region->y == 2 && region->width == 2 && region->height == 2 &&
+           image->size == 8 && image->stride == 4 && image->pixels[0] == 0x1f &&
+           image->pixels[1] == 0xf8 && image->pixels[6] == 0x1f && image->pixels[7] == 0xf8;
+}
+
+/**
+ * @brief Return a single normalized mock event or status.
+ * @param[in,out] context Mock state.
+ * @param[out] event Writable event.
+ * @return Selected status.
+ */
+static cnor_dev_input_status_t
+poll(void *context, cnor_dev_input_event_t *event)
+{
+    cnor_test_user_memory_t *m = context;
+    if (m->input == CNOR_DEV_INPUT_EVENT)
+    {
+        event->key = CNOR_DEV_INPUT_KEY_UP;
+        event->action = CNOR_DEV_INPUT_ACTION_PRESS;
+    }
+    return m->input;
+}
+
+/**
+ * @brief Run selected security and operation tests.
+ * @param[in] argc Argument count.
+ * @param[in] argv Selected test.
+ * @return Zero on success, one on failure, two for unknown case.
+ */
+int
+main(int argc, char **argv)
+{
+    CHECK(argc == 2);
+    cnor_test_user_memory_t memory = {0};
+    memory.second = true;
+    memory.user = true;
+    cnor_virtual_backend_t backend = {map, unmap, lookup, &memory};
+    cnor_virtual_t space;
+    CHECK(cnor_virtual_init(&space, 4096, &backend));
+    cnor_process_page_t owned[] = {{0x1000, 0x5000, true}, {0x2000, 0x6000, true}};
+    cnor_process_pages_t pages = {0};
+    pages.space = &space;
+    pages.slots = owned;
+    pages.count = 2;
+    pages.page_bytes = 4096;
+    uint8_t copied[20], scratch[8];
+    memory.bytes[0] = 1;
+    memory.bytes[4] = 2;
+    memory.bytes[8] = 2;
+    memory.bytes[12] = 2;
+    memory.bytes[16] = 0x1f;
+    memory.bytes[17] = 0xf8;
+    cnor_dev_user_display_t binding = {&pages, read, &memory, scratch, sizeof(scratch)};
+    cnor_dev_display_t display = {{8, 8, LH_PIXEL_RGB565}, present, &memory};
+    cnor_dev_input_source_t source = {poll, &memory};
+    if (!strcmp(argv[1], "cross_page"))
+    {
+        CHECK(cnor_user_memory_read(&pages, read, &memory, 0x1ff8, copied, sizeof(copied)));
+        CHECK(memory.reads == 1 && copied[16] == 0x1f);
+        memory.second = false;
+        CHECK(!cnor_user_memory_read(&pages, read, &memory, 0x1ff8, copied, sizeof(copied)));
+        CHECK(memory.reads == 1);
+    }
+    else if (!strcmp(argv[1], "foreign"))
+    {
+        memory.foreign = true;
+        CHECK(!cnor_user_memory_read(&pages, read, &memory, 0x1010, copied, sizeof(copied)));
+        memory.foreign = false;
+        memory.user = false;
+        CHECK(!cnor_user_memory_read(&pages, read, &memory, 0x1010, copied, sizeof(copied)));
+        CHECK(!memory.reads);
+    }
+    else if (!strcmp(argv[1], "bounds"))
+    {
+        CHECK(!cnor_user_memory_read(&pages, read, &memory, UINT32_MAX - 4, copied, 20));
+        CHECK(!cnor_user_memory_read(&pages, read, &memory, 0x1000, copied, 0));
+        CHECK(!memory.reads);
+    }
+    else if (!strcmp(argv[1], "fill"))
+    {
+        CHECK(cnor_dev_user_fill(&binding, &display, 0x1ff8).status == CNOR_SYSCALL_OK);
+        CHECK(memory.reads == 1 && memory.presents == 1);
+        memory.bytes[8] = 9;
+        CHECK(cnor_dev_user_fill(&binding, &display, 0x1000).status == CNOR_SYSCALL_DENIED);
+        CHECK(memory.presents == 1);
+        memory.bytes[8] = 3;
+        CHECK(cnor_dev_user_fill(&binding, &display, 0x1000).status == CNOR_SYSCALL_DENIED);
+        CHECK(memory.presents == 1);
+        memory.bytes[8] = 2;
+        memory.bytes[18] = 1;
+        CHECK(cnor_dev_user_fill(&binding, &display, 0x1000).status == CNOR_SYSCALL_DENIED);
+        CHECK(memory.presents == 1);
+    }
+    else if (!strcmp(argv[1], "input"))
+    {
+        memory.input = CNOR_DEV_INPUT_EVENT;
+        CHECK(cnor_dev_user_input(NULL, &source, 1).status == CNOR_SYSCALL_DENIED);
+        CHECK(cnor_dev_user_input(NULL, &source, 0).value ==
+              ((CNOR_DEV_INPUT_ACTION_PRESS << CNOR_DEV_USER_INPUT_ACTION_SHIFT) |
+               CNOR_DEV_INPUT_KEY_UP));
+        memory.input = CNOR_DEV_INPUT_EMPTY;
+        CHECK(cnor_dev_user_input(NULL, &source, 0).status == CNOR_SYSCALL_UNAVAILABLE);
+        memory.input = CNOR_DEV_INPUT_LOST;
+        CHECK(cnor_dev_user_input(NULL, &source, 0).value == CNOR_DEV_USER_INPUT_LOST);
+    }
+    else
+    {
+        return 2;
+    }
+    return 0;
+}

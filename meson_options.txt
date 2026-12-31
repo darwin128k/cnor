@@ -1,3 +1,3 @@
 option('cnor_projects', type: 'string',
-    value: 'lh,core,fs,device,runtime,system',
+    value: 'lh,core,fs,dev,runtime,system',
     description: 'Comma-separated CNOR projects to configure')

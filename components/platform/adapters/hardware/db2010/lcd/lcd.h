@@ -5,8 +5,8 @@
 #ifndef CNOR_DB2010_LCD_H
 #define CNOR_DB2010_LCD_H
 
-#include "cnor/device/driver.h"
-#include "cnor/display.h"
+#include "cnor/dev/driver.h"
+#include "cnor/dev/display.h"
 #include "lh/addr/types.h"
 #include "lh/bool.h"
 
@@ -22,7 +22,7 @@ struct cnor_db2010_lcd
     /**
      * @brief Display interface advertised while the device is active.
      */
-    cnor_display_t display;
+    cnor_dev_display_t display;
     /**
      * @brief Whether the backend is active and transfer-ready.
      */
@@ -36,6 +36,6 @@ typedef struct cnor_db2010_lcd cnor_db2010_lcd_t;
 /**
  * @brief Native driver descriptor for the supported modeled panel transport.
  */
-extern const cnor_driver_t cnor_db2010_lcd_driver;
+extern const cnor_dev_driver_t cnor_db2010_lcd_driver;
 
 #endif /* CNOR_DB2010_LCD_H */

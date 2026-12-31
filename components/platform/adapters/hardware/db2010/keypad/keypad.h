@@ -6,10 +6,10 @@
 #define CNOR_DB2010_KEYPAD_H
 
 #include "adapters/hardware/db2010/keypad/matrix.h"
-#include "cnor/device/driver.h"
+#include "cnor/dev/driver.h"
 #include "cnor/irq.h"
-#include "cnor/input/source.h"
-#include "cnor/input/notification.h"
+#include "cnor/dev/input/source.h"
+#include "cnor/dev/input/notification.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/addr/types.h"
 #include "lh/bool.h"
@@ -38,23 +38,23 @@ struct cnor_db2010_keypad
     /**
      * @brief Serialized transition storage.
      */
-    cnor_input_event_t slots[CNOR_DB2010_KEYPAD_EVENT_CAPACITY];
+    cnor_dev_input_event_t slots[CNOR_DB2010_KEYPAD_EVENT_CAPACITY];
     /**
      * @brief Normalized transition FIFO.
      */
-    cnor_input_t queue;
+    cnor_dev_input_t queue;
     /**
      * @brief Provider interface exposed through the service tree.
      */
-    cnor_input_source_t source;
+    cnor_dev_input_source_t source;
     /**
      * @brief Optional readiness provider, independent of the scheduler.
      */
-    cnor_input_notification_t notification;
+    cnor_dev_input_notification_t notification;
     /**
      * @brief Exclusive subscriber callback; null when detached.
      */
-    cnor_input_notify_fn_t notify;
+    cnor_dev_input_notify_fn_t notify;
     /**
      * @brief Borrowed subscriber state.
      */
@@ -72,6 +72,6 @@ typedef struct cnor_db2010_keypad cnor_db2010_keypad_t;
 /**
  * @brief Driver descriptor for the W810 modeled matrix.
  */
-extern const cnor_driver_t cnor_db2010_keypad_driver;
+extern const cnor_dev_driver_t cnor_db2010_keypad_driver;
 
 #endif /* CNOR_DB2010_KEYPAD_H */

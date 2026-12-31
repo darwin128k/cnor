@@ -16,7 +16,7 @@
 #    define CNOR_DEVICE_DRIVER_CONTRACT "cnor.device.driver"
 #endif /* CNOR_DEVICE_DRIVER_CONTRACT */
 /**
- * @brief ABI version of the cnor_driver_t capability.
+ * @brief ABI version of the cnor_dev_driver_t capability.
  */
 #ifndef CNOR_DEVICE_DRIVER_VERSION
 #    define CNOR_DEVICE_DRIVER_VERSION 1u

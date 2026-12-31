@@ -254,7 +254,7 @@ release(void *context)
  * @return true when bound.
  */
 static bool
-probe(void *context, const cnor_device_t *device)
+probe(void *context, const cnor_dev_t *device)
 {
     fixture_t *f = context;
     ++f->probes;
@@ -349,7 +349,7 @@ main(int argc, char **argv)
     fixture_t f = {0};
     make_image(&f);
     const char *compatible[] = {"test,specific", "test,generic"};
-    cnor_device_t device = {1, compatible, 2, NULL, 0};
+    cnor_dev_t device = {1, compatible, 2, NULL, 0};
     cnor_device_catalog_entry_t entries[] = {
         {"test,generic", "generic", 3, 1, 7, NULL, NULL, NULL},
         {"test,specific", "specific", 2, 1, 7, NULL, NULL, NULL}};
@@ -374,7 +374,7 @@ main(int argc, char **argv)
     cnor_device_catalog_source_t source = {read_image, &f};
     cnor_module_verifier_t verifier = {verify, &f};
     cnor_module_image_backend_t backend = {40, 4, stage, release, &f};
-    cnor_driver_t driver = {compatible[0], probe, remove_driver};
+    cnor_dev_driver_t driver = {compatible[0], probe, remove_driver};
     cnor_service_capability_t exported = {CNOR_DEVICE_DRIVER_CONTRACT, CNOR_DEVICE_DRIVER_VERSION,
                                           &driver};
     cnor_module_bindings_t bindings = {NULL, 0, NULL, &exported, 1};

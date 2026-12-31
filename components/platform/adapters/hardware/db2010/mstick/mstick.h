@@ -6,7 +6,7 @@
 #define CNOR_DB2010_MSTICK_H
 
 #include "cnor/fs/mstick/pro.h"
-#include "cnor/device/driver.h"
+#include "cnor/dev/driver.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/addr/types.h"
 #include "lh/bool.h"
@@ -54,6 +54,6 @@ typedef struct cnor_db2010_mstick cnor_db2010_mstick_t;
  * @brief Driver for the W810 DB2010 Memory Stick PRO host controller.
  * PIO polling only; no IRQ delivery, DMA or physical-phone verification yet.
  */
-extern const cnor_driver_t cnor_db2010_mstick_driver;
+extern const cnor_dev_driver_t cnor_db2010_mstick_driver;
 
 #endif /* CNOR_DB2010_MSTICK_H */

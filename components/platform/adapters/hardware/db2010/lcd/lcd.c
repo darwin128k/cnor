@@ -6,7 +6,7 @@
 #include "adapters/hardware/db2010/lcd/layout.h"
 #include "adapters/hardware/db2010/pdi/register.h"
 #include "adapters/hardware/db2010/pdi/pdi.h"
-#include "cnor/device.h"
+#include "cnor/dev.h"
 #include "lh/numeric/fixed/types.h"
 #include "lh/size/types.h"
 #include "lh/addr/types.h"
@@ -35,7 +35,8 @@ window(lh_uintptr_t base, lh_uint8_t command, lh_uint32_t x, lh_uint32_t y)
  * @return true once all pixels have been sent, false on transport failure.
  */
 static lh_bool_t
-present(void *context, const cnor_display_region_t *region, const cnor_display_image_t *image)
+present(void *context, const cnor_dev_display_region_t *region,
+        const cnor_dev_display_image_t *image)
 {
     cnor_db2010_lcd_t *lcd = context;
     lh_uint8_t command = CNOR_DB2010_LCD_WRITE;
@@ -78,10 +79,11 @@ present(void *context, const cnor_display_region_t *region, const cnor_display_i
  * @return true when the register bank and transport are ready.
  */
 static lh_bool_t
-probe(void *context, const cnor_device_t *device)
+probe(void *context, const cnor_dev_t *device)
 {
     cnor_db2010_lcd_t *lcd = context;
-    const cnor_resource_t *reg = cnor_device_resource(device, CNOR_RESOURCE_MMIO, "registers");
+    const cnor_dev_resource_t *reg =
+        cnor_dev_find_resource(device, CNOR_DEV_RESOURCE_MMIO, "registers");
     if (!lcd || !reg || reg->value.range.base != CNOR_DB2010_PDI_BASE ||
         reg->value.range.size < CNOR_DB2010_PDI_EXTENT || lcd->active)
     {
@@ -92,7 +94,7 @@ probe(void *context, const cnor_device_t *device)
     {
         return LH_FALSE;
     }
-    lcd->display = (cnor_display_t){
+    lcd->display = (cnor_dev_display_t){
         {CNOR_DB2010_LCD_WIDTH, CNOR_DB2010_LCD_HEIGHT, LH_PIXEL_RGB565}, present, lcd};
     lcd->active = LH_TRUE;
     return LH_TRUE;
@@ -115,4 +117,4 @@ remove_lcd(void *context)
     return LH_TRUE;
 }
 
-const cnor_driver_t cnor_db2010_lcd_driver = {"cnor,db2010-w810-pio", probe, remove_lcd};
+const cnor_dev_driver_t cnor_db2010_lcd_driver = {"cnor,db2010-w810-pio", probe, remove_lcd};

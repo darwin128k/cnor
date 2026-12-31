@@ -44,7 +44,7 @@ freestanding C99 library and must remain usable outside its parent repository.
 - Use lowercase snake_case; public identifiers have the `lh_` prefix,
   typedefs end in `_t`, and macro constants use uppercase `LH_` names.
 - Prefer established, unambiguous systems abbreviations such as `addr`,
-  `irq`, `fs`, `ipc`, `mmu` and `bool`. Use the same abbreviation in
+  `dev`, `sys`, `irq`, `fs`, `ipc`, `mmu` and `bool`. Use the same abbreviation in
   the logical directory, module and corresponding identifier namespace.
   Use the full word if no common abbreviation is clear; do not invent
   opaque contractions. Preserve established ABI names unless a migration

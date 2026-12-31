@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 
 get_filename_component(root "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
-set(parts core fs device runtime system platform)
+set(parts core fs dev runtime system platform)
 set(organization components libs libs/lh/components libs/lh/cmake)
 # All packaging ancestors before the logical lh namespace are excluded.
 file(GLOB_RECURSE lh_headers RELATIVE "${root}" "${root}/libs/lh/components/*.h")
@@ -33,7 +33,7 @@ list(REMOVE_DUPLICATES organization)
 foreach(part IN LISTS parts)
     set(project "components/${part}")
     # Migrated component identities participate in the namespace.
-    if(NOT part STREQUAL "fs")
+    if(NOT part STREQUAL "fs" AND NOT part STREQUAL "dev")
         list(APPEND organization "${project}")
     endif()
     foreach(dir include src tests tests/src adapters targets tests/src/adapters)
@@ -90,6 +90,29 @@ foreach(source IN LISTS fs_files)
     string(TOLOWER "${content}" content)
     if(content MATCHES "(^|[^a-z0-9_])cnor_(block|vfs|ramdisk|extent|ext2|fat16|fat32|fat|gpt|mbr|mstick)(_|[^a-z0-9_]|$)")
         message(FATAL_ERROR "FS identifier lacks the component namespace: ${source}")
+    endif()
+endforeach()
+
+# Device mechanisms now have the dev component identity and namespace.
+if(EXISTS "${root}/components/dev/.namespace-ignore")
+    message(FATAL_ERROR "The dev component identity must participate in its namespace")
+endif()
+file(GLOB_RECURSE dev_public RELATIVE "${root}/components/dev/include/cnor"
+    "${root}/components/dev/include/cnor/*.h")
+foreach(header IN LISTS dev_public)
+    if(NOT header STREQUAL "dev.h" AND NOT header MATCHES "^dev/")
+        message(FATAL_ERROR "DEV public header has escaped cnor/dev: ${header}")
+    endif()
+endforeach()
+file(GLOB_RECURSE dev_files LIST_DIRECTORIES false
+    "${root}/components/dev/*.c" "${root}/components/dev/*.h"
+    "${root}/components/dev/*.cmake" "${root}/components/dev/CMakeLists.txt"
+    "${root}/components/dev/meson.build")
+foreach(source IN LISTS dev_files)
+    file(READ "${source}" content)
+    string(TOLOWER "${content}" content)
+    if(content MATCHES "(^|[^a-z0-9_])cnor_(device|resource|driver|binding|display|input|key|flash_nor|xip|user_device|user_input|user_fill)(_|[^a-z0-9_]|$)")
+        message(FATAL_ERROR "DEV identifier lacks the component namespace: ${source}")
     endif()
 endforeach()
 

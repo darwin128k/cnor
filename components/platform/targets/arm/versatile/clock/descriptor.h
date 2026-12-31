@@ -5,7 +5,7 @@
 #ifndef CNOR_VERSATILE_CLOCK_DESCRIPTOR_H
 #define CNOR_VERSATILE_CLOCK_DESCRIPTOR_H
 
-#include "cnor/device/descriptor.h"
+#include "cnor/dev/descriptor.h"
 #include "lh/bool.h"
 
 /**
@@ -57,7 +57,7 @@ struct cnor_versatile_timer_description
     /**
      * @brief Normalized device supplied to the unchanged driver.
      */
-    cnor_device_t device;
+    cnor_dev_t device;
     /**
      * @brief Compatibility pointer storage for the DTB adapter.
      */
@@ -65,7 +65,7 @@ struct cnor_versatile_timer_description
     /**
      * @brief Named resource storage for the DTB adapter.
      */
-    cnor_resource_t resources[CNOR_VERSATILE_TIMER_RESOURCES];
+    cnor_dev_resource_t resources[CNOR_VERSATILE_TIMER_RESOURCES];
 };
 /**
  * @brief Alias for normalized timer description storage.

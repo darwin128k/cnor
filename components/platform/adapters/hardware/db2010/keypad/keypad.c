@@ -3,7 +3,7 @@
  * @brief IRQ-driven optional W810 keypad scanning and event delivery.
  */
 #include "adapters/hardware/db2010/keypad/keypad.h"
-#include "cnor/device.h"
+#include "cnor/dev.h"
 #include "adapters/hardware/db2010/irq/irq.h"
 #include "adapters/hardware/db2010/irq/register.h"
 #include "adapters/hardware/arm/interrupt/entry.h"
@@ -50,7 +50,7 @@ keypad_irq(void *context, lh_uint32_t source)
             CNOR_DB2010_KEYPAD_IRQ_ACK;
         scan(keypad);
         ++keypad->deliveries;
-        if (keypad->notify && cnor_input_ready(&keypad->queue))
+        if (keypad->notify && cnor_dev_input_ready(&keypad->queue))
         {
             keypad->notify(keypad->subscriber);
         }
@@ -63,17 +63,17 @@ keypad_irq(void *context, lh_uint32_t source)
  * @param[out] event Destination for one transition.
  * @return Normalized poll status.
  */
-static cnor_input_status_t
-poll(void *context, cnor_input_event_t *event)
+static cnor_dev_input_status_t
+poll(void *context, cnor_dev_input_event_t *event)
 {
     cnor_db2010_keypad_t *keypad = context;
     if (!keypad || !keypad->active || !event)
     {
-        return CNOR_INPUT_INVALID;
+        return CNOR_DEV_INPUT_INVALID;
     }
     lh_bool_t enabled = cnor_arm_irq_enabled();
     cnor_arm_irq_disable();
-    cnor_input_status_t result = cnor_input_poll(&keypad->queue, event);
+    cnor_dev_input_status_t result = cnor_dev_input_poll(&keypad->queue, event);
     if (enabled)
     {
         cnor_arm_irq_enable();
@@ -90,7 +90,8 @@ static lh_bool_t
 ready(void *context)
 {
     cnor_db2010_keypad_t *keypad = context;
-    return keypad && keypad->active && !cnor_arm_irq_enabled() && cnor_input_ready(&keypad->queue);
+    return keypad && keypad->active && !cnor_arm_irq_enabled() &&
+           cnor_dev_input_ready(&keypad->queue);
 }
 
 /**
@@ -101,7 +102,7 @@ ready(void *context)
  * @return true if attached, false if already subscribed or invalid.
  */
 static lh_bool_t
-attach(void *context, cnor_input_notify_fn_t notify, void *subscriber)
+attach(void *context, cnor_dev_input_notify_fn_t notify, void *subscriber)
 {
     cnor_db2010_keypad_t *keypad = context;
     if (!keypad || !keypad->active || cnor_arm_irq_enabled() || !notify || keypad->notify)
@@ -121,7 +122,7 @@ attach(void *context, cnor_input_notify_fn_t notify, void *subscriber)
  * @return true if detached, false for a foreign binding.
  */
 static lh_bool_t
-detach(void *context, cnor_input_notify_fn_t notify, void *subscriber)
+detach(void *context, cnor_dev_input_notify_fn_t notify, void *subscriber)
 {
     cnor_db2010_keypad_t *keypad = context;
     if (!keypad || !keypad->active || cnor_arm_irq_enabled() || !notify ||
@@ -141,17 +142,19 @@ detach(void *context, cnor_input_notify_fn_t notify, void *subscriber)
  * @return true on successful initialization.
  */
 static lh_bool_t
-probe(void *context, const cnor_device_t *device)
+probe(void *context, const cnor_dev_t *device)
 {
     cnor_db2010_keypad_t *keypad = context;
-    const cnor_resource_t *reg = cnor_device_resource(device, CNOR_RESOURCE_MMIO, "registers");
-    const cnor_resource_t *irq = cnor_device_resource(device, CNOR_RESOURCE_IRQ, "interrupt");
+    const cnor_dev_resource_t *reg =
+        cnor_dev_find_resource(device, CNOR_DEV_RESOURCE_MMIO, "registers");
+    const cnor_dev_resource_t *irq =
+        cnor_dev_find_resource(device, CNOR_DEV_RESOURCE_IRQ, "interrupt");
     if (!keypad || keypad->active || cnor_arm_irq_enabled() || !keypad->dispatcher || !irq ||
         irq->value.irq.controller != CNOR_DB2010_IRQ_TERTIARY_DOMAIN ||
         irq->value.irq.line != CNOR_DB2010_IRQ_KEYPAD_LINE || !reg ||
         reg->value.range.base != CNOR_DB2010_KEYPAD_BASE ||
         reg->value.range.size < CNOR_DB2010_KEYPAD_EXTENT ||
-        !cnor_input_init(&keypad->queue, keypad->slots, CNOR_DB2010_KEYPAD_EVENT_CAPACITY))
+        !cnor_dev_input_init(&keypad->queue, keypad->slots, CNOR_DB2010_KEYPAD_EVENT_CAPACITY))
     {
         return LH_FALSE;
     }
@@ -164,9 +167,9 @@ probe(void *context, const cnor_device_t *device)
         CNOR_DB2010_KEYPAD_ENABLE;
     *(volatile lh_uint16_t *)(keypad->base + CNOR_DB2010_KEYPAD_MATRIX) =
         CNOR_DB2010_KEYPAD_ALL_ROWS;
-    keypad->source = (cnor_input_source_t){poll, keypad};
+    keypad->source = (cnor_dev_input_source_t){poll, keypad};
     keypad->notification =
-        (cnor_input_notification_t){&keypad->source, ready, attach, detach, keypad};
+        (cnor_dev_input_notification_t){&keypad->source, ready, attach, detach, keypad};
     keypad->notify = LH_NULL;
     keypad->subscriber = LH_NULL;
     keypad->deliveries = 0;
@@ -213,4 +216,5 @@ remove_keypad(void *context)
     return cnor_irq_unbind(keypad->dispatcher, CNOR_DB2010_IRQ_KEYPAD);
 }
 
-const cnor_driver_t cnor_db2010_keypad_driver = {"cnor,db2010-w810-keypad", probe, remove_keypad};
+const cnor_dev_driver_t cnor_db2010_keypad_driver = {"cnor,db2010-w810-keypad", probe,
+                                                     remove_keypad};

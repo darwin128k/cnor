@@ -6,8 +6,8 @@
 #include "targets/arm/versatile/xip/layout.h"
 #include "targets/qemu/arm/semihost.h"
 #include "adapters/hardware/flash/nor/mapped/mapped.h"
-#include "cnor/flash/nor.h"
-#include "cnor/xip.h"
+#include "cnor/dev/flash/nor.h"
+#include "cnor/dev/xip.h"
 #include "cnor/kernel.h"
 #include "lh/null.h"
 
@@ -69,14 +69,15 @@ void
 cnor_arm_versatile_xip_entry(void)
 {
     cnor_flash_nor_mapped_t flash;
-    const cnor_xip_t mapping = {CNOR_ARM_VERSATILE_XIP_NOR_BASE, CNOR_ARM_VERSATILE_XIP_NOR_SIZE,
-                                CNOR_ARM_VERSATILE_XIP_ALIGNMENT};
+    const cnor_dev_xip_t mapping = {CNOR_ARM_VERSATILE_XIP_NOR_BASE,
+                                    CNOR_ARM_VERSATILE_XIP_NOR_SIZE,
+                                    CNOR_ARM_VERSATILE_XIP_ALIGNMENT};
     lh_uintptr_t text = (lh_uintptr_t)cnor_arm_versatile_xip_text_start;
     lh_uintptr_t end = (lh_uintptr_t)cnor_arm_versatile_xip_text_end;
     lh_uintptr_t pc = cnor_arm_versatile_xip_pc();
     lh_uintptr_t resolved;
     if (text != mapping.base || end <= text || pc < text || pc >= end ||
-        !cnor_xip_locate(&mapping, 0, end - text, &resolved) || resolved != text ||
+        !cnor_dev_xip_locate(&mapping, 0, end - text, &resolved) || resolved != text ||
         !cnor_flash_nor_mapped_init(&flash, mapping.base, mapping.length))
     {
         cnor_arm_versatile_xip_fail("XIP placement failed\n");
@@ -86,7 +87,7 @@ cnor_arm_versatile_xip_entry(void)
     const lh_uint8_t expected[CNOR_ARM_VERSATILE_XIP_PROBE_SIZE] = {'C', 'N', 'O', 'R'};
     lh_uintptr_t probe_address = (lh_uintptr_t)cnor_arm_versatile_xip_probe;
     if (probe_address < mapping.base ||
-        !cnor_flash_nor_read(&flash.nor, probe_address - mapping.base, probe, sizeof(probe)))
+        !cnor_dev_flash_nor_read(&flash.nor, probe_address - mapping.base, probe, sizeof(probe)))
     {
         cnor_arm_versatile_xip_fail("NOR read failed\n");
         return;

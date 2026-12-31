@@ -67,7 +67,7 @@ cnor_device_catalog_lib = static_library('cnor_device_catalog',
     include_directories: [cnor_inc_include],
     dependencies: [
         lh_base_dep,
-        cnor_device_binding_dep,
+        cnor_dev_binding_dep,
         cnor_module_image_signed_dep,
         cnor_module_resolver_dep,
     ],
@@ -77,7 +77,7 @@ cnor_device_catalog_dep = declare_dependency(
     include_directories: [cnor_inc_include],
     dependencies: [
         lh_base_dep,
-        cnor_device_binding_dep,
+        cnor_dev_binding_dep,
         cnor_module_image_signed_dep,
         cnor_module_resolver_dep,
     ],

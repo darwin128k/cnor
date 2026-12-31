@@ -5,7 +5,7 @@
 #ifndef CNOR_FLASH_NOR_MAPPED_H
 #define CNOR_FLASH_NOR_MAPPED_H
 
-#include "cnor/flash/nor/state.h"
+#include "cnor/dev/flash/nor/state.h"
 #include "lh/addr/types.h"
 
 /**
@@ -26,7 +26,7 @@ struct cnor_flash_nor_mapped
     /**
      * @brief Borrowed public NOR descriptor bound to this state.
      */
-    cnor_flash_nor_t nor;
+    cnor_dev_flash_nor_t nor;
 };
 /**
  * @brief Alias for memory-mapped NOR state.

@@ -14,20 +14,20 @@ static const char *const compatible[] = {"arm,sp804"};
 /**
  * @brief Physical range, controller-relative interrupt and input frequency.
  */
-static const cnor_resource_t resources[] = {
+static const cnor_dev_resource_t resources[] = {
     {"registers",
-     CNOR_RESOURCE_MMIO,
+     CNOR_DEV_RESOURCE_MMIO,
      {.range = {CNOR_VERSATILE_TIMER_BASE, CNOR_VERSATILE_TIMER_EXTENT}}},
     {"interrupt",
-     CNOR_RESOURCE_IRQ,
+     CNOR_DEV_RESOURCE_IRQ,
      {.irq = {CNOR_VERSATILE_VIC_DOMAIN, CNOR_VERSATILE_TIMER_SOURCE}}},
-    {"input", CNOR_RESOURCE_CLOCK, {.clock_hz = CNOR_VERSATILE_TIMER_INPUT}},
+    {"input", CNOR_DEV_RESOURCE_CLOCK, {.clock_hz = CNOR_VERSATILE_TIMER_INPUT}},
 };
 
 /**
  * @brief Immutable static resource description.
  */
-static const cnor_device_t device = {
+static const cnor_dev_t device = {
     CNOR_VERSATILE_TIMER_DEVICE,
     compatible,
     sizeof(compatible) / sizeof(compatible[0]),

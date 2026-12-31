@@ -46,8 +46,8 @@ if(CNOR_DB2010_USE_LCD)
     target_sources(cnor_arm_db2010 PRIVATE lcd/probe.c
         "${PROJECT_SOURCE_DIR}/adapters/hardware/db2010/pdi/pdi.c"
         "${PROJECT_SOURCE_DIR}/adapters/hardware/db2010/lcd/lcd.c")
-    target_link_libraries(cnor_arm_db2010 PRIVATE cnor_db2010_pdi_packet cnor_device_binding
-        cnor_service cnor_display)
+    target_link_libraries(cnor_arm_db2010 PRIVATE cnor_db2010_pdi_packet cnor_dev_binding
+        cnor_service cnor_dev_display)
     target_compile_definitions(cnor_arm_db2010 PRIVATE CNOR_DB2010_USE_LCD=1)
 endif()
 option(CNOR_DB2010_USE_KEYPAD "Enable the optional W810i keypad input service probe" OFF)
@@ -59,7 +59,7 @@ if(CNOR_DB2010_USE_KEYPAD)
         "    {\"address\": 4211213060, \"width\": 4, \"initial_value\": null, \"read_or_mask\": 0, \"name\": \"tertiary-mask\"},\n    {\"address\": 4211213080, \"width\": 4, \"initial_value\": null, \"read_or_mask\": 0, \"name\": \"tertiary-ack\"},\n")
     target_sources(cnor_arm_db2010 PRIVATE keypad/probe.c
         "${PROJECT_SOURCE_DIR}/adapters/hardware/db2010/keypad/keypad.c")
-    target_link_libraries(cnor_arm_db2010 PRIVATE cnor_db2010_keypad_matrix cnor_device_binding cnor_service)
+    target_link_libraries(cnor_arm_db2010 PRIVATE cnor_db2010_keypad_matrix cnor_dev_binding cnor_service)
     target_compile_definitions(cnor_arm_db2010 PRIVATE CNOR_DB2010_USE_KEYPAD=1)
 endif()
 option(CNOR_DB2010_USE_USER_SERVICES "Enable the unprivileged user device service proof" OFF)
@@ -68,8 +68,8 @@ if(CNOR_DB2010_USE_USER_SERVICES)
         message(FATAL_ERROR "The user device proof requires both optional providers")
     endif()
     target_sources(cnor_arm_db2010 PRIVATE user/probe.c)
-    target_link_libraries(cnor_arm_db2010 PRIVATE cnor_user_service cnor_user_device_input
-        cnor_user_device_display cnor_user_device_input_wait)
+    target_link_libraries(cnor_arm_db2010 PRIVATE cnor_user_service cnor_dev_user_input
+        cnor_dev_user_display cnor_dev_user_input_wait)
     target_compile_definitions(cnor_arm_db2010 PRIVATE CNOR_DB2010_USE_USER_SERVICES=1)
 endif()
 option(CNOR_DB2010_USE_MSTICK "Load native user ELF from a partitioned Memory Stick PRO card" OFF)
@@ -99,7 +99,7 @@ if(CNOR_DB2010_USE_MSTICK)
     set(CNOR_DB2010_MSTICK_REGISTERS
         "    {\"address\": ${card_power}, \"width\": 2, \"initial_value\": 0, \"read_or_mask\": 0, \"name\": \"card-power\"},\n    {\"address\": ${card_detect}, \"width\": 2, \"initial_value\": 0, \"read_or_mask\": 0, \"name\": \"card-detect\"},\n    {\"address\": ${card_direction}, \"width\": 2, \"initial_value\": 0, \"read_or_mask\": 0, \"name\": \"card-detect-direction\"},\n")
     target_sources(cnor_arm_db2010 PRIVATE storage/mount.c)
-    target_link_libraries(cnor_arm_db2010 PRIVATE cnor_db2010_mstick cnor_device_binding cnor_service
+    target_link_libraries(cnor_arm_db2010 PRIVATE cnor_db2010_mstick cnor_dev_binding cnor_service
         cnor_fs_mbr cnor_fs_fat32)
     target_compile_definitions(cnor_arm_db2010 PRIVATE CNOR_DB2010_USE_MSTICK=1)
 endif()

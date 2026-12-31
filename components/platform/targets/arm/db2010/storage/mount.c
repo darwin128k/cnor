@@ -9,7 +9,7 @@
 #include "cnor/fs/mbr/format.h"
 #include "cnor/fs/fat32.h"
 #include "cnor/fs/mstick/format.h"
-#include "cnor/device/binding.h"
+#include "cnor/dev/binding.h"
 #include "cnor/service.h"
 #include "targets/qemu/arm/semihost.h"
 #include "lh/numeric/fixed/types.h"
@@ -58,23 +58,23 @@ lh_bool_t
 cnor_db2010_card_visit(cnor_db2010_card_visit_fn_t visit, void *context)
 {
     const char *compatible[] = {"cnor,db2010-w810-mstick"};
-    cnor_resource_t resources[] = {
+    cnor_dev_resource_t resources[] = {
         {"registers",
-         CNOR_RESOURCE_MMIO,
+         CNOR_DEV_RESOURCE_MMIO,
          {.range = {CNOR_DB2010_MSTICK_BASE, CNOR_DB2010_MSTICK_EXTENT}}},
         {"gpio",
-         CNOR_RESOURCE_MMIO,
+         CNOR_DEV_RESOURCE_MMIO,
          {.range = {CNOR_DB2010_MSTICK_GPIO_BASE, CNOR_DB2010_MSTICK_GPIO_EXTENT}}}};
-    cnor_device_t device = {1, compatible, 1, resources, sizeof(resources) / sizeof(resources[0])};
-    const cnor_driver_t *drivers[] = {&cnor_db2010_mstick_driver};
-    cnor_device_binding_t binding = {0};
+    cnor_dev_t device = {1, compatible, 1, resources, sizeof(resources) / sizeof(resources[0])};
+    const cnor_dev_driver_t *drivers[] = {&cnor_db2010_mstick_driver};
+    cnor_dev_binding_t binding = {0};
     cnor_db2010_mstick_t host;
     host.active = LH_FALSE;
     if (!visit)
     {
         return LH_FALSE;
     }
-    if (cnor_device_bind(&binding, &device, drivers, 1, &host) != CNOR_BINDING_OK)
+    if (cnor_dev_bind(&binding, &device, drivers, 1, &host) != CNOR_DEV_BINDING_OK)
     {
         cnor_arm_semihost_write("CNOR DB2010: Memory Stick bind failed\n");
         return LH_FALSE;
@@ -100,6 +100,6 @@ cnor_db2010_card_visit(cnor_db2010_card_visit_fn_t visit, void *context)
     {
         ok = cnor_service_withdraw(&registry, card.id) == CNOR_SERVICE_OK && ok;
     }
-    lh_bool_t removed = cnor_device_unbind(&binding) == CNOR_BINDING_OK;
+    lh_bool_t removed = cnor_dev_unbind(&binding) == CNOR_DEV_BINDING_OK;
     return ok && removed;
 }
