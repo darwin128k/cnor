@@ -1,3 +1,3 @@
 cnor_part(cnor_ipc_channel channel.c)
 target_link_libraries(cnor_ipc_channel PUBLIC cnor_ipc cnor_scheduler)
-target_link_libraries(cnor_ipc_channel PUBLIC lh_headers lh_types)
+target_link_libraries(cnor_ipc_channel PUBLIC lh_types)

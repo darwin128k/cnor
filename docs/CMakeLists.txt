@@ -1,7 +1,7 @@
 find_package(Doxygen REQUIRED)
 
-set(CNOR_DOXYGEN_INPUT "")
-foreach(part libs/lh components/core components/fs components/device components/runtime components/system components/platform)
+set(CNOR_DOXYGEN_INPUT " \"${PROJECT_SOURCE_DIR}/libs/lh/components\"")
+foreach(part components/core components/fs components/device components/runtime components/system components/platform)
     foreach(dir include src tests adapters targets)
         set(path "${PROJECT_SOURCE_DIR}/${part}/${dir}")
         if(IS_DIRECTORY "${path}")

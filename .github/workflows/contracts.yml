@@ -22,6 +22,11 @@ jobs:
           cmake --build build-lh-module --config Release --target lh_memory_view_tests
           ctest --test-dir build-lh-module -C Release -R '^memory_view[.]' --output-on-failure
           test "$(find build-lh-module -name 'liblh_*.a' -printf '%f\n' | sort)" = "$(printf 'liblh_math.a\nliblh_memory_view.a\n')"
+          cmake -S "$RUNNER_TEMP/lh-standalone/components/memory/view" -B build-lh-view -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-lh-view --config Release
+          ctest --test-dir build-lh-view -C Release --output-on-failure
+          test "$(find build-lh-view -name 'liblh_*.a' -printf '%f\n' | sort)" = "$(printf 'liblh_math.a\nliblh_memory_view.a\n')"
+          cmake -DLH_CHECK_DIR="$RUNNER_TEMP/lh-isolation" -P "$RUNNER_TEMP/lh-standalone/cmake/check-isolation.cmake"
           for part in core fs device runtime system platform; do
             cmake -S "components/$part" -B "build-$part-standalone" -DCMAKE_BUILD_TYPE=Release
             cmake --build "build-$part-standalone" --config Release

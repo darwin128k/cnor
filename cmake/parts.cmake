@@ -32,7 +32,8 @@ endfunction()
 
 # Compose the independently buildable library with explicit native flags.
 function(cnor_add_lh enable_tests exclude)
-    if(TARGET lh_headers)
+    get_property(lh_configured GLOBAL PROPERTY LH_PROJECT_CONFIGURED)
+    if(lh_configured)
         return()
     endif()
     set(LH_BUILD_TESTS ${enable_tests})

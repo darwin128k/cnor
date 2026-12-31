@@ -13,6 +13,12 @@ Read before changing the project. These are design constraints, not just style.
   its own build files, source, headers and tests. It must not depend on CNOR
   files, targets, options, or headers; a consumer may pass compiler options
   through its own documented build input.
+- LH composes its own components under `libs/lh/components/`. Each has
+  an independent CMake entry point, its own `include/lh/` tree and only
+  the required source and test directories. Public paths and symbols are
+  independent of the packaging path before the logical `lh` namespace.
+  Link the exact target that owns an API; never export the entire LH
+  include tree. Header-only contracts do not create empty libraries.
 - Within each project, a folder is an isolation boundary and a namespace.
   Preserve small independently selectable library targets.
 - Keep build and test orchestration in CMake. Do not introduce Python scripts
@@ -91,7 +97,7 @@ Read before changing the project. These are design constraints, not just style.
   Include exactly the headers needed; no global types umbrella or all-in-one
   include.
 - Keep implementation paths aligned with their public headers under
-  each CNOR project’s `src/cnor/` and `include/cnor/`, or LH’s
+  each CNOR project’s `src/cnor/` and `include/cnor/`, or each LH component’s
   `src/lh/` and `include/lh/`. A root API header may compose only the
   entities required by its own contract.
 - Reuse small mechanisms rather than duplicating their implementation.
@@ -173,7 +179,7 @@ Read before changing the project. These are design constraints, not just style.
 
 ## Configuration and fallbacks
 
-- `libs/lh/include/lh/config.h` contains only truly shared compile-time settings,
+- `libs/lh/components/types/include/lh/config.h` contains only truly shared compile-time settings,
   their named defaults and compatibility checks. It is not a broad include.
 - Defaults are guarded with `#ifndef`; explicit build settings take precedence.
   Validate incompatible values where the full configuration is visible. A

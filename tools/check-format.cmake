@@ -17,7 +17,12 @@ endif()
 get_filename_component(root "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(sources)
 set(assembly_sources)
-foreach(part libs/lh components/core components/fs components/device components/runtime components/system components/platform)
+file(GLOB_RECURSE lh_sources LIST_DIRECTORIES false
+    "${root}/libs/lh/components/*.c" "${root}/libs/lh/components/*.h")
+list(APPEND sources ${lh_sources})
+file(GLOB_RECURSE lh_assembly LIST_DIRECTORIES false "${root}/libs/lh/components/*.S")
+list(APPEND assembly_sources ${lh_assembly})
+foreach(part components/core components/fs components/device components/runtime components/system components/platform)
     foreach(dir include src tests adapters targets)
         file(GLOB_RECURSE part_sources LIST_DIRECTORIES false
             "${root}/${part}/${dir}/*.c" "${root}/${part}/${dir}/*.h")

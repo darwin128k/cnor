@@ -75,7 +75,7 @@ foreach cnor_project : cnor_project_order
     if cnor_selected_projects.contains(cnor_project)
         if cnor_project == 'lh'
             lh_project = subproject('lh')
-            lh_headers_dep = lh_project.get_variable('lh_headers_dep')
+            lh_pixel_format_dep = lh_project.get_variable('lh_pixel_format_dep')
             lh_types_dep = lh_project.get_variable('lh_types_dep')
             lh_binary_dep = lh_project.get_variable('lh_binary_dep')
             lh_checksum_crc32_dep = lh_project.get_variable('lh_checksum_crc32_dep')

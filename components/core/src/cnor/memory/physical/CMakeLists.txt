@@ -1,4 +1,4 @@
 cnor_part(cnor_memory_physical physical.c)
 target_link_libraries(cnor_memory_physical PUBLIC cnor_memory_map)
-target_link_libraries(cnor_memory_physical PUBLIC lh_headers lh_types)
+target_link_libraries(cnor_memory_physical PUBLIC lh_types)
 target_link_libraries(cnor_memory_physical PRIVATE lh_math)

@@ -7,8 +7,13 @@ freestanding C99 library and must remain usable outside its parent repository.
 
 - Each small mechanism owns its public contract, implementation, dependencies
   and focused tests. Reuse an existing mechanism rather than cloning it.
-- Public headers live under `include/lh/`; matching source files live under
-  `src/lh/`. Data-only contracts have headers, not empty source files.
+- Each component lives under `components/` and owns its distinct
+  `include/lh/`, matching `src/lh/` and test directories as needed.
+  Header-only contracts use interface targets, not empty source files.
+  Public `lh/...` paths are stable and independent of packaging. No
+  library may export another component's include directory directly;
+  link the exact dependency target instead. Primitive types and ABI
+  configuration form the cohesive header-only `lh_types` component.
 - Keep CMake 3.10 and strict ISO C99 as the reference. Meson is optional and
   mirrors the same library targets and tests; no Python scripts, C++ or Google
   Test are needed. Build and test this directory independently.
@@ -17,8 +22,10 @@ freestanding C99 library and must remain usable outside its parent repository.
   headers as independent references. Compiler ABI differences belong only in
   the dedicated compiler adapter. Consumers may pass native compiler flags
   through `LH_COMPILE_OPTIONS`; do not infer their environment.
-- Root CMake and Meson entry points compose module and test directories
-  with `add_subdirectory()` and `subdir()`. A module owns its build files,
+- Root CMake and Meson entry points compose components through their
+  local `add_subdirectory()` and `subdir()` build definitions. Every
+  component can also configure independently with CMake and import only
+  its declared dependencies. A module owns its build files,
   source list and dependency targets; its matching test directory owns test
   executables and cases. Never collect module source files in the root build
   or compile a different module's implementation directly. Select a module
@@ -33,8 +40,10 @@ freestanding C99 library and must remain usable outside its parent repository.
   typedefs end in `_t`, and macro constants use uppercase `LH_` names.
 - Semantic folders contribute ordered namespace segments. A purely
   organizational directory may have an empty `.namespace-ignore`; do not
-  use a marker to hide a semantic naming mismatch. The logical LH namespace
-  is never excluded.
+  use a marker to hide a semantic naming mismatch. The packaging paths
+  preceding `include/lh/`, `src/lh/` and `tests/src/lh/` are organizational;
+  their names are already represented in the logical paths. Mark them
+  explicitly, never the logical LH namespace.
 - Define a named structure or enum first, then its typedef. Separate type
   declarations and limits into `types.h` and `limits.h` where appropriate.
   A limits header can be included alone; its types header retains ABI
