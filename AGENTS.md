@@ -12,7 +12,8 @@ Read before changing the project. These are design constraints, not just style.
   edit it from CNOR: change LH in its own repository, then move the pinned
   commit. LH knows nothing about CNOR. `cnor_require_lh` builds it without its
   operating-system layer, tests and optional web, script and compression
-  parts. Every consumer links the single `lh` target.
+  parts. Every consumer links `lh_core`, the foundation of LH, and
+  nothing else of it.
 - Use an LH mechanism where one exists, directly and without a CNOR wrapper.
   A missing general mechanism is added to LH by its own rules, not to CNOR.
   CNOR owns only what belongs to its domain: UTF-16 in `fs` and framebuffer

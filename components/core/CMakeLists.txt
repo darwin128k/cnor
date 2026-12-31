@@ -5,7 +5,7 @@ cnor_project_tests()
 cnor_require_lh()
 add_library(cnor_core_headers INTERFACE)
 target_include_directories(cnor_core_headers INTERFACE "${PROJECT_SOURCE_DIR}/include")
-target_link_libraries(cnor_core_headers INTERFACE lh)
+target_link_libraries(cnor_core_headers INTERFACE lh_core)
 
 add_subdirectory(src/cnor/pixel ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/service ${CNOR_PART_EXCLUDE})

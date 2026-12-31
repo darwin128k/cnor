@@ -48,7 +48,7 @@ components/
 ```
 
 Each CNOR component owns its own `include/cnor/`, source and focused
-tests. CNOR links the single `lh` target. Dependency edges are declared by CMake
+tests. CNOR links `lh_core`, the foundation of LH. Dependency edges are declared by CMake
 targets; filesystem and
 core have no dependency on each other. The file-backed system project
 integrates them only when requested. Native adapters remain at the platform
@@ -103,7 +103,8 @@ directory when updating from a checkout with the former layout.
 LH supplies the primitive types, byte order, CRC-32, UTF-8, alignment, checked
 ranges and arithmetic, string and memory operations. CNOR builds it without its operating-system layer and never edits it.
 See [Decision 0108](docs/decisions/0108-original-lh.md) and
-[Decision 0109](docs/decisions/0109-common-to-lh.md).
+[Decision 0109](docs/decisions/0109-common-to-lh.md). CNOR links only its foundation:
+[Decision 0110](docs/decisions/0110-lh-core.md).
 
 With GCC and Clang every CNOR part is compiled without standard include paths.
 Only the freestanding headers of the compiler itself, such as `limits.h`, stay

@@ -85,7 +85,7 @@ lh_options.add_cmake_defines({
     'LH_LIBRARY_OPTION_LTO': 'OFF',
     'LH_LIBRARY_OPTION_MEMORY_STD_BACKEND': 'OWN',
 })
-lh_dep = import('cmake').subproject('lh', options: lh_options).dependency('lh')
+lh_dep = import('cmake').subproject('lh', options: lh_options).dependency('lh_core')
 lh_dep = lh_dep.as_system('system')
 
 foreach cnor_project : cnor_project_order

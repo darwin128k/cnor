@@ -47,9 +47,10 @@ function(cnor_part name)
     endif()
 endfunction()
 
-# Build the LH submodule for the selected target, without its OS layer.
+# Import the LH submodule for the selected target. CNOR links its foundation,
+# lh_core, so nothing else of LH is compiled.
 function(cnor_require_lh)
-    if(TARGET lh)
+    if(TARGET lh_core)
         return()
     endif()
     if(NOT EXISTS "${CNOR_LH_ROOT}/CMakeLists.txt")
@@ -88,10 +89,10 @@ function(cnor_require_lh)
     endif()
 
     add_subdirectory("${CNOR_LH_ROOT}" "${CMAKE_BINARY_DIR}/libs/lh" EXCLUDE_FROM_ALL)
-    target_compile_options(lh PRIVATE ${flags})
+    target_compile_options(lh_core PRIVATE ${flags})
     # CNOR's strict warnings apply to its own code, not to the submodule headers.
-    get_target_property(directories lh INTERFACE_INCLUDE_DIRECTORIES)
-    set_target_properties(lh PROPERTIES INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${directories}")
+    get_target_property(directories lh_core INTERFACE_INCLUDE_DIRECTORIES)
+    set_target_properties(lh_core PROPERTIES INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${directories}")
 endfunction()
 
 # A standalone project imports only its declared sibling dependencies.

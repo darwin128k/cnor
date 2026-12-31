@@ -1,2 +1,2 @@
 cnor_part(cnor_service service.c)
-target_link_libraries(cnor_service PUBLIC lh)
+target_link_libraries(cnor_service PUBLIC lh_core)
