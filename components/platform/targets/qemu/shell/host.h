@@ -29,7 +29,7 @@
  * @param[in] runtime Borrowed common runtime binding with IRQs masked.
  * @param[in] serial Board serial receiver, stopped on entry and return.
  * @param[in] writer Console output, usable while either root is active.
- * @param[in] disk Writable volume to mount at /disk, or NULL if there is none. Its
+ * @param[in] disk Volume to mount at /disk, or NULL if there is none. Its
  * device must be usable while either root is active.
  * @param[in] clock Wall clock that the shell may read.
  * @return true if the shell ended by its exit command and nothing was left behind.

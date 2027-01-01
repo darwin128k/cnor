@@ -82,7 +82,7 @@ jobs:
           ref: ab2b16dd619ad5f6979a4fbe69cfa324a6fcc35f
           path: libs/monocypher
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 gcc-multilib dosfstools mtools openssl
+      - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 gcc-multilib dosfstools e2fsprogs mtools openssl
       - run: cmake -S . -B build-x86 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build-x86 --target cnor_x86_smoke
       - run: cmake -S . -B build-x86-vfs -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON
@@ -109,7 +109,7 @@ jobs:
           ref: ab2b16dd619ad5f6979a4fbe69cfa324a6fcc35f
           path: libs/monocypher
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-arm gcc-arm-none-eabi binutils-arm-none-eabi device-tree-compiler dosfstools mtools openssl
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-arm gcc-arm-none-eabi binutils-arm-none-eabi device-tree-compiler dosfstools e2fsprogs mtools openssl
       - run: cmake -S . -B build-arm -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build-arm
       - run: cmake --build build-arm --target cnor_memory_virtual cnor_exception cnor_scheduler cnor_quantum cnor_sleep cnor_stack_task cnor_preempt

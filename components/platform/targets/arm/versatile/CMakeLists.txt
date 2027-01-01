@@ -79,6 +79,7 @@ set(CNOR_DISK_ARGUMENTS)
 if(CNOR_QEMU_USE_DISK)
     set(CNOR_DISK_ARGUMENTS "-DCNOR_DISK_FAT=16" "-DCNOR_MKFS=${CNOR_MKFS_FAT}"
         "-DCNOR_MMD=${CNOR_MMD}" "-DCNOR_MCOPY=${CNOR_MCOPY}" "-DCNOR_FSCK=${CNOR_FSCK_FAT}"
+        "-DCNOR_MKE2FS=${CNOR_MKE2FS}" "-DCNOR_DEBUGFS=${CNOR_DEBUGFS}"
         "-DCNOR_PROGRAM=${CMAKE_CURRENT_BINARY_DIR}/shell-hello.elf")
 endif()
 add_custom_target(cnor_arm_smoke
@@ -116,6 +117,14 @@ if(CNOR_QEMU_USE_SHELL)
             "-DCNOR_ELF=$<TARGET_FILE:cnor_arm_versatile>" "-DCNOR_QEMU=${CNOR_QEMU_ARM_EXECUTABLE}"
             -P "${CNOR_REPO_ROOT}/tools/check-qemu.cmake"
         DEPENDS cnor_arm_versatile USES_TERMINAL VERBATIM)
+    if(CNOR_QEMU_USE_DISK)
+        # The same kernel with a read-only ext2 disk.
+        add_custom_target(cnor_arm_shell_ext2
+            COMMAND "${CMAKE_COMMAND}" -DCNOR_INTERACTIVE=ON -DCNOR_DISK_EXT2=ON "-DCNOR_SMOKE_TARGET=arm" ${CNOR_DISK_ARGUMENTS}
+                "-DCNOR_ELF=$<TARGET_FILE:cnor_arm_versatile>" "-DCNOR_QEMU=${CNOR_QEMU_ARM_EXECUTABLE}"
+                -P "${CNOR_REPO_ROOT}/tools/check-qemu.cmake"
+            DEPENDS cnor_arm_versatile USES_TERMINAL VERBATIM)
+    endif()
 endif()
 
 if(CNOR_QEMU_USE_DYNAMIC_MODULE)

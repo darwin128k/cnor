@@ -462,10 +462,14 @@ file or an empty directory. A path with spaces is put in quotation marks. `ls` s
 each of them was last changed.
 The disk is an image next to the kernel, `<kernel>.elf.disk.img`; it is created once
 and kept. QEMU presents it as an IDE disk on x86 and as an SD card on ARM. Its files and
-directories are dated with the real-time clock of the board. The option needs dosfstools
-and mtools. See [Decision 0116](docs/decisions/0116-native-disks.md),
+directories are dated with the real-time clock of the board. The option needs dosfstools,
+e2fsprogs and mtools. See [Decision 0116](docs/decisions/0116-native-disks.md),
 [Decision 0120](docs/decisions/0120-real-time-clock.md) and
 [Decision 0122](docs/decisions/0122-copying-files.md).
+
+The disk may also hold an ext2 volume, which the shell can only read.
+`cnor_x86_shell_ext2` and `cnor_arm_shell_ext2` start the same kernel with such a disk,
+`<kernel>.elf.ext2.img`. See [Decision 0124](docs/decisions/0124-ext2-disks.md).
 
 ## Optional FAT16 and FAT32 filesystem providers
 

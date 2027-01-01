@@ -1,12 +1,13 @@
 /**
  * @file
- * @brief FAT volume on a whole native disk, common to all boards.
+ * @brief FAT or ext2 volume on a whole native disk, common to all boards.
  */
 #ifndef CNOR_QEMU_DISK_H
 #define CNOR_QEMU_DISK_H
 
 #include "cnor/fs/block.h"
 #include "cnor/fs/clock.h"
+#include "cnor/fs/ext2.h"
 #include "cnor/fs/fat.h"
 #include "lh/core/numeric/fixed/types.h"
 
@@ -33,9 +34,17 @@ struct cnor_qemu_disk
      */
     cnor_fs_fat_t volume;
     /**
-     * @brief Open files.
+     * @brief Open files of the FAT volume.
      */
     cnor_fs_fat_slot_t files[CNOR_QEMU_DISK_FILES];
+    /**
+     * @brief ext2 volume, used if the disk holds no FAT volume.
+     */
+    cnor_fs_ext2_t ext2;
+    /**
+     * @brief Open files of the ext2 volume.
+     */
+    cnor_fs_ext2_slot_t ext2_files[CNOR_QEMU_DISK_FILES];
     /**
      * @brief Transfer scratch.
      */
@@ -47,8 +56,9 @@ struct cnor_qemu_disk
 typedef struct cnor_qemu_disk cnor_qemu_disk_t;
 
 /**
- * @brief Recognize a FAT volume that occupies a disk without a partition table.
- * Its files can be extended and shortened, its files and directories created, renamed and removed.
+ * @brief Recognize a FAT or ext2 volume that occupies a disk without a partition table.
+ * On FAT, files can be extended and shortened, files and directories created, renamed and removed.
+ * ext2 is read-only.
  * @param[out] disk Stable storage, kept while the provider is used.
  * @param[in] block Initialized writable disk, kept as well.
  * @param[in] clock Clock that dates all changes, kept as well.

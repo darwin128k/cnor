@@ -65,19 +65,23 @@ else()
 endif()
 
 # Interactive sessions keep one image; every smoke test starts with a fresh one.
+if(CNOR_SMOKE_TARGET STREQUAL "x86")
+    set(drive "format=raw,if=ide,index=0,file=")
+else()
+    set(drive "format=raw,if=sd,index=0,file=")
+endif()
+set(machine ${arguments})
 if(CNOR_DISK_FAT)
-    if(CNOR_INTERACTIVE)
+    if(CNOR_INTERACTIVE AND CNOR_DISK_EXT2)
+        set(CNOR_DISK "${elf}.ext2.img")
+    elseif(CNOR_INTERACTIVE)
         set(CNOR_DISK "${elf}.disk.img")
     else()
         set(CNOR_DISK "${elf}.smoke.img")
         set(CNOR_FRESH ON)
     endif()
     include("${CMAKE_CURRENT_LIST_DIR}/make-disk.cmake")
-    if(CNOR_SMOKE_TARGET STREQUAL "x86")
-        list(APPEND arguments -drive "file=${CNOR_DISK},format=raw,if=ide,index=0")
-    else()
-        list(APPEND arguments -drive "file=${CNOR_DISK},format=raw,if=sd,index=0")
-    endif()
+    list(APPEND arguments -drive "${drive}${CNOR_DISK}")
 endif()
 
 if(CNOR_SMOKE_VFS)
@@ -381,6 +385,46 @@ if(CNOR_DISK_FAT)
         RESULT_VARIABLE result)
     if(NOT result STREQUAL "0")
         message(FATAL_ERROR "The copy of the large file differs")
+    endif()
+
+    # The same kernel reads an ext2 disk and leaves every byte of it alone.
+    set(CNOR_DISK "${elf}.smoke.ext2.img")
+    set(CNOR_DISK_EXT2 ON)
+    include("${CMAKE_CURRENT_LIST_DIR}/make-disk.cmake")
+    file(SHA256 "${CNOR_DISK}" before)
+    set(arguments ${machine} -drive "${drive}${CNOR_DISK}")
+    string(CONCAT session
+        "ls /disk\n"
+        "ls /disk/docs\n"
+        "cat \"/disk/docs/A note.txt\"\n"
+        "cat \"/disk/docs/a note.txt\"\n"
+        "cat /disk/long.txt\n"
+        "run /disk/bin/hello ext2\n"
+        "write /disk/new text\n"
+        "append /disk/long.txt text\n"
+        "cp /boot/readme.txt /disk/copy\n"
+        "mkdir /disk/new\n"
+        "mv /disk/docs /disk/new\n"
+        "rm /disk/long.txt\n"
+        "exit\n")
+    check_session("${session}" 2026-03-04T05:06:08
+        "long.txt 13893 bytes 20"
+        "cnor> ls /disk/docs\nA note.txt 17 bytes 2024-02-29 12:34\ncnor> "
+        "A note.txt\"\nwritten by Linux\ncnor> "
+        "/disk/docs/a note.txt: not permitted or missing"
+        "cnor> cat /disk/long.txt\nline 1\nline 2\n"
+        "line 1499\nline 1500\ncnor> "
+        "Hello, ext2!"
+        "/disk/new: cannot be written"
+        "/disk/long.txt: cannot be written"
+        "/disk/copy: cannot be written"
+        "/disk/new: cannot be created"
+        "/disk/docs: cannot be renamed"
+        "/disk/long.txt: cannot be removed"
+        "${prefix}: shell OK")
+    file(SHA256 "${CNOR_DISK}" after)
+    if(NOT before STREQUAL after)
+        message(FATAL_ERROR "The read-only ext2 disk was changed")
     endif()
 endif()
 message(STATUS "CNOR ${CNOR_SMOKE_TARGET} smoke test passed")

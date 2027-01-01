@@ -1,8 +1,9 @@
 /**
  * @file
- * @brief Open a whole disk as a growing FAT volume.
+ * @brief Open a whole disk as a growing FAT volume or a read-only ext2 volume.
  */
 #include "targets/qemu/disk.h"
+#include "cnor/fs/ext2.h"
 #include "cnor/fs/fat/create.h"
 #include "cnor/fs/fat/mkdir.h"
 #include "cnor/fs/fat/remove.h"
@@ -35,6 +36,11 @@ cnor_qemu_disk_open(cnor_qemu_disk_t *disk, const cnor_fs_block_t *block,
         {
             return &disk->volume.fs;
         }
+    }
+    if (cnor_fs_ext2_init(&disk->ext2, block, 0u, capacity, disk->ext2_files, CNOR_QEMU_DISK_FILES,
+                          disk->scratch, sizeof(disk->scratch)))
+    {
+        return &disk->ext2.fs;
     }
     return lh_null;
 }
