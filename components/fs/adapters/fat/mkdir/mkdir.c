@@ -8,6 +8,7 @@
 #include "cnor/fs/fat/entry.h"
 #include "cnor/fs/fat/format.h"
 #include "cnor/fs/fat/layout.h"
+#include "cnor/fs/fat/stamp.h"
 #include "cnor/fs/path.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
@@ -60,6 +61,7 @@ mkdir_path(void *context, const char *path)
         return lh_bool_false;
     }
     entry.record[CNOR_FS_FAT_ATTR_OFFSET] = CNOR_FS_FAT_ATTR_DIRECTORY;
+    cnor_fs_fat_stamp_created(volume, entry.record);
     cnor_fs_fat_entry_first(entry.record, cluster);
     if (write_links(volume, &entry, cluster) && cnor_fs_fat_entry_store(volume, &entry))
     {

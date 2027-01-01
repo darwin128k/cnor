@@ -1,4 +1,4 @@
 cnor_part(cnor_fs_fat_create create.c)
 target_link_libraries(cnor_fs_fat_create PUBLIC cnor_fs_fat)
-target_link_libraries(cnor_fs_fat_create PRIVATE cnor_fs_fat_entry)
+target_link_libraries(cnor_fs_fat_create PRIVATE cnor_fs_fat_entry cnor_fs_fat_stamp)
 target_link_libraries(cnor_fs_fat_create PUBLIC lh_core)

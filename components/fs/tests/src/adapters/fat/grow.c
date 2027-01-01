@@ -7,6 +7,7 @@
 #include "cnor/fs/fat/remove.h"
 #include "cnor/fs/fat/rename.h"
 #include "cnor/fs/fat/resize.h"
+#include "cnor/fs/fat/stamp.h"
 #include "cnor/fs/fat/write.h"
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/vfs.h"
@@ -1225,6 +1226,123 @@ test_interruption(void)
 }
 
 /**
+ * @brief Time of the simulated clock.
+ */
+static lh_datetime_t wall = {{2026, 3, 4}, {5, 6, 9}};
+
+/**
+ * @brief Answer with the simulated time.
+ * @param[in] context Pointer to a flag, false for a stopped clock.
+ * @param[out] now Simulated time.
+ * @return Value of the flag.
+ */
+static lh_bool_t
+read_wall(void *context, lh_datetime_t *now)
+{
+    const bool *running = context;
+    if (!*running)
+    {
+        return false;
+    }
+    *now = wall;
+    return true;
+}
+
+/**
+ * @brief Compare all dates of one record.
+ * @param[in] entry Directory record.
+ * @param[in] created Packed creation date and time.
+ * @param[in] fraction Hundredths of the creation time.
+ * @param[in] written Packed date and time of the last write.
+ * @return true if the last access agrees with the last write as well.
+ */
+static bool
+dated(const uint8_t *entry, uint32_t created, uint8_t fraction, uint32_t written)
+{
+    return entry[13] == fraction && get32(entry + 14) == created && get32(entry + 22) == written &&
+           get16(entry + 18) == written >> 16u;
+}
+
+/**
+ * @brief Date creation, writing and length changes, and keep dates otherwise.
+ * @return Zero for success.
+ */
+static int
+test_stamp(void)
+{
+    /* Written by hand: 4 March 2026 05:06:08 and 31 December 2107 23:59:58. */
+    const uint32_t first = 0x5c6428c4u, last = 0xff9fbf7du;
+    bool running = true;
+    cnor_fs_clock_t clock = {read_wall, &running};
+    cnor_fs_clock_t empty = {NULL, NULL};
+    cnor_fs_fat_t plain = volume;
+    cnor_fs_vfs_file_t file = {0}, other = {0};
+    const uint8_t *root = media + layout.root;
+    const uint8_t *created = root + 2u * 32u;
+    uint8_t byte = 1;
+    size_t actual;
+    unsigned before;
+    plain.fs.write = NULL;
+    CHECK(!cnor_fs_fat_stamp_enable(NULL, &clock) && !cnor_fs_fat_stamp_enable(&plain, &clock));
+    CHECK(!cnor_fs_fat_stamp_enable(&volume, NULL) && !cnor_fs_fat_stamp_enable(&volume, &empty));
+    CHECK(cnor_fs_fat_stamp_enable(&volume, &clock));
+
+    CHECK(cnor_fs_vfs_create(&vfs, "/disk/new") && dated(created, first, 100u, first));
+    CHECK(cnor_fs_vfs_mkdir(&vfs, "/disk/dir") && dated(created + 32, first, 100u, first));
+    const uint8_t *links = media + layout.data + (get16(created + 32 + 26) - 2u) * SECTOR;
+    CHECK(links[0] == '.' && dated(links, first, 100u, first));
+    CHECK(links[33] == '.' && dated(links + 32, first, 100u, first));
+
+    /* A new length dates the file at once and a write when the file is closed. */
+    wall = (lh_datetime_t){{2107, 12, 31}, {23, 59, 59}};
+    CHECK(cnor_fs_vfs_open(&vfs, "/disk/new", CNOR_FS_READ_WRITE, &file));
+    CHECK(cnor_fs_vfs_resize(&file, 10u) && dated(created, first, 100u, last));
+    wall = (lh_datetime_t){{2026, 3, 4}, {5, 6, 8}};
+    CHECK(cnor_fs_vfs_write(&file, &byte, 1, &actual) && dated(created, first, 100u, last));
+    CHECK(cnor_fs_vfs_close(&file) && dated(created, first, 100u, first));
+    CHECK(get32(created + 28) == 10u && consistent());
+
+    /* Reading and renaming date nothing. */
+    wall = (lh_datetime_t){{2107, 12, 31}, {23, 59, 59}};
+    before = writes;
+    CHECK(cnor_fs_vfs_open(&vfs, "/disk/new", CNOR_FS_READ_WRITE, &file));
+    CHECK(cnor_fs_vfs_read(&file, &byte, 1, &actual) && cnor_fs_vfs_close(&file));
+    CHECK(cnor_fs_vfs_open(&vfs, "/disk/new", CNOR_FS_READ, &other) && cnor_fs_vfs_close(&other));
+    CHECK(writes == before);
+    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/new", "/disk/named") &&
+          dated(created, first, 100u, first));
+
+    /* A time that cannot be stored does not keep a file open. */
+    CHECK(cnor_fs_vfs_open(&vfs, "/disk/named", CNOR_FS_WRITE, &file));
+    CHECK(cnor_fs_vfs_write(&file, &byte, 1, &actual));
+    fail_first = writes + 1u;
+    fail_last = UINT32_MAX;
+    CHECK(cnor_fs_vfs_close(&file) && dated(created, first, 100u, first));
+    fail_first = 0;
+    CHECK(!volume.fs.close(&volume, 1u));
+
+    /* A clock without a usable answer leaves old dates and gives new files the first one. */
+    for (unsigned i = 0; i < 6u; ++i)
+    {
+        static const lh_datetime_t wrong[] = {
+            {{1979, 12, 31}, {0, 0, 0}}, {{2108, 1, 1}, {0, 0, 0}},  {{2026, 2, 29}, {0, 0, 0}},
+            {{2026, 2, 1}, {24, 0, 0}},  {{2026, 2, 1}, {0, 60, 0}}, {{2026, 2, 1}, {0, 0, 60}}};
+        char path[] = "/disk/w0";
+        wall = wrong[i];
+        path[7] = (char)('0' + i);
+        CHECK(cnor_fs_vfs_create(&vfs, path) &&
+              dated(created + (2u + i) * 32u, 0x210000u, 0, 0x210000u));
+    }
+    running = false;
+    before = writes;
+    CHECK(cnor_fs_vfs_open(&vfs, "/disk/named", CNOR_FS_WRITE, &file));
+    CHECK(cnor_fs_vfs_write(&file, &byte, 1, &actual) && writes == before + 1u);
+    CHECK(cnor_fs_vfs_close(&file) && writes == before + 1u);
+    CHECK(dated(created, first, 100u, first));
+    return 0;
+}
+
+/**
  * @brief Exercise a requested case on one FAT variant.
  * @param[in] argc Argument count.
  * @param[in] argv Variant and case.
@@ -1257,6 +1375,7 @@ main(int argc, char **argv)
                  {"rename_failure", test_rename_failure},
                  {"long", test_long},
                  {"long_failure", test_long_failure},
+                 {"stamp", test_stamp},
                  {"space", test_space},
                  {"failure", test_failure},
                  {"interruption", test_interruption}};

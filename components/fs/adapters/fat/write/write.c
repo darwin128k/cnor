@@ -48,6 +48,7 @@ write_file(void *context, lh_u32_t file, lh_u64_t offset, const lh_u8_t *data, l
     {
         return lh_bool_false;
     }
+    slot->modified = lh_bool_true;
     lh_u32_t within = (lh_u32_t)lh_addr_align_by_offset(offset, volume->geometry.cluster_bytes);
     lh_usize_t done = 0;
     while (done < size)

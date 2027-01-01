@@ -177,16 +177,28 @@ cnor_fs_fat_allocation_dep = declare_dependency(
     dependencies: [lh_dep, cnor_fs_fat_dep],
 )
 
+cnor_fs_fat_stamp_lib = static_library('cnor_fs_fat_stamp',
+    'adapters/fat/stamp/stamp.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_fs_fat_dep],
+)
+cnor_fs_fat_stamp_dep = declare_dependency(
+    link_with: cnor_fs_fat_stamp_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_fs_fat_dep],
+)
+
 cnor_fs_fat_resize_lib = static_library('cnor_fs_fat_resize',
     'adapters/fat/resize/resize.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_allocation_dep],
+    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_allocation_dep, cnor_fs_fat_stamp_dep],
 )
 cnor_fs_fat_resize_dep = declare_dependency(
     link_with: cnor_fs_fat_resize_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_allocation_dep],
+    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_allocation_dep, cnor_fs_fat_stamp_dep],
 )
 
 cnor_fs_fat_alias_lib = static_library('cnor_fs_fat_alias',
@@ -229,12 +241,12 @@ cnor_fs_fat_create_lib = static_library('cnor_fs_fat_create',
     'adapters/fat/create/create.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_entry_dep],
+    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_entry_dep, cnor_fs_fat_stamp_dep],
 )
 cnor_fs_fat_create_dep = declare_dependency(
     link_with: cnor_fs_fat_create_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_entry_dep],
+    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_entry_dep, cnor_fs_fat_stamp_dep],
 )
 
 cnor_fs_fat_remove_lib = static_library('cnor_fs_fat_remove',
@@ -253,12 +265,12 @@ cnor_fs_fat_mkdir_lib = static_library('cnor_fs_fat_mkdir',
     'adapters/fat/mkdir/mkdir.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_allocation_dep, cnor_fs_fat_entry_dep],
+    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_allocation_dep, cnor_fs_fat_entry_dep, cnor_fs_fat_stamp_dep],
 )
 cnor_fs_fat_mkdir_dep = declare_dependency(
     link_with: cnor_fs_fat_mkdir_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_allocation_dep, cnor_fs_fat_entry_dep],
+    dependencies: [lh_dep, cnor_fs_fat_dep, cnor_fs_fat_allocation_dep, cnor_fs_fat_entry_dep, cnor_fs_fat_stamp_dep],
 )
 
 cnor_fs_fat_rename_lib = static_library('cnor_fs_fat_rename',
@@ -391,7 +403,7 @@ cnor_fs_fat_alias_tests_exe = executable('cnor_fs_fat_alias_tests',
 
 cnor_fs_fat_grow_tests_exe = executable('cnor_fs_fat_grow_tests',
     'tests/src/adapters/fat/grow.c',
-    dependencies: [cnor_fs_fat_rename_dep, cnor_fs_fat_remove_dep, cnor_fs_fat_mkdir_dep, cnor_fs_fat_resize_dep, cnor_fs_fat_create_dep, cnor_fs_fat_write_dep, cnor_fs_vfs_dep, cnor_fs_ramdisk_dep],
+    dependencies: [cnor_fs_fat_rename_dep, cnor_fs_fat_remove_dep, cnor_fs_fat_mkdir_dep, cnor_fs_fat_resize_dep, cnor_fs_fat_create_dep, cnor_fs_fat_stamp_dep, cnor_fs_fat_write_dep, cnor_fs_vfs_dep, cnor_fs_ramdisk_dep],
 )
 
 cnor_fs_vfs_tests_exe = executable('cnor_fs_vfs_tests',
@@ -520,6 +532,7 @@ test('fs.fat16.grow_rename', cnor_fs_fat_grow_tests_exe, args: ['16', 'rename'])
 test('fs.fat16.grow_rename_failure', cnor_fs_fat_grow_tests_exe, args: ['16', 'rename_failure'])
 test('fs.fat16.grow_long', cnor_fs_fat_grow_tests_exe, args: ['16', 'long'])
 test('fs.fat16.grow_long_failure', cnor_fs_fat_grow_tests_exe, args: ['16', 'long_failure'])
+test('fs.fat16.grow_stamp', cnor_fs_fat_grow_tests_exe, args: ['16', 'stamp'])
 test('fs.fat16.grow_space', cnor_fs_fat_grow_tests_exe, args: ['16', 'space'])
 test('fs.fat16.grow_failure', cnor_fs_fat_grow_tests_exe, args: ['16', 'failure'])
 test('fs.fat16.grow_interruption', cnor_fs_fat_grow_tests_exe, args: ['16', 'interruption'])
@@ -534,6 +547,7 @@ test('fs.fat32.grow_rename', cnor_fs_fat_grow_tests_exe, args: ['32', 'rename'])
 test('fs.fat32.grow_rename_failure', cnor_fs_fat_grow_tests_exe, args: ['32', 'rename_failure'])
 test('fs.fat32.grow_long', cnor_fs_fat_grow_tests_exe, args: ['32', 'long'])
 test('fs.fat32.grow_long_failure', cnor_fs_fat_grow_tests_exe, args: ['32', 'long_failure'])
+test('fs.fat32.grow_stamp', cnor_fs_fat_grow_tests_exe, args: ['32', 'stamp'])
 test('fs.fat32.grow_space', cnor_fs_fat_grow_tests_exe, args: ['32', 'space'])
 test('fs.fat32.grow_failure', cnor_fs_fat_grow_tests_exe, args: ['32', 'failure'])
 test('fs.fat32.grow_interruption', cnor_fs_fat_grow_tests_exe, args: ['32', 'interruption'])

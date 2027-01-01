@@ -5,6 +5,7 @@
 #include "cnor/fs/fat/create.h"
 #include "cnor/fs/fat/entry.h"
 #include "cnor/fs/fat/format.h"
+#include "cnor/fs/fat/stamp.h"
 #include "cnor/fs/path.h"
 #include "lh/core/bool.h"
 
@@ -24,6 +25,7 @@ create_file(void *context, const char *path)
         return lh_bool_false;
     }
     entry.record[CNOR_FS_FAT_ATTR_OFFSET] = CNOR_FS_FAT_ATTR_ARCHIVE;
+    cnor_fs_fat_stamp_created(volume, entry.record);
     return cnor_fs_fat_entry_store(volume, &entry);
 }
 

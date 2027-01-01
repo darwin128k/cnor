@@ -200,9 +200,6 @@ cnor_fs_fat_entry_prepare(const cnor_fs_fat_t *volume, const char *path, cnor_fs
         return lh_bool_false;
     }
     record[CNOR_FS_FAT_CASE_OFFSET] = flags;
-    lh_bit_pack_le16(CNOR_FS_FAT_DATE_FIRST, record + CNOR_FS_FAT_CREATED_OFFSET);
-    lh_bit_pack_le16(CNOR_FS_FAT_DATE_FIRST, record + CNOR_FS_FAT_ACCESSED_OFFSET);
-    lh_bit_pack_le16(CNOR_FS_FAT_DATE_FIRST, record + CNOR_FS_FAT_WRITTEN_OFFSET);
     return lh_bool_true;
 }
 

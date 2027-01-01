@@ -1,0 +1,3 @@
+cnor_part(cnor_fs_fat_stamp stamp.c)
+target_link_libraries(cnor_fs_fat_stamp PUBLIC cnor_fs_fat)
+target_link_libraries(cnor_fs_fat_stamp PUBLIC lh_core)

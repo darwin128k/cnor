@@ -463,6 +463,24 @@
 #    define CNOR_FS_FAT_CASE_EXT 0x10u
 #endif /* CNOR_FS_FAT_CASE_EXT */
 /**
+ * @brief Directory record offset of the creation time in hundredths beyond its two seconds.
+ */
+#ifndef CNOR_FS_FAT_CREATED_FRACTION_OFFSET
+#    define CNOR_FS_FAT_CREATED_FRACTION_OFFSET 13u
+#endif /* CNOR_FS_FAT_CREATED_FRACTION_OFFSET */
+/**
+ * @brief Hundredths of one second.
+ */
+#ifndef CNOR_FS_FAT_FRACTIONS_PER_SECOND
+#    define CNOR_FS_FAT_FRACTIONS_PER_SECOND 100u
+#endif /* CNOR_FS_FAT_FRACTIONS_PER_SECOND */
+/**
+ * @brief Directory record offset of the creation time.
+ */
+#ifndef CNOR_FS_FAT_CREATED_TIME_OFFSET
+#    define CNOR_FS_FAT_CREATED_TIME_OFFSET 14u
+#endif /* CNOR_FS_FAT_CREATED_TIME_OFFSET */
+/**
  * @brief Directory record offset of the creation date.
  */
 #ifndef CNOR_FS_FAT_CREATED_OFFSET
@@ -475,6 +493,12 @@
 #    define CNOR_FS_FAT_ACCESSED_OFFSET 18u
 #endif /* CNOR_FS_FAT_ACCESSED_OFFSET */
 /**
+ * @brief Directory record offset of the last write time.
+ */
+#ifndef CNOR_FS_FAT_WRITTEN_TIME_OFFSET
+#    define CNOR_FS_FAT_WRITTEN_TIME_OFFSET 22u
+#endif /* CNOR_FS_FAT_WRITTEN_TIME_OFFSET */
+/**
  * @brief Directory record offset of the last write date.
  */
 #ifndef CNOR_FS_FAT_WRITTEN_OFFSET
@@ -486,6 +510,42 @@
 #ifndef CNOR_FS_FAT_DATE_FIRST
 #    define CNOR_FS_FAT_DATE_FIRST 0x0021u
 #endif /* CNOR_FS_FAT_DATE_FIRST */
+/**
+ * @brief First representable year.
+ */
+#ifndef CNOR_FS_FAT_YEAR_FIRST
+#    define CNOR_FS_FAT_YEAR_FIRST 1980u
+#endif /* CNOR_FS_FAT_YEAR_FIRST */
+/**
+ * @brief Last representable year.
+ */
+#ifndef CNOR_FS_FAT_YEAR_LAST
+#    define CNOR_FS_FAT_YEAR_LAST 2107u
+#endif /* CNOR_FS_FAT_YEAR_LAST */
+/**
+ * @brief First bit of the year within a packed date, above the month and the day.
+ */
+#ifndef CNOR_FS_FAT_YEAR_SHIFT
+#    define CNOR_FS_FAT_YEAR_SHIFT 9u
+#endif /* CNOR_FS_FAT_YEAR_SHIFT */
+/**
+ * @brief First bit of the month within a packed date, above the day.
+ */
+#ifndef CNOR_FS_FAT_MONTH_SHIFT
+#    define CNOR_FS_FAT_MONTH_SHIFT 5u
+#endif /* CNOR_FS_FAT_MONTH_SHIFT */
+/**
+ * @brief First bit of the hour within a packed time, above the minute.
+ */
+#ifndef CNOR_FS_FAT_HOUR_SHIFT
+#    define CNOR_FS_FAT_HOUR_SHIFT 11u
+#endif /* CNOR_FS_FAT_HOUR_SHIFT */
+/**
+ * @brief First bit of the minute within a packed time, above the half seconds.
+ */
+#ifndef CNOR_FS_FAT_MINUTE_SHIFT
+#    define CNOR_FS_FAT_MINUTE_SHIFT 5u
+#endif /* CNOR_FS_FAT_MINUTE_SHIFT */
 /**
  * @brief Largest directory in bytes, 65536 records.
  */

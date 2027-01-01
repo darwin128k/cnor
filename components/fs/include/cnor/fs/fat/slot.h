@@ -20,6 +20,10 @@ struct cnor_fs_fat_slot
      */
     lh_bool_t open;
     /**
+     * @brief Whether bytes were written since the record was last stored.
+     */
+    lh_bool_t modified;
+    /**
      * @brief Access granted at open time.
      */
     cnor_fs_mode_t mode;

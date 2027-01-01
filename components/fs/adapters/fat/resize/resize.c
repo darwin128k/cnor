@@ -7,6 +7,7 @@
 #include "cnor/fs/fat/chain.h"
 #include "cnor/fs/fat/format.h"
 #include "cnor/fs/fat/layout.h"
+#include "cnor/fs/fat/stamp.h"
 #include "cnor/fs/block.h"
 #include "lh/core/bit/endian.h"
 #include "lh/core/numeric/fixed/types.h"
@@ -47,11 +48,13 @@ store(const cnor_fs_fat_t *volume, cnor_fs_fat_slot_t *slot, lh_u32_t first, lh_
                      record + CNOR_FS_FAT_HIGH_OFFSET);
     lh_bit_pack_le16((lh_u16_t)first, record + CNOR_FS_FAT_LOW_OFFSET);
     lh_bit_pack_le32(size, record + CNOR_FS_FAT_SIZE_OFFSET);
+    (void)cnor_fs_fat_stamp_written(volume, record);
     if (!cnor_fs_fat_write_bytes(volume, slot->record, record, sizeof(record)) ||
         !cnor_fs_block_flush(volume->block))
     {
         return lh_bool_false;
     }
+    slot->modified = lh_bool_false;
     slot->first = first;
     slot->size = size;
     return lh_bool_true;

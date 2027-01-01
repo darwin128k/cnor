@@ -1,4 +1,4 @@
 cnor_part(cnor_fs_fat_resize resize.c)
 target_link_libraries(cnor_fs_fat_resize PUBLIC cnor_fs_fat)
-target_link_libraries(cnor_fs_fat_resize PRIVATE cnor_fs_fat_allocation)
+target_link_libraries(cnor_fs_fat_resize PRIVATE cnor_fs_fat_allocation cnor_fs_fat_stamp)
 target_link_libraries(cnor_fs_fat_resize PUBLIC lh_core)

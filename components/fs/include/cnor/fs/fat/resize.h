@@ -11,7 +11,8 @@
 /**
  * @brief Let a writable volume extend and truncate its files.
  * Added bytes are zero-filled before the directory record covers them. A file that is
- * open through another cookie keeps its length. The timestamps remain unchanged.
+ * open through another cookie keeps its length. A clock added through
+ * cnor/fs/fat/stamp.h dates the change.
  *
  * The order of the updates never exposes foreign data. An interruption can leave
  * clusters without an owner, a chain that is longer than its file, or unequal table

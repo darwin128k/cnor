@@ -9,6 +9,7 @@
 #include "cnor/fs/fat/kind.h"
 #include "cnor/fs/fat/slot.h"
 #include "cnor/fs/block.h"
+#include "cnor/fs/clock.h"
 #include "cnor/fs.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
@@ -56,6 +57,10 @@ struct cnor_fs_fat
      * @brief Accessible scratch size in bytes.
      */
     lh_usize_t scratch_size;
+    /**
+     * @brief Borrowed optional clock, NULL to store no times.
+     */
+    const cnor_fs_clock_t *clock;
     /**
      * @brief Native provider to mount through VFS.
      */

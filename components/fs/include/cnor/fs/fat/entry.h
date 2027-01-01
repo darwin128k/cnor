@@ -33,7 +33,7 @@ struct cnor_fs_fat_entry
      */
     lh_u64_t address;
     /**
-     * @brief Complete record; the caller adds attributes and the first cluster.
+     * @brief Complete record; the caller adds attributes, dates and the first cluster.
      */
     lh_u8_t record[CNOR_FS_FAT_ENTRY_BYTES];
 };
@@ -44,7 +44,7 @@ typedef struct cnor_fs_fat_entry cnor_fs_fat_entry_t;
 
 /**
  * @brief Check a new name and find a place for it without changing the volume.
- * The record describes an empty file with the first date of the format.
+ * The record describes an empty file without dates.
  * @param[in] volume Live writable volume.
  * @param[in] path Canonical relative path that does not exist yet; it has to stay
  * readable until the record is stored.

@@ -81,6 +81,7 @@ open_file(void *context, const char *path, cnor_fs_mode_t mode, lh_u32_t *file)
     volume->slots[index].size = size;
     volume->slots[index].record = address;
     volume->slots[index].mode = mode;
+    volume->slots[index].modified = lh_bool_false;
     volume->slots[index].open = lh_bool_true;
     *file = (lh_u32_t)(index + 1u);
     return lh_bool_true;
@@ -377,6 +378,7 @@ cnor_fs_fat_init(cnor_fs_fat_t *volume, cnor_fs_fat_kind_t kind, const cnor_fs_b
     volume->length = length;
     volume->scratch = scratch;
     volume->scratch_size = scratch_size;
+    volume->clock = lh_null;
     if (!cnor_fs_fat_geometry(volume))
     {
         return lh_bool_false;
@@ -386,6 +388,7 @@ cnor_fs_fat_init(cnor_fs_fat_t *volume, cnor_fs_fat_kind_t kind, const cnor_fs_b
     for (lh_usize_t i = 0; i < count; ++i)
     {
         slots[i].open = lh_bool_false;
+        slots[i].modified = lh_bool_false;
         slots[i].mode = CNOR_FS_READ;
         slots[i].first = 0;
         slots[i].size = 0;

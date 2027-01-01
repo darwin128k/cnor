@@ -1,5 +1,5 @@
 cnor_part(cnor_fs_fat_mkdir mkdir.c)
 target_link_libraries(cnor_fs_fat_mkdir PUBLIC cnor_fs_fat)
-target_link_libraries(cnor_fs_fat_mkdir PRIVATE cnor_fs_fat_entry)
+target_link_libraries(cnor_fs_fat_mkdir PRIVATE cnor_fs_fat_entry cnor_fs_fat_stamp)
 target_link_libraries(cnor_fs_fat_mkdir PRIVATE cnor_fs_fat_allocation)
 target_link_libraries(cnor_fs_fat_mkdir PUBLIC lh_core)
