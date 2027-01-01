@@ -1,0 +1,4 @@
+cnor_part(cnor_sys_user_clock clock.c)
+target_link_libraries(cnor_sys_user_clock PUBLIC lh_core)
+target_link_libraries(cnor_sys_user_clock PUBLIC cnor_fs_headers cnor_user_memory)
+target_link_libraries(cnor_sys_user_clock PRIVATE cnor_sys_user_datetime)

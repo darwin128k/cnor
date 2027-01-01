@@ -450,13 +450,16 @@ cmake --build build-shell --target cnor_x86_shell
 `help` lists the commands and `exit` ends QEMU. For ARM Versatile add the
 toolchain file, select `CNOR_BUILD_ARM_VERSATILE` and use `cnor_arm_shell`. The
 usual smoke targets run a scripted session and check the answers. The files
-under `/boot` belong to the kernel image and are read-only. See
-[Decision 0114](docs/decisions/0114-command-shell.md).
+under `/boot` belong to the kernel image and are read-only. `date` prints the time of
+the real-time clock. See
+[Decision 0114](docs/decisions/0114-command-shell.md) and
+[Decision 0121](docs/decisions/0121-dates-for-programs.md).
 
 Add `CNOR_QEMU_USE_DISK=ON` for a disk at `/disk` that keeps its files between
 two runs. `write` replaces a file by one line, `append` adds one, `mkdir` creates a
 directory, `mv` renames or moves a file or a directory, and `rm` removes a file or an
-empty directory. A path with spaces is put in quotation marks.
+empty directory. A path with spaces is put in quotation marks. `ls` shows when
+each of them was last changed.
 The disk is an image next to the kernel, `<kernel>.elf.disk.img`; it is created once
 and kept. QEMU presents it as an IDE disk on x86 and as an SD card on ARM. Its files and
 directories are dated with the real-time clock of the board. The option needs dosfstools

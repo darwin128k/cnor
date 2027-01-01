@@ -44,6 +44,10 @@ struct cnor_qemu_shell_rights
      * @brief Whether it may read the console.
      */
     lh_bool_t input;
+    /**
+     * @brief Whether it may read the wall clock.
+     */
+    lh_bool_t clock;
 };
 /**
  * @brief Alias for the policy of one program.

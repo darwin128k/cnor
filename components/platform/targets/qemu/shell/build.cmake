@@ -28,16 +28,16 @@ function(cnor_qemu_shell_build kernel arch)
     set_source_files_properties("${root}/volume.S" PROPERTIES
         COMPILE_DEFINITIONS "${definitions}" OBJECT_DEPENDS "${files}")
     target_sources(${kernel} PRIVATE "${root}/volume.S" "${root}/host.c" ${files})
-    target_link_libraries(${kernel} PRIVATE cnor_user_console cnor_sys_user_directory)
+    target_link_libraries(${kernel} PRIVATE cnor_user_console cnor_sys_user_directory cnor_sys_user_clock)
+    # Discard unused calendar functions of LH, which divide 64-bit numbers.
+    set_property(TARGET ${kernel} APPEND_STRING PROPERTY LINK_FLAGS " -Wl,--gc-sections")
     target_compile_definitions(${kernel} PRIVATE CNOR_QEMU_USE_SHELL=1)
 endfunction()
 
-# Add the drivers of the native disk and clock and the growing FAT volume on it.
+# Add the driver of the native disk and the growing FAT volume on it.
 function(cnor_qemu_shell_disk kernel)
     target_sources(${kernel} PRIVATE "${PROJECT_SOURCE_DIR}/targets/qemu/disk.c" ${ARGN})
     target_link_libraries(${kernel} PRIVATE cnor_fs_fat_resize cnor_fs_fat_create
         cnor_fs_fat_remove cnor_fs_fat_mkdir cnor_fs_fat_rename cnor_fs_fat_stamp cnor_fs_fat_write)
-    # Discard unused calendar functions of LH, which divide 64-bit numbers.
-    set_property(TARGET ${kernel} APPEND_STRING PROPERTY LINK_FLAGS " -Wl,--gc-sections")
     target_compile_definitions(${kernel} PRIVATE CNOR_QEMU_USE_DISK=1)
 endfunction()

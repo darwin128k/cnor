@@ -7,7 +7,10 @@
 #include "targets/qemu/shell/program/exit.h"
 #include "targets/qemu/shell/layout.h"
 #include "targets/qemu/program/call.h"
+#include "cnor/fs/entry.h"
 #include "cnor/fs/mode.h"
+#include "cnor/sys/user/clock/abi.h"
+#include "cnor/sys/user/datetime/abi.h"
 #include "cnor/sys/user/directory/abi.h"
 #include "cnor/sys/user/file/abi.h"
 #include "cnor/sys/user/process/abi.h"
@@ -20,10 +23,10 @@
 #include "lh/core/bool.h"
 
 /**
- * @brief Buffer for one directory entry in bytes.
+ * @brief Buffer for one directory entry with the longest name in bytes.
  */
 #ifndef CNOR_QEMU_SHELL_ENTRY_BYTES
-#    define CNOR_QEMU_SHELL_ENTRY_BYTES 256u
+#    define CNOR_QEMU_SHELL_ENTRY_BYTES (CNOR_SYS_USER_DIRECTORY_HEADER_BYTES + CNOR_FS_NAME_BYTES)
 #endif /* CNOR_QEMU_SHELL_ENTRY_BYTES */
 /**
  * @brief Bytes of a file printed at once.
@@ -109,6 +112,44 @@ word(char **text)
 }
 
 /**
+ * @brief Print a date and a time of day to the minute.
+ * @param[in] record Record with a known time.
+ */
+static void
+print_time(const lh_u8_t *record)
+{
+    cnor_qemu_shell_print_number(lh_bit_unpack_le16(record + CNOR_SYS_USER_DATETIME_YEAR));
+    cnor_qemu_shell_print("-");
+    cnor_qemu_shell_print_pair(record[CNOR_SYS_USER_DATETIME_MONTH]);
+    cnor_qemu_shell_print("-");
+    cnor_qemu_shell_print_pair(record[CNOR_SYS_USER_DATETIME_DAY]);
+    cnor_qemu_shell_print(" ");
+    cnor_qemu_shell_print_pair(record[CNOR_SYS_USER_DATETIME_HOUR]);
+    cnor_qemu_shell_print(":");
+    cnor_qemu_shell_print_pair(record[CNOR_SYS_USER_DATETIME_MINUTE]);
+}
+
+/**
+ * @brief Print the current date and time.
+ */
+static void
+print_date(void)
+{
+    lh_u8_t record[CNOR_SYS_USER_DATETIME_BYTES];
+    lh_u32_t status = call(CNOR_SYS_USER_CLOCK_NOW, address(record));
+    if (status != CNOR_SYSCALL_OK)
+    {
+        report("date",
+               status == CNOR_SYSCALL_UNAVAILABLE ? "the clock has no time" : "not permitted");
+        return;
+    }
+    print_time(record);
+    cnor_qemu_shell_print(":");
+    cnor_qemu_shell_print_pair(record[CNOR_SYS_USER_DATETIME_SECOND]);
+    cnor_qemu_shell_print("\n");
+}
+
+/**
  * @brief Print the entries of a directory.
  * @param[in] path Terminated absolute path.
  */
@@ -138,18 +179,24 @@ list(const char *path)
                                     length);
         if (lh_bit_unpack_le32(entry) == CNOR_SYS_USER_DIRECTORY_DIRECTORY)
         {
-            cnor_qemu_shell_print("/\n");
+            cnor_qemu_shell_print("/");
         }
         else if (lh_bit_unpack_le32(entry + CNOR_QEMU_SHELL_WORD * 2u))
         {
-            cnor_qemu_shell_print(" over 4 GiB\n");
+            cnor_qemu_shell_print(" over 4 GiB");
         }
         else
         {
             cnor_qemu_shell_print(" ");
             cnor_qemu_shell_print_number(lh_bit_unpack_le32(entry + CNOR_QEMU_SHELL_WORD));
-            cnor_qemu_shell_print(" bytes\n");
+            cnor_qemu_shell_print(" bytes");
         }
+        if (entry[CNOR_SYS_USER_DIRECTORY_WRITTEN + CNOR_SYS_USER_DATETIME_MONTH])
+        {
+            cnor_qemu_shell_print(" ");
+            print_time(entry + CNOR_SYS_USER_DIRECTORY_WRITTEN);
+        }
+        cnor_qemu_shell_print("\n");
     }
 }
 
@@ -334,8 +381,14 @@ execute(char *line)
                               "mkdir path            create a directory\n"
                               "mv path new           rename or move a file or a directory\n"
                               "run program [text]    run a program and wait for it\n"
+                              "date                  show the date and the time\n"
                               "exit                  end the shell\n"
                               "Put a path with spaces in quotation marks.\n");
+        return lh_bool_true;
+    }
+    if (lh_str_ptr_equals(command, "date", lh_bool_false))
+    {
+        print_date();
         return lh_bool_true;
     }
     const char *path = word(&line);

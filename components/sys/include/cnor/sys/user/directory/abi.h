@@ -10,8 +10,8 @@
  *
  * The request consists of three little-endian words: zero-based position, buffer
  * address and buffer size. Returns the length of the name. The buffer receives
- * three little-endian words, the kind and the low and high half of the size,
- * followed by the terminated name. UNAVAILABLE ends the listing.
+ * three little-endian words, the kind and the low and high half of the size, then the
+ * time of the last change as in cnor/sys/user/datetime/abi.h and the terminated name. UNAVAILABLE ends the listing.
  */
 #ifndef CNOR_SYS_USER_DIRECTORY_READ
 #    define CNOR_SYS_USER_DIRECTORY_READ 0x130u
@@ -26,8 +26,14 @@
  * @brief Bytes in front of the name in the buffer.
  */
 #ifndef CNOR_SYS_USER_DIRECTORY_HEADER_BYTES
-#    define CNOR_SYS_USER_DIRECTORY_HEADER_BYTES 12u
+#    define CNOR_SYS_USER_DIRECTORY_HEADER_BYTES 20u
 #endif /* CNOR_SYS_USER_DIRECTORY_HEADER_BYTES */
+/**
+ * @brief Offset of the last change in the buffer.
+ */
+#ifndef CNOR_SYS_USER_DIRECTORY_WRITTEN
+#    define CNOR_SYS_USER_DIRECTORY_WRITTEN 12u
+#endif /* CNOR_SYS_USER_DIRECTORY_WRITTEN */
 /**
  * @brief Kind value of a regular file.
  */
@@ -47,8 +53,9 @@
 #    define CNOR_SYS_USER_DIRECTORY_PATH_BYTES 128u
 #endif /* CNOR_SYS_USER_DIRECTORY_PATH_BYTES */
 #if CNOR_SYS_USER_DIRECTORY_READ != 0x130u || CNOR_SYS_USER_DIRECTORY_REQUEST_BYTES != 12u ||      \
-    CNOR_SYS_USER_DIRECTORY_HEADER_BYTES != 12u || CNOR_SYS_USER_DIRECTORY_FILE != 1u ||           \
-    CNOR_SYS_USER_DIRECTORY_DIRECTORY != 2u || CNOR_SYS_USER_DIRECTORY_PATH_BYTES != 128u
+    CNOR_SYS_USER_DIRECTORY_HEADER_BYTES != 20u || CNOR_SYS_USER_DIRECTORY_WRITTEN != 12u ||       \
+    CNOR_SYS_USER_DIRECTORY_FILE != 1u || CNOR_SYS_USER_DIRECTORY_DIRECTORY != 2u ||               \
+    CNOR_SYS_USER_DIRECTORY_PATH_BYTES != 128u
 #    error "Incompatible user directory ABI"
 
 #endif /* CNOR user directory ABI constants */

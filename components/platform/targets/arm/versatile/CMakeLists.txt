@@ -103,10 +103,10 @@ cnor_user_program(cnor_arm_versatile arm)
 if(CNOR_QEMU_USE_SHELL)
     include("${PROJECT_SOURCE_DIR}/targets/qemu/shell/build.cmake")
     cnor_qemu_shell_build(cnor_arm_versatile arm)
-    target_sources(cnor_arm_versatile PRIVATE shell.c)
+    target_sources(cnor_arm_versatile PRIVATE shell.c
+        "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/pl031/pl031.c")
     if(CNOR_QEMU_USE_DISK)
-        cnor_qemu_shell_disk(cnor_arm_versatile "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/pl181/pl181.c"
-            "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/pl031/pl031.c")
+        cnor_qemu_shell_disk(cnor_arm_versatile "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/pl181/pl181.c")
         target_link_libraries(cnor_arm_versatile PRIVATE cnor_fs_sd_card)
     endif()
     # Talk to the shell from this terminal; its exit command ends QEMU.

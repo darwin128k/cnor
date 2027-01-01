@@ -62,3 +62,13 @@ cnor_qemu_shell_print_number(lh_u32_t value)
     }
     cnor_qemu_shell_print_bytes(digits, count);
 }
+
+void
+cnor_qemu_shell_print_pair(lh_u32_t value)
+{
+    if (value < 10u)
+    {
+        cnor_qemu_shell_print("0");
+    }
+    cnor_qemu_shell_print_number(value);
+}

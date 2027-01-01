@@ -1,0 +1,2 @@
+cnor_part(cnor_sys_user_datetime datetime.c)
+target_link_libraries(cnor_sys_user_datetime PUBLIC lh_core)

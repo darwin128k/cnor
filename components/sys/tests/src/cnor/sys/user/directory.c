@@ -214,6 +214,28 @@ list(cnor_sys_user_directory_t *table, const char *path, uint32_t index, uint32_
 }
 
 /**
+ * @brief Listing operation behind the dated one.
+ */
+static cnor_fs_readdir_fn_t original;
+
+/**
+ * @brief List an entry as if its provider knew the time.
+ * @param[in,out] context Provider state.
+ * @param[in] path Relative directory path.
+ * @param[in] index Position.
+ * @param[out] found Listed entry.
+ * @return Result of the provider.
+ */
+static lh_bool_t
+dated(void *context, const char *path, size_t index, cnor_fs_entry_t *found)
+{
+    const lh_datetime_t written = {{2026, 3, 4}, {5, 6, 8}};
+    bool ok = original(context, path, index, found);
+    found->metadata.written = written;
+    return ok;
+}
+
+/**
  * @brief Run the selected case.
  * @param[in] argc Argument count.
  * @param[in] argv Name of the case.
@@ -258,14 +280,21 @@ main(int argc, char **argv)
         cnor_syscall_result_t result = list(&table, "/ram", 0, buffer, 64);
         CHECK(result.status == CNOR_SYSCALL_OK && result.value == 6);
         CHECK(unpack(record) == CNOR_SYS_USER_DIRECTORY_FILE && unpack(record + 4) == 5 &&
-              !unpack(record + 8) && !strcmp((const char *)record + 12, "readme"));
+              !unpack(record + 8) && !strcmp((const char *)record + 20, "readme"));
+        static const uint8_t unknown[8] = {0};
+        CHECK(!memcmp(record + 12, unknown, sizeof(unknown)));
         result = list(&table, "/ram", 1, buffer, 64);
         CHECK(result.status == CNOR_SYSCALL_OK && result.value == 3);
         CHECK(unpack(record) == CNOR_SYS_USER_DIRECTORY_DIRECTORY &&
-              !strcmp((const char *)record + 12, "bin"));
+              !strcmp((const char *)record + 20, "bin"));
         result = list(&table, "/ram/bin", 1, buffer, 64);
         CHECK(result.status == CNOR_SYSCALL_OK && unpack(record + 4) == 32 &&
-              !strcmp((const char *)record + 12, "hello"));
+              !strcmp((const char *)record + 20, "hello"));
+        static const uint8_t packed[8] = {0xea, 0x07, 3, 4, 5, 6, 8, 0};
+        original = volume.fs.readdir;
+        volume.fs.readdir = dated;
+        result = list(&table, "/ram", 0, buffer, 64);
+        CHECK(result.status == CNOR_SYSCALL_OK && !memcmp(record + 12, packed, sizeof(packed)));
     }
     else if (!strcmp(name, "end"))
     {
@@ -305,11 +334,11 @@ main(int argc, char **argv)
     else if (!strcmp(name, "bounds"))
     {
         /* Header, six letters and the terminating zero. */
-        CHECK(list(&table, "/ram", 0, buffer, 19).status == CNOR_SYSCALL_OK);
-        memset(bytes + CNOR_TEST_BUFFER, 0x5a, 19);
-        CHECK(list(&table, "/ram", 0, buffer, 18).status == CNOR_SYSCALL_DENIED);
+        CHECK(list(&table, "/ram", 0, buffer, 27).status == CNOR_SYSCALL_OK);
+        memset(bytes + CNOR_TEST_BUFFER, 0x5a, 27);
+        CHECK(list(&table, "/ram", 0, buffer, 26).status == CNOR_SYSCALL_DENIED);
         CHECK(list(&table, "/ram", 0, buffer, 0).status == CNOR_SYSCALL_DENIED);
-        CHECK(record[0] == 0x5a && record[18] == 0x5a);
+        CHECK(record[0] == 0x5a && record[26] == 0x5a);
         CHECK(list(&table, "/ram", 0, CNOR_TEST_RO, 64).status == CNOR_SYSCALL_DENIED);
         CHECK(list(&table, "/ram", 0, CNOR_TEST_FOREIGN, 64).status == CNOR_SYSCALL_DENIED);
         CHECK(list(&table, "/ram", 0, UINT32_MAX, 64).status == CNOR_SYSCALL_DENIED);

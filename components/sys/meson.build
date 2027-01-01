@@ -99,16 +99,40 @@ cnor_sys_user_process_dep = declare_dependency(
     dependencies: [lh_dep, cnor_sys_process_launch_dep, cnor_user_memory_string_dep, cnor_fs_path_dep],
 )
 
+cnor_sys_user_datetime_lib = static_library('cnor_sys_user_datetime',
+    'src/cnor/sys/user/datetime/datetime.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep],
+)
+cnor_sys_user_datetime_dep = declare_dependency(
+    link_with: cnor_sys_user_datetime_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep],
+)
+
+cnor_sys_user_clock_lib = static_library('cnor_sys_user_clock',
+    'src/cnor/sys/user/clock/clock.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_fs_headers_dep, cnor_user_memory_dep, cnor_sys_user_datetime_dep],
+)
+cnor_sys_user_clock_dep = declare_dependency(
+    link_with: cnor_sys_user_clock_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_fs_headers_dep, cnor_user_memory_dep, cnor_sys_user_datetime_dep],
+)
+
 cnor_sys_user_directory_lib = static_library('cnor_sys_user_directory',
     'src/cnor/sys/user/directory/directory.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_sys_user_path_dep, cnor_user_memory_string_dep, cnor_fs_vfs_dep, cnor_fs_path_dep],
+    dependencies: [lh_dep, cnor_sys_user_datetime_dep, cnor_sys_user_path_dep, cnor_user_memory_string_dep, cnor_fs_vfs_dep, cnor_fs_path_dep],
 )
 cnor_sys_user_directory_dep = declare_dependency(
     link_with: cnor_sys_user_directory_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_sys_user_path_dep, cnor_user_memory_string_dep, cnor_fs_vfs_dep, cnor_fs_path_dep],
+    dependencies: [lh_dep, cnor_sys_user_datetime_dep, cnor_sys_user_path_dep, cnor_user_memory_string_dep, cnor_fs_vfs_dep, cnor_fs_path_dep],
 )
 
 cnor_sys_module_image_file_lib = static_library('cnor_sys_module_image_file',
@@ -170,6 +194,11 @@ cnor_sys_process_load_tests_exe = executable('cnor_sys_process_load_tests',
 cnor_sys_user_directory_tests_exe = executable('cnor_sys_user_directory_tests',
     'tests/src/cnor/sys/user/directory.c',
     dependencies: [cnor_sys_user_directory_dep, cnor_fs_ramdisk_dep, cnor_fs_extent_dep],
+)
+
+cnor_sys_user_clock_tests_exe = executable('cnor_sys_user_clock_tests',
+    'tests/src/cnor/sys/user/clock.c',
+    dependencies: [cnor_sys_user_clock_dep],
 )
 
 cnor_sys_user_process_tests_exe = executable('cnor_sys_user_process_tests',
@@ -270,3 +299,6 @@ test('sys.user_directory.rights', cnor_sys_user_directory_tests_exe, args: ['rig
 test('sys.user_directory.below', cnor_sys_user_directory_tests_exe, args: ['below'])
 test('sys.user_directory.bounds', cnor_sys_user_directory_tests_exe, args: ['bounds'])
 test('sys.user_directory.invalid', cnor_sys_user_directory_tests_exe, args: ['invalid'])
+test('sys.user_clock.now', cnor_sys_user_clock_tests_exe, args: ['now'])
+test('sys.user_clock.refuse', cnor_sys_user_clock_tests_exe, args: ['refuse'])
+test('sys.user_clock.invalid', cnor_sys_user_clock_tests_exe, args: ['invalid'])

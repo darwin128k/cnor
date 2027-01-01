@@ -32,4 +32,11 @@ cnor_qemu_shell_print(const char *text);
 void
 cnor_qemu_shell_print_number(lh_u32_t value);
 
+/**
+ * @brief Print a number of at most two digits with a leading zero.
+ * @param[in] value Number below 100.
+ */
+void
+cnor_qemu_shell_print_pair(lh_u32_t value);
+
 #endif /* CNOR_QEMU_SHELL_PROGRAM_PRINT_H */

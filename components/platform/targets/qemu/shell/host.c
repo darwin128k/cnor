@@ -12,6 +12,8 @@
 #include "cnor/fs/vfs.h"
 #include "cnor/scheduler.h"
 #include "cnor/sys/process/launch.h"
+#include "cnor/sys/user/clock.h"
+#include "cnor/sys/user/clock/abi.h"
 #include "cnor/sys/user/directory.h"
 #include "cnor/sys/user/directory/abi.h"
 #include "cnor/sys/user/file.h"
@@ -123,6 +125,10 @@ struct cnor_qemu_shell_process
      * @brief Console directions that it may use.
      */
     cnor_user_console_t console;
+    /**
+     * @brief Wall clock that it may read.
+     */
+    cnor_sys_user_clock_t clock;
 };
 /**
  * @brief Alias for the storage of one program.
@@ -158,6 +164,10 @@ struct cnor_qemu_shell_owner
      * @brief Borrowed console output.
      */
     const cnor_console_writer_t *writer;
+    /**
+     * @brief Borrowed wall clock.
+     */
+    const cnor_fs_clock_t *clock;
 };
 /**
  * @brief Alias for the state of the composition.
@@ -231,6 +241,19 @@ console_call(void *context, const cnor_syscall_request_t *request)
 }
 
 /**
+ * @brief Serve the clock call of the calling program.
+ * @param[in,out] context Program storage.
+ * @param[in] request Untrusted request.
+ * @return Scalar result.
+ */
+static cnor_syscall_result_t
+clock_call(void *context, const cnor_syscall_request_t *request)
+{
+    cnor_qemu_shell_process_t *process = context;
+    return cnor_sys_user_clock_call(&process->clock, request);
+}
+
+/**
  * @brief Close the files of an ended program and give up what it has started.
  * @param[in,out] context Program storage.
  * @param[in] image Inactive terminal image.
@@ -276,6 +299,8 @@ start(void *context, lh_usize_t index, const char *path, const char *argument, c
                                  &process->transfer) ||
         !cnor_sys_user_directory_init(&process->directories, &owner->host.vfs, policy->directories,
                                       policy->directory_count, access, &process->entry) ||
+        !cnor_sys_user_clock_init(&process->clock, policy->clock ? owner->clock : lh_null,
+                                  access) ||
         !cnor_user_console_valid(&process->console))
     {
         return lh_null;
@@ -342,7 +367,8 @@ entry(const char *path, const lh_u8_t *start, const lh_u8_t *end)
 lh_bool_t
 cnor_qemu_shell(cnor_physical_t *physical, const cnor_qemu_program_native_t *native,
                 const cnor_qemu_runtime_t *runtime, const cnor_qemu_serial_t *serial,
-                const cnor_console_writer_t *writer, const cnor_fs_t *disk)
+                const cnor_console_writer_t *writer, const cnor_fs_t *disk,
+                const cnor_fs_clock_t *clock)
 {
     static cnor_qemu_shell_owner_t owner;
     static const cnor_sys_user_directory_grant_t directories[] = {
@@ -350,18 +376,18 @@ cnor_qemu_shell(cnor_physical_t *physical, const cnor_qemu_program_native_t *nat
     static const cnor_sys_user_file_grant_t files[] = {
         {CNOR_QEMU_SHELL_ROOT "/readme.txt", CNOR_FS_READ, lh_bool_false},
         {CNOR_QEMU_SHELL_DISK, CNOR_FS_READ_WRITE, lh_bool_true}};
-    /* A program that only prints: no file, no directory, no program, no input. */
-    static const cnor_qemu_shell_rights_t plain = {lh_null, 0, lh_null,      0,
-                                                   lh_null, 0, lh_bool_false};
+    /* A program that only prints: no file, no directory, no program, no input, no clock. */
+    static const cnor_qemu_shell_rights_t plain = {lh_null, 0, lh_null,       0,
+                                                   lh_null, 0, lh_bool_false, lh_bool_false};
     static const cnor_sys_user_process_grant_t programs[] = {
         {CNOR_QEMU_SHELL_ROOT "/bin/hello", &plain},
         {CNOR_QEMU_SHELL_ROOT "/bin/crash", &plain},
         {CNOR_QEMU_SHELL_DISK "/bin/hello", &plain}};
     static const cnor_qemu_shell_rights_t rights = {
-        files,       sizeof(files) / sizeof(files[0]),
-        directories, sizeof(directories) / sizeof(directories[0]),
-        programs,    sizeof(programs) / sizeof(programs[0]),
-        lh_bool_true};
+        files,        sizeof(files) / sizeof(files[0]),
+        directories,  sizeof(directories) / sizeof(directories[0]),
+        programs,     sizeof(programs) / sizeof(programs[0]),
+        lh_bool_true, lh_bool_true};
     static const cnor_syscall_entry_t calls[] = {{CNOR_QEMU_PROGRAM_EXIT, exit_call},
                                                  {CNOR_SYS_USER_PROCESS_RUN, process_call},
                                                  {CNOR_SYS_USER_PROCESS_WAIT, process_call},
@@ -382,7 +408,8 @@ cnor_qemu_shell(cnor_physical_t *physical, const cnor_qemu_program_native_t *nat
                                                  {CNOR_SYS_USER_DIRECTORY_READ, directory_call},
                                                  {CNOR_USER_CONSOLE_READ, console_call},
                                                  {CNOR_USER_CONSOLE_WAIT, console_call},
-                                                 {CNOR_USER_CONSOLE_WRITE, console_call}};
+                                                 {CNOR_USER_CONSOLE_WRITE, console_call},
+                                                 {CNOR_SYS_USER_CLOCK_NOW, clock_call}};
     cnor_fs_extent_entry_t entries[] = {
         entry("readme.txt", cnor_qemu_shell_volume_readme, cnor_qemu_shell_volume_secret),
         entry("secret.txt", cnor_qemu_shell_volume_secret, cnor_qemu_shell_volume_end),
@@ -399,6 +426,7 @@ cnor_qemu_shell(cnor_physical_t *physical, const cnor_qemu_program_native_t *nat
     mount.owner = lh_null;
     disk_mount.owner = lh_null;
     owner.writer = writer;
+    owner.clock = clock;
     owner.host.native = native;
     owner.host.ticks = CNOR_QEMU_SHELL_TICKS;
     owner.host.detach = detach;

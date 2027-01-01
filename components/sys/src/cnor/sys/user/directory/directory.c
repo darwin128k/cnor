@@ -4,6 +4,7 @@
  */
 #include "cnor/sys/user/directory.h"
 #include "cnor/sys/user/directory/abi.h"
+#include "cnor/sys/user/datetime.h"
 #include "cnor/sys/user/path.h"
 #include "cnor/user/memory.h"
 #include "cnor/user/memory/string.h"
@@ -78,6 +79,7 @@ deliver(const cnor_sys_user_directory_t *table, lh_u32_t address, lh_u32_t capac
     lh_bit_pack_le32((lh_u32_t)entry->metadata.size, header + CNOR_SYS_USER_DIRECTORY_WORD);
     lh_bit_pack_le32((lh_u32_t)(entry->metadata.size >> CNOR_SYS_USER_DIRECTORY_HALF_BITS),
                      header + CNOR_SYS_USER_DIRECTORY_WORD * 2u);
+    cnor_sys_user_datetime_pack(&entry->metadata.written, header + CNOR_SYS_USER_DIRECTORY_WRITTEN);
     return cnor_user_memory_write(access->pages, access->write, access->context, address, header,
                                   sizeof(header)) &&
            cnor_user_memory_write(access->pages, access->write, access->context,

@@ -103,7 +103,8 @@ if(CNOR_SMOKE_SHELL)
         "run /boot/bin/hellp${erase}o\n"
         "run /boot/bin/crash\n"
         "run /boot/bin/shell\n"
-        "nonsense\n")
+        "nonsense\n"
+        "date\n")
     set(transcript
         "CNOR shell, try help"
         "cnor> ls\n"
@@ -121,7 +122,8 @@ if(CNOR_SMOKE_SHELL)
         "writing to read-only code"
         "/boot/bin/crash: stopped by a memory fault"
         "/boot/bin/shell: not permitted"
-        "nonsense: unknown command")
+        "nonsense: unknown command"
+        "cnor> date\n2026-03-04 05:06:")
     if(CNOR_DISK_FAT)
         string(APPEND session
             "run /disk/bin/hello disk\n"
@@ -155,11 +157,11 @@ if(CNOR_SMOKE_SHELL)
         list(APPEND transcript
             "Hello, disk!"
             "cnor> cat /disk/notes.txt\nfirst line\nsecond line\ncnor> ls /disk\n"
-            "bin/\n"
-            "notes.txt 23 bytes\n"
+            "bin/ "
+            "notes.txt 23 bytes 2026-03-04 05:06\n"
             "/boot/readme.txt: cannot be written"
             "/disk/missing/file: cannot be written"
-            "cnor> ls /disk/made\nin/\ncnor> ls /disk/made/in\na.txt 5 bytes\ncnor> "
+            "cnor> ls /disk/made\nin/ 2026-03-04 05:06\ncnor> ls /disk/made/in\na.txt 5 bytes 2026-03-04 05:06\ncnor> "
             "/disk/made/in: cannot be removed"
             "/disk/made: cannot be created"
             "cnor> rm /disk/made/b.txt\ncnor> cat /disk/made/b.txt\n"
@@ -309,8 +311,9 @@ if(CNOR_DISK_FAT)
     check_session("${session}" 2027-12-31T22:10:20
         "cnor> cat /disk/notes.txt\nfirst line\nsecond line\n"
         "cnor> cat /disk/in/a.txt\nkept\ncnor> cat /disk/in/e.txt\nmoved\n"
-        "cnor> ls /disk/made\ncnor> rm /disk/made\ncnor> ls /disk\nbin/\nnotes.txt 23 bytes\ncnor> append"
-        "cnor> ls \"/disk/a directory\"\nMy other notes.txt 10 bytes\ncnor> cat"
+        "cnor> ls /disk/made\ncnor> rm /disk/made\ncnor> ls /disk\nbin/ "
+        "notes.txt 23 bytes 2026-03-04 05:06\ncnor> append"
+        "cnor> ls \"/disk/a directory\"\nMy other notes.txt 10 bytes 2027-12-31 22:10\ncnor> cat"
         "myothe~1.txt\"\ntwo words\n"
         "cnor> exit\n"
         "${prefix}: shell OK")
