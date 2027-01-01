@@ -2,7 +2,7 @@
  * @file
  * @brief Run a list of tests on a machine without an operating system.
  */
-#include "cnor/test/machine.h"
+#include "cnor/test/machine/run.h"
 #include "cnor/test/list.h"
 #include <lh/test/main.h>
 

@@ -45,6 +45,10 @@ if(CNOR_PROJECT_TESTS)
     cnor_add_tests(cnor_keypad_tests
         SOURCES tests/src/adapters/hardware/db2010/keypad.c
         LIBRARIES cnor_db2010_keypad_matrix)
+    # A part of the test machines itself, checked with a machine that only records.
+    cnor_add_tests(cnor_test_fault_tests
+        SOURCES "${CNOR_REPO_ROOT}/tests/native/tests/fault.c" "${CNOR_REPO_ROOT}/tests/src/cnor/test/machine/fault.c"
+        LIBRARIES cnor_core_headers lh_core)
     if(CNOR_NATIVE_TESTS)
         # The tests themselves need these functions on a board.
         cnor_add_tests(cnor_test_string_tests
@@ -61,6 +65,10 @@ if(CNOR_PROJECT_TESTS)
             SOURCES tests/src/adapters/hardware/arm/pl181.c adapters/hardware/arm/pl181/pl181.c
             LIBRARIES cnor_fs_sd_card lh_core)
         target_include_directories(cnor_pl181_tests PRIVATE "${PROJECT_SOURCE_DIR}")
+        cnor_add_tests(cnor_semihost_console_tests
+            SOURCES tests/src/targets/qemu/arm/semihost/console.c targets/qemu/arm/semihost/console.c
+            LIBRARIES lh_core)
+        target_include_directories(cnor_semihost_console_tests PRIVATE "${PROJECT_SOURCE_DIR}")
         cnor_add_tests(cnor_rtc_tests
             SOURCES tests/src/adapters/hardware/x86/rtc.c adapters/hardware/x86/rtc/rtc.c
             LIBRARIES lh_core)

@@ -5,7 +5,7 @@ target_link_libraries(cnor_elf32_fixture PUBLIC cnor_core_headers)
 if(CNOR_NATIVE_TESTS)
     # The string functions and compiler options of the board.
     cnor_require_test()
-    target_link_libraries(cnor_elf32_fixture PUBLIC cnor_test)
+    target_link_libraries(cnor_elf32_fixture PUBLIC cnor_test_string)
 endif()
 
 if(CNOR_PROJECT_TESTS)

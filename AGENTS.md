@@ -156,7 +156,10 @@ Read before changing the project. These are design constraints, not just style.
 - Give a test program with a large static medium its need as `MEMORY` in MiB. A board
   with less memory lists it as disabled.
 - A board joins by providing the target `cnor_test_machine`
-  (`cnor/test/machine.h`, `cmake/tests.cmake`). Nothing else may depend on it.
+  (`cnor/test/machine.h`, `cmake/tests/machine.cmake`). Nothing else may depend on it.
+- The test mechanism consists of small parts as well: the output, the end of a run, the
+  report of an exception, the run itself and the runner. A board only composes them. Put
+  a mechanism that a second board could use in a part of its own, not in a `start.c`.
 - Every independent mechanism should have focused tests. Test build and
   compositions too; do not describe host tests as hardware boot tests.
 - Work in small reviewable commits in the agreed branch. No AI attribution.

@@ -6,7 +6,7 @@
 #include "targets/x86/multiboot/layout.h"
 #include "adapters/hardware/x86/port.h"
 #include "adapters/hardware/x86/uart.h"
-#include "cnor/test/machine.h"
+#include "cnor/test/machine/run.h"
 #include "lh/core/null.h"
 
 /**
