@@ -11,6 +11,7 @@
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/bool.h"
+#include "lh/core/timestamp.h"
 
 /**
  * @brief One checked inode record.
@@ -29,6 +30,10 @@ struct cnor_fs_ext2_inode
      * @brief Length of the object in bytes.
      */
     lh_u64_t size;
+    /**
+     * @brief Time of the last change of the contents, zero if it was never set.
+     */
+    lh_timestamp_t written;
     /**
      * @brief Number of hard links.
      */

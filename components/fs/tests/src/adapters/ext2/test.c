@@ -211,6 +211,36 @@ write_inode(unsigned number, uint16_t mode, uint32_t size, uint32_t flags, const
 }
 
 /**
+ * @brief Set the time of the last change of one fixture inode.
+ * @param[in] number Inode number.
+ * @param[in] seconds Stored word, seconds since 1970.
+ */
+static void
+write_time(unsigned number, uint32_t seconds)
+{
+    put32(block(TEST_INODE_TABLE + (number - 1u) / 8u) + ((number - 1u) % 8u) * TEST_INODE +
+              CNOR_FS_EXT2_INODE_WRITTEN,
+          seconds);
+}
+
+/**
+ * @brief Compare a reported time with its expected text.
+ * @param[in] metadata Reported metadata.
+ * @param[in] expected Time as YYYY-MM-DD HH:MM:SS, all zero for an unknown time.
+ * @return true if they agree.
+ */
+static bool
+dated(const cnor_fs_metadata_t *metadata, const char *expected)
+{
+    char text[64];
+    const lh_datetime_t *time = &metadata->written;
+    snprintf(text, sizeof(text), "%04u-%02u-%02u %02u:%02u:%02u", (unsigned)time->date.year,
+             (unsigned)time->date.month, (unsigned)time->date.day, (unsigned)time->time.hour,
+             (unsigned)time->time.minute, (unsigned)time->time.second);
+    return !strcmp(text, expected);
+}
+
+/**
  * @brief Write one directory entry of the fixture filesystem.
  * @param[out] directory Directory block storage.
  * @param[in] position Byte offset of the entry.
@@ -468,6 +498,12 @@ probe_image(const char *path)
             return 1;
         }
         memcpy(name, entry.name, entry.length);
+        printf("%04u-%02u-%02u %02u:%02u:%02u %.*s\n", (unsigned)entry.metadata.written.date.year,
+               (unsigned)entry.metadata.written.date.month,
+               (unsigned)entry.metadata.written.date.day,
+               (unsigned)entry.metadata.written.time.hour,
+               (unsigned)entry.metadata.written.time.minute,
+               (unsigned)entry.metadata.written.time.second, (int)entry.length, entry.name);
         name[entry.length] = '\0';
         snprintf(full, sizeof(full), "/ext2/%s", name);
         if (!cnor_fs_vfs_stat(&vfs, full, &metadata))
@@ -954,6 +990,41 @@ main(int argc, char **argv)
         write_inode(11, CNOR_FS_EXT2_MODE_REGULAR | 0644, 15, 0, hello_blocks, 1);
         CHECK(cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
         CHECK(cnor_fs_vfs_close(&file));
+    }
+    else if (!strcmp(argv[1], "dates"))
+    {
+        /* Nothing is dated yet. */
+        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2/hello.txt", &metadata));
+        CHECK(dated(&metadata, "0000-00-00 00:00:00"));
+        write_time(2, 1772600768u);
+        write_time(11, 1709164799u);
+        write_time(12, 1709164800u);
+        write_time(13, INT32_MAX);
+        write_time(14, (uint32_t)INT32_MAX + 1u);
+        write_time(15, UINT32_MAX);
+        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2", &metadata));
+        CHECK(metadata.kind == CNOR_FS_KIND_DIRECTORY && !metadata.size);
+        CHECK(dated(&metadata, "2026-03-04 05:06:08"));
+        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2/hello.txt", &metadata));
+        CHECK(metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 15u);
+        CHECK(dated(&metadata, "2024-02-28 23:59:59"));
+        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2/sub", &metadata));
+        CHECK(metadata.kind == CNOR_FS_KIND_DIRECTORY && !metadata.size);
+        CHECK(dated(&metadata, "2024-02-29 00:00:00"));
+        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2/sub/inner.txt", &metadata));
+        CHECK(dated(&metadata, "2038-01-19 03:14:07"));
+        /* The upper half of the signed word lies before 1970. */
+        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2/big.txt", &metadata));
+        CHECK(dated(&metadata, "1901-12-13 20:45:52"));
+        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2/indirect.txt", &metadata));
+        CHECK(dated(&metadata, "1969-12-31 23:59:59"));
+        /* A listing reports the same times. */
+        CHECK(cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry) && !strcmp(entry.name, "hello.txt"));
+        CHECK(entry.metadata.size == 15u && dated(&entry.metadata, "2024-02-28 23:59:59"));
+        CHECK(cnor_fs_vfs_readdir(&vfs, "/ext2", 1, &entry) && !strcmp(entry.name, "sub"));
+        CHECK(!entry.metadata.size && dated(&entry.metadata, "2024-02-29 00:00:00"));
+        CHECK(cnor_fs_vfs_readdir(&vfs, "/ext2", 4, &entry));
+        CHECK(dated(&entry.metadata, "0000-00-00 00:00:00"));
     }
     else
     {

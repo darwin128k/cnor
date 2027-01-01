@@ -13,6 +13,7 @@
 #include "lh/core/size/limits.h"
 #include "lh/core/bool.h"
 #include "lh/core/null.h"
+#include "lh/core/timestamp.h"
 
 cnor_fs_ext2_slot_t *
 cnor_fs_ext2_open_slot(cnor_fs_ext2_t *volume, lh_u32_t cookie)
@@ -235,6 +236,23 @@ close_file(void *context, lh_u32_t file)
 }
 
 /**
+ * @brief Describe the object of one inode.
+ * @param[in] inode Checked inode.
+ * @param[in] directory Whether the object is a directory.
+ * @param[out] metadata Writable metadata, completely overwritten.
+ */
+static void
+describe(const cnor_fs_ext2_inode_t *inode, lh_bool_t directory, cnor_fs_metadata_t *metadata)
+{
+    cnor_fs_metadata_set(metadata, directory ? CNOR_FS_KIND_DIRECTORY : CNOR_FS_KIND_FILE,
+                         directory ? 0 : inode->size);
+    if (inode->written)
+    {
+        lh_timestamp_to_datetime(inode->written, &metadata->written);
+    }
+}
+
+/**
  * @brief Report the metadata of one path without opening it.
  * @param[in,out] context Live volume.
  * @param[in] path Canonical relative path; an empty path names the root.
@@ -255,17 +273,12 @@ stat_path(void *context, const char *path, cnor_fs_metadata_t *metadata)
     {
         return lh_bool_false;
     }
-    if (directory)
-    {
-        cnor_fs_metadata_set(metadata, CNOR_FS_KIND_DIRECTORY, 0);
-        return lh_bool_true;
-    }
     cnor_fs_ext2_inode_t node;
     if (!cnor_fs_ext2_inode_read(&volume->reader, &volume->super, inode, &node))
     {
         return lh_bool_false;
     }
-    cnor_fs_metadata_set(metadata, CNOR_FS_KIND_FILE, node.size);
+    describe(&node, directory, metadata);
     return lh_bool_true;
 }
 
@@ -341,14 +354,7 @@ readdir_path(void *context, const char *path, lh_usize_t index, cnor_fs_entry_t 
     {
         return lh_bool_false;
     }
-    if (child_directory)
-    {
-        cnor_fs_metadata_set(&entry->metadata, CNOR_FS_KIND_DIRECTORY, 0);
-    }
-    else
-    {
-        cnor_fs_metadata_set(&entry->metadata, CNOR_FS_KIND_FILE, child.size);
-    }
+    describe(&child, child_directory, &entry->metadata);
     return lh_bool_true;
 }
 

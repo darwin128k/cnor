@@ -9,6 +9,8 @@
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/bool.h"
+#include "lh/core/numeric/fixed/limits.h"
+#include "lh/core/timestamp.h"
 
 lh_bool_t
 cnor_fs_ext2_inode_read(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_super_t *super,
@@ -55,6 +57,10 @@ cnor_fs_ext2_inode_read(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_
     inode.mode = mode;
     inode.flags = flags;
     inode.size = size;
+    lh_u32_t written = lh_bit_unpack_le32(bytes + CNOR_FS_EXT2_INODE_WRITTEN);
+    /* The word is signed: its upper half lies before 1970. */
+    inode.written = written > (lh_u32_t)LH_S32_T_MAX ? (lh_timestamp_t)written - LH_U32_T_MAX - 1
+                                                     : (lh_timestamp_t)written;
     inode.links = lh_bit_unpack_le16(bytes + CNOR_FS_EXT2_INODE_LINKS);
     for (lh_usize_t i = 0; i < CNOR_FS_EXT2_INODE_BLOCKS; ++i)
     {

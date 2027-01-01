@@ -223,6 +223,12 @@
 #    define CNOR_FS_EXT2_INODE_SIZE 0x04u
 #endif /* CNOR_FS_EXT2_INODE_SIZE */
 /**
+ * @brief Offset of the last change of the contents, in seconds since 1970 as a signed word.
+ */
+#ifndef CNOR_FS_EXT2_INODE_WRITTEN
+#    define CNOR_FS_EXT2_INODE_WRITTEN 0x10u
+#endif /* CNOR_FS_EXT2_INODE_WRITTEN */
+/**
  * @brief Inode link count offset.
  */
 #ifndef CNOR_FS_EXT2_INODE_LINKS
