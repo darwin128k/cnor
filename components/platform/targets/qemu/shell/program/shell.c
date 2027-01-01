@@ -29,10 +29,10 @@
 #    define CNOR_QEMU_SHELL_ENTRY_BYTES (CNOR_SYS_USER_DIRECTORY_HEADER_BYTES + CNOR_FS_NAME_BYTES)
 #endif /* CNOR_QEMU_SHELL_ENTRY_BYTES */
 /**
- * @brief Bytes of a file printed at once.
+ * @brief Bytes of a file read or written at once.
  */
 #ifndef CNOR_QEMU_SHELL_TRANSFER_BYTES
-#    define CNOR_QEMU_SHELL_TRANSFER_BYTES 128u
+#    define CNOR_QEMU_SHELL_TRANSFER_BYTES 256u
 #endif /* CNOR_QEMU_SHELL_TRANSFER_BYTES */
 /**
  * @brief Size of one word in the system call records, in bytes.
@@ -262,6 +262,22 @@ extend(lh_u32_t file, const char *text, lh_u32_t length)
 }
 
 /**
+ * @brief Open a file for writing and create it if it does not exist.
+ * @param[in] path Terminated absolute path.
+ * @param[out] file Token of the file.
+ * @return true if the file is open.
+ */
+static lh_bool_t
+open_target(const char *path, lh_u32_t *file)
+{
+    return cnor_qemu_program_call(CNOR_SYS_USER_FILE_OPEN, address(path), CNOR_FS_WRITE, file) ==
+               CNOR_SYSCALL_OK ||
+           (call(CNOR_SYS_USER_FILE_CREATE, address(path)) == CNOR_SYSCALL_OK &&
+            cnor_qemu_program_call(CNOR_SYS_USER_FILE_OPEN, address(path), CNOR_FS_WRITE, file) ==
+                CNOR_SYSCALL_OK);
+}
+
+/**
  * @brief Store one line in a file and create the file if it does not exist.
  * @param[in] path Terminated absolute path.
  * @param[in,out] text Terminated line; its terminator becomes a line end.
@@ -277,11 +293,7 @@ write_file(const char *path, char *text, lh_bool_t keep)
         ++length;
     }
     text[length] = '\n';
-    if (cnor_qemu_program_call(CNOR_SYS_USER_FILE_OPEN, address(path), CNOR_FS_WRITE, &file) !=
-            CNOR_SYSCALL_OK &&
-        (call(CNOR_SYS_USER_FILE_CREATE, address(path)) != CNOR_SYSCALL_OK ||
-         cnor_qemu_program_call(CNOR_SYS_USER_FILE_OPEN, address(path), CNOR_FS_WRITE, &file) !=
-             CNOR_SYSCALL_OK))
+    if (!open_target(path, &file))
     {
         report(path, "cannot be written");
         return;
@@ -293,6 +305,96 @@ write_file(const char *path, char *text, lh_bool_t keep)
         report(path, "write error");
     }
     (void)call(CNOR_SYS_USER_FILE_CLOSE, file);
+}
+
+/**
+ * @brief Append the contents of one open file to another, empty one.
+ * @param[in] source Token of the file to read, at its start.
+ * @param[in] target Token of the file to write.
+ * @param[in] size Length of the file to read in bytes.
+ * @return true if every byte is stored.
+ */
+static lh_bool_t
+append_all(lh_u32_t source, lh_u32_t target, lh_u32_t size)
+{
+    static char data[CNOR_QEMU_SHELL_TRANSFER_BYTES];
+    lh_u8_t transfer[CNOR_SYS_USER_FILE_IO_BYTES];
+    lh_u32_t done = 0;
+    lh_u32_t reserved = 0;
+    lh_bit_pack_le32(address(data), transfer);
+    while (done < size)
+    {
+        lh_u32_t actual, written;
+        if (done == reserved)
+        {
+            /* One call adds a limited length, which the following writes then fill. */
+            lh_u32_t rest = size - reserved;
+            reserved +=
+                rest < CNOR_SYS_USER_FILE_GROWTH_BYTES ? rest : CNOR_SYS_USER_FILE_GROWTH_BYTES;
+            if (cnor_qemu_program_call(CNOR_SYS_USER_FILE_RESIZE, target, reserved, &written) !=
+                CNOR_SYSCALL_OK)
+            {
+                return lh_bool_false;
+            }
+        }
+        lh_u32_t room = reserved - done;
+        lh_bit_pack_le32(room < sizeof(data) ? room : (lh_u32_t)sizeof(data),
+                         transfer + CNOR_QEMU_SHELL_WORD);
+        if (cnor_qemu_program_call(CNOR_SYS_USER_FILE_READ, source, address(transfer), &actual) !=
+                CNOR_SYSCALL_OK ||
+            !actual || actual > reserved - done)
+        {
+            return lh_bool_false;
+        }
+        lh_bit_pack_le32(actual, transfer + CNOR_QEMU_SHELL_WORD);
+        if (cnor_qemu_program_call(CNOR_SYS_USER_FILE_WRITE, target, address(transfer), &written) !=
+                CNOR_SYSCALL_OK ||
+            written != actual)
+        {
+            return lh_bool_false;
+        }
+        done += actual;
+    }
+    return lh_bool_true;
+}
+
+/**
+ * @brief Copy a file. An existing target is replaced, an incomplete one is removed.
+ * @param[in] from Terminated absolute path of the file to read.
+ * @param[in] to Terminated absolute path of the copy.
+ */
+static void
+copy(const char *from, const char *to)
+{
+    lh_u32_t source, target, size, ignored;
+    if (cnor_qemu_program_call(CNOR_SYS_USER_FILE_OPEN, address(from), CNOR_FS_READ, &source) !=
+        CNOR_SYSCALL_OK)
+    {
+        report(from, "not permitted or missing");
+        return;
+    }
+    if (!open_target(to, &target))
+    {
+        report(to, "cannot be written");
+        (void)call(CNOR_SYS_USER_FILE_CLOSE, source);
+        return;
+    }
+    /* While the source is open its length is fixed. This refuses a copy onto itself,
+     * whatever its path looks like, before anything is lost. */
+    lh_bool_t emptied =
+        cnor_qemu_program_call(CNOR_SYS_USER_FILE_SIZE, source, 0, &size) == CNOR_SYSCALL_OK &&
+        cnor_qemu_program_call(CNOR_SYS_USER_FILE_RESIZE, target, 0, &ignored) == CNOR_SYSCALL_OK;
+    lh_bool_t complete = emptied && append_all(source, target, size);
+    (void)call(CNOR_SYS_USER_FILE_CLOSE, target);
+    (void)call(CNOR_SYS_USER_FILE_CLOSE, source);
+    if (!complete)
+    {
+        report(to, emptied ? "copy error" : "cannot be replaced");
+        if (emptied)
+        {
+            (void)call(CNOR_SYS_USER_FILE_REMOVE, address(to));
+        }
+    }
 }
 
 /**
@@ -377,6 +479,7 @@ execute(char *line)
                               "cat file              print a file\n"
                               "write file text       replace a file by one line\n"
                               "append file text      add one line to a file\n"
+                              "cp file new           copy a file, replacing an existing one\n"
                               "rm path               remove a file or an empty directory\n"
                               "mkdir path            create a directory\n"
                               "mv path new           rename or move a file or a directory\n"
@@ -407,6 +510,10 @@ execute(char *line)
     else if (lh_str_ptr_equals(command, "append", lh_bool_false) && *path)
     {
         write_file(path, line, lh_bool_true);
+    }
+    else if (lh_str_ptr_equals(command, "cp", lh_bool_false) && *path)
+    {
+        copy(path, word(&line));
     }
     else if (lh_str_ptr_equals(command, "rm", lh_bool_false) && *path)
     {

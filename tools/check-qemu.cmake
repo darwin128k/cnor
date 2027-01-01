@@ -317,6 +317,36 @@ if(CNOR_DISK_FAT)
         "myothe~1.txt\"\ntwo words\n"
         "cnor> exit\n"
         "${prefix}: shell OK")
+    # Copies, one of them longer than a single system call can extend a file.
+    string(REPEAT "x" 1021 block)
+    string(REPEAT "${block}\r\n" 90 block)
+    file(WRITE "${elf}.big" "${block}")
+    execute_process(COMMAND "${CNOR_MCOPY}" -i "${CNOR_DISK}" "${elf}.big" ::/big RESULT_VARIABLE result)
+    if(NOT result STREQUAL "0")
+        message(FATAL_ERROR "Cannot put a large file on the disk: ${result}")
+    endif()
+    string(CONCAT session
+        "cp /disk/bin/hello \"/disk/A copy\"\n"
+        "cp /boot/readme.txt /disk/text\n"
+        "cat /disk/text\n"
+        "cp /disk/notes.txt /disk/text\n"
+        "cat /disk/text\n"
+        "cp /disk/notes.txt /disk/NOTES.TXT\n"
+        "cat /disk/notes.txt\n"
+        "cp /disk/big /disk/more\n"
+        "cp /boot/secret.txt /disk/secret\n"
+        "cp /disk/notes.txt /boot/notes.txt\n"
+        "cp /disk/notes.txt\n"
+        "exit\n")
+    set(text "first line\nsecond line\nafter the restart\n")
+    check_session("${session}" 2028-02-29T12:00:00
+        "cnor> cat /disk/text\nThis is CNOR."
+        "ends the shell and the machine\ncnor> cp /disk/notes.txt /disk/text\ncnor> cat /disk/text\n${text}cnor> "
+        "/disk/NOTES.TXT: cannot be replaced\ncnor> cat /disk/notes.txt\n${text}cnor> "
+        "/boot/secret.txt: not permitted or missing"
+        "/boot/notes.txt: cannot be written"
+        "cnor> cp /disk/notes.txt\n: cannot be written\ncnor> exit\n"
+        "${prefix}: shell OK")
     execute_process(COMMAND "${CNOR_FSCK}" -n "${CNOR_DISK}" RESULT_VARIABLE result)
     if(NOT result STREQUAL "0")
         message(FATAL_ERROR "The disk is damaged: fsck.fat result ${result}")
@@ -337,6 +367,20 @@ if(CNOR_DISK_FAT)
         "${elf}.notes" RESULT_VARIABLE result)
     if(NOT result STREQUAL "0")
         message(FATAL_ERROR "The file with a long name is missing: ${result}")
+    endif()
+    file(REMOVE "${elf}.notes")
+    execute_process(COMMAND "${CNOR_MCOPY}" -i "${CNOR_DISK}" "::/A copy" "${elf}.notes")
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files "${elf}.notes" "${CNOR_PROGRAM}"
+        RESULT_VARIABLE result)
+    if(NOT result STREQUAL "0")
+        message(FATAL_ERROR "The copy of the program differs")
+    endif()
+    file(REMOVE "${elf}.notes")
+    execute_process(COMMAND "${CNOR_MCOPY}" -i "${CNOR_DISK}" ::/more "${elf}.notes")
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files "${elf}.notes" "${elf}.big"
+        RESULT_VARIABLE result)
+    if(NOT result STREQUAL "0")
+        message(FATAL_ERROR "The copy of the large file differs")
     endif()
 endif()
 message(STATUS "CNOR ${CNOR_SMOKE_TARGET} smoke test passed")
