@@ -284,7 +284,8 @@ cnor_fs_fat_parent(const cnor_fs_fat_t *volume, const char *path, lh_u32_t *dire
 
 lh_bool_t
 cnor_fs_fat_directory_vacancy(const cnor_fs_fat_t *volume, lh_u32_t directory,
-                              const cnor_fs_fat_name_t *name, cnor_fs_fat_vacancy_t *vacancy)
+                              const cnor_fs_fat_name_t *name, lh_u32_t records,
+                              cnor_fs_fat_vacancy_t *vacancy)
 {
     lh_u32_t clusters = 1u;
     struct cnor_fs_fat_cursor cursor;
@@ -307,29 +308,60 @@ cnor_fs_fat_directory_vacancy(const cnor_fs_fat_t *volume, lh_u32_t directory,
     {
         return lh_bool_false;
     }
-    vacancy->record = 0;
-    vacancy->follower = 0;
+    lh_u32_t total = directory
+                         ? clusters * (volume->geometry.cluster_bytes / CNOR_FS_FAT_ENTRY_BYTES)
+                         : volume->geometry.root_entries;
+    lh_u32_t position = 0;
+    vacancy->first = 0;
+    vacancy->records = records;
     begin(volume, directory, clusters, &cursor);
-    while (!cursor.finished)
+    while (position < total && position - vacancy->first < records)
     {
         lh_u8_t mark;
-        lh_u64_t address = cursor.offset + (lh_u64_t)cursor.index * CNOR_FS_FAT_ENTRY_BYTES;
-        if (!cnor_fs_fat_read_bytes(volume, address, &mark, sizeof(mark)))
+        if (!cnor_fs_fat_read_bytes(
+                volume, cursor.offset + (lh_u64_t)cursor.index * CNOR_FS_FAT_ENTRY_BYTES, &mark,
+                sizeof(mark)))
         {
             return lh_bool_false;
         }
-        lh_bool_t more = advance(volume, &cursor);
-        if (!mark || mark == CNOR_FS_FAT_DELETED)
+        if (!mark)
         {
-            vacancy->record = address;
-            if (!mark && more)
-            {
-                vacancy->follower =
-                    cursor.offset + (lh_u64_t)cursor.index * CNOR_FS_FAT_ENTRY_BYTES;
-            }
             break;
         }
+        ++position;
+        if (mark != CNOR_FS_FAT_DELETED)
+        {
+            vacancy->first = position;
+        }
+        if (!advance(volume, &cursor) && position != total)
+        {
+            return lh_bool_false;
+        }
     }
+    lh_u32_t after = vacancy->first + records;
+    vacancy->end = position;
+    vacancy->missing = after > total ? after - total : 0u;
+    vacancy->follower = position < after && after < total;
+    return lh_bool_true;
+}
+
+lh_bool_t
+cnor_fs_fat_directory_address(const cnor_fs_fat_t *volume, lh_u32_t directory, lh_u32_t position,
+                              lh_u64_t *address)
+{
+    lh_u32_t cluster;
+    lh_u32_t offset = position * CNOR_FS_FAT_ENTRY_BYTES;
+    if (!directory)
+    {
+        *address = volume->geometry.root + offset;
+        return position < volume->geometry.root_entries;
+    }
+    if (!cnor_fs_fat_chain_seek(volume, directory, offset, &cluster))
+    {
+        return lh_bool_false;
+    }
+    *address = cnor_fs_fat_cluster_offset(volume, cluster) +
+               (offset & (volume->geometry.cluster_bytes - 1u));
     return lh_bool_true;
 }
 

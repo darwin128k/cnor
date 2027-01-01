@@ -93,8 +93,15 @@ foreach(block sector large-block)
     if(NOT result STREQUAL "0")
         message(FATAL_ERROR "Independent file comparison failed: ${result}")
     endif()
+    file(REMOVE "${OUTPUT_DIR}/long-${block}.text")
+    # Another implementation must read the long names as they were given.
+    execute_process(COMMAND "${MCOPY}" -n -i "${modified}" "::/made/A long name with number 79.text"
+        "${OUTPUT_DIR}/long-${block}.text" RESULT_VARIABLE result)
+    if(NOT result STREQUAL "0" OR NOT EXISTS "${OUTPUT_DIR}/long-${block}.text")
+        message(FATAL_ERROR "Independent lookup of a long name failed: ${result}")
+    endif()
     file(REMOVE "${extracted}")
-    execute_process(COMMAND "${MCOPY}" -i "${modified}" "::/grown.txt" "${extracted}"
+    execute_process(COMMAND "${MCOPY}" -i "${modified}" "::/LONGMA~1/GROWN_~1.TXT" "${extracted}"
         RESULT_VARIABLE result)
     if(NOT result STREQUAL "0")
         message(FATAL_ERROR "Independent extraction of the created file failed: ${result}")

@@ -493,9 +493,8 @@ test_create(void)
     CHECK(!cnor_fs_vfs_create(&vfs, "/disk/NOTES.TXT"));
     CHECK(!cnor_fs_vfs_create(&vfs, "/disk/file.bin"));
     CHECK(!cnor_fs_vfs_create(&vfs, "/disk/sub"));
-    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/Mixed.txt"));
-    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/much too long.txt"));
-    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/longsuffix.text"));
+    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/what?.txt"));
+    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/final dot."));
     CHECK(!cnor_fs_vfs_create(&vfs, "/disk/missing/file"));
     CHECK(!cnor_fs_vfs_create(&vfs, "/disk/file.bin/file"));
     CHECK(!cnor_fs_vfs_create(&vfs, "/disk"));
@@ -707,7 +706,7 @@ test_mkdir(void)
     uint32_t available = free_clusters();
     CHECK(cnor_fs_vfs_mkdir(&vfs, "/disk/box") && cnor_fs_vfs_mkdir(&vfs, "/disk/box/inner"));
     CHECK(!cnor_fs_vfs_mkdir(&vfs, "/disk/box") && !cnor_fs_vfs_mkdir(&vfs, "/disk/file.bin"));
-    CHECK(!cnor_fs_vfs_mkdir(&vfs, "/disk/none/x") && !cnor_fs_vfs_mkdir(&vfs, "/disk/Mixed"));
+    CHECK(!cnor_fs_vfs_mkdir(&vfs, "/disk/none/x") && !cnor_fs_vfs_mkdir(&vfs, "/disk/a:b"));
     CHECK(!cnor_fs_vfs_mkdir(&vfs, "/disk") && !cnor_fs_vfs_mkdir(&vfs, NULL));
     CHECK(free_clusters() == available - 2u && consistent());
     CHECK(cnor_fs_vfs_create(&vfs, "/disk/box/inner/file"));
@@ -766,7 +765,7 @@ test_rename(void)
     CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/locked.bin", "/disk/new"));
     CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/sub"));
     CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/FILE.BIN"));
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/Mixed"));
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/a|b"));
     CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/none/new"));
     CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/other/new"));
     CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk"));
@@ -876,6 +875,194 @@ test_rename_failure(void)
                 break;
             }
             CHECK(!ok);
+        }
+    }
+    return 0;
+}
+
+/**
+ * @brief Create, list, number and remove long names of every kind.
+ * @return Zero for success.
+ */
+static int
+test_long(void)
+{
+    static const char *const names[] = {"Mixed.txt", "My long notes.txt", "my LONG list.txt",
+                                        "\xd0\x9f\xd0\xbb\xd0\xb0\xd0\xbd \xe2\x82\xac.txt"};
+    char path[300] = "/disk/sub/";
+    cnor_fs_entry_t entry;
+    uint8_t *below = media + layout.data + 2u * SECTOR;
+    /* Another system may leave records behind the end mark, and holes that are too short. */
+    for (unsigned i = 3; i < RECORDS; ++i)
+    {
+        record(below + i * 32u, "OLD        ", 0x20, 0, 0);
+    }
+    for (unsigned i = 0; i < 4u; ++i)
+    {
+        strcpy(path + 10, names[i]);
+        CHECK(cnor_fs_vfs_create(&vfs, path) && !cnor_fs_vfs_create(&vfs, path));
+        CHECK(!cnor_fs_vfs_mkdir(&vfs, path));
+    }
+    CHECK(remount());
+    for (unsigned i = 0; i < 4u; ++i)
+    {
+        CHECK(cnor_fs_vfs_readdir(&vfs, "/disk/sub", i, &entry) && !strcmp(entry.name, names[i]));
+    }
+    CHECK(!cnor_fs_vfs_readdir(&vfs, "/disk/sub", 4, &entry));
+    CHECK(!memcmp(below + 3u * 32u, "MIXED   TXT", 11) && !below[3u * 32u + 12]);
+    CHECK(!memcmp(below + 6u * 32u, "MYLONG~1TXT", 11));
+    CHECK(!memcmp(below + 9u * 32u, "MYLONG~2TXT", 11));
+    CHECK(!memcmp(below + 11u * 32u, "_____~1 TXT", 11) && !below[12u * 32u]);
+    CHECK(exists("/disk/sub/MY LONG NOTES.TXT") && exists("/disk/sub/mylong~1.txt"));
+    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/sub/mylong~1.txt"));
+    CHECK(cnor_fs_vfs_remove(&vfs, "/disk/sub/Mixed.txt"));
+    CHECK(below[2u * 32u] == 0xe5 && below[3u * 32u] == 0xe5);
+    CHECK(cnor_fs_vfs_create(&vfs, "/disk/sub/needs more than two.txt"));
+    CHECK(below[2u * 32u] == 0xe5 && !memcmp(below + 14u * 32u, "NEEDSM~1TXT", 11));
+    /* One record is left in the cluster, so this name continues in the next one. */
+    uint32_t available = free_clusters();
+    CHECK(cnor_fs_vfs_mkdir(&vfs, "/disk/sub/Across two clusters") && consistent());
+    CHECK(free_clusters() == available - 2u && below[15u * 32u] == 0x42u);
+    CHECK(cnor_fs_vfs_create(&vfs, "/disk/sub/Across two clusters/file"));
+    /* More equal beginnings than one pass over the directory can number. */
+    for (unsigned i = 3; i <= 40u; ++i)
+    {
+        snprintf(path, sizeof(path), "/disk/sub/My long file number %u.txt", i);
+        CHECK(cnor_fs_vfs_create(&vfs, path));
+    }
+    CHECK(exists("/disk/sub/mylong~9.txt") && exists("/disk/sub/mylon~40.txt"));
+    CHECK(!exists("/disk/sub/mylon~41.txt"));
+    CHECK(cnor_fs_vfs_remove(&vfs, "/disk/sub/My long file number 20.txt"));
+    CHECK(!exists("/disk/sub/mylon~20.txt"));
+    CHECK(cnor_fs_vfs_create(&vfs, "/disk/sub/My long gap.txt") &&
+          exists("/disk/sub/mylon~20.txt"));
+    memset(path + 10, 'n', 256);
+    path[10 + 256] = 0;
+    CHECK(!cnor_fs_vfs_create(&vfs, path));
+    path[10 + 255] = 0;
+    CHECK(cnor_fs_vfs_create(&vfs, path) && exists(path));
+    /* Renaming only the case is refused; everything else works in both directions. */
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/File.bin"));
+    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/The same file.bin"));
+    CHECK(matches("/disk/the same file.bin", LENGTH, LENGTH) && !exists("/disk/file.bin"));
+    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/The same file.bin", "/disk/Another file.bin"));
+    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/Another file.bin", "/disk/file.bin"));
+    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/sub", "/disk/Long directory name"));
+    CHECK(remount() && matches("/disk/file.bin", LENGTH, LENGTH) && consistent());
+    CHECK(exists("/disk/long directory name/across two clusters/file"));
+    if (!layout.wide)
+    {
+        /* The fixed root has sixteen records, and a long name must not take a part of it. */
+        for (unsigned i = 0; cnor_fs_vfs_readdir(&vfs, "/disk", i, &entry); ++i)
+        {
+            CHECK(i < RECORDS);
+        }
+        memcpy(saved, media, sizeof(media));
+        memset(path, 'r', sizeof(path));
+        memcpy(path, "/disk/", 6);
+        path[6 + 15u * 13u] = 0;
+        CHECK(!cnor_fs_vfs_create(&vfs, path) && !cnor_fs_vfs_mkdir(&vfs, path));
+        CHECK(consistent() && !memcmp(saved, media, layout.data));
+    }
+    return 0;
+}
+
+/**
+ * @brief Prove that a directory lists nothing but expected names.
+ * @param[in] path Directory.
+ * @param[in] allowed Names, each between two bars.
+ * @return true if no other name appears.
+ */
+static bool
+lists_only(const char *path, const char *allowed)
+{
+    cnor_fs_entry_t entry;
+    char quoted[sizeof(entry.name) + 2u];
+    for (unsigned i = 0; cnor_fs_vfs_readdir(&vfs, path, i, &entry); ++i)
+    {
+        snprintf(quoted, sizeof(quoted), "|%.300s|", entry.name);
+        if (!strstr(allowed, quoted))
+        {
+            fprintf(stderr, "%s in %s\n", entry.name, path);
+            return false;
+        }
+    }
+    return true;
+}
+
+/**
+ * @brief Change something with a long name in the full directory of the fixture.
+ * @param[in] kind Zero to create a file, one to create a directory, two to rename a
+ * file in its directory, three to move it.
+ * @return Result of the operation.
+ */
+static bool
+change_long(unsigned kind)
+{
+    return kind == 0   ? cnor_fs_vfs_create(&vfs, "/disk/sub/A new long name")
+           : kind == 1 ? cnor_fs_vfs_mkdir(&vfs, "/disk/sub/A new long name")
+           : kind == 2 ? cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/A new long name")
+                       : cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/sub/A new long name");
+}
+
+/**
+ * @brief Fail single writes and stop all writes while a long name is stored.
+ * @return Zero for success.
+ */
+static int
+test_long_failure(void)
+{
+    /* The last one leaves the end mark in the middle, the others need a new cluster. */
+    static const unsigned used[] = {16u, 15u, 14u, 3u};
+    uint8_t *below = media + layout.data + 2u * SECTOR;
+    for (unsigned i = 0; i < 4u * 4u * 2u; ++i)
+    {
+        unsigned kind = i % 4u;
+        unsigned count = used[i / 4u % 4u];
+        bool stop = i >= 16u;
+        for (unsigned at = 1;; ++at)
+        {
+            fixture(layout.wide);
+            for (unsigned j = 2; j < RECORDS; ++j)
+            {
+                record(below + j * 32u, j < count ? "KEEP0      " : "OLD        ", 0x20, 0, 0);
+                below[j * 32u + 4u] = (uint8_t)('A' + j);
+            }
+            if (count < RECORDS)
+            {
+                below[count * 32u] = 0;
+            }
+            CHECK(remount());
+            writes = 0;
+            fail_first = at;
+            fail_last = stop ? UINT32_MAX : at;
+            bool ok = change_long(kind);
+            unsigned reached = writes;
+            CHECK(remount());
+            const char *path = kind == 2u ? "/disk/A new long name" : "/disk/sub/A new long name";
+            bool after = exists(path);
+            CHECK(lists_only("/disk", "|FILE.BIN|SUB|A new long name|"));
+            CHECK(lists_only("/disk/sub", "|A new long name|KEEPC|KEEPD|KEEPE|KEEPF|KEEPG|KEEPH|"
+                                          "KEEPI|KEEPJ|KEEPK|KEEPL|KEEPM|KEEPN|KEEPO|KEEPP|"));
+            /* A stop between both tables makes the directory unreadable until it is repaired. */
+            bool torn = memcmp(media + layout.fat, media + layout.fat + layout.fat_bytes,
+                               layout.fat_bytes) != 0;
+            CHECK(exists("/disk/sub/keepc") || (stop && torn));
+            CHECK(!ok || after);
+            CHECK(stop || ok == after || kind >= 2u);
+            if (kind >= 2u)
+            {
+                bool before = exists("/disk/file.bin");
+                CHECK((before || after) && (stop || before != after));
+                CHECK(!before || matches("/disk/file.bin", LENGTH, LENGTH));
+                CHECK(!after || matches(path, LENGTH, LENGTH));
+            }
+            if (reached < at)
+            {
+                CHECK(ok && consistent());
+                break;
+            }
+            CHECK(!ok || layout.wide);
         }
     }
     return 0;
@@ -1068,6 +1255,8 @@ main(int argc, char **argv)
                  {"mkdir", test_mkdir},
                  {"rename", test_rename},
                  {"rename_failure", test_rename_failure},
+                 {"long", test_long},
+                 {"long_failure", test_long_failure},
                  {"space", test_space},
                  {"failure", test_failure},
                  {"interruption", test_interruption}};

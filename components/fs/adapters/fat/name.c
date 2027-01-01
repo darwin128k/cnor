@@ -64,13 +64,8 @@ permitted(lh_u32_t scalar)
     }
 }
 
-/**
- * @brief Check the portable ASCII subset of short aliases.
- * @param[in] value A folded code unit.
- * @return true for a legal ASCII short-name character.
- */
-static lh_bool_t
-short_character(lh_u16_t value)
+lh_bool_t
+cnor_fs_fat_short_character(lh_u16_t value)
 {
     if ((value >= 'A' && value <= 'Z') || (value >= '0' && value <= '9'))
     {
@@ -128,7 +123,7 @@ short_alias(cnor_fs_fat_name_t *name)
         }
         else
         {
-            if (!short_character(value) || (!dot && stem == CNOR_FS_FAT_BASE_BYTES) ||
+            if (!cnor_fs_fat_short_character(value) || (!dot && stem == CNOR_FS_FAT_BASE_BYTES) ||
                 (dot && extension == CNOR_FS_FAT_EXT_BYTES))
             {
                 return lh_bool_false;

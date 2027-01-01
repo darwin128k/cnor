@@ -58,35 +58,62 @@ cnor_fs_fat_parent(const cnor_fs_fat_t *volume, const char *path, lh_u32_t *dire
                    cnor_fs_fat_name_t *name, const char **last);
 
 /**
- * @brief Place for one new directory record.
+ * @brief Free consecutive records for a new name, counted from the start of the directory.
  */
 struct cnor_fs_fat_vacancy
 {
     /**
-     * @brief Volume offset of a free record, zero if the directory is full.
+     * @brief First record of the run.
      */
-    lh_u64_t record;
+    lh_u32_t first;
     /**
-     * @brief Offset of the record that has to end the directory from now on, or zero.
+     * @brief Length of the run in records.
      */
-    lh_u64_t follower;
+    lh_u32_t records;
+    /**
+     * @brief Record that ends the directory now, or the first one after the run.
+     * Records of the run behind it have unknown contents.
+     */
+    lh_u32_t end;
+    /**
+     * @brief Number of records by which the directory is too short.
+     */
+    lh_u32_t missing;
+    /**
+     * @brief Whether the record after the run has to end the directory from now on.
+     */
+    lh_bool_t follower;
 };
 /**
- * @brief Alias for the place of one new directory record.
+ * @brief Alias for the place of a new name.
  */
 typedef struct cnor_fs_fat_vacancy cnor_fs_fat_vacancy_t;
 
 /**
- * @brief Prove that a name is unused and find a free record.
+ * @brief Prove that a name is unused and find free consecutive records.
  * @param[in] volume Live volume.
  * @param[in] directory First cluster, or zero for the fixed FAT16 root.
  * @param[in] name Validated component.
- * @param[out] vacancy Free record or the report that there is none.
+ * @param[in] records Nonzero number of records that the new name needs.
+ * @param[out] vacancy Free run, possibly reaching beyond the directory.
  * @return true if the whole directory was read and does not contain the name.
  */
 lh_bool_t
 cnor_fs_fat_directory_vacancy(const cnor_fs_fat_t *volume, lh_u32_t directory,
-                              const cnor_fs_fat_name_t *name, cnor_fs_fat_vacancy_t *vacancy);
+                              const cnor_fs_fat_name_t *name, lh_u32_t records,
+                              cnor_fs_fat_vacancy_t *vacancy);
+
+/**
+ * @brief Convert the position of a directory record to its volume offset.
+ * @param[in] volume Live volume.
+ * @param[in] directory First cluster, or zero for the fixed FAT16 root.
+ * @param[in] position Number of records in front of it.
+ * @param[out] address Volume offset.
+ * @return true for a position inside the directory.
+ */
+lh_bool_t
+cnor_fs_fat_directory_address(const cnor_fs_fat_t *volume, lh_u32_t directory, lh_u32_t position,
+                              lh_u64_t *address);
 
 /**
  * @brief One listed directory entry with its on-disk record and long name.

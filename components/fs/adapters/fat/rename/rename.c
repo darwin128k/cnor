@@ -104,31 +104,12 @@ attach(const cnor_fs_fat_t *volume, lh_u32_t cluster, lh_u32_t parent)
 }
 
 /**
- * @brief Take a new record back after a failure.
- * @param[in] volume Live volume.
- * @param[in] entry Record whose storage was attempted.
- */
-static void
-withdraw(const cnor_fs_fat_t *volume, const cnor_fs_fat_entry_t *entry)
-{
-    lh_u8_t mark;
-    /* The record never reached its place if that is still free. */
-    if (entry->vacancy.record &&
-        cnor_fs_fat_read_bytes(volume, entry->vacancy.record, &mark, sizeof(mark)) && mark &&
-        mark != deleted)
-    {
-        (void)cnor_fs_fat_write_bytes(volume, entry->vacancy.record, &deleted, sizeof(deleted));
-        (void)cnor_fs_block_flush(volume->block);
-    }
-}
-
-/**
- * @brief Move a record to another directory.
+ * @brief Store a record under its new name and erase the old one.
  * @param[in] volume Live volume.
  * @param[in,out] entry Complete new record with its place.
  * @param[in] directory First cluster of the old directory, zero for the fixed FAT16 root.
  * @param[in] address Volume offset of the old record.
- * @param[in] moved First cluster of a moved directory, zero for a file.
+ * @param[in] moved First cluster of a directory that gets another parent, otherwise zero.
  * @return true once only the new record is left.
  */
 static lh_bool_t
@@ -137,7 +118,6 @@ move(const cnor_fs_fat_t *volume, cnor_fs_fat_entry_t *entry, lh_u32_t directory
 {
     if (!cnor_fs_fat_entry_store(volume, entry))
     {
-        withdraw(volume, entry);
         return lh_bool_false;
     }
     if ((moved && !attach(volume, moved, entry->directory)) ||
@@ -147,7 +127,8 @@ move(const cnor_fs_fat_t *volume, cnor_fs_fat_entry_t *entry, lh_u32_t directory
         {
             (void)attach(volume, moved, directory);
         }
-        withdraw(volume, entry);
+        (void)cnor_fs_fat_directory_erase(volume, entry->directory, entry->address);
+        (void)cnor_fs_block_flush(volume->block);
         return lh_bool_false;
     }
     return cnor_fs_fat_directory_strip(volume, directory, address) &&
@@ -196,9 +177,9 @@ rename_path(void *context, const char *from, const char *to)
             entry.record[i] = record[i];
         }
     }
-    if (entry.directory != directory)
+    if (entry.directory != directory || entry.vacancy.records > 1u)
     {
-        return move(volume, &entry, directory, address, moved);
+        return move(volume, &entry, directory, address, entry.directory != directory ? moved : 0u);
     }
     /* A long name does not belong to the new record and is ignored until it is erased. */
     return cnor_fs_fat_write_bytes(volume, address, entry.record, sizeof(entry.record)) &&

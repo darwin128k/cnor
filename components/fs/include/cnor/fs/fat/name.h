@@ -55,6 +55,14 @@ lh_bool_t
 cnor_fs_fat_name_parse(const char **path, cnor_fs_fat_name_t *name);
 
 /**
+ * @brief Check the portable ASCII subset of short aliases.
+ * @param[in] value A folded code unit.
+ * @return true for a legal ASCII short-name character.
+ */
+lh_bool_t
+cnor_fs_fat_short_character(lh_u16_t value);
+
+/**
  * @brief Match an ordinary live short directory entry.
  * @param[in] entry Readable complete directory entry.
  * @param[in] name Validated requested name.

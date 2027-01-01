@@ -160,6 +160,17 @@ grow(cnor_fs_vfs_t *vfs)
     CHECK(cnor_fs_vfs_rename(vfs, "/disk/made/inner", "/disk/long folder/moved"));
     CHECK(cnor_fs_vfs_rename(vfs, "/disk/long folder/long removed file.txt", "/disk/made/gone"));
     CHECK(cnor_fs_vfs_remove(vfs, "/disk/made/gone"));
+    /* Long names in every position, also over the end of a cluster. */
+    for (unsigned i = 0; i < GROWN_FILES; ++i)
+    {
+        char name[] = "/disk/made/A long name with number 00.text";
+        name[sizeof(name) - 8u] = (char)('0' + i / 10u);
+        name[sizeof(name) - 7u] = (char)('0' + i % 10u);
+        CHECK(cnor_fs_vfs_create(vfs, name) && (i % 3u || cnor_fs_vfs_remove(vfs, name)));
+    }
+    CHECK(cnor_fs_vfs_mkdir(vfs, "/disk/Long Made Directory"));
+    CHECK(
+        cnor_fs_vfs_rename(vfs, "/disk/grown.txt", "/disk/Long Made Directory/Grown \xd0\xb6.txt"));
     return 0;
 }
 

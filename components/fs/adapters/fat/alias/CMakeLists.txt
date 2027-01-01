@@ -1,0 +1,3 @@
+cnor_part(cnor_fs_fat_alias alias.c)
+target_link_libraries(cnor_fs_fat_alias PUBLIC cnor_fs_fat)
+target_link_libraries(cnor_fs_fat_alias PUBLIC lh_core)

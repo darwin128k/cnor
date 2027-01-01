@@ -1,0 +1,4 @@
+cnor_part(cnor_fs_fat_lfn_encode encode.c)
+target_link_libraries(cnor_fs_fat_lfn_encode PUBLIC cnor_fs_fat)
+target_link_libraries(cnor_fs_fat_lfn_encode PRIVATE cnor_fs_utf16)
+target_link_libraries(cnor_fs_fat_lfn_encode PUBLIC lh_core)
