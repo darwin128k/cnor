@@ -547,6 +547,30 @@
 #    define CNOR_FS_FAT_MINUTE_SHIFT 5u
 #endif /* CNOR_FS_FAT_MINUTE_SHIFT */
 /**
+ * @brief Month of a packed date after its shift.
+ */
+#ifndef CNOR_FS_FAT_MONTH_MASK
+#    define CNOR_FS_FAT_MONTH_MASK 0x0fu
+#endif /* CNOR_FS_FAT_MONTH_MASK */
+/**
+ * @brief Day of a packed date.
+ */
+#ifndef CNOR_FS_FAT_DAY_MASK
+#    define CNOR_FS_FAT_DAY_MASK 0x1fu
+#endif /* CNOR_FS_FAT_DAY_MASK */
+/**
+ * @brief Minute of a packed time after its shift.
+ */
+#ifndef CNOR_FS_FAT_MINUTE_MASK
+#    define CNOR_FS_FAT_MINUTE_MASK 0x3fu
+#endif /* CNOR_FS_FAT_MINUTE_MASK */
+/**
+ * @brief Units of two seconds of a packed time.
+ */
+#ifndef CNOR_FS_FAT_SECOND_MASK
+#    define CNOR_FS_FAT_SECOND_MASK 0x1fu
+#endif /* CNOR_FS_FAT_SECOND_MASK */
+/**
  * @brief Largest directory in bytes, 65536 records.
  */
 #ifndef CNOR_FS_FAT_DIRECTORY_BYTES_MAX

@@ -7,12 +7,15 @@
 #include "cnor/fs/fat/layout.h"
 #include "cnor/fs/fat/chain.h"
 #include "cnor/fs/fat/directory.h"
+#include "cnor/fs/metadata.h"
 #include "cnor/fs/path.h"
 #include "lh/core/util/addr.h"
 #include "lh/core/bit/ops.h"
 #include "cnor/fs/utf16.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/numeric/fixed/limits.h"
+#include "lh/core/date.h"
+#include "lh/core/time.h"
 #include "lh/core/size.h"
 #include "lh/core/size/limits.h"
 #include "lh/core/bool.h"
@@ -271,6 +274,54 @@ listing_name(const cnor_fs_fat_listing_t *listing, cnor_fs_entry_t *entry)
 }
 
 /**
+ * @brief Decode the time of the last write of a directory record.
+ * @param[in] record Complete directory record.
+ * @param[out] written Writable time, unchanged if the record holds none.
+ */
+static void
+read_written(const lh_u8_t *record, lh_datetime_t *written)
+{
+    lh_u32_t date = cnor_fs_fat_word(record + CNOR_FS_FAT_WRITTEN_OFFSET);
+    lh_u32_t time = cnor_fs_fat_word(record + CNOR_FS_FAT_WRITTEN_TIME_OFFSET);
+    lh_u32_t month = date >> CNOR_FS_FAT_MONTH_SHIFT & CNOR_FS_FAT_MONTH_MASK;
+    lh_u32_t day = date & CNOR_FS_FAT_DAY_MASK;
+    lh_u32_t hour = time >> CNOR_FS_FAT_HOUR_SHIFT;
+    lh_u32_t minute = time >> CNOR_FS_FAT_MINUTE_SHIFT & CNOR_FS_FAT_MINUTE_MASK;
+    lh_u32_t second = (time & CNOR_FS_FAT_SECOND_MASK) << 1u;
+    if (month < LH_DATE_MONTH_MIN || month > LH_DATE_MONTH_MAX || day < LH_DATE_DAY_MIN ||
+        hour > LH_TIME_HOUR_MAX || minute > LH_TIME_MINUTE_MAX || second > LH_TIME_SECOND_MAX)
+    {
+        return;
+    }
+    written->date.year = (lh_u16_t)(CNOR_FS_FAT_YEAR_FIRST + (date >> CNOR_FS_FAT_YEAR_SHIFT));
+    written->date.month = (lh_u8_t)month;
+    written->date.day = (lh_u8_t)day;
+    written->time.hour = (lh_u8_t)hour;
+    written->time.minute = (lh_u8_t)minute;
+    written->time.second = (lh_u8_t)second;
+}
+
+/**
+ * @brief Translate a directory record into metadata.
+ * @param[in] record Complete directory record.
+ * @param[out] metadata Writable metadata.
+ */
+static void
+describe(const lh_u8_t *record, cnor_fs_metadata_t *metadata)
+{
+    if (record[CNOR_FS_FAT_ATTR_OFFSET] & CNOR_FS_FAT_ATTR_DIRECTORY)
+    {
+        cnor_fs_metadata_set(metadata, CNOR_FS_KIND_DIRECTORY, 0);
+    }
+    else
+    {
+        cnor_fs_metadata_set(metadata, CNOR_FS_KIND_FILE,
+                             cnor_fs_fat_dword(record + CNOR_FS_FAT_SIZE_OFFSET));
+    }
+    read_written(record, &metadata->written);
+}
+
+/**
  * @brief Report the metadata of one path without opening it.
  * @param[in,out] context Live volume.
  * @param[in] path Canonical relative path; an empty path names the volume root.
@@ -289,24 +340,14 @@ stat_path(void *context, const char *path, cnor_fs_metadata_t *metadata)
     }
     if (!*path)
     {
-        metadata->kind = CNOR_FS_KIND_DIRECTORY;
-        metadata->size = 0;
+        cnor_fs_metadata_set(metadata, CNOR_FS_KIND_DIRECTORY, 0);
         return lh_bool_true;
     }
     if (!resolve(volume, path, record, &cluster))
     {
         return lh_bool_false;
     }
-    if (record[CNOR_FS_FAT_ATTR_OFFSET] & CNOR_FS_FAT_ATTR_DIRECTORY)
-    {
-        metadata->kind = CNOR_FS_KIND_DIRECTORY;
-        metadata->size = 0;
-    }
-    else
-    {
-        metadata->kind = CNOR_FS_KIND_FILE;
-        metadata->size = cnor_fs_fat_dword(record + CNOR_FS_FAT_SIZE_OFFSET);
-    }
+    describe(record, metadata);
     return lh_bool_true;
 }
 
@@ -346,16 +387,7 @@ readdir_path(void *context, const char *path, lh_usize_t index, cnor_fs_entry_t 
     {
         return lh_bool_false;
     }
-    if (listing.entry[CNOR_FS_FAT_ATTR_OFFSET] & CNOR_FS_FAT_ATTR_DIRECTORY)
-    {
-        entry->metadata.kind = CNOR_FS_KIND_DIRECTORY;
-        entry->metadata.size = 0;
-    }
-    else
-    {
-        entry->metadata.kind = CNOR_FS_KIND_FILE;
-        entry->metadata.size = cnor_fs_fat_dword(listing.entry + CNOR_FS_FAT_SIZE_OFFSET);
-    }
+    describe(listing.entry, &entry->metadata);
     return lh_bool_true;
 }
 

@@ -4,6 +4,11 @@ include("../../cmake/parts.cmake")
 cnor_project_tests()
 cnor_require_lh()
 
+# Contracts without an implementation, such as the clock.
+add_library(cnor_fs_headers INTERFACE)
+target_include_directories(cnor_fs_headers INTERFACE "${PROJECT_SOURCE_DIR}/include")
+target_link_libraries(cnor_fs_headers INTERFACE lh_core)
+
 add_subdirectory(src/cnor/fs/block ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/fs/block/bytes ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/fs ${CNOR_PART_EXCLUDE})

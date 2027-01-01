@@ -287,8 +287,7 @@ stat_path(void *context, const char *path, cnor_fs_metadata_t *metadata)
     }
     if (!*path)
     {
-        metadata->kind = CNOR_FS_KIND_DIRECTORY;
-        metadata->size = 0;
+        cnor_fs_metadata_set(metadata, CNOR_FS_KIND_DIRECTORY, 0);
         return lh_bool_true;
     }
     for (lh_usize_t i = 0; i < volume->count; ++i)
@@ -296,8 +295,7 @@ stat_path(void *context, const char *path, cnor_fs_metadata_t *metadata)
         const cnor_fs_extent_entry_t *e = &volume->entries[i];
         if (lh_str_ptr_equals(e->path, path, lh_bool_false))
         {
-            metadata->kind = CNOR_FS_KIND_FILE;
-            metadata->size = e->size;
+            cnor_fs_metadata_set(metadata, CNOR_FS_KIND_FILE, e->size);
             return lh_bool_true;
         }
     }
@@ -310,8 +308,7 @@ stat_path(void *context, const char *path, cnor_fs_metadata_t *metadata)
         if (child_of(volume->entries[i].path, path, directory_length, &name, &length,
                      &child_directory))
         {
-            metadata->kind = CNOR_FS_KIND_DIRECTORY;
-            metadata->size = 0;
+            cnor_fs_metadata_set(metadata, CNOR_FS_KIND_DIRECTORY, 0);
             return lh_bool_true;
         }
     }
@@ -365,13 +362,11 @@ readdir_path(void *context, const char *path, lh_usize_t index, cnor_fs_entry_t 
         entry->length = length;
         if (child_directory)
         {
-            entry->metadata.kind = CNOR_FS_KIND_DIRECTORY;
-            entry->metadata.size = 0;
+            cnor_fs_metadata_set(&entry->metadata, CNOR_FS_KIND_DIRECTORY, 0);
         }
         else
         {
-            entry->metadata.kind = CNOR_FS_KIND_FILE;
-            entry->metadata.size = e->size;
+            cnor_fs_metadata_set(&entry->metadata, CNOR_FS_KIND_FILE, e->size);
         }
         return lh_bool_true;
     }

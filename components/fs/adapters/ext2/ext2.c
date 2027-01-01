@@ -257,8 +257,7 @@ stat_path(void *context, const char *path, cnor_fs_metadata_t *metadata)
     }
     if (directory)
     {
-        metadata->kind = CNOR_FS_KIND_DIRECTORY;
-        metadata->size = 0;
+        cnor_fs_metadata_set(metadata, CNOR_FS_KIND_DIRECTORY, 0);
         return lh_bool_true;
     }
     cnor_fs_ext2_inode_t node;
@@ -266,8 +265,7 @@ stat_path(void *context, const char *path, cnor_fs_metadata_t *metadata)
     {
         return lh_bool_false;
     }
-    metadata->kind = CNOR_FS_KIND_FILE;
-    metadata->size = node.size;
+    cnor_fs_metadata_set(metadata, CNOR_FS_KIND_FILE, node.size);
     return lh_bool_true;
 }
 
@@ -345,13 +343,11 @@ readdir_path(void *context, const char *path, lh_usize_t index, cnor_fs_entry_t 
     }
     if (child_directory)
     {
-        entry->metadata.kind = CNOR_FS_KIND_DIRECTORY;
-        entry->metadata.size = 0;
+        cnor_fs_metadata_set(&entry->metadata, CNOR_FS_KIND_DIRECTORY, 0);
     }
     else
     {
-        entry->metadata.kind = CNOR_FS_KIND_FILE;
-        entry->metadata.size = child.size;
+        cnor_fs_metadata_set(&entry->metadata, CNOR_FS_KIND_FILE, child.size);
     }
     return lh_bool_true;
 }

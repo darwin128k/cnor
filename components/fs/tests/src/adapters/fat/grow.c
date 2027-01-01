@@ -1282,6 +1282,8 @@ test_stamp(void)
     uint8_t byte = 1;
     size_t actual;
     unsigned before;
+    cnor_fs_metadata_t metadata;
+    cnor_fs_entry_t entry;
     plain.fs.write = NULL;
     CHECK(!cnor_fs_fat_stamp_enable(NULL, &clock) && !cnor_fs_fat_stamp_enable(&plain, &clock));
     CHECK(!cnor_fs_fat_stamp_enable(&volume, NULL) && !cnor_fs_fat_stamp_enable(&volume, &empty));
@@ -1301,6 +1303,14 @@ test_stamp(void)
     CHECK(cnor_fs_vfs_write(&file, &byte, 1, &actual) && dated(created, first, 100u, last));
     CHECK(cnor_fs_vfs_close(&file) && dated(created, first, 100u, first));
     CHECK(get32(created + 28) == 10u && consistent());
+
+    /* The stored time comes back, in units of two seconds. */
+    wall.time.second = 8u;
+    CHECK(cnor_fs_vfs_stat(&vfs, "/disk/new", &metadata) && metadata.size == 10u);
+    CHECK(lh_datetime_equals(&metadata.written, &wall));
+    CHECK(cnor_fs_vfs_readdir(&vfs, "/disk", 3, &entry) && !strcmp(entry.name, "dir"));
+    CHECK(lh_datetime_equals(&entry.metadata.written, &wall));
+    CHECK(cnor_fs_vfs_stat(&vfs, "/disk", &metadata) && !metadata.written.date.month);
 
     /* Reading and renaming date nothing. */
     wall = (lh_datetime_t){{2107, 12, 31}, {23, 59, 59}};
@@ -1339,6 +1349,20 @@ test_stamp(void)
     CHECK(cnor_fs_vfs_write(&file, &byte, 1, &actual) && writes == before + 1u);
     CHECK(cnor_fs_vfs_close(&file) && writes == before + 1u);
     CHECK(dated(created, first, 100u, first));
+
+    /* Another system may have stored anything; only complete times are reported. */
+    static const uint32_t broken[] = {0u,          0x5c040000u, 0x5da40000u, 0x5c600000u,
+                                      0x5c64c000u, 0x5c640780u, 0x5c64001eu};
+    for (size_t i = 0; i < sizeof(broken) / sizeof(broken[0]); ++i)
+    {
+        put32(media + layout.root + 2u * 32u + 22, broken[i]);
+        CHECK(cnor_fs_vfs_stat(&vfs, "/disk/named", &metadata));
+        CHECK(!metadata.written.date.year && !metadata.written.date.month);
+    }
+    put32(media + layout.root + 2u * 32u + 22, last);
+    CHECK(cnor_fs_vfs_stat(&vfs, "/disk/named", &metadata));
+    wall = (lh_datetime_t){{2107, 12, 31}, {23, 59, 58}};
+    CHECK(lh_datetime_equals(&metadata.written, &wall));
     return 0;
 }
 

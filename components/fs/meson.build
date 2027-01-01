@@ -3,6 +3,11 @@
 
 cnor_inc_include = include_directories('include')
 
+cnor_fs_headers_dep = declare_dependency(
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep],
+)
+
 cnor_fs_utf16_lib = static_library('cnor_fs_utf16',
     'src/cnor/fs/utf16/utf16.c',
     c_args: cnor_part_args,
@@ -54,6 +59,18 @@ cnor_fs_path_dep = declare_dependency(
     dependencies: [lh_dep],
 )
 
+cnor_fs_metadata_lib = static_library('cnor_fs_metadata',
+    'src/cnor/fs/metadata.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep],
+)
+cnor_fs_metadata_dep = declare_dependency(
+    link_with: cnor_fs_metadata_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep],
+)
+
 cnor_fs_vfs_lib = static_library('cnor_fs_vfs',
     'src/cnor/fs/vfs/vfs.c',
     c_args: cnor_part_args,
@@ -82,12 +99,12 @@ cnor_fs_extent_lib = static_library('cnor_fs_extent',
     'adapters/extent/extent.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_fs_block_bytes_dep, cnor_fs_path_dep, lh_dep],
+    dependencies: [cnor_fs_block_bytes_dep, cnor_fs_path_dep, cnor_fs_metadata_dep, lh_dep],
 )
 cnor_fs_extent_dep = declare_dependency(
     link_with: cnor_fs_extent_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [cnor_fs_block_bytes_dep, cnor_fs_path_dep, lh_dep],
+    dependencies: [cnor_fs_block_bytes_dep, cnor_fs_path_dep, cnor_fs_metadata_dep, lh_dep],
 )
 
 cnor_fs_ext2_lib = static_library('cnor_fs_ext2',
@@ -99,7 +116,7 @@ cnor_fs_ext2_lib = static_library('cnor_fs_ext2',
     'adapters/ext2/directory.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_fs_block_bytes_dep, cnor_fs_path_dep],
+    dependencies: [lh_dep, cnor_fs_block_bytes_dep, cnor_fs_path_dep, cnor_fs_metadata_dep],
 )
 cnor_fs_ext2_dep = declare_dependency(
     link_with: cnor_fs_ext2_lib,
@@ -107,7 +124,7 @@ cnor_fs_ext2_dep = declare_dependency(
     dependencies: [
         lh_dep,
         cnor_fs_block_bytes_dep,
-        cnor_fs_path_dep,
+        cnor_fs_path_dep, cnor_fs_metadata_dep,
     ],
 )
 
@@ -123,7 +140,7 @@ cnor_fs_fat_lib = static_library('cnor_fs_fat',
     dependencies: [
         lh_dep,
         cnor_fs_block_bytes_dep,
-        cnor_fs_path_dep,
+        cnor_fs_path_dep, cnor_fs_metadata_dep,
         cnor_fs_utf16_dep,
     ],
 )
@@ -133,7 +150,7 @@ cnor_fs_fat_dep = declare_dependency(
     dependencies: [
         lh_dep,
         cnor_fs_block_bytes_dep,
-        cnor_fs_path_dep,
+        cnor_fs_path_dep, cnor_fs_metadata_dep,
         cnor_fs_utf16_dep,
     ],
 )
