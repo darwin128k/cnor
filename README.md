@@ -128,6 +128,22 @@ build/components/fs/cnor_fs_fat_grow_tests --trace "fs.fat32.*"
 A new test program needs the list in C (`cnor/test/list.h`) and one `cnor_add_tests`
 in the CMake file of its project. See [Decision 0125](docs/decisions/0125-lh-test.md).
 
+The same programs run without an operating system, each as a small image in QEMU:
+
+```sh
+cmake -S . -B build-x86-tests -DCNOR_BUILD_X86_MULTIBOOT=ON
+cmake --build build-x86-tests
+ctest --test-dir build-x86-tests --output-on-failure
+
+cmake -S . -B build-arm-tests -DCNOR_BUILD_ARM_VERSATILE=ON \
+    -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake
+cmake --build build-arm-tests
+ctest --test-dir build-arm-tests --output-on-failure
+```
+
+Another board needs its startup code, an output and a way to report the result. See
+[Decision 0126](docs/decisions/0126-tests-on-a-machine.md).
+
 ## Development history
 
 Each step should have a small reviewable commit, tests where possible, and a decision record explaining the interface and its limits. The first milestones are the boot and module contracts and a real Multiboot v1 smoke target under QEMU. Dynamic loading, complete interrupt/exception handling and graphics remain subsequent experiments. The current protected user execution is described below.

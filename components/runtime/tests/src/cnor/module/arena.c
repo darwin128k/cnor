@@ -4,10 +4,11 @@
  */
 #include "cnor/module/arena.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
-#include <stdint.h>
 #include <stdbool.h>
 
 /**
@@ -77,9 +78,9 @@ sync(void *context)
  * @return true if entirely zero.
  */
 static lh_bool_t
-empty(const uint8_t *bytes, size_t size)
+empty(const lh_u8_t *bytes, lh_usize_t size)
 {
-    for (size_t i = 0; i < size; ++i)
+    for (lh_usize_t i = 0; i < size; ++i)
     {
         if (bytes[i])
         {
@@ -97,7 +98,7 @@ static void
 run_case(lh_test_t *test)
 {
     const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
-    uint8_t memory[16], code[4] = {1, 2, 3, 4};
+    lh_u8_t memory[16], code[4] = {1, 2, 3, 4};
     memset(memory, 0x55, sizeof(memory));
     peer_t peer = {0};
     cnor_module_arena_t arena = {0};

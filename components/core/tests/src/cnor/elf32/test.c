@@ -7,6 +7,7 @@
 #include "cnor/elf32.h"
 #include "fixture.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -19,11 +20,11 @@ static void
 run_case(lh_test_t *test)
 {
     const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
-    uint8_t bytes[CNOR_TEST_ELF_BYTES];
+    lh_u8_t bytes[CNOR_TEST_ELF_BYTES];
     cnor_test_elf_fixture(bytes);
     cnor_elf32_t elf;
-    uint8_t *text = bytes + CNOR_ELF32_HEADER_BYTES;
-    uint8_t *data = text + CNOR_ELF32_PROGRAM_BYTES;
+    lh_u8_t *text = bytes + CNOR_ELF32_HEADER_BYTES;
+    lh_u8_t *data = text + CNOR_ELF32_PROGRAM_BYTES;
     if (!strcmp(selected, "valid"))
     {
         cnor_elf32_segment_t segment;

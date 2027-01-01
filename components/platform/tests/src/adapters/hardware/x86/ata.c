@@ -5,6 +5,8 @@
 #include "adapters/hardware/x86/ata/ata.h"
 #include "adapters/hardware/x86/port.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -38,23 +40,23 @@ static struct
     /**
      * @brief Sector contents behind the cache.
      */
-    uint16_t stored[SECTORS][256];
+    lh_u16_t stored[SECTORS][256];
     /**
      * @brief Sector contents as the disk reports them.
      */
-    uint16_t cached[SECTORS][256];
+    lh_u16_t cached[SECTORS][256];
     /**
      * @brief Identification answer.
      */
-    uint16_t identity[256];
+    lh_u16_t identity[256];
     /**
      * @brief Written task file registers.
      */
-    uint8_t registers[8];
+    lh_u8_t registers[8];
     /**
      * @brief Current status, without the busy bit.
      */
-    uint8_t status;
+    lh_u8_t status;
     /**
      * @brief Remaining busy status reads.
      */
@@ -66,7 +68,7 @@ static struct
     /**
      * @brief Current data buffer, or NULL.
      */
-    uint16_t *buffer;
+    lh_u16_t *buffer;
     /**
      * @brief Transferred words.
      */
@@ -78,7 +80,7 @@ static struct
     /**
      * @brief Command that ends in an error, zero for none.
      */
-    uint8_t failing;
+    lh_u8_t failing;
     /**
      * @brief Whether interrupts are off.
      */
@@ -128,9 +130,9 @@ cnor_x86_port_write8(lh_u16_t port, lh_u8_t value)
     {
         return;
     }
-    uint32_t sector = channel.registers[3] | (uint32_t)channel.registers[4] << 8u |
-                      (uint32_t)channel.registers[5] << 16u |
-                      (uint32_t)(channel.registers[6] & 0x0fu) << 24u;
+    lh_u32_t sector = channel.registers[3] | (lh_u32_t)channel.registers[4] << 8u |
+                      (lh_u32_t)channel.registers[5] << 16u |
+                      (lh_u32_t)(channel.registers[6] & 0x0fu) << 24u;
     channel.busy = channel.delay;
     channel.position = 0;
     channel.status = 0x40u;
@@ -199,7 +201,7 @@ lh_u16_t
 cnor_x86_port_read16(lh_u16_t port)
 {
     unsigned index = advance(false);
-    uint16_t value = channel.buffer && port == BASE ? channel.buffer[index] : 0u;
+    lh_u16_t value = channel.buffer && port == BASE ? channel.buffer[index] : 0u;
     complete();
     return value;
 }
@@ -225,16 +227,16 @@ run_case(lh_test_t *test)
     const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     memset(&channel, 0, sizeof(channel));
     cnor_x86_ata_t disk = {0};
-    static uint8_t in[1024], out[1024];
+    static lh_u8_t in[1024], out[1024];
     disk.base = BASE;
     disk.control = CONTROL;
     channel.status = 0x40u;
     channel.delay = 40u;
     channel.identity[49] = 0x0200u;
     channel.identity[60] = SECTORS;
-    for (size_t i = 0; i < sizeof(out); ++i)
+    for (lh_usize_t i = 0; i < sizeof(out); ++i)
     {
-        out[i] = (uint8_t)(i * 7u);
+        out[i] = (lh_u8_t)(i * 7u);
     }
     if (!strcmp(selected, "transfer"))
     {

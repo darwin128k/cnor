@@ -5,6 +5,8 @@
 #include "cnor/fs/block/bytes.h"
 #include "cnor/fs/ramdisk.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -19,7 +21,7 @@ static void
 run_case(lh_test_t *test)
 {
     const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
-    uint8_t media[64], scratch[16], buffer[32], source[32];
+    lh_u8_t media[64], scratch[16], buffer[32], source[32];
     memset(media, 0x55, sizeof(media));
     memset(source, 0x91, sizeof(source));
     cnor_fs_ramdisk_t disk;
@@ -56,7 +58,7 @@ run_case(lh_test_t *test)
                         !cnor_fs_block_read(&disk.block, UINT64_MAX, 1, buffer, sizeof(buffer)));
         lh_test_require(test, !cnor_fs_block_write(&disk.block, 1, 2, source, 31));
         lh_test_require(test, !cnor_fs_block_read(&disk.block, 0, 0, buffer, sizeof(buffer)));
-        for (size_t i = 0; i < sizeof(media); ++i)
+        for (lh_usize_t i = 0; i < sizeof(media); ++i)
         {
             lh_test_require(test, media[i] == 0x55);
         }
@@ -68,7 +70,7 @@ run_case(lh_test_t *test)
         lh_test_require(
             test, cnor_fs_block_bytes_read(&disk.block, 11, buffer, 30, scratch, sizeof(scratch)));
         lh_test_require(test, !memcmp(source, buffer, 30));
-        for (size_t i = 0; i < sizeof(media); ++i)
+        for (lh_usize_t i = 0; i < sizeof(media); ++i)
         {
             lh_test_require(test, media[i] == (i >= 11 && i < 41 ? 0x91 : 0x55));
         }

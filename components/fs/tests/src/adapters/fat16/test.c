@@ -7,6 +7,8 @@
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/vfs.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -52,7 +54,7 @@
 /**
  * @brief Backing media, including one sector before the volume.
  */
-static uint8_t media[(TEST_SECTORS + 1u) * TEST_SECTOR];
+static lh_u8_t media[(TEST_SECTORS + 1u) * TEST_SECTOR];
 
 /**
  * @brief Encode a little-endian fixture word.
@@ -60,10 +62,10 @@ static uint8_t media[(TEST_SECTORS + 1u) * TEST_SECTOR];
  * @param[in] value Fixture value.
  */
 static void
-put16(uint8_t *data, uint16_t value)
+put16(lh_u8_t *data, lh_u16_t value)
 {
-    data[0] = (uint8_t)value;
-    data[1] = (uint8_t)(value >> 8u);
+    data[0] = (lh_u8_t)value;
+    data[1] = (lh_u8_t)(value >> 8u);
 }
 
 /**
@@ -72,10 +74,10 @@ put16(uint8_t *data, uint16_t value)
  * @param[in] value Fixture value.
  */
 static void
-put32(uint8_t *data, uint32_t value)
+put32(lh_u8_t *data, lh_u32_t value)
 {
-    put16(data, (uint16_t)value);
-    put16(data + 2, (uint16_t)(value >> 16u));
+    put16(data, (lh_u16_t)value);
+    put16(data + 2, (lh_u16_t)(value >> 16u));
 }
 
 /**
@@ -84,8 +86,8 @@ put32(uint8_t *data, uint32_t value)
  * @param[in] cluster Data cluster number.
  * @return Pointer to the test cluster.
  */
-static uint8_t *
-cluster_data(uint8_t *boot, unsigned cluster)
+static lh_u8_t *
+cluster_data(lh_u8_t *boot, unsigned cluster)
 {
     return boot + TEST_DATA + (cluster - 2u) * TEST_SECTOR;
 }
@@ -97,7 +99,7 @@ cluster_data(uint8_t *boot, unsigned cluster)
  * @param[in] value Next cluster or marker.
  */
 static void
-fat_entry(uint8_t *boot, unsigned cluster, uint16_t value)
+fat_entry(lh_u8_t *boot, unsigned cluster, lh_u16_t value)
 {
     put16(boot + TEST_SECTOR + cluster * 2u, value);
     put16(boot + (1u + TEST_FAT_SECTORS) * TEST_SECTOR + cluster * 2u, value);
@@ -112,7 +114,7 @@ fat_entry(uint8_t *boot, unsigned cluster, uint16_t value)
  * @param[in] size File length in bytes.
  */
 static void
-dir_entry(uint8_t *entry, const char *name, uint8_t attr, uint16_t first, uint32_t size)
+dir_entry(lh_u8_t *entry, const char *name, lh_u8_t attr, lh_u16_t first, lh_u32_t size)
 {
     memcpy(entry, name, 11);
     entry[11] = attr;
@@ -125,7 +127,7 @@ dir_entry(uint8_t *entry, const char *name, uint8_t attr, uint16_t first, uint32
  * @param[out] boot Writable test volume.
  */
 static void
-fixture(uint8_t *boot)
+fixture(lh_u8_t *boot)
 {
     memset(boot, 0, TEST_SECTORS * TEST_SECTOR);
     put16(boot + 11, TEST_SECTOR);
@@ -149,7 +151,7 @@ fixture(uint8_t *boot)
     dir_entry(boot + TEST_ROOT + 32, "BIN        ", 0x10, 4, 0);
     dir_entry(boot + TEST_ROOT + 64, "EMPTY   TXT", 0x20, 0, 0);
     dir_entry(boot + TEST_ROOT + 96, "ROOT    TXT", 0x20, 9, 700);
-    uint8_t *directory = cluster_data(boot, 4);
+    lh_u8_t *directory = cluster_data(boot, 4);
     for (unsigned i = 0; i < TEST_SECTOR; i += 32)
     {
         directory[i] = 0xe5;
@@ -181,7 +183,7 @@ static lh_u64_t failed_block = UINT64_MAX;
  * @return true when the range does not include the injected failure.
  */
 static lh_bool_t
-fault_read(void *context, lh_u64_t first, size_t count, uint8_t *data)
+fault_read(void *context, lh_u64_t first, lh_usize_t count, lh_u8_t *data)
 {
     if (failed_block >= first && failed_block - first < count)
     {
@@ -198,7 +200,7 @@ static void
 run_case(lh_test_t *test)
 {
     const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
-    uint8_t *boot = media + TEST_BASE;
+    lh_u8_t *boot = media + TEST_BASE;
     fixture(boot);
     cnor_fs_ramdisk_t disk;
     lh_test_require(test, cnor_fs_ramdisk_init(&disk, media, sizeof(media), TEST_SECTOR, true));
@@ -206,7 +208,7 @@ run_case(lh_test_t *test)
     disk.block.read = fault_read;
     cnor_fs_fat16_t volume;
     cnor_fs_fat16_slot_t slots[2];
-    uint8_t scratch[TEST_SECTOR], data[800];
+    lh_u8_t scratch[TEST_SECTOR], data[800];
     lh_u64_t length = TEST_SECTORS * TEST_SECTOR;
     if (!strcmp(selected, "geometry"))
     {
@@ -286,7 +288,7 @@ run_case(lh_test_t *test)
     cnor_fs_vfs_file_t file = {0}, second = {0}, third = {0};
     lh_test_require(test, cnor_fs_vfs_init(&vfs, mounts, 1));
     lh_test_require(test, cnor_fs_vfs_mount(&vfs, &mount, "fat", &volume.fs));
-    size_t actual = 999;
+    lh_usize_t actual = 999;
     lh_u64_t bytes;
     if (!strcmp(selected, "fragment"))
     {
@@ -295,7 +297,7 @@ run_case(lh_test_t *test)
         lh_test_require(test, cnor_fs_vfs_seek(&file, 500));
         lh_test_require(test,
                         cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 200);
-        for (size_t i = 0; i < actual; ++i)
+        for (lh_usize_t i = 0; i < actual; ++i)
         {
             lh_test_require(test, data[i] == (i < 12 ? 0x31 : 0x72));
         }

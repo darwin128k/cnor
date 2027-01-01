@@ -5,9 +5,8 @@
 #ifndef CNOR_TEST_ELF32_FIXTURE_H
 #define CNOR_TEST_ELF32_FIXTURE_H
 
-#include <stdint.h>
 #include "cnor/elf32/layout.h"
-#include <stddef.h>
+#include "lh/core/numeric/fixed/types.h"
 
 /**
  * @brief File length of the valid static fixture.
@@ -45,7 +44,7 @@
  * @param[out] bytes Writable array of CNOR_TEST_ELF_BYTES bytes.
  */
 void
-cnor_test_elf_fixture(uint8_t *bytes);
+cnor_test_elf_fixture(lh_u8_t *bytes);
 
 /**
  * @brief Encode a little-endian fixture halfword.
@@ -53,7 +52,7 @@ cnor_test_elf_fixture(uint8_t *bytes);
  * @param[in] value Unsigned value.
  */
 void
-cnor_test_elf_write16(uint8_t *bytes, uint16_t value);
+cnor_test_elf_write16(lh_u8_t *bytes, lh_u16_t value);
 
 /**
  * @brief Encode a little-endian fixture word.
@@ -61,6 +60,6 @@ cnor_test_elf_write16(uint8_t *bytes, uint16_t value);
  * @param[in] value Unsigned value.
  */
 void
-cnor_test_elf_write32(uint8_t *bytes, uint32_t value);
+cnor_test_elf_write32(lh_u8_t *bytes, lh_u32_t value);
 
 #endif /* CNOR_TEST_ELF32_FIXTURE_H */

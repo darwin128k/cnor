@@ -6,6 +6,7 @@
 #include "cnor/fs/mbr/format.h"
 #include "cnor/fs/ramdisk.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -15,7 +16,7 @@
 /**
  * @brief Test media byte storage, independent of logical sector size.
  */
-static uint8_t media[64u * 4096u];
+static lh_u8_t media[64u * 4096u];
 
 /**
  * @brief Encode one little-endian fixture double word.
@@ -23,11 +24,11 @@ static uint8_t media[64u * 4096u];
  * @param[in] value Test value.
  */
 static void
-put32(uint8_t *data, uint32_t value)
+put32(lh_u8_t *data, lh_u32_t value)
 {
     for (unsigned i = 0; i < 4; ++i)
     {
-        data[i] = (uint8_t)(value >> (i * 8u));
+        data[i] = (lh_u8_t)(value >> (i * 8u));
     }
 }
 
@@ -39,9 +40,9 @@ put32(uint8_t *data, uint32_t value)
  * @param[in] count Sector count.
  */
 static void
-entry(unsigned index, uint8_t type, uint32_t first, uint32_t count)
+entry(unsigned index, lh_u8_t type, lh_u32_t first, lh_u32_t count)
 {
-    uint8_t *record = media + 446 + index * 16;
+    lh_u8_t *record = media + 446 + index * 16;
     memset(record, 0, 16);
     record[4] = type;
     put32(record + 8, first);
@@ -61,10 +62,10 @@ run_case(lh_test_t *test)
     media[510] = 0x55;
     media[511] = 0xaa;
     cnor_fs_ramdisk_t disk;
-    uint32_t bytes = !strcmp(selected, "large") ? 4096u : 512u;
+    lh_u32_t bytes = !strcmp(selected, "large") ? 4096u : 512u;
     lh_test_require(test, cnor_fs_ramdisk_init(&disk, media, sizeof(media), bytes, false));
     cnor_fs_mbr_partition_t partition = {99, 99, 99};
-    uint8_t scratch[4096];
+    lh_u8_t scratch[4096];
     if (!strcmp(selected, "valid") || !strcmp(selected, "large"))
     {
         lh_test_require(test,

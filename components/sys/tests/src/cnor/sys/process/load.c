@@ -11,10 +11,11 @@
 #include "cnor/event.h"
 #include "fixture.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
-#include <stdint.h>
 #include <stdbool.h>
 
 /**
@@ -81,7 +82,7 @@ struct cnor_test_memory
     /**
      * @brief Physical bytes with initial nonzero contents.
      */
-    uint8_t frames[CNOR_TEST_FRAMES][CNOR_TEST_PAGE];
+    lh_u8_t frames[CNOR_TEST_FRAMES][CNOR_TEST_PAGE];
     /**
      * @brief Mapping records.
      */
@@ -89,19 +90,19 @@ struct cnor_test_memory
     /**
      * @brief Number of frame initialization attempts.
      */
-    size_t fills;
+    lh_usize_t fills;
     /**
      * @brief Fail initialization on this attempt, or zero.
      */
-    size_t fail_fill;
+    lh_usize_t fail_fill;
     /**
      * @brief Number of mapping attempts.
      */
-    size_t maps_tried;
+    lh_usize_t maps_tried;
     /**
      * @brief Fail mapping on this attempt, or zero.
      */
-    size_t fail_map;
+    lh_usize_t fail_map;
     /**
      * @brief Fail unmap while true.
      */
@@ -109,7 +110,7 @@ struct cnor_test_memory
     /**
      * @brief Native reclaim attempt count.
      */
-    size_t reclaims;
+    lh_usize_t reclaims;
     /**
      * @brief Simulate one native reclaim failure.
      */
@@ -117,7 +118,7 @@ struct cnor_test_memory
     /**
      * @brief Native execution interval counter.
      */
-    size_t intervals;
+    lh_usize_t intervals;
     /**
      * @brief Native fixture should terminate with fault.
      */
@@ -145,7 +146,7 @@ struct cnor_test_memory
     /**
      * @brief Number of detach invocations.
      */
-    size_t detaches;
+    lh_usize_t detaches;
 };
 /**
  * @brief Alias for mock memory.
@@ -165,7 +166,7 @@ static void *active;
 static cnor_test_mapping_t *
 find(cnor_test_memory_t *memory, lh_u64_t address)
 {
-    for (size_t i = 0; i < CNOR_TEST_FRAMES; ++i)
+    for (lh_usize_t i = 0; i < CNOR_TEST_FRAMES; ++i)
     {
         if (memory->maps[i].present && memory->maps[i].address == address)
         {
@@ -192,7 +193,7 @@ map(void *context, lh_u64_t address, lh_u64_t frame, lh_bool_t writable, lh_bool
     {
         return false;
     }
-    for (size_t i = 0; i < CNOR_TEST_FRAMES; ++i)
+    for (lh_usize_t i = 0; i < CNOR_TEST_FRAMES; ++i)
     {
         if (!memory->maps[i].present)
         {
@@ -255,8 +256,8 @@ lookup(void *context, lh_u64_t address, cnor_virtual_mapping_t *mapping)
  * @return true after initialization.
  */
 static lh_bool_t
-fill(void *context, lh_u64_t physical, size_t page_bytes, size_t offset, const uint8_t *source,
-     size_t count)
+fill(void *context, lh_u64_t physical, lh_usize_t page_bytes, lh_usize_t offset,
+     const lh_u8_t *source, lh_usize_t count)
 {
     cnor_test_memory_t *memory = context;
     if (++memory->fills == memory->fail_fill || page_bytes != CNOR_TEST_PAGE ||
@@ -264,7 +265,7 @@ fill(void *context, lh_u64_t physical, size_t page_bytes, size_t offset, const u
     {
         return false;
     }
-    size_t index = (size_t)((physical - CNOR_TEST_BASE) / CNOR_TEST_PAGE);
+    lh_usize_t index = (lh_usize_t)((physical - CNOR_TEST_BASE) / CNOR_TEST_PAGE);
     memset(memory->frames[index], 0, page_bytes);
     if (count)
     {
@@ -390,8 +391,8 @@ detach(void *context, const cnor_process_image_t *image)
  * @return true on successful bounded transfer.
  */
 static lh_bool_t
-short_read(void *context, uint32_t file, lh_u64_t offset, uint8_t *data, size_t size,
-           size_t *actual)
+short_read(void *context, lh_u32_t file, lh_u64_t offset, lh_u8_t *data, lh_usize_t size,
+           lh_usize_t *actual)
 {
     cnor_fs_extent_t *volume = context;
     return volume->fs.read(context, file, offset, data, size > 512u ? 512u : size, actual);
@@ -408,7 +409,8 @@ short_read(void *context, uint32_t file, lh_u64_t offset, uint8_t *data, size_t 
  * @return true to model successful EOF.
  */
 static lh_bool_t
-early_eof(void *context, uint32_t file, lh_u64_t offset, uint8_t *data, size_t size, size_t *actual)
+early_eof(void *context, lh_u32_t file, lh_u64_t offset, lh_u8_t *data, lh_usize_t size,
+          lh_usize_t *actual)
 {
     (void)context;
     (void)file;
@@ -430,7 +432,7 @@ run_case(lh_test_t *test)
     cnor_test_memory_t memory;
     memset(&memory, 0, sizeof(memory));
     memset(memory.frames, 0xa5, sizeof(memory.frames));
-    uint8_t bytes[CNOR_TEST_ELF_BYTES];
+    lh_u8_t bytes[CNOR_TEST_ELF_BYTES];
     cnor_test_elf_fixture(bytes);
     cnor_physical_t physical;
     cnor_physical_page_t frame_slots[CNOR_TEST_FRAMES];
@@ -453,7 +455,7 @@ run_case(lh_test_t *test)
                                                   CNOR_TEST_FRAMES, fill, &memory));
     if (!strncmp(selected, "file_", 5))
     {
-        uint8_t media[CNOR_TEST_PAGE * 3u], scratch[512], executable[CNOR_TEST_ELF_BYTES];
+        lh_u8_t media[CNOR_TEST_PAGE * 3u], scratch[512], executable[CNOR_TEST_ELF_BYTES];
         cnor_fs_ramdisk_t disk;
         cnor_fs_extent_t volume;
         cnor_fs_extent_entry_t extent = {"probe.elf", 0, sizeof(media), 0, true};
@@ -481,12 +483,12 @@ run_case(lh_test_t *test)
         lh_test_require(test, cnor_fs_vfs_init(&vfs, mounts, 1) &&
                                   cnor_fs_vfs_mount(&vfs, &mount, "ram", &provider));
         lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ram/probe.elf", CNOR_FS_WRITE, &file));
-        size_t actual;
+        lh_usize_t actual;
         lh_test_require(test, cnor_fs_vfs_write(&file, bytes, sizeof(bytes), &actual) &&
                                   actual == sizeof(bytes));
         lh_test_require(test, cnor_fs_vfs_close(&file));
         lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ram/probe.elf", CNOR_FS_READ, &file));
-        size_t capacity = sizeof(executable) - (!strcmp(selected, "file_capacity") ? 1u : 0u);
+        lh_usize_t capacity = sizeof(executable) - (!strcmp(selected, "file_capacity") ? 1u : 0u);
         lh_bool_t success = !strcmp(selected, "file_success") || !strcmp(selected, "file_short");
         lh_test_require(test, cnor_sys_process_load_elf_file(&pages, &file, executable, capacity,
                                                              &config, &image) == success);
@@ -532,14 +534,14 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "page_overlap"))
     {
-        uint8_t *data = bytes + CNOR_ELF32_HEADER_BYTES + CNOR_ELF32_PROGRAM_BYTES;
+        lh_u8_t *data = bytes + CNOR_ELF32_HEADER_BYTES + CNOR_ELF32_PROGRAM_BYTES;
         cnor_test_elf_write32(data + CNOR_ELF32_P_VADDR, CNOR_TEST_ELF_CODE + 0x20);
         cnor_test_elf_write32(data + CNOR_ELF32_P_FILESZ, 0);
         cnor_test_elf_write32(data + CNOR_ELF32_P_OFFSET, CNOR_TEST_ELF_CODE_OFFSET + 0x20);
     }
     else if (!strcmp(selected, "exhaustion"))
     {
-        for (size_t i = 0; i < CNOR_TEST_FRAMES - 2; ++i)
+        for (lh_usize_t i = 0; i < CNOR_TEST_FRAMES - 2; ++i)
         {
             lh_u64_t frame;
             lh_test_require(test, cnor_physical_allocate(&physical, &frame));
@@ -547,7 +549,7 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "partial"))
     {
-        uint8_t *text = bytes + CNOR_ELF32_HEADER_BYTES;
+        lh_u8_t *text = bytes + CNOR_ELF32_HEADER_BYTES;
         cnor_test_elf_write32(text + CNOR_ELF32_P_VADDR, CNOR_TEST_ELF_CODE + 4);
         cnor_test_elf_write32(text + CNOR_ELF32_P_OFFSET, CNOR_TEST_ELF_CODE_OFFSET + 4);
         cnor_test_elf_write32(bytes + CNOR_ELF32_ENTRY_OFFSET, CNOR_TEST_ELF_CODE + 4);
@@ -645,11 +647,11 @@ run_case(lh_test_t *test)
         lh_test_require(test,
                         !cnor_virtual_lookup(&space, CNOR_TEST_STACK - CNOR_TEST_PAGE, &mapping));
         lh_test_require(test, memory.frames[0][0] == 0xcd && memory.frames[1][0] == 0x90);
-        for (size_t i = 4; i < CNOR_TEST_PAGE; ++i)
+        for (lh_usize_t i = 4; i < CNOR_TEST_PAGE; ++i)
         {
             lh_test_require(test, memory.frames[0][i] == 0 && memory.frames[1][i] == 0);
         }
-        for (size_t i = 0; i < CNOR_TEST_PAGE; ++i)
+        for (lh_usize_t i = 0; i < CNOR_TEST_PAGE; ++i)
         {
             lh_test_require(test, memory.frames[2][i] == 0 && memory.frames[3][i] == 0);
         }
@@ -683,14 +685,14 @@ run_case(lh_test_t *test)
                 lh_test_require(test,
                                 cnor_process_instance_reap(&instance) && memory.reclaims == 2);
             }
-            size_t reclaims = memory.reclaims;
+            lh_usize_t reclaims = memory.reclaims;
             lh_test_require(test,
                             cnor_process_instance_reap(&instance) && memory.reclaims == reclaims);
             lh_test_require(test, cnor_process_instance_resume(&instance) == CNOR_TASK_ERROR);
             lh_test_require(test, !cnor_process_instance_cancel(&instance));
         }
         lh_test_require(test, !pages.count);
-        for (size_t i = 0; i < 4; ++i)
+        for (lh_usize_t i = 0; i < 4; ++i)
         {
             lh_u64_t frame;
             lh_test_require(test, cnor_physical_allocate(&physical, &frame) &&

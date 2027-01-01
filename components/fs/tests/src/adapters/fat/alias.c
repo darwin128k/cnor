@@ -6,6 +6,7 @@
 #include "cnor/fs/fat/lfn.h"
 #include "cnor/fs/fat/lfn/encode.h"
 #include "cnor/test/list.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -52,7 +53,7 @@ test_alias(lh_test_t *test)
     alias_is(test, ".config", 1, "CONFIG~1   ");
     alias_is(test, " .x", 1, "_~1     X  ");
     alias_is(test, "\xd0\xb4\xd0\xb0.txt", 1, "__~1    TXT");
-    for (size_t i = 0; i < sizeof(foreign) / sizeof(foreign[0]); ++i)
+    for (lh_usize_t i = 0; i < sizeof(foreign) / sizeof(foreign[0]); ++i)
     {
         lh_test_require(test, !cnor_fs_fat_alias_recognize(basis, (const lh_u8_t *)foreign[i]));
     }
@@ -71,10 +72,10 @@ test_encode(lh_test_t *test)
     cnor_fs_fat_lfn_t state;
     lh_u16_t units[255];
     lh_usize_t count;
-    for (size_t length = 1; length <= 255u; ++length)
+    for (lh_usize_t length = 1; length <= 255u; ++length)
     {
         unsigned records = (unsigned)(length + 12u) / 13u;
-        for (size_t i = 0; i < length; ++i)
+        for (lh_usize_t i = 0; i < length; ++i)
         {
             text[i] = (char)((i % 2u ? 'a' : 'A') + i % 26u);
         }
@@ -91,7 +92,7 @@ test_encode(lh_test_t *test)
         }
         lh_test_require(test, cnor_fs_fat_lfn_extract(&state, entry, units, 255, &count) &&
                                   count == length);
-        for (size_t i = 0; i < length; ++i)
+        for (lh_usize_t i = 0; i < length; ++i)
         {
             lh_test_require(test, units[i] == (lh_u16_t)text[i]);
         }

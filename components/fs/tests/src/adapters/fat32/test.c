@@ -9,10 +9,11 @@
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/vfs.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
-#include <stdint.h>
 #include <stdbool.h>
 
 /**
@@ -66,7 +67,7 @@
 /**
  * @brief Backing media, held outside the test stack.
  */
-static uint8_t media[TEST_SECTORS * TEST_SECTOR];
+static lh_u8_t media[TEST_SECTORS * TEST_SECTOR];
 
 /**
  * @brief Write a fixture little-endian word.
@@ -74,10 +75,10 @@ static uint8_t media[TEST_SECTORS * TEST_SECTOR];
  * @param[in] value Fixture value.
  */
 static void
-put16(uint8_t *data, uint16_t value)
+put16(lh_u8_t *data, lh_u16_t value)
 {
-    data[0] = (uint8_t)value;
-    data[1] = (uint8_t)(value >> 8u);
+    data[0] = (lh_u8_t)value;
+    data[1] = (lh_u8_t)(value >> 8u);
 }
 
 /**
@@ -86,10 +87,10 @@ put16(uint8_t *data, uint16_t value)
  * @param[in] value Fixture value.
  */
 static void
-put32(uint8_t *data, uint32_t value)
+put32(lh_u8_t *data, lh_u32_t value)
 {
-    put16(data, (uint16_t)value);
-    put16(data + 2, (uint16_t)(value >> 16u));
+    put16(data, (lh_u16_t)value);
+    put16(data + 2, (lh_u16_t)(value >> 16u));
 }
 
 /**
@@ -99,7 +100,7 @@ put32(uint8_t *data, uint32_t value)
  * @param[in] value Raw fixture value.
  */
 static void
-fat_copy(unsigned copy, uint32_t cluster, uint32_t value)
+fat_copy(unsigned copy, lh_u32_t cluster, lh_u32_t value)
 {
     put32(media + (TEST_RESERVED + copy * TEST_FAT_SECTORS) * TEST_SECTOR + cluster * 4u, value);
 }
@@ -110,7 +111,7 @@ fat_copy(unsigned copy, uint32_t cluster, uint32_t value)
  * @param[in] value Fixture successor.
  */
 static void
-fat_entry(uint32_t cluster, uint32_t value)
+fat_entry(lh_u32_t cluster, lh_u32_t value)
 {
     fat_copy(0, cluster, value);
     fat_copy(1, cluster, value);
@@ -121,8 +122,8 @@ fat_entry(uint32_t cluster, uint32_t value)
  * @param[in] cluster Cluster number.
  * @return Pointer to the test cluster.
  */
-static uint8_t *
-cluster_data(uint32_t cluster)
+static lh_u8_t *
+cluster_data(lh_u32_t cluster)
 {
     return media + (TEST_DATA_SECTOR + cluster - 2u) * TEST_SECTOR;
 }
@@ -132,7 +133,7 @@ cluster_data(uint32_t cluster)
  * @param[in] index Directory entry index.
  * @return Pointer to the complete record.
  */
-static uint8_t *
+static lh_u8_t *
 root_entry(unsigned index)
 {
     return cluster_data(index < 16u ? 2u : TEST_HIGH_ROOT) + (index % 16u) * 32u;
@@ -147,13 +148,13 @@ root_entry(unsigned index)
  * @param[in] size File length.
  */
 static void
-short_entry(uint8_t *entry, const char *name, uint8_t attr, uint32_t first, uint32_t size)
+short_entry(lh_u8_t *entry, const char *name, lh_u8_t attr, lh_u32_t first, lh_u32_t size)
 {
     memset(entry, 0, 32);
     memcpy(entry, name, 11);
     entry[11] = attr;
-    put16(entry + 20, (uint16_t)(first >> 16u));
-    put16(entry + 26, (uint16_t)first);
+    put16(entry + 20, (lh_u16_t)(first >> 16u));
+    put16(entry + 26, (lh_u16_t)first);
     put32(entry + 28, size);
 }
 
@@ -162,13 +163,13 @@ short_entry(uint8_t *entry, const char *name, uint8_t attr, uint32_t first, uint
  * @param[in] alias Eleven padded alias bytes.
  * @return Eight-bit checksum.
  */
-static uint8_t
+static lh_u8_t
 alias_sum(const char *alias)
 {
-    uint8_t sum = 0;
+    lh_u8_t sum = 0;
     for (unsigned i = 0; i < 11; ++i)
     {
-        sum = (uint8_t)((sum >> 1) + ((sum & 1u) << 7) + (uint8_t)alias[i]);
+        sum = (lh_u8_t)((sum >> 1) + ((sum & 1u) << 7) + (lh_u8_t)alias[i]);
     }
     return sum;
 }
@@ -183,18 +184,18 @@ alias_sum(const char *alias)
  * @param[in] alias Associated short name.
  */
 static void
-long_entry(uint8_t *entry, const uint16_t *name, size_t length, unsigned ordinal, unsigned total,
-           const char *alias)
+long_entry(lh_u8_t *entry, const lh_u16_t *name, lh_usize_t length, unsigned ordinal,
+           unsigned total, const char *alias)
 {
     static const unsigned offsets[] = {1, 3, 5, 7, 9, 14, 16, 18, 20, 22, 24, 28, 30};
     memset(entry, 0, 32);
-    entry[0] = (uint8_t)(ordinal | (ordinal == total ? 0x40u : 0));
+    entry[0] = (lh_u8_t)(ordinal | (ordinal == total ? 0x40u : 0));
     entry[11] = 0x0f;
     entry[13] = alias_sum(alias);
     for (unsigned i = 0; i < 13; ++i)
     {
-        size_t position = (ordinal - 1u) * 13u + i;
-        uint16_t value = position < length ? name[position] : position == length ? 0 : 0xffffu;
+        lh_usize_t position = (ordinal - 1u) * 13u + i;
+        lh_u16_t value = position < length ? name[position] : position == length ? 0 : 0xffffu;
         put16(entry + offsets[i], value);
     }
 }
@@ -229,13 +230,13 @@ fixture(void)
         root_entry(i)[0] = 0xe5;
     }
     const char *alias = "LONGNA~1TXT";
-    const uint16_t name[] = {'L', 'o', 'n', 'g', ' ', 'n', 'a', 'm', 'e', ' ', 'a', 'c', 'r', 'o',
+    const lh_u16_t name[] = {'L', 'o', 'n', 'g', ' ', 'n', 'a', 'm', 'e', ' ', 'a', 'c', 'r', 'o',
                              's', 's', ' ', 'c', 'l', 'u', 's', 't', 'e', 'r', '.', 't', 'x', 't'};
     long_entry(root_entry(15), name, sizeof(name) / sizeof(*name), 3, 3, alias);
     long_entry(root_entry(16), name, sizeof(name) / sizeof(*name), 2, 3, alias);
     long_entry(root_entry(17), name, sizeof(name) / sizeof(*name), 1, 3, alias);
     short_entry(root_entry(18), alias, 0x20, 7, 700);
-    const uint16_t folder[] = {'L', 'o', 'n', 'g', ' ', 'F', 'o', 'l', 'd', 'e', 'r'};
+    const lh_u16_t folder[] = {'L', 'o', 'n', 'g', ' ', 'F', 'o', 'l', 'd', 'e', 'r'};
     long_entry(root_entry(19), folder, sizeof(folder) / sizeof(*folder), 1, 1, "LONGFO~1   ");
     short_entry(root_entry(20), "LONGFO~1   ", 0x10, 8, 0);
     short_entry(root_entry(21), "EMPTY   TXT", 0x20, 0, 0);
@@ -245,7 +246,7 @@ fixture(void)
         root_entry(i)[0] = 0xe5;
     }
     memcpy(cluster_data(TEST_HIGH_FILE + 1u), "xyz", 3);
-    const uint16_t unicode[] = {0x0422, 0x0435, 0x0441, 0x0442, ' ', 0xd83d,
+    const lh_u16_t unicode[] = {0x0422, 0x0435, 0x0441, 0x0442, ' ', 0xd83d,
                                 0xde00, '.',    't',    'x',    't'};
     long_entry(cluster_data(8), unicode, sizeof(unicode) / sizeof(*unicode), 1, 1, "TEST~1  TXT");
     short_entry(cluster_data(8) + 32, "TEST~1  TXT", 0x20, 9, 3);
@@ -290,7 +291,7 @@ run_case(lh_test_t *test)
     lh_test_require(test, cnor_fs_ramdisk_init(&disk, media, sizeof(media), TEST_SECTOR, false));
     cnor_fs_fat32_t volume;
     cnor_fs_fat32_slot_t slots[3];
-    uint8_t scratch[TEST_SECTOR], data[800];
+    lh_u8_t scratch[TEST_SECTOR], data[800];
     if (!strcmp(selected, "geometry"))
     {
         lh_test_require(test, !cnor_fs_fat16_init(&volume, &disk.block, 0, sizeof(media), slots, 3,
@@ -358,7 +359,7 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "duplicate"))
     {
-        const uint16_t name[] = {'L', 'o', 'n', 'g', ' ', 'n', 'a', 'm', 'e', ' ',
+        const lh_u16_t name[] = {'L', 'o', 'n', 'g', ' ', 'n', 'a', 'm', 'e', ' ',
                                  'a', 'c', 'r', 'o', 's', 's', ' ', 'c', 'l', 'u',
                                  's', 't', 'e', 'r', '.', 't', 'x', 't'};
         long_entry(root_entry(22), name, sizeof(name) / sizeof(*name), 3, 3, "OTHER~1 TXT");
@@ -370,10 +371,10 @@ run_case(lh_test_t *test)
     {
         memset(cluster_data(2), 0, TEST_SECTOR);
         memset(cluster_data(TEST_HIGH_ROOT), 0, TEST_SECTOR);
-        uint16_t name[255];
-        size_t length = !strcmp(selected, "lfn_limit") ? 255u : 13u;
+        lh_u16_t name[255];
+        lh_usize_t length = !strcmp(selected, "lfn_limit") ? 255u : 13u;
         unsigned total = (unsigned)((length + 12u) / 13u);
-        for (size_t i = 0; i < length; ++i)
+        for (lh_usize_t i = 0; i < length; ++i)
         {
             name[i] = 'a';
         }
@@ -392,14 +393,14 @@ run_case(lh_test_t *test)
                               cnor_fs_vfs_mount(&vfs, &mount, "fat", &volume.fs));
     const char *long_path = "/fat/long NAME across CLUSTER.txt";
     const char *alias_path = "/fat/LONGNA~1.TXT";
-    size_t actual;
+    lh_usize_t actual;
     if (!strcmp(selected, "fragment") || !strcmp(selected, "active") ||
         !strcmp(selected, "reserved_bits"))
     {
         lh_test_require(test, cnor_fs_vfs_open(&vfs, long_path, CNOR_FS_READ, &file));
         lh_test_require(test,
                         cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 700);
-        for (size_t i = 0; i < actual; ++i)
+        for (lh_usize_t i = 0; i < actual; ++i)
         {
             lh_test_require(test, data[i] == (i < TEST_SECTOR ? 0x31 : 0x72));
         }
@@ -418,7 +419,7 @@ run_case(lh_test_t *test)
     {
         char path[5 + 256 + 1];
         memcpy(path, "/fat/", 5);
-        size_t length = !strcmp(selected, "lfn_limit") ? 255u : 13u;
+        lh_usize_t length = !strcmp(selected, "lfn_limit") ? 255u : 13u;
         memset(path + 5, 'A', length);
         path[5 + length] = 0;
         lh_test_require(test, cnor_fs_vfs_open(&vfs, path, CNOR_FS_READ, &file));

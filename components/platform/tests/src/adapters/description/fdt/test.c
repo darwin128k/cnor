@@ -7,6 +7,8 @@
 #include "adapters/description/fdt/format.h"
 #include "targets/arm/versatile/clock/normalize.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -18,12 +20,12 @@
  * @param[in] value Native value.
  */
 static void
-put32(uint8_t *p, uint32_t value)
+put32(lh_u8_t *p, lh_u32_t value)
 {
-    p[0] = (uint8_t)(value >> 24);
-    p[1] = (uint8_t)(value >> 16);
-    p[2] = (uint8_t)(value >> 8);
-    p[3] = (uint8_t)value;
+    p[0] = (lh_u8_t)(value >> 24);
+    p[1] = (lh_u8_t)(value >> 16);
+    p[2] = (lh_u8_t)(value >> 8);
+    p[3] = (lh_u8_t)value;
 }
 
 /**
@@ -34,22 +36,22 @@ static void
 run_case(lh_test_t *test)
 {
     const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
-    uint8_t storage[1024];
-    uint8_t *bytes = storage + 1;
+    lh_u8_t storage[1024];
+    lh_u8_t *bytes = storage + 1;
     cnor_fdt_t tree;
     cnor_fdt_property_t p;
-    size_t size = cnor_test_fdt_size;
+    lh_usize_t size = cnor_test_fdt_size;
     lh_test_require(test, size < sizeof(storage));
     memcpy(bytes, cnor_test_fdt, size);
     lh_test_require(test, cnor_fdt_open(&tree, bytes, size));
-    size_t timer = cnor_fdt_child(&tree, tree.root, "timer@101e2000");
-    size_t vic = cnor_fdt_child(&tree, tree.root, "interrupt-controller@10140000");
+    lh_usize_t timer = cnor_fdt_child(&tree, tree.root, "timer@101e2000");
+    lh_usize_t vic = cnor_fdt_child(&tree, tree.root, "interrupt-controller@10140000");
     lh_test_require(test, timer != SIZE_MAX && vic != SIZE_MAX);
     if (!strcmp(selected, "lookup"))
     {
-        uint32_t cell;
+        lh_u32_t cell;
         const char *names[2];
-        size_t count = 0;
+        lh_usize_t count = 0;
         lh_test_require(test, cnor_fdt_child(&tree, tree.root, "timer") == SIZE_MAX);
         lh_test_require(test, cnor_fdt_property(&tree, tree.root, "reg", &p) == CNOR_FDT_ABSENT);
         lh_test_require(test, cnor_fdt_property(&tree, timer, "reg", &p) == CNOR_FDT_FOUND);
@@ -65,7 +67,7 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "truncation"))
     {
-        for (size_t i = 0; i < size; ++i)
+        for (lh_usize_t i = 0; i < size; ++i)
         {
             lh_test_require(test, !cnor_fdt_open(&tree, bytes, i));
         }
@@ -89,13 +91,13 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "reservation"))
     {
-        uint8_t *reserve = bytes + CNOR_FDT_HEADER_SIZE;
+        lh_u8_t *reserve = bytes + CNOR_FDT_HEADER_SIZE;
         reserve[0] = 1;
         lh_test_require(test, !cnor_fdt_open(&tree, bytes, size));
     }
     else if (!strcmp(selected, "structure"))
     {
-        size_t off = (size_t)(tree.structure - bytes);
+        lh_usize_t off = (lh_usize_t)(tree.structure - bytes);
         put32(bytes + off + tree.root, CNOR_FDT_END_NODE);
         lh_test_require(test, !cnor_fdt_open(&tree, bytes, size));
         memcpy(bytes, cnor_test_fdt, size);
@@ -126,12 +128,12 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "mutations"))
     {
-        for (size_t i = 0; i < size; ++i)
+        for (lh_usize_t i = 0; i < size; ++i)
         {
             bytes[i] ^= 0xffu;
             if (cnor_fdt_open(&tree, bytes, size))
             {
-                size_t child = cnor_fdt_child(&tree, tree.root, "timer@101e2000");
+                lh_usize_t child = cnor_fdt_child(&tree, tree.root, "timer@101e2000");
                 if (child != SIZE_MAX)
                 {
                     (void)cnor_fdt_property(&tree, child, "compatible", &p);
@@ -144,11 +146,11 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "strings"))
     {
-        const uint8_t good[] = {'a', 0, 'b', 0};
-        const uint8_t unterminated[] = {'a', 'b'};
-        const uint8_t empty[] = {0};
+        const lh_u8_t good[] = {'a', 0, 'b', 0};
+        const lh_u8_t unterminated[] = {'a', 'b'};
+        const lh_u8_t empty[] = {0};
         const char *names[2];
-        size_t count = 99;
+        lh_usize_t count = 99;
         p = (cnor_fdt_property_t){good, sizeof(good)};
         lh_test_require(test, !cnor_fdt_strings(&p, names, 1, &count) && count == 99);
         lh_test_require(test, cnor_fdt_strings(&p, names, 2, &count) && count == 2);

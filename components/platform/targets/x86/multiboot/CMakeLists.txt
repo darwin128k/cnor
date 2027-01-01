@@ -105,3 +105,7 @@ if(CNOR_QEMU_USE_DYNAMIC_MODULE)
     include("${PROJECT_SOURCE_DIR}/targets/qemu/module/build.cmake")
     cnor_qemu_module_build(cnor_x86_multiboot x86 ON)
 endif()
+
+if(CNOR_NATIVE_TESTS)
+    add_subdirectory(test)
+endif()

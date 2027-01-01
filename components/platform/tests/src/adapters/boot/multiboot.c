@@ -5,6 +5,8 @@
 #include "adapters/boot/multiboot/memory.h"
 #include "adapters/boot/multiboot/layout.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -24,11 +26,11 @@
  * @param[in] size Number of bytes to write.
  */
 static void
-write_fixture(uint8_t *data, lh_u64_t value, size_t size)
+write_fixture(lh_u8_t *data, lh_u64_t value, lh_usize_t size)
 {
-    for (size_t i = 0; i < size; ++i)
+    for (lh_usize_t i = 0; i < size; ++i)
     {
-        data[i] = (uint8_t)(value >> (i * CNOR_MULTIBOOT_OCTET_BITS));
+        data[i] = (lh_u8_t)(value >> (i * CNOR_MULTIBOOT_OCTET_BITS));
     }
 }
 
@@ -40,9 +42,9 @@ write_fixture(uint8_t *data, lh_u64_t value, size_t size)
  * @param[in] kind Raw memory type.
  */
 static void
-record(uint8_t *data, lh_u64_t base, lh_u64_t length, uint32_t kind)
+record(lh_u8_t *data, lh_u64_t base, lh_u64_t length, lh_u32_t kind)
 {
-    write_fixture(data, CNOR_MULTIBOOT_ENTRY_PAYLOAD_MIN, sizeof(uint32_t));
+    write_fixture(data, CNOR_MULTIBOOT_ENTRY_PAYLOAD_MIN, sizeof(lh_u32_t));
     write_fixture(data + CNOR_MULTIBOOT_ENTRY_BASE_OFFSET, base, sizeof(base));
     write_fixture(data + CNOR_MULTIBOOT_ENTRY_LENGTH_OFFSET, length, sizeof(length));
     write_fixture(data + CNOR_MULTIBOOT_ENTRY_TYPE_OFFSET, kind, sizeof(kind));
@@ -56,9 +58,9 @@ static void
 run_case(lh_test_t *test)
 {
     const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
-    uint8_t bytes[TEST_RECORD_SIZE * 2u];
+    lh_u8_t bytes[TEST_RECORD_SIZE * 2u];
     cnor_memory_range_t ranges[2];
-    size_t count = 0;
+    lh_usize_t count = 0;
     record(bytes, 4096, 4096, CNOR_MULTIBOOT_MEMORY_AVAILABLE);
     record(bytes + TEST_RECORD_SIZE, 0, 4096, 2);
     if (!strcmp(selected, "sorted"))
@@ -97,7 +99,7 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "short"))
     {
-        write_fixture(bytes, CNOR_MULTIBOOT_ENTRY_PAYLOAD_MIN - 1, sizeof(uint32_t));
+        write_fixture(bytes, CNOR_MULTIBOOT_ENTRY_PAYLOAD_MIN - 1, sizeof(lh_u32_t));
         lh_test_require(test,
                         !cnor_multiboot_memory_decode(bytes, sizeof(bytes), ranges, 2, &count));
         lh_test_require(test, count == 0);

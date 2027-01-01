@@ -4,10 +4,10 @@
  */
 #include "cnor/irq.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
-#include <stdint.h>
 
 /**
  * @brief Controller or listener event log.
@@ -29,7 +29,7 @@ struct cnor_test_irq_state
     /**
      * @brief Last delivered source.
      */
-    uint32_t source;
+    lh_u32_t source;
 };
 
 /**
@@ -43,7 +43,7 @@ typedef struct cnor_test_irq_state cnor_test_irq_state_t;
  * @param[in] source Delivered source.
  */
 static void
-handler(void *context, uint32_t source)
+handler(void *context, lh_u32_t source)
 {
     cnor_test_irq_state_t *state = context;
     ++state->handled;
@@ -56,7 +56,7 @@ handler(void *context, uint32_t source)
  * @param[in] source Completed source.
  */
 static void
-complete(void *context, uint32_t source)
+complete(void *context, lh_u32_t source)
 {
     cnor_test_irq_state_t *state = context;
     ++state->completed;

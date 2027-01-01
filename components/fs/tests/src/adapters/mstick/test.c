@@ -5,6 +5,8 @@
 #include "cnor/fs/mstick/pro.h"
 #include "cnor/fs/mstick/attributes.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -19,23 +21,23 @@ struct peer
     /** 
      * @brief Synthetic attribute space, with system information crossing a sector.
      */
-    uint8_t attributes[1024];
+    lh_u8_t attributes[1024];
     /**
      * @brief Last command interrupt flags.
      */
-    uint8_t flags;
+    lh_u8_t flags;
     /**
      * @brief Current command, either attribute or user read.
      */
-    uint8_t command;
+    lh_u8_t command;
     /**
      * @brief Current logical unit.
      */
-    uint32_t lba;
+    lh_u32_t lba;
     /**
      * @brief Units remaining in the active command.
      */
-    uint32_t remaining;
+    lh_u32_t remaining;
     /**
      * @brief Number of user read commands observed.
      */
@@ -72,10 +74,10 @@ typedef struct peer peer_t;
  * @param[in] value Test value.
  */
 static void
-put16(uint8_t *data, uint16_t value)
+put16(lh_u8_t *data, lh_u16_t value)
 {
-    data[0] = (uint8_t)(value >> 8u);
-    data[1] = (uint8_t)value;
+    data[0] = (lh_u8_t)(value >> 8u);
+    data[1] = (lh_u8_t)value;
 }
 
 /**
@@ -84,10 +86,10 @@ put16(uint8_t *data, uint16_t value)
  * @param[in] value Test value.
  */
 static void
-put32(uint8_t *data, uint32_t value)
+put32(lh_u8_t *data, lh_u32_t value)
 {
-    put16(data, (uint16_t)(value >> 16u));
-    put16(data + 2, (uint16_t)value);
+    put16(data, (lh_u16_t)(value >> 16u));
+    put16(data + 2, (lh_u16_t)value);
 }
 
 /**
@@ -120,7 +122,7 @@ fixture(peer_t *peer)
  * @return true for valid complete scripted transfer.
  */
 static lh_bool_t
-exchange(void *context, uint8_t tpc, const uint8_t *tx, uint8_t *rx, size_t bytes)
+exchange(void *context, lh_u8_t tpc, const lh_u8_t *tx, lh_u8_t *rx, lh_usize_t bytes)
 {
     peer_t *peer = context;
     switch (tpc)
@@ -153,9 +155,9 @@ exchange(void *context, uint8_t tpc, const uint8_t *tx, uint8_t *rx, size_t byte
             return false;
         }
         peer->command = tx[0];
-        peer->remaining = ((uint32_t)tx[1] << 8u) | tx[2];
+        peer->remaining = ((lh_u32_t)tx[1] << 8u) | tx[2];
         peer->lba =
-            ((uint32_t)tx[3] << 24u) | ((uint32_t)tx[4] << 16u) | ((uint32_t)tx[5] << 8u) | tx[6];
+            ((lh_u32_t)tx[3] << 24u) | ((lh_u32_t)tx[4] << 16u) | ((lh_u32_t)tx[5] << 8u) | tx[6];
         if (!peer->remaining || (peer->command != 0x20 && peer->command != 0x24))
         {
             return false;
@@ -192,7 +194,7 @@ exchange(void *context, uint8_t tpc, const uint8_t *tx, uint8_t *rx, size_t byte
                 return false;
             }
             ++peer->reads;
-            memset(rx, (uint8_t)peer->lba, bytes);
+            memset(rx, (lh_u8_t)peer->lba, bytes);
         }
         ++peer->lba;
         --peer->remaining;
@@ -245,14 +247,14 @@ run_case(lh_test_t *test)
         lh_test_require(test, cnor_fs_mstick_pro_init(&card, &transport));
         lh_test_require(test, card.block.geometry.bytes == 512 &&
                                   card.block.geometry.count == 131072 && !card.block.write);
-        uint8_t data[1536];
+        lh_u8_t data[1536];
         if (!strcmp(selected, "read"))
         {
             lh_test_require(test, cnor_fs_block_read(&card.block, 1000, 3, data, sizeof(data)));
             lh_test_require(test, peer.read_commands == 1 && peer.reads == 3);
-            for (size_t i = 0; i < sizeof(data); ++i)
+            for (lh_usize_t i = 0; i < sizeof(data); ++i)
             {
-                lh_test_require(test, data[i] == (uint8_t)(1000 + i / 512));
+                lh_test_require(test, data[i] == (lh_u8_t)(1000 + i / 512));
             }
             lh_test_require(test, !cnor_fs_block_read(&card.block, 131071, 2, data, sizeof(data)));
             lh_test_require(test, !cnor_fs_block_write(&card.block, 0, 1, data, sizeof(data)));

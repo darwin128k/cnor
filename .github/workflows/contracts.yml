@@ -85,6 +85,9 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 gcc-multilib dosfstools e2fsprogs mtools openssl
       - run: cmake -S . -B build-x86 -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build-x86 --target cnor_x86_smoke
+      - run: cmake -S . -B build-x86-tests -DCNOR_BUILD_X86_MULTIBOOT=ON -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build-x86-tests --parallel
+      - run: ctest --test-dir build-x86-tests --output-on-failure
       - run: cmake -S . -B build-x86-vfs -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON
       - run: cmake --build build-x86-vfs --target cnor_x86_smoke
       - run: cmake -S . -B build-x86-shell -DCNOR_BUILD_X86_MULTIBOOT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_SHELL=ON
@@ -114,6 +117,9 @@ jobs:
       - run: cmake --build build-arm
       - run: cmake --build build-arm --target cnor_memory_virtual cnor_exception cnor_scheduler cnor_quantum cnor_sleep cnor_stack_task cnor_preempt
       - run: cmake --build build-arm --target cnor_arm_smoke
+      - run: cmake -S . -B build-arm-tests -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build-arm-tests --parallel
+      - run: ctest --test-dir build-arm-tests --output-on-failure
       - run: cmake -S . -B build-arm-dtb -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON
       - run: cmake --build build-arm-dtb --target cnor_arm_smoke
       - run: cmake -S . -B build-arm-shell -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_SHELL=ON

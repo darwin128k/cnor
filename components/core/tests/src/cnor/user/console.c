@@ -8,6 +8,8 @@
 #include "cnor/event.h"
 #include "cnor/scheduler.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -51,7 +53,7 @@ struct cnor_test_output
     /**
      * @brief Number of printed bytes.
      */
-    size_t size;
+    lh_usize_t size;
     /**
      * @brief Whether the terminal refuses everything.
      */
@@ -78,7 +80,7 @@ struct cnor_test_task
     /**
      * @brief Number of bytes that it received.
      */
-    uint32_t received;
+    lh_u32_t received;
 };
 /**
  * @brief Alias for the waiting process.
@@ -88,7 +90,7 @@ typedef struct cnor_test_task cnor_test_task_t;
 /**
  * @brief Simulated memory of the process.
  */
-static uint8_t bytes[CNOR_TEST_PAGE * 3u];
+static lh_u8_t bytes[CNOR_TEST_PAGE * 3u];
 
 /**
  * @brief Look up immutable test translations, including the foreign page.
@@ -154,7 +156,7 @@ unmap(void *context, lh_u64_t address)
  * @return true inside the memory.
  */
 static lh_bool_t
-read_user(void *context, uint32_t address, uint8_t *data, size_t size)
+read_user(void *context, lh_u32_t address, lh_u8_t *data, lh_usize_t size)
 {
     (void)context;
     if (address < CNOR_TEST_DATA || size > sizeof(bytes) - (address - CNOR_TEST_DATA))
@@ -174,7 +176,7 @@ read_user(void *context, uint32_t address, uint8_t *data, size_t size)
  * @return true inside the writable pages.
  */
 static lh_bool_t
-write_user(void *context, uint32_t address, const uint8_t *data, size_t size)
+write_user(void *context, lh_u32_t address, const lh_u8_t *data, lh_usize_t size)
 {
     (void)context;
     if (address < CNOR_TEST_DATA || address >= CNOR_TEST_RO || size > CNOR_TEST_RO - address)
@@ -194,7 +196,7 @@ write_user(void *context, uint32_t address, const uint8_t *data, size_t size)
  * @return Result of the queue.
  */
 static cnor_console_reader_status_t
-read_input(void *context, char *data, size_t capacity, size_t *size)
+read_input(void *context, char *data, lh_usize_t capacity, lh_usize_t *size)
 {
     return cnor_console_input_read(context, data, capacity, size);
 }
@@ -207,7 +209,7 @@ read_input(void *context, char *data, size_t capacity, size_t *size)
  * @return false if the terminal is broken or full.
  */
 static lh_bool_t
-print(void *context, const char *data, size_t size)
+print(void *context, const char *data, lh_usize_t size)
 {
     cnor_test_output_t *output = context;
     if (output->broken || size > sizeof(output->data) - output->size)
@@ -228,7 +230,7 @@ print(void *context, const char *data, size_t size)
  * @return Scalar result.
  */
 static cnor_syscall_result_t
-call(cnor_user_console_t *console, uint32_t number, uint32_t first, uint32_t second)
+call(cnor_user_console_t *console, lh_u32_t number, lh_u32_t first, lh_u32_t second)
 {
     cnor_syscall_request_t request = {number, first, second};
     return cnor_user_console_call(console, &request);
@@ -344,7 +346,7 @@ run_case(lh_test_t *test)
         lh_test_require(test, cnor_console_input_push(&input, 'o') &&
                                   cnor_console_input_push(&input, 'k'));
         /* The buffer crosses a page boundary. */
-        uint32_t address = CNOR_TEST_DATA + CNOR_TEST_PAGE - 1u;
+        lh_u32_t address = CNOR_TEST_DATA + CNOR_TEST_PAGE - 1u;
         cnor_syscall_result_t result = call(&console, CNOR_USER_CONSOLE_READ, address, 8);
         lh_test_require(test, result.status == CNOR_SYSCALL_OK && result.value == 2);
         lh_test_require(test, result.action == CNOR_SYSCALL_RETURN);
@@ -396,10 +398,10 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "bounds"))
     {
-        const uint32_t closed[] = {0, CNOR_TEST_RO, CNOR_TEST_FOREIGN, UINT32_MAX,
+        const lh_u32_t closed[] = {0, CNOR_TEST_RO, CNOR_TEST_FOREIGN, UINT32_MAX,
                                    CNOR_TEST_RO - 1u};
         lh_test_require(test, cnor_console_input_push(&input, 'a'));
-        for (size_t i = 0; i < sizeof(closed) / sizeof(closed[0]); ++i)
+        for (lh_usize_t i = 0; i < sizeof(closed) / sizeof(closed[0]); ++i)
         {
             lh_test_require(test, call(&console, CNOR_USER_CONSOLE_READ, closed[i], 2).status ==
                                       CNOR_SYSCALL_DENIED);

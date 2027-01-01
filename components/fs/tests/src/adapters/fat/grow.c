@@ -12,9 +12,10 @@
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/vfs.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
-#include <stdio.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -74,27 +75,27 @@ struct layout
     /**
      * @brief Volume length in sectors.
      */
-    uint32_t sectors;
+    lh_u32_t sectors;
     /**
      * @brief Offset of the first table.
      */
-    size_t fat;
+    lh_usize_t fat;
     /**
      * @brief Length of one table.
      */
-    size_t fat_bytes;
+    lh_usize_t fat_bytes;
     /**
      * @brief Offset of the root directory.
      */
-    size_t root;
+    lh_usize_t root;
     /**
      * @brief Offset of cluster two.
      */
-    size_t data;
+    lh_usize_t data;
     /**
      * @brief Number of data clusters.
      */
-    uint32_t clusters;
+    lh_u32_t clusters;
 };
 /**
  * @brief Volume variant and layout of the current fixture.
@@ -103,11 +104,11 @@ static struct layout layout;
 /**
  * @brief Complete medium.
  */
-static uint8_t media[WIDE_SECTORS * SECTOR];
+static lh_u8_t media[WIDE_SECTORS * SECTOR];
 /**
  * @brief Copy for comparison.
  */
-static uint8_t saved[sizeof(media)];
+static lh_u8_t saved[sizeof(media)];
 /**
  * @brief Number of attempted write callbacks.
  */
@@ -139,7 +140,7 @@ static cnor_fs_fat_slot_t slots[3];
 /**
  * @brief Transfer scratch of the volume.
  */
-static uint8_t scratch[SECTOR];
+static lh_u8_t scratch[SECTOR];
 /**
  * @brief Namespace of the volume.
  */
@@ -159,10 +160,10 @@ static cnor_fs_vfs_mount_t *mounts[1];
  * @param[in] value Fixture value.
  */
 static void
-put16(uint8_t *data, uint32_t value)
+put16(lh_u8_t *data, lh_u32_t value)
 {
-    data[0] = (uint8_t)value;
-    data[1] = (uint8_t)(value >> 8u);
+    data[0] = (lh_u8_t)value;
+    data[1] = (lh_u8_t)(value >> 8u);
 }
 
 /**
@@ -171,7 +172,7 @@ put16(uint8_t *data, uint32_t value)
  * @param[in] value Fixture value.
  */
 static void
-put32(uint8_t *data, uint32_t value)
+put32(lh_u8_t *data, lh_u32_t value)
 {
     put16(data, value);
     put16(data + 2, value >> 16u);
@@ -182,10 +183,10 @@ put32(uint8_t *data, uint32_t value)
  * @param[in] data Source.
  * @return Decoded value.
  */
-static uint32_t
-get16(const uint8_t *data)
+static lh_u32_t
+get16(const lh_u8_t *data)
 {
-    return data[0] | (uint32_t)data[1] << 8u;
+    return data[0] | (lh_u32_t)data[1] << 8u;
 }
 
 /**
@@ -193,8 +194,8 @@ get16(const uint8_t *data)
  * @param[in] data Source.
  * @return Decoded value.
  */
-static uint32_t
-get32(const uint8_t *data)
+static lh_u32_t
+get32(const lh_u8_t *data)
 {
     return get16(data) | get16(data + 2) << 16u;
 }
@@ -205,11 +206,11 @@ get32(const uint8_t *data)
  * @param[in] value Fixture successor.
  */
 static void
-fat_put(uint32_t cluster, uint32_t value)
+fat_put(lh_u32_t cluster, lh_u32_t value)
 {
     for (unsigned copy = 0; copy < 2u; ++copy)
     {
-        uint8_t *table = media + layout.fat + copy * layout.fat_bytes;
+        lh_u8_t *table = media + layout.fat + copy * layout.fat_bytes;
         if (layout.wide)
         {
             put32(table + cluster * 4u, value);
@@ -226,10 +227,10 @@ fat_put(uint32_t cluster, uint32_t value)
  * @param[in] cluster Cluster number.
  * @return Defined bits of the first copy.
  */
-static uint32_t
-fat_get(uint32_t cluster)
+static lh_u32_t
+fat_get(lh_u32_t cluster)
 {
-    const uint8_t *table = media + layout.fat;
+    const lh_u8_t *table = media + layout.fat;
     return layout.wide ? get32(table + cluster * 4u) & 0x0fffffffu : get16(table + cluster * 2u);
 }
 
@@ -237,11 +238,11 @@ fat_get(uint32_t cluster)
  * @brief Count the free clusters of the medium.
  * @return Number of zero entries.
  */
-static uint32_t
+static lh_u32_t
 free_clusters(void)
 {
-    uint32_t count = 0;
-    for (uint32_t i = 0; i < layout.clusters; ++i)
+    lh_u32_t count = 0;
+    for (lh_u32_t i = 0; i < layout.clusters; ++i)
     {
         count += !fat_get(i + 2u);
     }
@@ -257,7 +258,7 @@ free_clusters(void)
  * @param[in] size File length.
  */
 static void
-record(uint8_t *entry, const char *name, uint8_t attr, uint32_t cluster, uint32_t size)
+record(lh_u8_t *entry, const char *name, lh_u8_t attr, lh_u32_t cluster, lh_u32_t size)
 {
     memcpy(entry, name, 11);
     entry[11] = attr;
@@ -272,28 +273,28 @@ record(uint8_t *entry, const char *name, uint8_t attr, uint32_t cluster, uint32_
  * @param[in] text Long name of 14 to 26 letters.
  */
 static void
-long_name(uint8_t *entry, const char *alias, const char *text)
+long_name(lh_u8_t *entry, const char *alias, const char *text)
 {
-    static const uint8_t units[13] = {1, 3, 5, 7, 9, 14, 16, 18, 20, 22, 24, 28, 30};
-    size_t length = strlen(text);
-    uint8_t sum = 0;
-    for (size_t i = 0; i < 11u; ++i)
+    static const lh_u8_t units[13] = {1, 3, 5, 7, 9, 14, 16, 18, 20, 22, 24, 28, 30};
+    lh_usize_t length = strlen(text);
+    lh_u8_t sum = 0;
+    for (lh_usize_t i = 0; i < 11u; ++i)
     {
-        sum = (uint8_t)((sum >> 1u | sum << 7u) + (uint8_t)alias[i]);
+        sum = (lh_u8_t)((sum >> 1u | sum << 7u) + (lh_u8_t)alias[i]);
     }
     for (unsigned part = 0; part < 2u; ++part)
     {
-        uint8_t *lfn = entry + part * 32u;
+        lh_u8_t *lfn = entry + part * 32u;
         memset(lfn, 0xff, 32);
         lfn[0] = part ? 1u : 0x42u;
         lfn[11] = 0x0f;
         lfn[12] = 0;
         lfn[13] = sum;
         put16(lfn + 26, 0);
-        for (size_t i = 0; i < 13u; ++i)
+        for (lh_usize_t i = 0; i < 13u; ++i)
         {
-            size_t at = (part ? 0u : 13u) + i;
-            put16(lfn + units[i], at < length ? (uint32_t)text[at] : at == length ? 0u : 0xffffu);
+            lh_usize_t at = (part ? 0u : 13u) + i;
+            put16(lfn + units[i], at < length ? (lh_u32_t)text[at] : at == length ? 0u : 0xffffu);
         }
     }
 }
@@ -305,18 +306,18 @@ long_name(uint8_t *entry, const char *alias, const char *text)
 static void
 fixture(bool wide)
 {
-    uint32_t reserved = wide ? 32u : 1u;
-    uint32_t fat_sectors = wide ? 520u : 20u;
-    uint32_t end = wide ? 0xffffffffu : 0xffffu;
+    lh_u32_t reserved = wide ? 32u : 1u;
+    lh_u32_t fat_sectors = wide ? 520u : 20u;
+    lh_u32_t end = wide ? 0xffffffffu : 0xffffu;
     layout.wide = wide;
     layout.sectors = wide ? WIDE_SECTORS : SMALL_SECTORS;
-    layout.fat = (size_t)reserved * SECTOR;
-    layout.fat_bytes = (size_t)fat_sectors * SECTOR;
+    layout.fat = (lh_usize_t)reserved * SECTOR;
+    layout.fat_bytes = (lh_usize_t)fat_sectors * SECTOR;
     layout.root = layout.fat + layout.fat_bytes * 2u;
     layout.data = layout.root + (wide ? 0u : SECTOR);
-    layout.clusters = (uint32_t)(layout.sectors - layout.data / SECTOR);
+    layout.clusters = (lh_u32_t)(layout.sectors - layout.data / SECTOR);
     memset(media, 0, layout.data);
-    memset(media + layout.data, FOREIGN, (size_t)layout.clusters * SECTOR);
+    memset(media + layout.data, FOREIGN, (lh_usize_t)layout.clusters * SECTOR);
     put16(media + 11, SECTOR);
     media[13] = 1u;
     put16(media + 14, reserved);
@@ -369,7 +370,7 @@ fixture(bool wide)
  * @return Underlying write result or injected failure.
  */
 static lh_bool_t
-write_blocks(void *context, lh_u64_t first, size_t count, const uint8_t *data)
+write_blocks(void *context, lh_u64_t first, lh_usize_t count, const lh_u8_t *data)
 {
     ++writes;
     if (fail_first && writes >= fail_first && writes <= fail_last)
@@ -397,7 +398,7 @@ flush(void *context)
 static bool
 remount(void)
 {
-    size_t size = (size_t)layout.sectors * SECTOR;
+    lh_usize_t size = (lh_usize_t)layout.sectors * SECTOR;
     fail_first = 0;
     memset(&mount, 0, sizeof(mount));
     if (!cnor_fs_ramdisk_init(&disk, media, size, SECTOR, true))
@@ -434,15 +435,15 @@ consistent(void)
  * @return true if every byte matches.
  */
 static bool
-matches(const char *path, uint32_t size, uint32_t filled)
+matches(const char *path, lh_u32_t size, lh_u32_t filled)
 {
     cnor_fs_vfs_file_t file = {0};
     lh_u64_t length;
-    size_t actual;
-    uint8_t byte;
+    lh_usize_t actual;
+    lh_u8_t byte;
     bool ok = cnor_fs_vfs_open(&vfs, path, CNOR_FS_READ, &file) &&
               cnor_fs_vfs_size(&file, &length) && length == size;
-    for (uint32_t i = 0; ok && i < size; ++i)
+    for (lh_u32_t i = 0; ok && i < size; ++i)
     {
         ok = cnor_fs_vfs_read(&file, &byte, 1, &actual) && actual == 1 &&
              byte == (i < filled ? CONTENT : 0);
@@ -456,7 +457,7 @@ matches(const char *path, uint32_t size, uint32_t filled)
  * @return Result of the operation.
  */
 static bool
-resize(uint32_t size)
+resize(lh_u32_t size)
 {
     cnor_fs_vfs_file_t file = {0};
     bool ok = cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_WRITE, &file) &&
@@ -526,9 +527,9 @@ test_grow(lh_test_t *test)
 {
     lh_test_require(test, prepare(test));
     cnor_fs_vfs_file_t file = {0};
-    uint8_t data[64];
-    size_t actual;
-    uint32_t available = free_clusters();
+    lh_u8_t data[64];
+    lh_usize_t actual;
+    lh_u32_t available = free_clusters();
     lh_test_require(test,
                     resize(LENGTH + 100u) && matches("/disk/file.bin", LENGTH + 100u, LENGTH));
     lh_test_require(test, free_clusters() == available);
@@ -557,7 +558,7 @@ static void
 test_shrink(lh_test_t *test)
 {
     lh_test_require(test, prepare(test));
-    uint32_t available = free_clusters();
+    lh_u32_t available = free_clusters();
     lh_test_require(test, resize(600u) && matches("/disk/file.bin", 600u, 600u));
     lh_test_require(test, free_clusters() == available);
     lh_test_require(test, resize(SECTOR) && matches("/disk/file.bin", SECTOR, SECTOR));
@@ -624,7 +625,7 @@ test_directory(lh_test_t *test)
     lh_test_require(test, prepare(test));
     char path[] = "/disk/f0";
     cnor_fs_entry_t entry;
-    uint8_t *root = media + layout.root;
+    lh_u8_t *root = media + layout.root;
     /* Another system may leave old records behind the end mark. */
     record(root + 3u * 32u, "OLD        ", 0x20, 0, 0);
     root[4u * 32u] = 0xe5;
@@ -638,7 +639,7 @@ test_directory(lh_test_t *test)
     root[5u * 32u] = 0xe5;
     lh_test_require(test, cnor_fs_vfs_create(&vfs, "/disk/again") &&
                               !memcmp(root + 5u * 32u, "AGAIN", 5));
-    uint32_t available = free_clusters();
+    lh_u32_t available = free_clusters();
     if (!layout.wide)
     {
         memcpy(saved, media, sizeof(media));
@@ -675,9 +676,9 @@ test_remove(lh_test_t *test)
     cnor_fs_vfs_file_t file = {0};
     cnor_fs_entry_t entry;
     cnor_fs_metadata_t metadata;
-    uint8_t *root = media + layout.root;
-    uint8_t *below = media + layout.data + 2u * SECTOR;
-    uint32_t available = free_clusters();
+    lh_u8_t *root = media + layout.root;
+    lh_u8_t *below = media + layout.data + 2u * SECTOR;
+    lh_u32_t available = free_clusters();
     /* A long name of two records in front of a read-only file and behind an orphan. */
     record(root + 2u * 32u, "LOCKED  BIN", 0x21, 0, 0);
     record(below + 2u * 32u, "KEEP       ", 0x20, 0, 0);
@@ -722,7 +723,7 @@ test_mkdir(lh_test_t *test)
     lh_test_require(test, prepare(test));
     cnor_fs_entry_t entry;
     cnor_fs_metadata_t metadata;
-    uint32_t available = free_clusters();
+    lh_u32_t available = free_clusters();
     lh_test_require(test, cnor_fs_vfs_mkdir(&vfs, "/disk/box") &&
                               cnor_fs_vfs_mkdir(&vfs, "/disk/box/inner"));
     lh_test_require(test, !cnor_fs_vfs_mkdir(&vfs, "/disk/box") &&
@@ -741,9 +742,9 @@ test_mkdir(lh_test_t *test)
     lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/disk/box/inner", 0, &entry) &&
                               !strcmp(entry.name, "file"));
     /* Follow the links: a record of the root names box, box names itself, the root and inner. */
-    const uint8_t *box = media + layout.root + 2u * 32u;
-    uint32_t outer = get16(box + 26);
-    const uint8_t *links = media + layout.data + (outer - 2u) * SECTOR;
+    const lh_u8_t *box = media + layout.root + 2u * 32u;
+    lh_u32_t outer = get16(box + 26);
+    const lh_u8_t *links = media + layout.data + (outer - 2u) * SECTOR;
     lh_test_require(test, links[0] == '.' && links[1] == ' ' && links[11] == 0x10 &&
                               get16(links + 26) == outer);
     lh_test_require(test, links[32] == '.' && links[33] == '.' && !get16(links + 32 + 26));
@@ -779,9 +780,9 @@ test_rename(lh_test_t *test)
     lh_test_require(test, prepare(test));
     cnor_fs_vfs_file_t file = {0};
     cnor_fs_entry_t entry;
-    uint8_t *root = media + layout.root;
-    uint8_t *below = media + layout.data + 2u * SECTOR;
-    uint32_t available = free_clusters();
+    lh_u8_t *root = media + layout.root;
+    lh_u8_t *below = media + layout.data + 2u * SECTOR;
+    lh_u32_t available = free_clusters();
     record(root + 2u * 32u, "LOCKED  BIN", 0x21, 0, 0);
     long_name(below + 2u * 32u, "LONGNA~1TXT", "long name of it.t");
     record(below + 4u * 32u, "LONGNA~1TXT", 0x20, 0, 0);
@@ -819,7 +820,7 @@ test_rename(lh_test_t *test)
     lh_test_require(test, cnor_fs_vfs_rename(&vfs, "/disk/sub", "/disk/box/sub") &&
                               cnor_fs_vfs_close(&file));
     lh_test_require(test, matches("/disk/box/sub/in/deep", LENGTH, LENGTH) && !exists("/disk/sub"));
-    const uint8_t *box = root + 3u * 32u;
+    const lh_u8_t *box = root + 3u * 32u;
     lh_test_require(test, !memcmp(box, "BOX", 3) && below[32] == '.' &&
                               get16(below + 32 + 26) == get16(box + 26));
     lh_test_require(
@@ -867,7 +868,7 @@ test_rename_failure(lh_test_t *test)
                  {"/disk/sub/long name of it.t", "/disk/box/it", "/disk/sub/long name of it.t",
                   "/disk/box/it"}};
 
-    uint8_t *below = media + layout.data + 2u * SECTOR;
+    lh_u8_t *below = media + layout.data + 2u * SECTOR;
     for (unsigned i = 0; i < sizeof(moves) / sizeof(moves[0]) * 2u; ++i)
     {
         unsigned kind = i / 2u;
@@ -883,7 +884,7 @@ test_rename_failure(lh_test_t *test)
                 media[layout.root] = 0xe5;
             }
             lh_test_require(test, remount() && cnor_fs_vfs_mkdir(&vfs, "/disk/box"));
-            uint32_t available = free_clusters();
+            lh_u32_t available = free_clusters();
             writes = 0;
             fail_first = at;
             fail_last = stop ? UINT32_MAX : at;
@@ -902,7 +903,7 @@ test_rename_failure(lh_test_t *test)
             /* The directory box has taken the free first record of the root. */
             if (kind == 2u && before != after)
             {
-                uint32_t parent = get16(below + 32 + 26);
+                lh_u32_t parent = get16(below + 32 + 26);
                 lh_test_require(test, after ? parent == get16(media + layout.root + 26)
                                             : !parent || stop);
             }
@@ -928,7 +929,7 @@ test_long(lh_test_t *test)
                                         "\xd0\x9f\xd0\xbb\xd0\xb0\xd0\xbd \xe2\x82\xac.txt"};
     char path[300] = "/disk/sub/";
     cnor_fs_entry_t entry;
-    uint8_t *below = media + layout.data + 2u * SECTOR;
+    lh_u8_t *below = media + layout.data + 2u * SECTOR;
     /* Another system may leave records behind the end mark, and holes that are too short. */
     for (unsigned i = 3; i < RECORDS; ++i)
     {
@@ -959,14 +960,21 @@ test_long(lh_test_t *test)
     lh_test_require(test, cnor_fs_vfs_create(&vfs, "/disk/sub/needs more than two.txt"));
     lh_test_require(test, below[2u * 32u] == 0xe5 && !memcmp(below + 14u * 32u, "NEEDSM~1TXT", 11));
     /* One record is left in the cluster, so this name continues in the next one. */
-    uint32_t available = free_clusters();
+    lh_u32_t available = free_clusters();
     lh_test_require(test, cnor_fs_vfs_mkdir(&vfs, "/disk/sub/Across two clusters") && consistent());
     lh_test_require(test, free_clusters() == available - 2u && below[15u * 32u] == 0x42u);
     lh_test_require(test, cnor_fs_vfs_create(&vfs, "/disk/sub/Across two clusters/file"));
     /* More equal beginnings than one pass over the directory can number. */
     for (unsigned i = 3; i <= 40u; ++i)
     {
-        snprintf(path, sizeof(path), "/disk/sub/My long file number %u.txt", i);
+        strcpy(path, "/disk/sub/My long file number ");
+        char *end = path + strlen(path);
+        if (i >= 10u)
+        {
+            *end++ = (char)('0' + i / 10u);
+        }
+        *end++ = (char)('0' + i % 10u);
+        strcpy(end, ".txt");
         lh_test_require(test, cnor_fs_vfs_create(&vfs, path));
     }
     lh_test_require(test, exists("/disk/sub/mylong~9.txt") && exists("/disk/sub/mylon~40.txt"));
@@ -1020,10 +1028,12 @@ lists_only(const char *path, const char *allowed)
     char quoted[sizeof(entry.name) + 2u];
     for (unsigned i = 0; cnor_fs_vfs_readdir(&vfs, path, i, &entry); ++i)
     {
-        snprintf(quoted, sizeof(quoted), "|%.300s|", entry.name);
+        lh_usize_t length = strlen(entry.name);
+        quoted[0] = '|';
+        memcpy(quoted + 1, entry.name, length);
+        strcpy(quoted + 1 + length, "|");
         if (!strstr(allowed, quoted))
         {
-            fprintf(stderr, "%s in %s\n", entry.name, path);
             return false;
         }
     }
@@ -1055,7 +1065,7 @@ test_long_failure(lh_test_t *test)
     lh_test_require(test, prepare(test));
     /* The last one leaves the end mark in the middle, the others need a new cluster. */
     static const unsigned used[] = {16u, 15u, 14u, 3u};
-    uint8_t *below = media + layout.data + 2u * SECTOR;
+    lh_u8_t *below = media + layout.data + 2u * SECTOR;
     for (unsigned i = 0; i < 4u * 4u * 2u; ++i)
     {
         unsigned kind = i % 4u;
@@ -1067,7 +1077,7 @@ test_long_failure(lh_test_t *test)
             for (unsigned j = 2; j < RECORDS; ++j)
             {
                 record(below + j * 32u, j < count ? "KEEP0      " : "OLD        ", 0x20, 0, 0);
-                below[j * 32u + 4u] = (uint8_t)('A' + j);
+                below[j * 32u + 4u] = (lh_u8_t)('A' + j);
             }
             if (count < RECORDS)
             {
@@ -1118,7 +1128,7 @@ test_space(lh_test_t *test)
 {
     lh_test_require(test, prepare(test));
     /* Leave exactly three free clusters: one before the file and two at the end. */
-    for (uint32_t i = 0; i < layout.clusters - 2u; ++i)
+    for (lh_u32_t i = 0; i < layout.clusters - 2u; ++i)
     {
         if (!fat_get(i + 2u) && i != 3u)
         {
@@ -1194,7 +1204,7 @@ test_failure(lh_test_t *test)
         for (unsigned i = 1; i <= total; ++i)
         {
             fixture(layout.wide);
-            uint32_t available = free_clusters();
+            lh_u32_t available = free_clusters();
             lh_test_require(test, remount());
             writes = 0;
             fail_first = fail_last = i;
@@ -1304,7 +1314,7 @@ read_wall(void *context, lh_datetime_t *now)
  * @return true if the last access agrees with the last write as well.
  */
 static bool
-dated(const uint8_t *entry, uint32_t created, uint8_t fraction, uint32_t written)
+dated(const lh_u8_t *entry, lh_u32_t created, lh_u8_t fraction, lh_u32_t written)
 {
     return entry[13] == fraction && get32(entry + 14) == created && get32(entry + 22) == written &&
            get16(entry + 18) == written >> 16u;
@@ -1319,16 +1329,16 @@ test_stamp(lh_test_t *test)
 {
     lh_test_require(test, prepare(test));
     /* Written by hand: 4 March 2026 05:06:08 and 31 December 2107 23:59:58. */
-    const uint32_t first = 0x5c6428c4u, last = 0xff9fbf7du;
+    const lh_u32_t first = 0x5c6428c4u, last = 0xff9fbf7du;
     bool running = true;
     cnor_fs_clock_t clock = {read_wall, &running};
     cnor_fs_clock_t empty = {NULL, NULL};
     cnor_fs_fat_t plain = volume;
     cnor_fs_vfs_file_t file = {0}, other = {0};
-    const uint8_t *root = media + layout.root;
-    const uint8_t *created = root + 2u * 32u;
-    uint8_t byte = 1;
-    size_t actual;
+    const lh_u8_t *root = media + layout.root;
+    const lh_u8_t *created = root + 2u * 32u;
+    lh_u8_t byte = 1;
+    lh_usize_t actual;
     unsigned before;
     cnor_fs_metadata_t metadata;
     cnor_fs_entry_t entry;
@@ -1344,7 +1354,7 @@ test_stamp(lh_test_t *test)
                     cnor_fs_vfs_create(&vfs, "/disk/new") && dated(created, first, 100u, first));
     lh_test_require(test, cnor_fs_vfs_mkdir(&vfs, "/disk/dir") &&
                               dated(created + 32, first, 100u, first));
-    const uint8_t *links = media + layout.data + (get16(created + 32 + 26) - 2u) * SECTOR;
+    const lh_u8_t *links = media + layout.data + (get16(created + 32 + 26) - 2u) * SECTOR;
     lh_test_require(test, links[0] == '.' && dated(links, first, 100u, first));
     lh_test_require(test, links[33] == '.' && dated(links + 32, first, 100u, first));
 
@@ -1408,9 +1418,9 @@ test_stamp(lh_test_t *test)
     lh_test_require(test, dated(created, first, 100u, first));
 
     /* Another system may have stored anything; only complete times are reported. */
-    static const uint32_t broken[] = {0u,          0x5c040000u, 0x5da40000u, 0x5c600000u,
+    static const lh_u32_t broken[] = {0u,          0x5c040000u, 0x5da40000u, 0x5c600000u,
                                       0x5c64c000u, 0x5c640780u, 0x5c64001eu};
-    for (size_t i = 0; i < sizeof(broken) / sizeof(broken[0]); ++i)
+    for (lh_usize_t i = 0; i < sizeof(broken) / sizeof(broken[0]); ++i)
     {
         put32(media + layout.root + 2u * 32u + 22, broken[i]);
         lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/disk/named", &metadata));
@@ -1440,7 +1450,7 @@ static cnor_fs_block_read_fn_t original_read;
  * @return Underlying read result.
  */
 static lh_bool_t
-read_blocks(void *context, lh_u64_t first, size_t count, uint8_t *data)
+read_blocks(void *context, lh_u64_t first, lh_usize_t count, lh_u8_t *data)
 {
     reads += (unsigned)count;
     return original_read(context, first, count, data);
@@ -1455,8 +1465,8 @@ test_sequential(lh_test_t *test)
 {
     lh_test_require(test, prepare(test));
     cnor_fs_vfs_file_t file = {0}, other = {0};
-    uint8_t data[128], seen[128];
-    size_t actual;
+    lh_u8_t data[128], seen[128];
+    lh_usize_t actual;
     const unsigned pieces = 400u;
     original_read = disk.block.read;
     disk.block.read = read_blocks;
@@ -1465,7 +1475,7 @@ test_sequential(lh_test_t *test)
                     cnor_fs_vfs_create(&vfs, "/disk/a") && cnor_fs_vfs_create(&vfs, "/disk/b"));
     lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/a", CNOR_FS_READ_WRITE, &file));
     lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/b", CNOR_FS_WRITE, &other));
-    for (uint32_t i = 1u; i <= 100u; ++i)
+    for (lh_u32_t i = 1u; i <= 100u; ++i)
     {
         lh_test_require(test, cnor_fs_vfs_resize(&file, i * SECTOR) &&
                                   cnor_fs_vfs_resize(&other, i * SECTOR));

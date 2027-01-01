@@ -6,10 +6,11 @@
 #include "cnor/module/image/signed/format.h"
 #include "cnor/service.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
-#include <stdint.h>
 #include <stdbool.h>
 
 /**
@@ -37,7 +38,7 @@ struct trace
     /**
      * @brief Current event count.
      */
-    size_t count;
+    lh_usize_t count;
 };
 /**
  * @brief Alias for one trace.
@@ -52,7 +53,7 @@ struct fixture
     /**
      * @brief Module identity.
      */
-    uint32_t id;
+    lh_u32_t id;
     /**
      * @brief Shared callback trace.
      */
@@ -160,11 +161,11 @@ release(void *context)
  * @param[in] value Test value.
  */
 static void
-put(uint8_t *data, uint32_t value)
+put(lh_u8_t *data, lh_u32_t value)
 {
     for (unsigned i = 0; i < 4; ++i)
     {
-        data[i] = (uint8_t)(value >> (i * 8));
+        data[i] = (lh_u8_t)(value >> (i * 8));
     }
 }
 
@@ -175,18 +176,18 @@ put(uint8_t *data, uint32_t value)
  * @param[in] dep Required module, zero for none.
  * @return Exact file size.
  */
-static size_t
-image(uint8_t *data, uint32_t id, uint32_t dep)
+static lh_usize_t
+image(lh_u8_t *data, lh_u32_t id, lh_u32_t dep)
 {
-    size_t size = CNOR_MODULE_IMAGE_HEADER_BYTES + (dep ? 4u : 0u) + 8u;
+    lh_usize_t size = CNOR_MODULE_IMAGE_HEADER_BYTES + (dep ? 4u : 0u) + 8u;
     memset(data, 0, IMAGE_MAX);
     put(data, CNOR_MODULE_SIGNED_MAGIC);
     put(data + CNOR_MODULE_SIGNED_VERSION_OFFSET, CNOR_MODULE_SIGNED_VERSION);
     put(data + CNOR_MODULE_SIGNED_ALGORITHM_OFFSET, 1);
     put(data + CNOR_MODULE_SIGNED_KEY_OFFSET, 7);
-    put(data + CNOR_MODULE_SIGNED_IMAGE_OFFSET, (uint32_t)size);
+    put(data + CNOR_MODULE_SIGNED_IMAGE_OFFSET, (lh_u32_t)size);
     put(data + CNOR_MODULE_SIGNED_SIGNATURE_OFFSET, 1);
-    uint8_t *inner = data + CNOR_MODULE_SIGNED_HEADER_BYTES;
+    lh_u8_t *inner = data + CNOR_MODULE_SIGNED_HEADER_BYTES;
     put(inner, CNOR_MODULE_IMAGE_MAGIC);
     put(inner + CNOR_MODULE_IMAGE_FORMAT_OFFSET, CNOR_MODULE_IMAGE_FORMAT);
     put(inner + CNOR_MODULE_IMAGE_ABI_OFFSET, CNOR_MODULE_VERSION);
@@ -211,19 +212,19 @@ struct source_state
     /**
      * @brief First module image.
      */
-    uint8_t a[IMAGE_MAX];
+    lh_u8_t a[IMAGE_MAX];
     /**
      * @brief Root module image.
      */
-    uint8_t b[IMAGE_MAX];
+    lh_u8_t b[IMAGE_MAX];
     /**
      * @brief First image length.
      */
-    size_t a_size;
+    lh_usize_t a_size;
     /**
      * @brief Root image length.
      */
-    size_t b_size;
+    lh_usize_t b_size;
     /**
      * @brief Read count.
      */
@@ -244,7 +245,8 @@ typedef struct source_state source_state_t;
  * @return true after successful complete read.
  */
 static lh_bool_t
-read_source(void *context, const char *locator, uint8_t *bytes, size_t capacity, size_t *size)
+read_source(void *context, const char *locator, lh_u8_t *bytes, lh_usize_t capacity,
+            lh_usize_t *size)
 {
     source_state_t *source = context;
     ++source->reads;
@@ -253,7 +255,7 @@ read_source(void *context, const char *locator, uint8_t *bytes, size_t capacity,
     {
         return false;
     }
-    size_t length = a ? source->a_size : source->b_size;
+    lh_usize_t length = a ? source->a_size : source->b_size;
     if (length > capacity)
     {
         return false;
@@ -275,8 +277,8 @@ read_source(void *context, const char *locator, uint8_t *bytes, size_t capacity,
  * @return true for test policy; this is not cryptographic verification.
  */
 static lh_bool_t
-verify(void *context, uint32_t algorithm, uint32_t key, const uint8_t *message, size_t message_size,
-       const uint8_t *signature, size_t signature_size)
+verify(void *context, lh_u32_t algorithm, lh_u32_t key, const lh_u8_t *message,
+       lh_usize_t message_size, const lh_u8_t *signature, lh_usize_t signature_size)
 {
     (void)context;
     return algorithm == 1 && key == 7 && message && message_size && signature_size == 1 &&
@@ -302,7 +304,7 @@ run_case(lh_test_t *test)
     fixture_t a = {1, &trace, false, false, 0, 0};
     fixture_t b = {2, &trace, false, false, 0, 0};
     fixture_t c = {3, &trace, false, false, 0, 0};
-    uint32_t b_dep = 1, c_deps[] = {2, 1};
+    lh_u32_t b_dep = 1, c_deps[] = {2, 1};
     cnor_module_t ma = {CNOR_MODULE_VERSION, 1, NULL, 0, start, stop, &a};
     cnor_module_t mb = {CNOR_MODULE_VERSION, 2, &b_dep, 1, start, stop, &b};
     cnor_module_t mc = {CNOR_MODULE_VERSION, 3, c_deps, 2, start, stop, &c};
@@ -319,7 +321,7 @@ run_case(lh_test_t *test)
     cnor_module_verifier_t verifier = {verify, NULL};
     cnor_module_image_backend_t backend_b = {40, 4, stage, release, &b};
     cnor_module_image_backend_t backend_c = {40, 4, stage, release, &c};
-    uint8_t scratch[IMAGE_MAX];
+    lh_u8_t scratch[IMAGE_MAX];
     lh_bool_t signed_case = !strncmp(selected, "signed_", 7);
     if (signed_case)
     {
@@ -338,8 +340,8 @@ run_case(lh_test_t *test)
         specs[1].context = &b;
     }
     cnor_status_t expected = CNOR_OK;
-    size_t capacity = 3;
-    uint32_t root = 3;
+    lh_usize_t capacity = 3;
+    lh_u32_t root = 3;
     unsigned exported_value = 42;
     const void *imported = NULL;
     cnor_service_capability_t export = {"test.value", 1, &exported_value};

@@ -10,6 +10,8 @@
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/extent.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -152,11 +154,11 @@ release(void *context)
  * @param[in] value Test value.
  */
 static void
-put32(uint8_t *data, uint32_t value)
+put32(lh_u8_t *data, lh_u32_t value)
 {
     for (unsigned i = 0; i < 4; ++i)
     {
-        data[i] = (uint8_t)(value >> (i * 8u));
+        data[i] = (lh_u8_t)(value >> (i * 8u));
     }
 }
 
@@ -165,7 +167,7 @@ put32(uint8_t *data, uint32_t value)
  * @param[out] bytes Writable 48-byte fixture.
  */
 static void
-fixture(uint8_t *bytes)
+fixture(lh_u8_t *bytes)
 {
     memset(bytes, 0, 48);
     put32(bytes, 0x524f4e43);
@@ -195,9 +197,9 @@ fixture(uint8_t *bytes)
  * @param[out] data Complete fixture buffer.
  */
 static void
-bound_fixture(uint8_t *data)
+bound_fixture(lh_u8_t *data)
 {
-    uint8_t prior[48];
+    lh_u8_t prior[48];
     fixture(prior);
     memset(data, 0, BOUND_BYTES);
     memcpy(data, prior, CNOR_MODULE_IMAGE_HEADER_BYTES);
@@ -205,7 +207,7 @@ bound_fixture(uint8_t *data)
     put32(data + CNOR_MODULE_IMAGE_REQUIRES_OFFSET, 0);
     put32(data + CNOR_MODULE_IMAGE_IMPORT_COUNT_OFFSET, 1);
     put32(data + CNOR_MODULE_IMAGE_EXPORT_COUNT_OFFSET, 1);
-    uint8_t *record = data + CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES;
+    lh_u8_t *record = data + CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES;
     put32(record, 1);
     put32(record + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET, 3);
     memcpy(record + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET, "test.input", sizeof("test.input"));
@@ -240,14 +242,14 @@ bound_test(lh_test_t *test, const char *selector, cnor_module_runtime_t *runtime
     const void *interfaces[2] = {NULL, NULL};
     cnor_module_bindings_t base_plan = {NULL, 0, NULL, &provided, 1};
     cnor_module_bindings_t plan = {imports, 1, interfaces, &exported, 1};
-    uint8_t data[BOUND_BYTES];
+    lh_u8_t data[BOUND_BYTES];
     bound_fixture(data);
     cnor_module_image_view_t view;
     lh_test_require(test, cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
     lh_test_require(test, cnor_module_image_matches(&view, &plan));
     if (!strcmp(selector, "bound_parse"))
     {
-        for (size_t size = 0; size < sizeof(data); ++size)
+        for (lh_usize_t size = 0; size < sizeof(data); ++size)
         {
             lh_test_require(test, !cnor_module_image_parse(data, size, 40, 4, &view));
         }
@@ -391,7 +393,7 @@ struct signed_peer
     /**
      * @brief Canonical envelope bytes expected by the fixture.
      */
-    const uint8_t *expected;
+    const lh_u8_t *expected;
     /**
      * @brief Number of verification calls.
      */
@@ -411,7 +413,7 @@ typedef struct signed_peer signed_peer_t;
  * @param[out] data Complete fixture buffer.
  */
 static void
-signed_fixture(uint8_t *data)
+signed_fixture(lh_u8_t *data)
 {
     memset(data, 0x7b, SIGNED_BYTES);
     put32(data, CNOR_MODULE_SIGNED_MAGIC);
@@ -435,8 +437,8 @@ signed_fixture(uint8_t *data)
  * @return true only for the unchanged fixture and permitted policy.
  */
 static lh_bool_t
-verify_fixture(void *context, uint32_t algorithm, uint32_t key, const uint8_t *message,
-               size_t message_size, const uint8_t *signature, size_t signature_size)
+verify_fixture(void *context, lh_u32_t algorithm, lh_u32_t key, const lh_u8_t *message,
+               lh_usize_t message_size, const lh_u8_t *signature, lh_usize_t signature_size)
 {
     signed_peer_t *peer = context;
     ++peer->calls;
@@ -464,7 +466,7 @@ signed_test(lh_test_t *test, const char *selector, cnor_module_runtime_t *runtim
             cnor_module_image_t *image, const cnor_module_image_backend_t *backend,
             state_t *loaded_state)
 {
-    uint8_t data[SIGNED_BYTES], expected[SIGNED_BYTES];
+    lh_u8_t data[SIGNED_BYTES], expected[SIGNED_BYTES];
     signed_fixture(data);
     memcpy(expected, data, sizeof(data));
     signed_peer_t peer = {expected, 0, false};
@@ -472,7 +474,7 @@ signed_test(lh_test_t *test, const char *selector, cnor_module_runtime_t *runtim
     backend_state_t *stage_state = backend->context;
     if (!strcmp(selector, "signed_malformed"))
     {
-        for (size_t size = 0; size < sizeof(data); ++size)
+        for (lh_usize_t size = 0; size < sizeof(data); ++size)
         {
             lh_test_require(test, cnor_module_image_load_signed(image, runtime, data, size, backend,
                                                                 loaded_state, NULL,
@@ -501,9 +503,10 @@ signed_test(lh_test_t *test, const char *selector, cnor_module_runtime_t *runtim
     if (!strcmp(selector, "signed_tamper"))
     {
         /* Change the payload, key, algorithm and signature independently. */
-        size_t offsets[] = {CNOR_MODULE_SIGNED_HEADER_BYTES + 40u, CNOR_MODULE_SIGNED_KEY_OFFSET,
-                            CNOR_MODULE_SIGNED_ALGORITHM_OFFSET, SIGNED_BYTES - 1u};
-        for (size_t i = 0; i < sizeof(offsets) / sizeof(offsets[0]); ++i)
+        lh_usize_t offsets[] = {CNOR_MODULE_SIGNED_HEADER_BYTES + 40u,
+                                CNOR_MODULE_SIGNED_KEY_OFFSET, CNOR_MODULE_SIGNED_ALGORITHM_OFFSET,
+                                SIGNED_BYTES - 1u};
+        for (lh_usize_t i = 0; i < sizeof(offsets) / sizeof(offsets[0]); ++i)
         {
             data[offsets[i]] ^= 2u;
             lh_test_require(test, cnor_module_image_load_signed(image, runtime, data, sizeof(data),
@@ -532,7 +535,7 @@ signed_test(lh_test_t *test, const char *selector, cnor_module_runtime_t *runtim
     lh_test_require(test, cnor_module_runtime_start(runtime, base_entry, base) == CNOR_OK);
     if (!strcmp(selector, "signed_file"))
     {
-        uint8_t media[256] = {0}, sector[16], scratch[SIGNED_BYTES];
+        lh_u8_t media[256] = {0}, sector[16], scratch[SIGNED_BYTES];
         memcpy(media, data, sizeof(data));
         cnor_fs_ramdisk_t disk;
         cnor_fs_extent_t volume;
@@ -590,7 +593,7 @@ run_case(lh_test_t *test)
     cnor_module_image_t image = {0};
     backend_state_t stage_state = {0};
     cnor_module_image_backend_t backend = {40, 4, stage, release, &stage_state};
-    uint8_t bytes[48];
+    lh_u8_t bytes[48];
     fixture(bytes);
     if (!strncmp(selected, "signed_", 7))
     {
@@ -610,7 +613,7 @@ run_case(lh_test_t *test)
                                   view.stop == 4);
         lh_test_require(test, cnor_module_image_requirement(&view, 0) == 1 &&
                                   !cnor_module_image_requirement(&view, 1));
-        for (size_t size = 0; size < sizeof(bytes); ++size)
+        for (lh_usize_t size = 0; size < sizeof(bytes); ++size)
         {
             lh_test_require(test, !cnor_module_image_parse(bytes, size, 40, 4, &view));
         }
@@ -674,7 +677,7 @@ run_case(lh_test_t *test)
     }
     if (!strcmp(selected, "file"))
     {
-        uint8_t media[128] = {0}, sector[16], scratch[64];
+        lh_u8_t media[128] = {0}, sector[16], scratch[64];
         memcpy(media, bytes, sizeof(bytes));
         cnor_fs_ramdisk_t disk;
         cnor_fs_extent_t volume;
@@ -719,7 +722,7 @@ run_case(lh_test_t *test)
     lh_test_require(test, cnor_module_image_unload(&image) == CNOR_BUSY && !loaded_state.stops &&
                               !stage_state.releases);
     lh_test_require(test, cnor_module_runtime_release(&runtime, &lease));
-    uint32_t dependency = 2;
+    lh_u32_t dependency = 2;
     cnor_module_t peer = {CNOR_MODULE_VERSION, 3, &dependency, 1, start, stop, &peer_state};
     lh_test_require(test, cnor_module_runtime_start(&runtime, &peer_entry, &peer) == CNOR_OK);
     lh_test_require(test, cnor_module_image_unload(&image) == CNOR_BUSY);

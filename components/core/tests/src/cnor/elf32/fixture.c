@@ -2,26 +2,26 @@
  * @file
  * @brief Build explicit portable ELF32 byte records without host struct layout.
  */
-#include <stdint.h>
 #include "fixture.h"
+#include "lh/core/numeric/fixed/types.h"
 #include <string.h>
 
 void
-cnor_test_elf_write16(uint8_t *bytes, uint16_t value)
+cnor_test_elf_write16(lh_u8_t *bytes, lh_u16_t value)
 {
-    bytes[0] = (uint8_t)value;
-    bytes[1] = (uint8_t)(value >> 8);
+    bytes[0] = (lh_u8_t)value;
+    bytes[1] = (lh_u8_t)(value >> 8);
 }
 
 void
-cnor_test_elf_write32(uint8_t *bytes, uint32_t value)
+cnor_test_elf_write32(lh_u8_t *bytes, lh_u32_t value)
 {
-    cnor_test_elf_write16(bytes, (uint16_t)value);
-    cnor_test_elf_write16(bytes + 2, (uint16_t)(value >> 16));
+    cnor_test_elf_write16(bytes, (lh_u16_t)value);
+    cnor_test_elf_write16(bytes + 2, (lh_u16_t)(value >> 16));
 }
 
 void
-cnor_test_elf_fixture(uint8_t *bytes)
+cnor_test_elf_fixture(lh_u8_t *bytes)
 {
     memset(bytes, 0, CNOR_TEST_ELF_BYTES);
     cnor_test_elf_write32(bytes, CNOR_ELF32_MAGIC);
@@ -36,8 +36,8 @@ cnor_test_elf_fixture(uint8_t *bytes)
     cnor_test_elf_write16(bytes + CNOR_ELF32_HEADER_SIZE_OFFSET, CNOR_ELF32_HEADER_BYTES);
     cnor_test_elf_write16(bytes + CNOR_ELF32_PROGRAM_SIZE_OFFSET, CNOR_ELF32_PROGRAM_BYTES);
     cnor_test_elf_write16(bytes + CNOR_ELF32_PROGRAM_COUNT_OFFSET, 2);
-    uint8_t *text = bytes + CNOR_ELF32_HEADER_BYTES;
-    uint8_t *data = text + CNOR_ELF32_PROGRAM_BYTES;
+    lh_u8_t *text = bytes + CNOR_ELF32_HEADER_BYTES;
+    lh_u8_t *data = text + CNOR_ELF32_PROGRAM_BYTES;
     cnor_test_elf_write32(text + CNOR_ELF32_P_TYPE, CNOR_ELF32_LOAD);
     cnor_test_elf_write32(text + CNOR_ELF32_P_OFFSET, CNOR_TEST_ELF_CODE_OFFSET);
     cnor_test_elf_write32(text + CNOR_ELF32_P_VADDR, CNOR_TEST_ELF_CODE);

@@ -18,16 +18,10 @@ if(CNOR_QEMU_USE_VFS OR CNOR_QEMU_USE_DYNAMIC_MODULE OR CNOR_DB2010_USE_DYNAMIC_
 endif()
 add_subdirectory(adapters/boot/multiboot ${CNOR_PART_EXCLUDE})
 if(CNOR_BUILD_X86_MULTIBOOT)
-    if(BUILD_TESTING)
-        message(FATAL_ERROR "Use a separate build with BUILD_TESTING=OFF for the x86 target")
-    endif()
     add_subdirectory(targets/x86/multiboot "${CMAKE_BINARY_DIR}/targets/x86/multiboot")
 endif()
 add_subdirectory(adapters/boot/versatile ${CNOR_PART_EXCLUDE})
 if(CNOR_BUILD_ARM_VERSATILE)
-    if(BUILD_TESTING)
-        message(FATAL_ERROR "Use a separate ARM build with BUILD_TESTING=OFF")
-    endif()
     add_subdirectory(targets/arm/versatile "${CMAKE_BINARY_DIR}/targets/arm/versatile")
 endif()
 if(CNOR_BUILD_ARM_VERSATILE_XIP)
@@ -54,23 +48,31 @@ if(CNOR_PROJECT_TESTS)
     cnor_add_tests(cnor_keypad_tests
         SOURCES tests/src/adapters/hardware/db2010/keypad.c
         LIBRARIES cnor_db2010_keypad_matrix)
-    # The native drivers run on the host against simulated ports and registers.
-    cnor_add_tests(cnor_ata_tests
-        SOURCES tests/src/adapters/hardware/x86/ata.c adapters/hardware/x86/ata/ata.c
-        LIBRARIES cnor_fs_block lh_core)
-    target_include_directories(cnor_ata_tests PRIVATE "${PROJECT_SOURCE_DIR}")
-    cnor_add_tests(cnor_pl181_tests
-        SOURCES tests/src/adapters/hardware/arm/pl181.c adapters/hardware/arm/pl181/pl181.c
-        LIBRARIES cnor_fs_sd_card lh_core)
-    target_include_directories(cnor_pl181_tests PRIVATE "${PROJECT_SOURCE_DIR}")
-    cnor_add_tests(cnor_rtc_tests
-        SOURCES tests/src/adapters/hardware/x86/rtc.c adapters/hardware/x86/rtc/rtc.c
-        LIBRARIES lh_core)
-    target_include_directories(cnor_rtc_tests PRIVATE "${PROJECT_SOURCE_DIR}")
-    cnor_add_tests(cnor_pl031_tests
-        SOURCES tests/src/adapters/hardware/arm/pl031.c adapters/hardware/arm/pl031/pl031.c
-        LIBRARIES cnor_fs_clock_seconds lh_core)
-    target_include_directories(cnor_pl031_tests PRIVATE "${PROJECT_SOURCE_DIR}")
+    if(CNOR_NATIVE_TESTS)
+        # The tests themselves need these functions on a board.
+        cnor_add_tests(cnor_test_string_tests
+            SOURCES "${CNOR_REPO_ROOT}/tests/native/tests/string.c"
+            LIBRARIES lh_core)
+    else()
+        # The native drivers run on the host against simulated ports and registers.
+        # These replace the access functions that a board itself needs.
+        cnor_add_tests(cnor_ata_tests
+            SOURCES tests/src/adapters/hardware/x86/ata.c adapters/hardware/x86/ata/ata.c
+            LIBRARIES cnor_fs_block lh_core)
+        target_include_directories(cnor_ata_tests PRIVATE "${PROJECT_SOURCE_DIR}")
+        cnor_add_tests(cnor_pl181_tests
+            SOURCES tests/src/adapters/hardware/arm/pl181.c adapters/hardware/arm/pl181/pl181.c
+            LIBRARIES cnor_fs_sd_card lh_core)
+        target_include_directories(cnor_pl181_tests PRIVATE "${PROJECT_SOURCE_DIR}")
+        cnor_add_tests(cnor_rtc_tests
+            SOURCES tests/src/adapters/hardware/x86/rtc.c adapters/hardware/x86/rtc/rtc.c
+            LIBRARIES lh_core)
+        target_include_directories(cnor_rtc_tests PRIVATE "${PROJECT_SOURCE_DIR}")
+        cnor_add_tests(cnor_pl031_tests
+            SOURCES tests/src/adapters/hardware/arm/pl031.c adapters/hardware/arm/pl031/pl031.c
+            LIBRARIES cnor_fs_clock_seconds lh_core)
+        target_include_directories(cnor_pl031_tests PRIVATE "${PROJECT_SOURCE_DIR}")
+    endif()
     cnor_add_tests(cnor_multiboot_tests
         SOURCES tests/src/adapters/boot/multiboot.c
         LIBRARIES cnor_multiboot)

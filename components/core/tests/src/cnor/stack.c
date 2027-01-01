@@ -4,9 +4,10 @@
  */
 #include "cnor/task/stack.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
-#include <stdint.h>
 #include <string.h>
 #include <stdbool.h>
 
@@ -45,7 +46,7 @@ typedef struct cnor_test_stack_context cnor_test_stack_context_t;
  * @return true unless a failure is injected.
  */
 static lh_bool_t
-prepare(void *context, void *stack, size_t size, cnor_stack_bootstrap_fn_t bootstrap,
+prepare(void *context, void *stack, lh_usize_t size, cnor_stack_bootstrap_fn_t bootstrap,
         void *argument)
 {
     (void)stack;
@@ -100,7 +101,7 @@ run_case(lh_test_t *test)
     cnor_test_stack_context_t native = {0};
     cnor_test_stack_context_t host = {0};
     cnor_stack_backend_t backend = {prepare, switch_context};
-    uint8_t stack[32];
+    lh_u8_t stack[32];
     lh_bool_t success = true;
     lh_test_require(test, cnor_stack_task_init(&task, &backend, &native, &host, stack,
                                                sizeof(stack), entry, &success));

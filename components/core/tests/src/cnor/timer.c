@@ -4,10 +4,10 @@
  */
 #include "cnor/timer.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
-#include <stdint.h>
 #include <stdbool.h>
 
 /**
@@ -30,7 +30,7 @@ struct cnor_test_timer_state
     /**
      * @brief Most recent requested frequency.
      */
-    uint32_t frequency;
+    lh_u32_t frequency;
     /**
      * @brief Injected backend programming failure.
      */
@@ -49,7 +49,7 @@ typedef struct cnor_test_timer_state cnor_test_timer_state_t;
  * @return true unless a failure is injected.
  */
 static lh_bool_t
-program(void *context, uint32_t frequency_hz)
+program(void *context, lh_u32_t frequency_hz)
 {
     cnor_test_timer_state_t *state = context;
     ++state->programs;

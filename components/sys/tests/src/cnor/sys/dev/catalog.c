@@ -9,10 +9,11 @@
 #include "cnor/module/image/signed/format.h"
 #include "cnor/service.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
-#include <stdint.h>
 #include <stdbool.h>
 
 /**
@@ -36,7 +37,7 @@ struct fixture
     /**
      * @brief Complete fake signed envelope.
      */
-    uint8_t bytes[ENVELOPE_BYTES];
+    lh_u8_t bytes[ENVELOPE_BYTES];
     /**
      * @brief Count of source reads.
      */
@@ -93,11 +94,11 @@ typedef struct fixture fixture_t;
  * @param[in] value Test value.
  */
 static void
-put(uint8_t *data, uint32_t value)
+put(lh_u8_t *data, lh_u32_t value)
 {
     for (unsigned i = 0; i < 4; ++i)
     {
-        data[i] = (uint8_t)(value >> (i * 8));
+        data[i] = (lh_u8_t)(value >> (i * 8));
     }
 }
 
@@ -108,7 +109,7 @@ put(uint8_t *data, uint32_t value)
 static void
 make_image(fixture_t *f)
 {
-    uint8_t *data = f->bytes;
+    lh_u8_t *data = f->bytes;
     put(data, CNOR_MODULE_SIGNED_MAGIC);
     put(data + CNOR_MODULE_SIGNED_VERSION_OFFSET, CNOR_MODULE_SIGNED_VERSION);
     put(data + CNOR_MODULE_SIGNED_ALGORITHM_OFFSET, 1);
@@ -142,7 +143,8 @@ make_image(fixture_t *f)
  * @return true on success.
  */
 static lh_bool_t
-read_image(void *context, const char *locator, uint8_t *bytes, size_t capacity, size_t *size)
+read_image(void *context, const char *locator, lh_u8_t *bytes, lh_usize_t capacity,
+           lh_usize_t *size)
 {
     fixture_t *f = context;
     ++f->reads;
@@ -167,8 +169,8 @@ read_image(void *context, const char *locator, uint8_t *bytes, size_t capacity, 
  * @return true for the expected test message and signature.
  */
 static lh_bool_t
-verify(void *context, uint32_t algorithm, uint32_t key, const uint8_t *message, size_t message_size,
-       const uint8_t *signature, size_t signature_size)
+verify(void *context, lh_u32_t algorithm, lh_u32_t key, const lh_u8_t *message,
+       lh_usize_t message_size, const lh_u8_t *signature, lh_usize_t signature_size)
 {
     fixture_t *f = context;
     return algorithm == 1 && key == 7 && message_size == ENVELOPE_BYTES - 1 &&
@@ -272,7 +274,7 @@ static lh_bool_t fail_close;
  * @return true after successful close.
  */
 static lh_bool_t
-retry_close(void *context, uint32_t file)
+retry_close(void *context, lh_u32_t file)
 {
     cnor_fs_extent_t *volume = context;
     return !fail_close && volume->fs.close(context, file);
@@ -285,7 +287,7 @@ retry_close(void *context, uint32_t file)
 static void
 file_test(lh_test_t *test)
 {
-    uint8_t media[128], block_scratch[16], scratch[32];
+    lh_u8_t media[128], block_scratch[16], scratch[32];
     memset(media, 0x5a, sizeof(media));
     cnor_fs_ramdisk_t disk;
     lh_test_require(test, cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, false));
@@ -300,7 +302,7 @@ file_test(lh_test_t *test)
     lh_test_require(test, cnor_fs_vfs_init(&vfs, slots, 1));
     lh_test_require(test, cnor_fs_vfs_mount(&vfs, &mount, "ram", &provider));
     cnor_sys_dev_catalog_file_t source = {&vfs, {0}};
-    size_t size = 99;
+    lh_usize_t size = 99;
     lh_test_require(
         test, !cnor_sys_dev_catalog_file_read(&source, "/ram/driver.cnm", scratch, 31, &size));
     lh_test_require(test, size == 99 && !source.file.mount);
@@ -370,7 +372,7 @@ run_case(lh_test_t *test)
     entries[1].backend = &backend;
     entries[1].module_context = &f;
     entries[1].bindings = &bindings;
-    uint8_t scratch[ENVELOPE_BYTES];
+    lh_u8_t scratch[ENVELOPE_BYTES];
     cnor_device_catalog_status_t expected = CNOR_CATALOG_OK;
     if (!strcmp(case_name, "signer"))
     {
@@ -401,7 +403,7 @@ run_case(lh_test_t *test)
     else if (!strcmp(case_name, "missing_export"))
     {
         exported.contract = "test.other";
-        uint8_t *record = f.bytes + CNOR_MODULE_SIGNED_HEADER_BYTES +
+        lh_u8_t *record = f.bytes + CNOR_MODULE_SIGNED_HEADER_BYTES +
                           CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES + CNOR_MODULE_IMAGE_CAP_NAME_OFFSET;
         memset(record, 0, CNOR_MODULE_IMAGE_CAP_NAME_BYTES);
         memcpy(record, "test.other", sizeof("test.other"));

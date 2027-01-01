@@ -5,6 +5,7 @@
 #include "adapters/hardware/flash/nor/mapped/mapped.h"
 #include "cnor/dev/flash/nor.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <stdint.h>
@@ -18,8 +19,8 @@ static void
 run_case(lh_test_t *test)
 {
     const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
-    const uint8_t array[] = {3, 5, 7, 9};
-    uint8_t output[] = {0xa5, 0xa5, 0xa5, 0xa5};
+    const lh_u8_t array[] = {3, 5, 7, 9};
+    lh_u8_t output[] = {0xa5, 0xa5, 0xa5, 0xa5};
     cnor_flash_nor_mapped_t mapped;
     lh_test_require(test, cnor_flash_nor_mapped_init(&mapped, (lh_uaddr_t)array, sizeof(array)));
     if (!strcmp(selected, "read"))

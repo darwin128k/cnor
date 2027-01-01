@@ -7,9 +7,10 @@
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/extent.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
-#include <stdio.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -59,7 +60,7 @@ struct cnor_test_file_memory
     /**
      * @brief Three private pages starting at the pathname address.
      */
-    uint8_t bytes[CNOR_TEST_FILE_PAGE * 3u];
+    lh_u8_t bytes[CNOR_TEST_FILE_PAGE * 3u];
     /**
      * @brief Native read count.
      */
@@ -143,7 +144,7 @@ unmap(void *context, lh_u64_t address)
  * @return true on an in-bounds copy.
  */
 static lh_bool_t
-read_user(void *context, uint32_t address, uint8_t *data, size_t size)
+read_user(void *context, lh_u32_t address, lh_u8_t *data, lh_usize_t size)
 {
     cnor_test_file_memory_t *m = context;
     ++m->reads;
@@ -165,7 +166,7 @@ read_user(void *context, uint32_t address, uint8_t *data, size_t size)
  * @return true on successful copy.
  */
 static lh_bool_t
-write_user(void *context, uint32_t address, const uint8_t *data, size_t size)
+write_user(void *context, lh_u32_t address, const lh_u8_t *data, lh_usize_t size)
 {
     cnor_test_file_memory_t *m = context;
     ++m->writes;
@@ -184,11 +185,11 @@ write_user(void *context, uint32_t address, const uint8_t *data, size_t size)
  * @param[in] value Scalar value.
  */
 static void
-word(uint8_t *bytes, uint32_t value)
+word(lh_u8_t *bytes, lh_u32_t value)
 {
-    for (size_t i = 0; i < 4; ++i)
+    for (lh_usize_t i = 0; i < 4; ++i)
     {
-        bytes[i] = (uint8_t)(value >> (i * 8u));
+        bytes[i] = (lh_u8_t)(value >> (i * 8u));
     }
 }
 
@@ -199,9 +200,9 @@ word(uint8_t *bytes, uint32_t value)
  * @param[in] size Requested byte count.
  */
 static void
-io(cnor_test_file_memory_t *memory, uint32_t address, uint32_t size)
+io(cnor_test_file_memory_t *memory, lh_u32_t address, lh_u32_t size)
 {
-    uint8_t *wire = memory->bytes + CNOR_TEST_FILE_IO - CNOR_TEST_FILE_PATH;
+    lh_u8_t *wire = memory->bytes + CNOR_TEST_FILE_IO - CNOR_TEST_FILE_PATH;
     word(wire, address);
     word(wire + 4, size);
 }
@@ -215,7 +216,7 @@ io(cnor_test_file_memory_t *memory, uint32_t address, uint32_t size)
  * @return Scalar result.
  */
 static cnor_syscall_result_t
-call(cnor_sys_user_file_t *table, uint32_t number, uint32_t first, uint32_t second)
+call(cnor_sys_user_file_t *table, lh_u32_t number, lh_u32_t first, lh_u32_t second)
 {
     cnor_syscall_request_t req = {number, first, second};
     return cnor_sys_user_file_call(table, &req);
@@ -233,7 +234,7 @@ static lh_bool_t fail_close;
  * @return true on successful close.
  */
 static lh_bool_t
-retry_close(void *context, uint32_t file)
+retry_close(void *context, lh_u32_t file)
 {
     cnor_fs_extent_t *volume = context;
     return !fail_close && volume->fs.close(context, file);
@@ -301,7 +302,14 @@ static lh_bool_t
 move(void *context, const char *from, const char *to)
 {
     (void)context;
-    snprintf(created, sizeof(created), "%s>%s", from, to);
+    lh_usize_t length = strlen(from);
+    if (length + 1u + strlen(to) >= sizeof(created))
+    {
+        return false;
+    }
+    strcpy(created, from);
+    created[length] = '>';
+    strcpy(created + length + 1u, to);
     return strcmp(to, "taken") != 0;
 }
 
@@ -313,7 +321,7 @@ move(void *context, const char *from, const char *to)
  * @return false for a length that does not fit.
  */
 static lh_bool_t
-resize(void *context, uint32_t file, lh_u64_t size)
+resize(void *context, lh_u32_t file, lh_u64_t size)
 {
     (void)context;
     resized = size;
@@ -343,7 +351,7 @@ change(lh_test_t *test, cnor_fs_vfs_t *vfs, const cnor_sys_user_file_access_t *a
         /**
          * @brief Expected status.
          */
-        uint32_t status;
+        lh_u32_t status;
     } requests[] = {
         {"/ram/box/new", CNOR_SYSCALL_OK},        {"/ram/box/a/b", CNOR_SYSCALL_OK},
         {"/ram/taken", CNOR_SYSCALL_UNAVAILABLE}, {"/ram/box", CNOR_SYSCALL_DENIED},
@@ -359,7 +367,7 @@ change(lh_test_t *test, cnor_fs_vfs_t *vfs, const cnor_sys_user_file_access_t *a
         /**
          * @brief Call number.
          */
-        uint32_t number;
+        lh_u32_t number;
         /**
          * @brief First letter of the remembered path, zero for the unchanged one.
          */
@@ -376,10 +384,10 @@ change(lh_test_t *test, cnor_fs_vfs_t *vfs, const cnor_sys_user_file_access_t *a
     cnor_sys_user_file_t table;
     cnor_sys_user_file_slot_t slots[1];
     lh_test_require(test, cnor_sys_user_file_init(&table, vfs, grants, 5, slots, 1, access));
-    for (size_t j = 0; j < sizeof(operations) / sizeof(operations[0]); ++j)
+    for (lh_usize_t j = 0; j < sizeof(operations) / sizeof(operations[0]); ++j)
     {
-        uint32_t number = operations[j].number;
-        for (size_t i = 0; i < sizeof(requests) / sizeof(requests[0]); ++i)
+        lh_u32_t number = operations[j].number;
+        for (lh_usize_t i = 0; i < sizeof(requests) / sizeof(requests[0]); ++i)
         {
             const char *path = requests[i].path;
             created[0] = 0;
@@ -401,7 +409,7 @@ change(lh_test_t *test, cnor_fs_vfs_t *vfs, const cnor_sys_user_file_access_t *a
                                   CNOR_SYSCALL_DENIED);
     }
     strcpy((char *)memory->bytes, "/ram/ro");
-    uint32_t token = call(&table, CNOR_SYS_USER_FILE_OPEN, CNOR_TEST_FILE_PATH, CNOR_FS_READ).value;
+    lh_u32_t token = call(&table, CNOR_SYS_USER_FILE_OPEN, CNOR_TEST_FILE_PATH, CNOR_FS_READ).value;
     lh_test_require(test, token && call(&table, CNOR_SYS_USER_FILE_RESIZE, token, 1).status ==
                                        CNOR_SYSCALL_DENIED);
     lh_test_require(test,
@@ -425,7 +433,7 @@ change(lh_test_t *test, cnor_fs_vfs_t *vfs, const cnor_sys_user_file_access_t *a
     lh_test_require(test, call(&table, CNOR_SYS_USER_FILE_RENAME + 1u, token, 1).status ==
                               CNOR_SYSCALL_UNSUPPORTED);
     lh_test_require(test, cnor_sys_user_file_close_all(&table));
-    for (size_t j = 0; j < sizeof(operations) / sizeof(operations[0]); ++j)
+    for (lh_usize_t j = 0; j < sizeof(operations) / sizeof(operations[0]); ++j)
     {
         lh_test_require(test, call(&table, operations[j].number, CNOR_TEST_FILE_PATH, 0).status ==
                                   CNOR_SYSCALL_DENIED);
@@ -455,7 +463,7 @@ move_files(lh_test_t *test, cnor_fs_vfs_t *vfs, const cnor_sys_user_file_access_
         /**
          * @brief Expected status.
          */
-        uint32_t status;
+        lh_u32_t status;
     } requests[] = {{"/ram/box/a", "/ram/box/b", CNOR_SYSCALL_OK},
                     {"/ram/box/a", "/ram/drop/b", CNOR_SYSCALL_OK},
                     {"/ram/box/a", "/ram/taken", CNOR_SYSCALL_UNAVAILABLE},
@@ -470,11 +478,11 @@ move_files(lh_test_t *test, cnor_fs_vfs_t *vfs, const cnor_sys_user_file_access_
                                                  {"/ram/drop", CNOR_FS_WRITE, true},
                                                  {"/ram/look", CNOR_FS_READ, true},
                                                  {"/ram/taken", CNOR_FS_WRITE, false}};
-    const uint32_t second = CNOR_TEST_FILE_PATH + CNOR_SYS_USER_FILE_PATH_BYTES;
+    const lh_u32_t second = CNOR_TEST_FILE_PATH + CNOR_SYS_USER_FILE_PATH_BYTES;
     cnor_sys_user_file_t table;
     cnor_sys_user_file_slot_t slots[1];
     lh_test_require(test, cnor_sys_user_file_init(&table, vfs, grants, 4, slots, 1, access));
-    for (size_t i = 0; i < sizeof(requests) / sizeof(requests[0]); ++i)
+    for (lh_usize_t i = 0; i < sizeof(requests) / sizeof(requests[0]); ++i)
     {
         char expected[CNOR_SYS_USER_FILE_PATH_BYTES];
         created[0] = 0;
@@ -483,7 +491,10 @@ move_files(lh_test_t *test, cnor_fs_vfs_t *vfs, const cnor_sys_user_file_access_
         lh_test_require(
             test, call(&table, CNOR_SYS_USER_FILE_RENAME, CNOR_TEST_FILE_PATH, second).status ==
                       requests[i].status);
-        snprintf(expected, sizeof(expected), "%s>%s", requests[i].from + 5, requests[i].to + 5);
+        lh_usize_t length = strlen(requests[i].from + 5);
+        strcpy(expected, requests[i].from + 5);
+        expected[length] = '>';
+        strcpy(expected + length + 1u, requests[i].to + 5);
         lh_test_require(test, requests[i].status != CNOR_SYSCALL_OK || !strcmp(created, expected));
         lh_test_require(test, requests[i].status != CNOR_SYSCALL_DENIED || !created[0]);
     }
@@ -519,7 +530,7 @@ run_case(lh_test_t *test)
     pages.slots = owned;
     pages.count = 3;
     pages.page_bytes = CNOR_TEST_FILE_PAGE;
-    uint8_t media[96] = {0}, scratch_sector[16], scratch[16];
+    lh_u8_t media[96] = {0}, scratch_sector[16], scratch[16];
     cnor_fs_ramdisk_t disk;
     cnor_fs_extent_t volume;
     cnor_fs_extent_entry_t entries[] = {
@@ -547,7 +558,7 @@ run_case(lh_test_t *test)
     lh_test_require(test, cnor_sys_user_file_init(&table, &vfs, grants, 2, slots, 1, &access));
     lh_test_require(test, cnor_sys_user_file_init(&other, &vfs, NULL, 0, other_slots, 1, &access));
     strcpy((char *)memory.bytes, "/ram/data");
-    const uint8_t payload[] = {1, 2, 3, 4, 5, 6, 7, 8};
+    const lh_u8_t payload[] = {1, 2, 3, 4, 5, 6, 7, 8};
     memcpy(memory.bytes + CNOR_TEST_FILE_BUFFER - CNOR_TEST_FILE_PATH, payload, sizeof(payload));
     if (!strcmp(selected, "grant"))
     {
@@ -599,7 +610,7 @@ run_case(lh_test_t *test)
         cnor_syscall_result_t opened =
             call(&table, CNOR_SYS_USER_FILE_OPEN, CNOR_TEST_FILE_PATH, CNOR_FS_READ_WRITE);
         lh_test_require(test, opened.status == CNOR_SYSCALL_OK && opened.value);
-        uint32_t token = opened.value;
+        lh_u32_t token = opened.value;
         if (!strcmp(selected, "stale"))
         {
             lh_test_require(test, call(&other, CNOR_SYS_USER_FILE_CLOSE, token, 0).status ==

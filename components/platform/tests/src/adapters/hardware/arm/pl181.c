@@ -5,10 +5,10 @@
 #include "adapters/hardware/arm/pl181/pl181.h"
 #include "adapters/hardware/mmio.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
-#include <stdint.h>
 #include <stdbool.h>
 
 /**
@@ -26,23 +26,23 @@ static struct
     /**
      * @brief Registers below the data queue.
      */
-    uint32_t registers[32];
+    lh_u32_t registers[32];
     /**
      * @brief Latched status bits.
      */
-    uint32_t status;
+    lh_u32_t status;
     /**
      * @brief Status bits that the next command latches.
      */
-    uint32_t outcome;
+    lh_u32_t outcome;
     /**
      * @brief Status bits that the end of a block latches.
      */
-    uint32_t ending;
+    lh_u32_t ending;
     /**
      * @brief Block on the card.
      */
-    uint32_t block[128];
+    lh_u32_t block[128];
     /**
      * @brief Transferred words.
      */
@@ -64,11 +64,11 @@ static struct
 lh_u32_t
 cnor_mmio_read32(lh_uaddr_t address)
 {
-    uint32_t offset = (uint32_t)(address - BASE);
-    uint32_t control = chip.registers[0x2c / 4];
+    lh_u32_t offset = (lh_u32_t)(address - BASE);
+    lh_u32_t control = chip.registers[0x2c / 4];
     if (offset == 0x34u)
     {
-        uint32_t status = chip.status;
+        lh_u32_t status = chip.status;
         /* A word is ready, or fits, only at every third look. */
         bool ready =
             chip.started && (control & 1u) && chip.position < 128u && chip.reads++ % 3u == 2u;
@@ -82,7 +82,7 @@ cnor_mmio_read32(lh_uaddr_t address)
             ++chip.violations;
             return 0;
         }
-        uint32_t value = chip.block[chip.position++];
+        lh_u32_t value = chip.block[chip.position++];
         if (chip.position == 128u)
         {
             chip.status |= chip.ending;
@@ -95,7 +95,7 @@ cnor_mmio_read32(lh_uaddr_t address)
 void
 cnor_mmio_write32(lh_uaddr_t address, lh_u32_t value)
 {
-    uint32_t offset = (uint32_t)(address - BASE);
+    lh_u32_t offset = (lh_u32_t)(address - BASE);
     if (offset == 0x80u)
     {
         if (chip.registers[0x2c / 4] != 0x91u || chip.position == 128u || chip.reads % 3u)
@@ -144,8 +144,8 @@ run_case(lh_test_t *test)
 {
     const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_pl181_t host = {0};
-    uint32_t words[4] = {0};
-    static uint8_t data[512];
+    lh_u32_t words[4] = {0};
+    static lh_u8_t data[512];
     lh_test_require(test, !cnor_pl181_init(NULL) && !cnor_pl181_init(&host));
     host.base = BASE;
     lh_test_require(test, cnor_pl181_init(&host));

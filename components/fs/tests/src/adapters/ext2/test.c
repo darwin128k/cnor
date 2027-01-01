@@ -12,10 +12,11 @@
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/vfs.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
-#include <stdio.h>
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -86,7 +87,7 @@
 /**
  * @brief Backing media of the deterministic test filesystem.
  */
-static uint8_t media[TEST_BLOCKS * TEST_BLOCK];
+static lh_u8_t media[TEST_BLOCKS * TEST_BLOCK];
 
 /**
  * @brief Write a fixture little-endian word.
@@ -94,10 +95,10 @@ static uint8_t media[TEST_BLOCKS * TEST_BLOCK];
  * @param[in] value Fixture value.
  */
 static void
-put16(uint8_t *data, uint16_t value)
+put16(lh_u8_t *data, lh_u16_t value)
 {
-    data[0] = (uint8_t)value;
-    data[1] = (uint8_t)(value >> 8u);
+    data[0] = (lh_u8_t)value;
+    data[1] = (lh_u8_t)(value >> 8u);
 }
 
 /**
@@ -106,10 +107,10 @@ put16(uint8_t *data, uint16_t value)
  * @param[in] value Fixture value.
  */
 static void
-put32(uint8_t *data, uint32_t value)
+put32(lh_u8_t *data, lh_u32_t value)
 {
-    put16(data, (uint16_t)value);
-    put16(data + 2, (uint16_t)(value >> 16u));
+    put16(data, (lh_u16_t)value);
+    put16(data + 2, (lh_u16_t)(value >> 16u));
 }
 
 /**
@@ -117,10 +118,10 @@ put32(uint8_t *data, uint32_t value)
  * @param[in] index Block number.
  * @return Pointer to the block.
  */
-static uint8_t *
+static lh_u8_t *
 block(unsigned index)
 {
-    return media + (size_t)index * TEST_BLOCK;
+    return media + (lh_usize_t)index * TEST_BLOCK;
 }
 
 /**
@@ -129,7 +130,7 @@ block(unsigned index)
 static void
 write_superblock(void)
 {
-    uint8_t *super = media + CNOR_FS_EXT2_SUPER_OFFSET;
+    lh_u8_t *super = media + CNOR_FS_EXT2_SUPER_OFFSET;
     memset(super, 0, CNOR_FS_EXT2_SUPER_BYTES);
     put32(super + CNOR_FS_EXT2_SUPER_INODES_COUNT, TEST_INODES);
     put32(super + CNOR_FS_EXT2_SUPER_BLOCKS_COUNT, TEST_BLOCKS);
@@ -162,7 +163,7 @@ write_superblock(void)
 static void
 write_group(void)
 {
-    uint8_t *group = block(2);
+    lh_u8_t *group = block(2);
     memset(group, 0, TEST_BLOCK);
     put32(group, 3);
     put32(group + 4, 4);
@@ -179,10 +180,10 @@ write_group(void)
  * @param[in] count Number of block pointers.
  */
 static void
-write_inode(unsigned number, uint16_t mode, uint32_t size, uint32_t flags, const uint32_t *blocks,
+write_inode(unsigned number, lh_u16_t mode, lh_u32_t size, lh_u32_t flags, const lh_u32_t *blocks,
             unsigned count)
 {
-    uint8_t *inode =
+    lh_u8_t *inode =
         block(TEST_INODE_TABLE + (number - 1u) / 8u) + ((number - 1u) % 8u) * TEST_INODE;
     memset(inode, 0, TEST_INODE);
     put16(inode + CNOR_FS_EXT2_INODE_MODE, mode);
@@ -202,11 +203,28 @@ write_inode(unsigned number, uint16_t mode, uint32_t size, uint32_t flags, const
  * @param[in] seconds Stored word, seconds since 1970.
  */
 static void
-write_time(unsigned number, uint32_t seconds)
+write_time(unsigned number, lh_u32_t seconds)
 {
     put32(block(TEST_INODE_TABLE + (number - 1u) / 8u) + ((number - 1u) % 8u) * TEST_INODE +
               CNOR_FS_EXT2_INODE_WRITTEN,
           seconds);
+}
+
+/**
+ * @brief Read a decimal number.
+ * @param[in] text Digits.
+ * @param[in] count Number of digits.
+ * @return Value.
+ */
+static unsigned
+number(const char *text, lh_usize_t count)
+{
+    unsigned value = 0;
+    for (lh_usize_t i = 0; i < count; ++i)
+    {
+        value = value * 10u + (unsigned)(text[i] - '0');
+    }
+    return value;
 }
 
 /**
@@ -218,12 +236,12 @@ write_time(unsigned number, uint32_t seconds)
 static bool
 dated(const cnor_fs_metadata_t *metadata, const char *expected)
 {
-    char text[64];
     const lh_datetime_t *time = &metadata->written;
-    snprintf(text, sizeof(text), "%04u-%02u-%02u %02u:%02u:%02u", (unsigned)time->date.year,
-             (unsigned)time->date.month, (unsigned)time->date.day, (unsigned)time->time.hour,
-             (unsigned)time->time.minute, (unsigned)time->time.second);
-    return !strcmp(text, expected);
+    return number(expected, 4) == time->date.year && number(expected + 5, 2) == time->date.month &&
+           number(expected + 8, 2) == time->date.day &&
+           number(expected + 11, 2) == time->time.hour &&
+           number(expected + 14, 2) == time->time.minute &&
+           number(expected + 17, 2) == time->time.second;
 }
 
 /**
@@ -236,15 +254,15 @@ dated(const cnor_fs_metadata_t *metadata, const char *expected)
  * @param[in] type File type of the entry.
  */
 static void
-write_entry(uint8_t *directory, unsigned position, uint32_t inode, const char *name,
+write_entry(lh_u8_t *directory, unsigned position, lh_u32_t inode, const char *name,
             unsigned length, unsigned type)
 {
-    uint8_t *entry = directory + position;
+    lh_u8_t *entry = directory + position;
     unsigned record = 8u + ((length + 3u) & ~3u);
     put32(entry, inode);
-    put16(entry + CNOR_FS_EXT2_DIR_RECORD_LENGTH, (uint16_t)record);
-    entry[CNOR_FS_EXT2_DIR_NAME_LENGTH] = (uint8_t)length;
-    entry[CNOR_FS_EXT2_DIR_FILE_TYPE] = (uint8_t)type;
+    put16(entry + CNOR_FS_EXT2_DIR_RECORD_LENGTH, (lh_u16_t)record);
+    entry[CNOR_FS_EXT2_DIR_NAME_LENGTH] = (lh_u8_t)length;
+    entry[CNOR_FS_EXT2_DIR_FILE_TYPE] = (lh_u8_t)type;
     memcpy(entry + CNOR_FS_EXT2_DIR_NAME, name, length);
 }
 
@@ -267,7 +285,7 @@ fixture(void)
     memset(media, 0, sizeof(media));
     write_superblock();
     write_group();
-    uint8_t *root = block(TEST_ROOT_BLOCK);
+    lh_u8_t *root = block(TEST_ROOT_BLOCK);
     memset(root, 0, TEST_BLOCK);
     write_entry(root, 0, 2, ".", 1, CNOR_FS_EXT2_TYPE_DIRECTORY);
     write_entry(root, 12, 2, "..", 2, CNOR_FS_EXT2_TYPE_DIRECTORY);
@@ -276,14 +294,14 @@ fixture(void)
     write_entry(root, 56, 14, "big.txt", 7, CNOR_FS_EXT2_TYPE_REGULAR);
     write_entry(root, 72, 15, "indirect.txt", 12, CNOR_FS_EXT2_TYPE_REGULAR);
     write_entry(root, 92, 16, "dindirect.txt", 13, CNOR_FS_EXT2_TYPE_REGULAR);
-    uint8_t *sub = block(9);
+    lh_u8_t *sub = block(9);
     memset(sub, 0, TEST_BLOCK);
     write_entry(sub, 0, 12, ".", 1, CNOR_FS_EXT2_TYPE_DIRECTORY);
     write_entry(sub, 12, 2, "..", 2, CNOR_FS_EXT2_TYPE_DIRECTORY);
     write_entry(sub, 24, 13, "inner.txt", 9, CNOR_FS_EXT2_TYPE_REGULAR);
     memcpy(block(8), "hello ext2 file\n", 15);
     memcpy(block(10), "inner", 5);
-    uint32_t big[5] = {11, 12, 0, 14, 15};
+    lh_u32_t big[5] = {11, 12, 0, 14, 15};
     for (unsigned i = 0; i < 5; ++i)
     {
         if (big[i])
@@ -291,7 +309,7 @@ fixture(void)
             fill_block(big[i]);
         }
     }
-    uint32_t indirect[13];
+    lh_u32_t indirect[13];
     for (unsigned i = 0; i < 12; ++i)
     {
         indirect[i] = 21u + i;
@@ -306,7 +324,7 @@ fixture(void)
     {
         put32(block(16) + i * 4u, 17u + i);
     }
-    uint32_t large[14];
+    lh_u32_t large[14];
     for (unsigned i = 0; i < 12; ++i)
     {
         large[i] = 37u + i;
@@ -324,10 +342,10 @@ fixture(void)
     put32(block(TEST_DOUBLE_TABLE), TEST_DOUBLE_LEVEL);
     put32(block(TEST_DOUBLE_LEVEL), TEST_DOUBLE_DATA);
     put32(block(TEST_DOUBLE_LEVEL) + 4, TEST_DOUBLE_DATA + 1);
-    uint32_t root_blocks[1] = {TEST_ROOT_BLOCK};
-    uint32_t hello_blocks[1] = {8};
-    uint32_t sub_blocks[1] = {9};
-    uint32_t inner_blocks[1] = {10};
+    lh_u32_t root_blocks[1] = {TEST_ROOT_BLOCK};
+    lh_u32_t hello_blocks[1] = {8};
+    lh_u32_t sub_blocks[1] = {9};
+    lh_u32_t inner_blocks[1] = {10};
     write_inode(2, CNOR_FS_EXT2_MODE_DIRECTORY | 0755, TEST_BLOCK, 0, root_blocks, 1);
     write_inode(11, CNOR_FS_EXT2_MODE_REGULAR | 0644, 15, 0, hello_blocks, 1);
     write_inode(12, CNOR_FS_EXT2_MODE_DIRECTORY | 0755, TEST_BLOCK, 0, sub_blocks, 1);
@@ -342,7 +360,7 @@ fixture(void)
  * @param[in] logical Zero-based logical block index.
  * @return Physical block of the fixture.
  */
-static uint32_t
+static lh_u32_t
 indirect_block(unsigned logical)
 {
     return logical < 12u ? 21u + logical : 17u + (logical - 12u);
@@ -353,7 +371,7 @@ indirect_block(unsigned logical)
  * @param[in] logical Zero-based logical block index.
  * @return Physical block of the fixture.
  */
-static uint32_t
+static lh_u32_t
 large_block(unsigned logical)
 {
     if (logical < 12u)
@@ -372,10 +390,10 @@ large_block(unsigned logical)
  * @param[in] logical Zero-based logical block index.
  * @return Physical block of the fixture, zero for the hole.
  */
-static uint32_t
+static lh_u32_t
 big_block(unsigned logical)
 {
-    static const uint32_t blocks[4] = {11, 12, 0, 14};
+    static const lh_u32_t blocks[4] = {11, 12, 0, 14};
     return logical < 4u ? blocks[logical] : 0;
 }
 
@@ -393,7 +411,7 @@ static lh_u64_t read_budget;
  * @return true only while the budget lasts and the medium transfers.
  */
 static lh_bool_t
-budget_read(void *context, lh_u64_t first, size_t count, uint8_t *data)
+budget_read(void *context, lh_u64_t first, lh_usize_t count, lh_u8_t *data)
 {
     cnor_fs_ramdisk_t *disk = context;
     if (!read_budget)
@@ -417,7 +435,7 @@ run_case(lh_test_t *test)
     lh_test_require(test, cnor_fs_ramdisk_init(&disk, media, sizeof(media), TEST_BLOCK, false));
     cnor_fs_ext2_t volume;
     cnor_fs_ext2_slot_t slots[4];
-    uint8_t scratch[TEST_BLOCK], data[8192];
+    lh_u8_t scratch[TEST_BLOCK], data[8192];
     lh_u64_t length = sizeof(media);
     if (!strcmp(selected, "geometry"))
     {
@@ -436,16 +454,16 @@ run_case(lh_test_t *test)
     {
         lh_test_require(test, cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch,
                                                 sizeof(scratch)));
-        uint8_t *super = media + CNOR_FS_EXT2_SUPER_OFFSET;
-        uint32_t compat = 0x38u;
-        uint32_t incompat = 0x02u;
-        uint32_t ro_compat = 0x03u;
-        uint32_t blocks = TEST_BLOCKS;
-        uint32_t log_block = 0;
-        uint32_t log_cluster = 0;
-        uint16_t inode_size = TEST_INODE;
-        uint32_t revision = 1;
-        uint16_t magic = CNOR_FS_EXT2_SUPER_MAGIC;
+        lh_u8_t *super = media + CNOR_FS_EXT2_SUPER_OFFSET;
+        lh_u32_t compat = 0x38u;
+        lh_u32_t incompat = 0x02u;
+        lh_u32_t ro_compat = 0x03u;
+        lh_u32_t blocks = TEST_BLOCKS;
+        lh_u32_t log_block = 0;
+        lh_u32_t log_cluster = 0;
+        lh_u16_t inode_size = TEST_INODE;
+        lh_u32_t revision = 1;
+        lh_u16_t magic = CNOR_FS_EXT2_SUPER_MAGIC;
         for (unsigned step = 0; step < 11u; ++step)
         {
             switch (step)
@@ -524,7 +542,7 @@ run_case(lh_test_t *test)
                         !cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch, 1));
         lh_test_require(test,
                         !cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots,
-                                           (size_t)UINT32_MAX + 1u, scratch, sizeof(scratch)));
+                                           (lh_usize_t)UINT32_MAX + 1u, scratch, sizeof(scratch)));
         lh_test_require(test, !cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots,
                                                  SIZE_MAX / sizeof(*slots) + 1u, scratch,
                                                  sizeof(scratch)));
@@ -544,7 +562,7 @@ run_case(lh_test_t *test)
     }
     if (!strcmp(selected, "overflow"))
     {
-        uint8_t *super = media + CNOR_FS_EXT2_SUPER_OFFSET;
+        lh_u8_t *super = media + CNOR_FS_EXT2_SUPER_OFFSET;
         put32(super + CNOR_FS_EXT2_SUPER_INODES_COUNT, TEST_INODES + 1u);
         lh_test_require(test, !cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch,
                                                  sizeof(scratch)));
@@ -573,7 +591,7 @@ run_case(lh_test_t *test)
         failing.context = &disk;
         cnor_fs_ext2_t other;
         cnor_fs_ext2_slot_t other_slots[2];
-        uint8_t other_scratch[TEST_BLOCK];
+        lh_u8_t other_scratch[TEST_BLOCK];
         read_budget = 0;
         lh_test_require(test, !cnor_fs_ext2_init(&other, &failing, 0, length, other_slots, 2,
                                                  other_scratch, sizeof(other_scratch)));
@@ -590,7 +608,7 @@ run_case(lh_test_t *test)
         lh_test_require(test, cnor_fs_vfs_mount(&other_vfs, &other_mount, "ext2", &other.fs));
         cnor_fs_metadata_t other_metadata;
         cnor_fs_entry_t other_entry;
-        size_t other_actual = 0;
+        lh_usize_t other_actual = 0;
         lh_u64_t other_bytes = 0;
         read_budget = 0;
         lh_test_require(test, !cnor_fs_vfs_stat(&other_vfs, "/ext2/hello.txt", &other_metadata));
@@ -620,7 +638,7 @@ run_case(lh_test_t *test)
     lh_test_require(test, cnor_fs_vfs_mount(&vfs, &mount, "ext2", &volume.fs));
     cnor_fs_metadata_t metadata;
     cnor_fs_entry_t entry;
-    size_t actual = 0;
+    lh_usize_t actual = 0;
     lh_u64_t bytes = 0;
     if (!strcmp(selected, "listing"))
     {
@@ -673,16 +691,16 @@ run_case(lh_test_t *test)
         lh_test_require(test, cnor_fs_vfs_size(&file, &bytes) && bytes == 16u * TEST_BLOCK);
         for (unsigned offset = 0; offset < 16u * TEST_BLOCK; offset += sizeof(data))
         {
-            size_t chunk = sizeof(data);
+            lh_usize_t chunk = sizeof(data);
             if (offset + chunk > 16u * TEST_BLOCK)
             {
                 chunk = 16u * TEST_BLOCK - offset;
             }
             lh_test_require(test, cnor_fs_vfs_read(&file, data, chunk, &actual) && actual == chunk);
-            for (size_t i = 0; i < chunk; ++i)
+            for (lh_usize_t i = 0; i < chunk; ++i)
             {
                 unsigned logical = (unsigned)((offset + i) / TEST_BLOCK);
-                lh_test_require(test, data[i] == (uint8_t)(indirect_block(logical) & 0xffu));
+                lh_test_require(test, data[i] == (lh_u8_t)(indirect_block(logical) & 0xffu));
             }
         }
         lh_test_require(test, cnor_fs_vfs_close(&file));
@@ -698,7 +716,7 @@ run_case(lh_test_t *test)
                                       actual == TEST_BLOCK);
             for (unsigned i = 0; i < actual; ++i)
             {
-                lh_test_require(test, data[i] == (uint8_t)(large_block(index) & 0xffu));
+                lh_test_require(test, data[i] == (lh_u8_t)(large_block(index) & 0xffu));
             }
         }
         lh_test_require(test, cnor_fs_vfs_close(&file));
@@ -712,14 +730,14 @@ run_case(lh_test_t *test)
         for (unsigned i = 0; i < actual; ++i)
         {
             unsigned logical = (unsigned)(i / TEST_BLOCK);
-            uint32_t physical = big_block(logical);
-            lh_test_require(test, data[i] == (uint8_t)(physical & 0xffu));
+            lh_u32_t physical = big_block(logical);
+            lh_test_require(test, data[i] == (lh_u8_t)(physical & 0xffu));
         }
         lh_test_require(test, cnor_fs_vfs_close(&file));
     }
     else if (!strcmp(selected, "flags"))
     {
-        uint32_t blocks[1] = {8};
+        lh_u32_t blocks[1] = {8};
         write_inode(11, CNOR_FS_EXT2_MODE_REGULAR | 0644, 15, CNOR_FS_EXT2_INODE_INDEX, blocks, 1);
         lh_test_require(test, !cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
         write_inode(11, CNOR_FS_EXT2_MODE_REGULAR | 0644, 15, CNOR_FS_EXT2_INODE_COMPRESSED, blocks,
@@ -783,7 +801,7 @@ run_case(lh_test_t *test)
         lh_test_require(test, !cnor_fs_ext2_directory_find(reader, super, &inode, NULL, 1, &found));
         lh_test_require(
             test, !cnor_fs_ext2_directory_find(reader, super, &inode, "hello.txt", 0, &found));
-        uint8_t byte = 0;
+        lh_u8_t byte = 0;
         lh_test_require(test, !cnor_fs_ext2_read(NULL, 0, &byte, 1));
         lh_test_require(test, !cnor_fs_ext2_read(reader, 0, NULL, 1));
         lh_test_require(test, !cnor_fs_ext2_read(reader, length, &byte, 1));
@@ -827,8 +845,8 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "corrupt"))
     {
-        uint8_t *root = block(TEST_ROOT_BLOCK);
-        uint8_t saved[TEST_BLOCK];
+        lh_u8_t *root = block(TEST_ROOT_BLOCK);
+        lh_u8_t saved[TEST_BLOCK];
         memcpy(saved, root, TEST_BLOCK);
         put32(root + 24, 0);
         lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry) &&
@@ -856,18 +874,18 @@ run_case(lh_test_t *test)
         put32(root + 24, TEST_INODES + 1u);
         lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
         memcpy(root, saved, TEST_BLOCK);
-        uint32_t none[1] = {0};
+        lh_u32_t none[1] = {0};
         write_inode(2, CNOR_FS_EXT2_MODE_DIRECTORY | 0755, TEST_BLOCK, 0, none, 1);
         lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
         lh_test_require(test, !cnor_fs_vfs_stat(&vfs, "/ext2/hello.txt", &metadata));
-        uint32_t root_blocks[1] = {TEST_ROOT_BLOCK};
+        lh_u32_t root_blocks[1] = {TEST_ROOT_BLOCK};
         write_inode(2, CNOR_FS_EXT2_MODE_DIRECTORY | 0755, TEST_BLOCK, 0, root_blocks, 1);
         lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry) &&
                                   !strcmp(entry.name, "hello.txt"));
-        uint32_t outside[1] = {TEST_BLOCKS};
+        lh_u32_t outside[1] = {TEST_BLOCKS};
         write_inode(11, CNOR_FS_EXT2_MODE_REGULAR | 0644, 15, 0, outside, 1);
         lh_test_require(test, !cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
-        uint32_t hello_blocks[1] = {8};
+        lh_u32_t hello_blocks[1] = {8};
         write_inode(11, CNOR_FS_EXT2_MODE_REGULAR | 0644, 15, 0, hello_blocks, 1);
         lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
         lh_test_require(test, cnor_fs_vfs_close(&file));
@@ -881,7 +899,7 @@ run_case(lh_test_t *test)
         write_time(11, 1709164799u);
         write_time(12, 1709164800u);
         write_time(13, INT32_MAX);
-        write_time(14, (uint32_t)INT32_MAX + 1u);
+        write_time(14, (lh_u32_t)INT32_MAX + 1u);
         write_time(15, UINT32_MAX);
         lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/ext2", &metadata));
         lh_test_require(test, metadata.kind == CNOR_FS_KIND_DIRECTORY && !metadata.size);

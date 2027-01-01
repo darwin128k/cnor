@@ -7,6 +7,8 @@
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/extent.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -54,7 +56,7 @@
 /**
  * @brief Simulated memory of the process.
  */
-static uint8_t bytes[CNOR_TEST_PAGE * 3u];
+static lh_u8_t bytes[CNOR_TEST_PAGE * 3u];
 
 /**
  * @brief Look up immutable test translations, including the foreign page.
@@ -120,7 +122,7 @@ unmap(void *context, lh_u64_t address)
  * @return true inside the memory.
  */
 static lh_bool_t
-read_user(void *context, uint32_t address, uint8_t *data, size_t size)
+read_user(void *context, lh_u32_t address, lh_u8_t *data, lh_usize_t size)
 {
     (void)context;
     if (address < CNOR_TEST_DATA || size > sizeof(bytes) - (address - CNOR_TEST_DATA))
@@ -140,7 +142,7 @@ read_user(void *context, uint32_t address, uint8_t *data, size_t size)
  * @return true inside the writable pages.
  */
 static lh_bool_t
-write_user(void *context, uint32_t address, const uint8_t *data, size_t size)
+write_user(void *context, lh_u32_t address, const lh_u8_t *data, lh_usize_t size)
 {
     (void)context;
     if (address < CNOR_TEST_DATA || address >= CNOR_TEST_RO || size > CNOR_TEST_RO - address)
@@ -157,11 +159,11 @@ write_user(void *context, uint32_t address, const uint8_t *data, size_t size)
  * @param[in] value Word.
  */
 static void
-pack(uint8_t *target, uint32_t value)
+pack(lh_u8_t *target, lh_u32_t value)
 {
-    for (size_t i = 0; i < 4; ++i)
+    for (lh_usize_t i = 0; i < 4; ++i)
     {
-        target[i] = (uint8_t)(value >> (i * 8u));
+        target[i] = (lh_u8_t)(value >> (i * 8u));
     }
 }
 
@@ -170,11 +172,11 @@ pack(uint8_t *target, uint32_t value)
  * @param[in] source Four readable bytes.
  * @return Word.
  */
-static uint32_t
-unpack(const uint8_t *source)
+static lh_u32_t
+unpack(const lh_u8_t *source)
 {
-    return source[0] | (uint32_t)source[1] << 8 | (uint32_t)source[2] << 16 |
-           (uint32_t)source[3] << 24;
+    return source[0] | (lh_u32_t)source[1] << 8 | (lh_u32_t)source[2] << 16 |
+           (lh_u32_t)source[3] << 24;
 }
 
 /**
@@ -187,8 +189,8 @@ unpack(const uint8_t *source)
  * @return Scalar result.
  */
 static cnor_syscall_result_t
-list(cnor_sys_user_directory_t *table, const char *path, uint32_t index, uint32_t buffer,
-     uint32_t capacity)
+list(cnor_sys_user_directory_t *table, const char *path, lh_u32_t index, lh_u32_t buffer,
+     lh_u32_t capacity)
 {
     cnor_syscall_request_t request = {CNOR_SYS_USER_DIRECTORY_READ, CNOR_TEST_DATA,
                                       CNOR_TEST_DATA + CNOR_TEST_REQUEST};
@@ -213,7 +215,7 @@ static cnor_fs_readdir_fn_t original;
  * @return Result of the provider.
  */
 static lh_bool_t
-dated(void *context, const char *path, size_t index, cnor_fs_entry_t *found)
+dated(void *context, const char *path, lh_usize_t index, cnor_fs_entry_t *found)
 {
     const lh_datetime_t written = {{2026, 3, 4}, {5, 6, 8}};
     bool ok = original(context, path, index, found);
@@ -240,9 +242,9 @@ run_case(lh_test_t *test)
     pages.count = sizeof(owned) / sizeof(owned[0]);
     pages.page_bytes = CNOR_TEST_PAGE;
     const cnor_user_memory_access_t access = {&pages, read_user, write_user, NULL};
-    static uint8_t media[96];
+    static lh_u8_t media[96];
     static cnor_fs_entry_t entry;
-    uint8_t scratch[16];
+    lh_u8_t scratch[16];
     cnor_fs_ramdisk_t disk;
     cnor_fs_extent_t volume;
     cnor_fs_extent_entry_t files[] = {{"readme", 0, 32, 5, false},
@@ -256,8 +258,8 @@ run_case(lh_test_t *test)
     lh_test_require(test, cnor_fs_vfs_init(&vfs, mounts, 1) &&
                               cnor_fs_vfs_mount(&vfs, &mount, "ram", &volume.fs));
     const cnor_sys_user_directory_grant_t grants[] = {{"/ram", false}, {"/ram/bin", false}};
-    const uint32_t buffer = CNOR_TEST_DATA + CNOR_TEST_BUFFER;
-    const uint8_t *record = bytes + CNOR_TEST_BUFFER;
+    const lh_u32_t buffer = CNOR_TEST_DATA + CNOR_TEST_BUFFER;
+    const lh_u8_t *record = bytes + CNOR_TEST_BUFFER;
     cnor_sys_user_directory_t table;
     lh_test_require(test, cnor_sys_user_directory_init(&table, &vfs, grants, 2, &access, &entry));
     if (!strcmp(selected, "list"))
@@ -267,7 +269,7 @@ run_case(lh_test_t *test)
         lh_test_require(test, unpack(record) == CNOR_SYS_USER_DIRECTORY_FILE &&
                                   unpack(record + 4) == 5 && !unpack(record + 8) &&
                                   !strcmp((const char *)record + 20, "readme"));
-        static const uint8_t unknown[8] = {0};
+        static const lh_u8_t unknown[8] = {0};
         lh_test_require(test, !memcmp(record + 12, unknown, sizeof(unknown)));
         result = list(&table, "/ram", 1, buffer, 64);
         lh_test_require(test, result.status == CNOR_SYSCALL_OK && result.value == 3);
@@ -276,7 +278,7 @@ run_case(lh_test_t *test)
         result = list(&table, "/ram/bin", 1, buffer, 64);
         lh_test_require(test, result.status == CNOR_SYSCALL_OK && unpack(record + 4) == 32 &&
                                   !strcmp((const char *)record + 20, "hello"));
-        static const uint8_t packed[8] = {0xea, 0x07, 3, 4, 5, 6, 8, 0};
+        static const lh_u8_t packed[8] = {0xea, 0x07, 3, 4, 5, 6, 8, 0};
         original = volume.fs.readdir;
         volume.fs.readdir = dated;
         result = list(&table, "/ram", 0, buffer, 64);

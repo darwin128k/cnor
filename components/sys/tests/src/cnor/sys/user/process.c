@@ -12,6 +12,8 @@
 #include "cnor/scheduler.h"
 #include "cnor/syscall.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -150,7 +152,7 @@ struct cnor_test_policy
     /**
      * @brief Number of programs it may run.
      */
-    size_t count;
+    lh_usize_t count;
 };
 /**
  * @brief Alias for a trusted test policy.
@@ -209,7 +211,7 @@ struct cnor_test_program
     /**
      * @brief Token of the launched child.
      */
-    uint32_t token;
+    lh_u32_t token;
     /**
      * @brief Number of successful native creations in this slot.
      */
@@ -266,7 +268,7 @@ static lh_bool_t fail_unmap;
 static cnor_process_page_t *
 record_of(cnor_test_program_t *program, lh_u64_t address)
 {
-    for (size_t i = 0; i < CNOR_TEST_PAGES; ++i)
+    for (lh_usize_t i = 0; i < CNOR_TEST_PAGES; ++i)
     {
         if (program->maps[i].address == address)
         {
@@ -348,8 +350,8 @@ lookup(void *context, lh_u64_t address, cnor_virtual_mapping_t *mapping)
  * @return true always.
  */
 static lh_bool_t
-fill(void *context, lh_u64_t frame, size_t page_bytes, size_t offset, const uint8_t *source,
-     size_t count)
+fill(void *context, lh_u64_t frame, lh_usize_t page_bytes, lh_usize_t offset, const lh_u8_t *source,
+     lh_usize_t count)
 {
     (void)context;
     (void)frame;
@@ -386,7 +388,7 @@ select_root(void *previous, void *next)
  * @return true inside the code page.
  */
 static lh_bool_t
-read_user(void *context, uint32_t address, uint8_t *data, size_t size)
+read_user(void *context, lh_u32_t address, lh_u8_t *data, lh_usize_t size)
 {
     cnor_test_program_t *program = context;
     if (address < CNOR_TEST_CODE || address - CNOR_TEST_CODE > sizeof(program->text) - size)
@@ -406,7 +408,7 @@ read_user(void *context, uint32_t address, uint8_t *data, size_t size)
  * @return true inside the stack page.
  */
 static lh_bool_t
-write_user(void *context, uint32_t address, const uint8_t *data, size_t size)
+write_user(void *context, lh_u32_t address, const lh_u8_t *data, lh_usize_t size)
 {
     cnor_test_program_t *program = context;
     if (address < CNOR_TEST_STACK || address - CNOR_TEST_STACK > sizeof(program->text) - size)
@@ -449,7 +451,7 @@ system_call(void *context, const cnor_syscall_request_t *request)
  * @return true if the program continues at once with a successful status.
  */
 static bool
-trap(cnor_process_session_t *session, uint32_t number, uint32_t first, uint32_t *value)
+trap(cnor_process_session_t *session, lh_u32_t number, lh_u32_t first, lh_u32_t *value)
 {
     cnor_syscall_request_t request = {number, first, 0};
     cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
@@ -465,9 +467,9 @@ trap(cnor_process_session_t *session, uint32_t number, uint32_t first, uint32_t 
  * @return true as an accepted native return.
  */
 static lh_bool_t
-leave(cnor_process_session_t *session, uint32_t code)
+leave(cnor_process_session_t *session, lh_u32_t code)
 {
-    uint32_t ignored;
+    lh_u32_t ignored;
     return !trap(session, CNOR_TEST_EXIT, code, &ignored);
 }
 
@@ -483,7 +485,7 @@ static lh_bool_t
 enter(cnor_process_session_t *session, lh_uaddr_t entry, lh_uaddr_t stack, lh_bool_t resume)
 {
     cnor_test_program_t *program = session->image->context;
-    uint32_t value;
+    lh_u32_t value;
     if (active != program || stack != CNOR_TEST_STACK + CNOR_TEST_PAGE ||
         resume != (program->step != 0))
     {
@@ -589,7 +591,7 @@ prepare(cnor_test_program_t *program, const cnor_test_policy_t *policy, const ch
  * @return Registered instance, or NULL while the test injects a failure.
  */
 static cnor_process_instance_t *
-start(void *context, size_t slot, const char *path, const char *argument, const void *rights)
+start(void *context, lh_usize_t slot, const char *path, const char *argument, const void *rights)
 {
     (void)context;
     cnor_test_program_t *program = &programs[slot];
@@ -619,7 +621,7 @@ start(void *context, size_t slot, const char *path, const char *argument, const 
  * @return Scalar result.
  */
 static cnor_syscall_result_t
-call(uint32_t number, uint32_t first, uint32_t second)
+call(lh_u32_t number, lh_u32_t first, lh_u32_t second)
 {
     cnor_syscall_request_t request = {number, first, second};
     return cnor_sys_user_process_call(&programs[CNOR_TEST_SLOTS].table, &request);
@@ -630,7 +632,7 @@ call(uint32_t number, uint32_t first, uint32_t second)
  * @param[in] path Pathname placed into its user memory.
  * @return Token, zero on refusal.
  */
-static uint32_t
+static lh_u32_t
 run(const char *path)
 {
     strcpy(programs[CNOR_TEST_SLOTS].text, path);
@@ -643,8 +645,8 @@ run(const char *path)
  * @param[in] token Live token.
  * @return ABI state value.
  */
-static uint32_t
-state(uint32_t token)
+static lh_u32_t
+state(lh_u32_t token)
 {
     return call(CNOR_SYS_USER_PROCESS_STATUS, token, 0).value;
 }
@@ -726,7 +728,7 @@ run_case(lh_test_t *test)
 
     if (!strcmp(selected, "run"))
     {
-        uint32_t token = run("/bin/child");
+        lh_u32_t token = run("/bin/child");
         lh_test_require(test, token && state(token) == CNOR_SYS_USER_PROCESS_LIVE);
         lh_test_require(test, !scheduler.count && !programs[0].starts);
         lh_test_require(test, cnor_sys_process_launch_serve(&launch) && scheduler.count == 1);
@@ -819,7 +821,7 @@ run_case(lh_test_t *test)
                sizeof("/bin/child"));
         cnor_syscall_request_t request = {
             CNOR_SYS_USER_PROCESS_RUN,
-            CNOR_TEST_CODE + CNOR_TEST_PAGE - (uint32_t)sizeof("/bin/child"), 0};
+            CNOR_TEST_CODE + CNOR_TEST_PAGE - (lh_u32_t)sizeof("/bin/child"), 0};
         lh_test_require(test, cnor_sys_user_process_call(&programs[0].table, &request).status ==
                                   CNOR_SYSCALL_OK);
         lh_test_require(test, cnor_sys_user_process_close_all(&programs[0].table));
@@ -832,9 +834,9 @@ run_case(lh_test_t *test)
         cnor_sys_user_process_t other;
         lh_test_require(test,
                         cnor_sys_user_process_init(&other, &launch, NULL, 0, NULL, &self->access));
-        uint32_t token = run("/bin/child");
+        lh_u32_t token = run("/bin/child");
         lh_test_require(test, token && loop() == CNOR_SCHEDULER_IDLE);
-        for (uint32_t number = CNOR_SYS_USER_PROCESS_WAIT; number <= CNOR_SYS_USER_PROCESS_COLLECT;
+        for (lh_u32_t number = CNOR_SYS_USER_PROCESS_WAIT; number <= CNOR_SYS_USER_PROCESS_COLLECT;
              ++number)
         {
             cnor_syscall_request_t request = {number, token, 0};
@@ -853,7 +855,7 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "wait") || !strcmp(selected, "blocked") || !strcmp(selected, "busy"))
     {
-        uint32_t token = run(!strcmp(selected, "wait")      ? "/bin/late"
+        lh_u32_t token = run(!strcmp(selected, "wait")      ? "/bin/late"
                              : !strcmp(selected, "blocked") ? "/bin/block"
                                                             : "/bin/serve");
         lh_test_require(test, token && loop() == CNOR_SCHEDULER_IDLE);
@@ -864,7 +866,7 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "fault"))
     {
-        uint32_t token = run("/bin/fault");
+        lh_u32_t token = run("/bin/fault");
         lh_test_require(test, token && loop() == CNOR_SCHEDULER_IDLE);
         lh_test_require(test, state(token) == CNOR_SYS_USER_PROCESS_FAULTED);
         cnor_syscall_result_t result = call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0);
@@ -874,7 +876,7 @@ run_case(lh_test_t *test)
     {
         /* The same slot must work again after a failed creation. */
         fail_start = true;
-        uint32_t token = run("/bin/child");
+        lh_u32_t token = run("/bin/child");
         lh_test_require(test, token && cnor_sys_process_launch_serve(&launch) && !scheduler.count);
         lh_test_require(test, state(token) == CNOR_SYS_USER_PROCESS_FAILED);
         lh_test_require(test,
@@ -886,7 +888,7 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "cancelled"))
     {
-        uint32_t token = run("/bin/sleep");
+        lh_u32_t token = run("/bin/sleep");
         lh_test_require(test, token && cnor_sys_process_launch_serve(&launch));
         lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
         lh_test_require(test, cnor_process_instance_cancel(&programs[0].instance));
@@ -895,7 +897,7 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "full"))
     {
-        uint32_t first = run("/bin/sleep");
+        lh_u32_t first = run("/bin/sleep");
         lh_test_require(test, first && run("/bin/child") && run("/bin/child"));
         lh_test_require(test, call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, 0).status ==
                                   CNOR_SYSCALL_UNAVAILABLE);
@@ -914,7 +916,7 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "orphan"))
     {
-        uint32_t token = run("/bin/leave");
+        lh_u32_t token = run("/bin/leave");
         lh_test_require(test, token && loop() == CNOR_SCHEDULER_IDLE);
         lh_test_require(test, state(token) == CNOR_SYS_USER_PROCESS_EXITED);
         lh_test_require(test, call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0).value ==
@@ -928,9 +930,9 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "nested"))
     {
-        uint32_t token = run("/bin/outer");
+        lh_u32_t token = run("/bin/outer");
         lh_test_require(test, token);
-        for (size_t i = 0; i < CNOR_TEST_SLOTS * 2u; ++i)
+        for (lh_usize_t i = 0; i < CNOR_TEST_SLOTS * 2u; ++i)
         {
             lh_test_require(test, cnor_sys_process_launch_serve(&launch));
             lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
@@ -943,7 +945,7 @@ run_case(lh_test_t *test)
         /* One call takes down the whole chain below a process that was given up. */
         lh_test_require(test, cnor_sys_user_process_close_all(&self->table));
         lh_test_require(test, cnor_sys_process_launch_serve(&launch) && !scheduler.count);
-        for (size_t i = 0; i < CNOR_TEST_SLOTS; ++i)
+        for (lh_usize_t i = 0; i < CNOR_TEST_SLOTS; ++i)
         {
             lh_test_require(test, jobs[i].status == CNOR_SYS_PROCESS_LAUNCH_FREE &&
                                       !programs[i].pages.count);
@@ -952,7 +954,7 @@ run_case(lh_test_t *test)
     else if (!strcmp(selected, "reap_retry") || !strcmp(selected, "orphan_retry"))
     {
         bool given_up = !strcmp(selected, "orphan_retry");
-        uint32_t token = run(given_up ? "/bin/sleep" : "/bin/child");
+        lh_u32_t token = run(given_up ? "/bin/sleep" : "/bin/child");
         lh_test_require(test, token && cnor_sys_process_launch_serve(&launch));
         fail_unmap = true;
         lh_test_require(test, cnor_scheduler_step(&scheduler) ==
@@ -990,7 +992,7 @@ run_case(lh_test_t *test)
     lh_test_require(test, cnor_sys_user_process_close_all(&self->table));
     lh_test_require(test, cnor_sys_process_launch_serve(&launch) && !scheduler.count && !active);
     lh_test_require(test, cnor_process_pages_release(&self->pages));
-    for (size_t i = 0; i < CNOR_TEST_FRAMES; ++i)
+    for (lh_usize_t i = 0; i < CNOR_TEST_FRAMES; ++i)
     {
         lh_u64_t frame;
         lh_test_require(test, cnor_physical_allocate(&physical, &frame));

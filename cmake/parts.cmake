@@ -94,6 +94,7 @@ function(cnor_require_lh)
 
     add_subdirectory("${CNOR_LH_ROOT}" "${CMAKE_BINARY_DIR}/libs/lh" EXCLUDE_FROM_ALL)
     target_compile_options(lh_core PRIVATE ${flags})
+    target_compile_options(lh_test PRIVATE ${flags})
     # CNOR's strict warnings apply to its own code, not to the submodule headers.
     foreach(target lh_core lh_test)
         get_target_property(directories ${target} INTERFACE_INCLUDE_DIRECTORIES)

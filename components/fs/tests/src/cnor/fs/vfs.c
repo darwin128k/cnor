@@ -7,6 +7,8 @@
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/extent.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -25,7 +27,7 @@ static lh_bool_t fail_close;
  * @return true only after the test releases its temporary failure flag.
  */
 static lh_bool_t
-retry_close(void *context, uint32_t file)
+retry_close(void *context, lh_u32_t file)
 {
     cnor_fs_extent_t *volume = context;
     return !fail_close && volume->fs.close(context, file);
@@ -39,10 +41,10 @@ static void
 run_case(lh_test_t *test)
 {
     const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
-    uint8_t media[128], second_media[64], scratch[16], other_scratch[16], data[32];
+    lh_u8_t media[128], second_media[64], scratch[16], other_scratch[16], data[32];
     memset(media, 0x55, sizeof(media));
     memset(second_media, 0x88, sizeof(second_media));
-    const uint8_t text[] = {1, 2, 3, 4, 5, 6, 7};
+    const lh_u8_t text[] = {1, 2, 3, 4, 5, 6, 7};
     cnor_fs_ramdisk_t disk, other_disk;
     lh_test_require(test, cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, true));
     lh_test_require(
@@ -59,7 +61,7 @@ run_case(lh_test_t *test)
     cnor_fs_vfs_file_t file = {0}, peer = {0};
     lh_test_require(test, cnor_fs_vfs_init(&vfs, slots, 2));
     lh_test_require(test, cnor_fs_vfs_mount(&vfs, &a, "ram", &volume.fs));
-    size_t actual = 99;
+    lh_usize_t actual = 99;
     lh_u64_t size = 0;
     if (!strcmp(selected, "read_write"))
     {

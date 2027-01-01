@@ -148,6 +148,13 @@ Read before changing the project. These are design constraints, not just style.
   to understand a failure and `lh_test_require` where the case cannot go on.
 - CTest runs each case in its own process, Meson all cases of a program in one.
   A case must therefore set every static variable it relies on.
+- The same programs also run without an operating system. A build for a board with
+  `BUILD_TESTING=ON` makes an image of each and runs it in QEMU. Keep a test free of
+  the C library apart from `string.h`; use LH types, because `size_t` and
+  `lh_usize_t` differ on 32-bit targets. Declare a test that needs the host only
+  when `CNOR_NATIVE_TESTS` is off.
+- A board joins by providing the target `cnor_test_machine`
+  (`cnor/test/machine.h`, `cmake/tests.cmake`). Nothing else may depend on it.
 - Every independent mechanism should have focused tests. Test build and
   compositions too; do not describe host tests as hardware boot tests.
 - Work in small reviewable commits in the agreed branch. No AI attribution.

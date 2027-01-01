@@ -4,6 +4,8 @@
  */
 #include "cnor/fs/sd/card.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -25,11 +27,11 @@ struct card
     /**
      * @brief First stored blocks.
      */
-    uint8_t data[BLOCKS][512];
+    lh_u8_t data[BLOCKS][512];
     /**
      * @brief Card-specific data.
      */
-    uint32_t csd[4];
+    lh_u32_t csd[4];
     /**
      * @brief Whether the card knows the voltage check.
      */
@@ -57,15 +59,15 @@ struct card
     /**
      * @brief Error bits of the next status answer.
      */
-    uint32_t error;
+    lh_u32_t error;
     /**
      * @brief Echo of the voltage check.
      */
-    uint32_t echo;
+    lh_u32_t echo;
     /**
      * @brief Bus address, zero before it is chosen.
      */
-    uint32_t address;
+    lh_u32_t address;
     /**
      * @brief Whether the last command announced an application command.
      */
@@ -85,10 +87,10 @@ struct card
  * @param[in,out] card Simulated card.
  * @return Status with a pending error, cleared by this report.
  */
-static uint32_t
+static lh_u32_t
 status(struct card *card)
 {
-    uint32_t result = card->error | (card->busy ? 7u << 9u : (4u << 9u) | 0x100u);
+    lh_u32_t result = card->error | (card->busy ? 7u << 9u : (4u << 9u) | 0x100u);
     card->error = 0;
     return result;
 }
@@ -177,10 +179,10 @@ command(void *context, lh_u8_t index, lh_u32_t argument, cnor_fs_sd_response_t k
  * @param[in] argument Address as the card counts.
  * @return Block index, or BLOCKS for an invalid request.
  */
-static uint32_t
-locate(const struct card *card, uint32_t argument)
+static lh_u32_t
+locate(const struct card *card, lh_u32_t argument)
 {
-    uint32_t block = card->blocks ? argument : argument / 512u;
+    lh_u32_t block = card->blocks ? argument : argument / 512u;
     return !card->selected || !card->fast || card->busy || (!card->blocks && argument % 512u) ||
                    block >= BLOCKS
                ? BLOCKS
@@ -200,7 +202,7 @@ static lh_bool_t
 receive(void *context, lh_u8_t index, lh_u32_t argument, lh_u8_t *data, lh_u32_t *response)
 {
     struct card *card = context;
-    uint32_t block = locate(card, argument);
+    lh_u32_t block = locate(card, argument);
     if (index != 17u || block == BLOCKS || index == card->silent)
     {
         return false;
@@ -223,7 +225,7 @@ static lh_bool_t
 send(void *context, lh_u8_t index, lh_u32_t argument, const lh_u8_t *data, lh_u32_t *response)
 {
     struct card *card = context;
-    uint32_t block = locate(card, argument);
+    lh_u32_t block = locate(card, argument);
     if (index != 24u || block == BLOCKS)
     {
         return false;
@@ -255,7 +257,7 @@ run_case(lh_test_t *test)
     static struct card card;
     cnor_fs_sd_transport_t bus = {command, receive, send, accelerate, &card};
     cnor_fs_sd_card_t disk;
-    static uint8_t in[1024], out[1024];
+    static lh_u8_t in[1024], out[1024];
     /* 64 MiB: 4096 units of 32 blocks with a block length exponent of 9. */
     card.csd[1] = 9u << 16u | (4095u >> 2u);
     card.csd[2] = (4095u & 3u) << 30u | 3u << 15u;
@@ -292,7 +294,7 @@ run_case(lh_test_t *test)
     else if (!strcmp(selected, "absent"))
     {
         static const unsigned commands[] = {0, 55, 41, 2, 3, 9, 7, 13, 16};
-        for (size_t i = 0; i < sizeof(commands) / sizeof(commands[0]); ++i)
+        for (lh_usize_t i = 0; i < sizeof(commands) / sizeof(commands[0]); ++i)
         {
             card.silent = commands[i];
             lh_test_require(test, !cnor_fs_sd_card_init(&disk, &bus));

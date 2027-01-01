@@ -2,7 +2,10 @@
 .set multiboot_header_magic, 0x1BADB002
 .set multiboot_header_flags, 0x00000003
 .set multiboot_header_checksum, -(multiboot_header_magic + multiboot_header_flags)
+/* A test program asks for a larger one. */
+.ifndef cnor_stack_size
 .set cnor_stack_size, 16384
+.endif
 .set cnor_stack_alignment, 16
 .set cnor_i386_call_padding, 8
 

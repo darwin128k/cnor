@@ -5,6 +5,7 @@
 #include "cnor/memory/physical.h"
 #include "cnor/memory/map.h"
 #include "cnor/test/list.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -58,7 +59,7 @@ run_case(lh_test_t *test)
     else if (!strcmp(selected, "exhaustion"))
     {
         lh_test_require(test, cnor_physical_init(&state, pages, 4, &config));
-        for (size_t i = 0; i < 4; ++i)
+        for (lh_usize_t i = 0; i < 4; ++i)
         {
             lh_test_require(test, cnor_physical_allocate(&state, &address) &&
                                       address == 0x1000 * (i + 1));

@@ -4,6 +4,7 @@
  */
 #include "cnor/service.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -21,7 +22,7 @@ run_case(lh_test_t *test)
     const cnor_service_t *slots[4];
     int v1 = 11, v2 = 22;
     cnor_service_capability_t caps[] = {{"test.clock", 1, &v1}, {"test.clock", 2, &v2}};
-    uint32_t
+    lh_u32_t
         requires[
     ] = {2};
     cnor_service_t root = {1, 0, NULL, 0, NULL, 0};
@@ -29,7 +30,7 @@ run_case(lh_test_t *test)
     cnor_service_t sibling = {3, 1, NULL, 0, NULL, 0};
     cnor_service_t client = {4, 0, requires, 1, NULL, 0};
     cnor_service_lease_t first = {0}, second = {0};
-    uint32_t id = 99;
+    lh_u32_t id = 99;
     lh_test_require(test, cnor_service_init(&registry, slots, 4));
     if (!strcmp(selected, "invalid"))
     {

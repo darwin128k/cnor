@@ -6,6 +6,8 @@
 #include <stddef.h>
 #include "cnor/fs/utf16.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -20,14 +22,14 @@ run_case(lh_test_t *test)
     const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     if (!strcmp(selected, "vectors"))
     {
-        uint32_t scalars[] = {0, 0x7f, 0xd7ff, 0xe000, 0xffff, 0x10000, 0x1f600, 0x10ffff};
-        uint16_t vectors[][2] = {{0},      {0x7f},           {0xd7ff},         {0xe000},
+        lh_u32_t scalars[] = {0, 0x7f, 0xd7ff, 0xe000, 0xffff, 0x10000, 0x1f600, 0x10ffff};
+        lh_u16_t vectors[][2] = {{0},      {0x7f},           {0xd7ff},         {0xe000},
                                  {0xffff}, {0xd800, 0xdc00}, {0xd83d, 0xde00}, {0xdbff, 0xdfff}};
-        for (size_t i = 0; i < sizeof(scalars) / sizeof(*scalars); ++i)
+        for (lh_usize_t i = 0; i < sizeof(scalars) / sizeof(*scalars); ++i)
         {
-            size_t n = scalars[i] < 0x10000 ? 1 : 2;
-            uint16_t output[3] = {0, 0, 0x5a5a};
-            uint32_t scalar = UINT32_MAX;
+            lh_usize_t n = scalars[i] < 0x10000 ? 1 : 2;
+            lh_u16_t output[3] = {0, 0, 0x5a5a};
+            lh_u32_t scalar = UINT32_MAX;
             lh_test_require(test, cnor_fs_utf16_decode(vectors[i], n, &scalar) == n &&
                                       scalar == scalars[i]);
             lh_test_require(test, cnor_fs_utf16_encode(scalar, output, n) == n);
@@ -37,19 +39,19 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "malformed"))
     {
-        uint16_t invalid[][2] = {
+        lh_u16_t invalid[][2] = {
             {0xdc00, 0xd800}, {0xd800, 0x20}, {0xdbff, 0xd800}, {0xdfff, 0xdfff}};
-        uint32_t scalar = 42;
-        for (size_t i = 0; i < sizeof(invalid) / sizeof(*invalid); ++i)
+        lh_u32_t scalar = 42;
+        for (lh_usize_t i = 0; i < sizeof(invalid) / sizeof(*invalid); ++i)
         {
             lh_test_require(test, !cnor_fs_utf16_decode(invalid[i], 2, &scalar) && scalar == 42);
         }
     }
     else if (!strcmp(selected, "bounds"))
     {
-        uint16_t pair[] = {0xd83d, 0xde00};
-        uint16_t output[] = {7, 7};
-        uint32_t scalar = 42;
+        lh_u16_t pair[] = {0xd83d, 0xde00};
+        lh_u16_t output[] = {7, 7};
+        lh_u32_t scalar = 42;
         lh_test_require(test, !cnor_fs_utf16_decode(pair, 1, &scalar) && scalar == 42);
         lh_test_require(test, !cnor_fs_utf16_decode(pair, 0, &scalar) && scalar == 42);
         lh_test_require(test, !cnor_fs_utf16_decode(NULL, 2, &scalar));
@@ -63,11 +65,11 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "roundtrip"))
     {
-        for (uint32_t scalar = 0; scalar <= 0x10ffffu; ++scalar)
+        for (lh_u32_t scalar = 0; scalar <= 0x10ffffu; ++scalar)
         {
-            uint16_t output[2];
-            uint32_t decoded = UINT32_MAX;
-            size_t n = cnor_fs_utf16_encode(scalar, output, 2);
+            lh_u16_t output[2];
+            lh_u32_t decoded = UINT32_MAX;
+            lh_usize_t n = cnor_fs_utf16_encode(scalar, output, 2);
             if (scalar >= 0xd800u && scalar <= 0xdfffu)
             {
                 lh_test_require(test, !n);
@@ -81,10 +83,10 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "transcode"))
     {
-        uint16_t text[] = {'A', 0x00e9, 0x0422, 0xd83d, 0xde00};
-        uint16_t broken[] = {0xd83d, 'x'};
-        uint16_t pair[] = {0xd83d, 0xde00};
-        uint8_t output[16];
+        lh_u16_t text[] = {'A', 0x00e9, 0x0422, 0xd83d, 0xde00};
+        lh_u16_t broken[] = {0xd83d, 'x'};
+        lh_u16_t pair[] = {0xd83d, 0xde00};
+        lh_u8_t output[16];
         memset(output, 0x5a, sizeof(output));
         lh_test_require(test, cnor_fs_utf16_to_utf8(text, 5, output, sizeof(output)) == 9);
         lh_test_require(test, !memcmp(output, "A\xc3\xa9\xd0\xa2\xf0\x9f\x98\x80", 9));

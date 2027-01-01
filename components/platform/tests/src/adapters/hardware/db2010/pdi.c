@@ -4,10 +4,11 @@
  */
 #include "adapters/hardware/db2010/pdi/packet.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
-#include <stdint.h>
 
 /**
  * @brief Execute the selected packet encoding test.
@@ -18,14 +19,14 @@ run_case(lh_test_t *test)
 {
     const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_db2010_pdi_packet_t packet;
-    uint8_t bytes[CNOR_DB2010_PDI_PACKET_BYTES];
-    for (size_t i = 0; i < sizeof(bytes); ++i)
+    lh_u8_t bytes[CNOR_DB2010_PDI_PACKET_BYTES];
+    for (lh_usize_t i = 0; i < sizeof(bytes); ++i)
     {
-        bytes[i] = (uint8_t)(i + 1u);
+        bytes[i] = (lh_u8_t)(i + 1u);
     }
     if (!strcmp(selected, "window"))
     {
-        const uint8_t window[] = {0x15, 0x48, 0x62};
+        const lh_u8_t window[] = {0x15, 0x48, 0x62};
         lh_test_require(test, cnor_db2010_pdi_pack(&packet, window, sizeof(window), 6));
         lh_test_require(test, packet.data[0] == 0x62481500 && packet.mask == 0xc0000000 &&
                                   packet.words == 1);
@@ -55,14 +56,14 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "roundtrip"))
     {
-        for (size_t n = 1; n <= sizeof(bytes); ++n)
+        for (lh_usize_t n = 1; n <= sizeof(bytes); ++n)
         {
-            uint32_t mask = 0xaaaaaau & (((uint32_t)1u << n) - 1u);
+            lh_u32_t mask = 0xaaaaaau & (((lh_u32_t)1u << n) - 1u);
             lh_test_require(test, cnor_db2010_pdi_pack(&packet, bytes, n, mask));
-            for (size_t i = 0; i < n; ++i)
+            for (lh_usize_t i = 0; i < n; ++i)
             {
-                size_t reverse = n - 1u - i;
-                uint8_t decoded = (uint8_t)(packet.data[reverse / 4] >> (8 * (3 - reverse % 4)));
+                lh_usize_t reverse = n - 1u - i;
+                lh_u8_t decoded = (lh_u8_t)(packet.data[reverse / 4] >> (8 * (3 - reverse % 4)));
                 lh_test_require(test, decoded == bytes[i]);
                 lh_test_require(test, ((packet.mask >> (32 - n + i)) & 1u) == ((mask >> i) & 1u));
             }

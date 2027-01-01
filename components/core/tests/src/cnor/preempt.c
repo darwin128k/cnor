@@ -4,10 +4,11 @@
  */
 #include "cnor/task/preempt.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
-#include <stdint.h>
 #include <stdbool.h>
 
 /**
@@ -72,7 +73,7 @@ typedef struct cnor_test_preempt_context cnor_test_preempt_context_t;
  * @return true.
  */
 static lh_bool_t
-prepare(void *context, void *stack, size_t size, cnor_stack_bootstrap_fn_t bootstrap,
+prepare(void *context, void *stack, lh_usize_t size, cnor_stack_bootstrap_fn_t bootstrap,
         void *argument)
 {
     (void)stack;
@@ -126,7 +127,7 @@ run_case(lh_test_t *test)
     cnor_preempt_task_t task;
     cnor_test_preempt_context_t native = {0};
     cnor_test_preempt_context_t host = {0};
-    uint8_t stack[32];
+    lh_u8_t stack[32];
     lh_bool_t ran = false;
     lh_test_require(test, cnor_preempt_init(&session, &mask, 2));
     lh_test_require(test, cnor_preempt_task_init(&task, &session, &backend, &native, &host, stack,

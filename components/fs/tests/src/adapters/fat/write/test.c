@@ -6,9 +6,10 @@
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/vfs.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
-#include <stdio.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -40,11 +41,11 @@
 /**
  * @brief Fixture medium plus guard blocks on both sides.
  */
-static uint8_t media[BASE + WIDE_SECTORS * SECTOR + BASE];
+static lh_u8_t media[BASE + WIDE_SECTORS * SECTOR + BASE];
 /**
  * @brief Independent expected medium for whole-image comparison.
  */
-static uint8_t expected[sizeof(media)];
+static lh_u8_t expected[sizeof(media)];
 /**
  * @brief Number of attempted write callbacks.
  */
@@ -68,15 +69,15 @@ static cnor_fs_block_write_fn_t original_write;
 /**
  * @brief First FAT table offset.
  */
-static size_t fat_offset;
+static lh_usize_t fat_offset;
 /**
  * @brief Each FAT table length.
  */
-static size_t fat_bytes;
+static lh_usize_t fat_bytes;
 /**
  * @brief First data region offset.
  */
-static size_t data_offset;
+static lh_usize_t data_offset;
 /**
  * @brief First cluster of the writable fragmented file.
  */
@@ -86,7 +87,7 @@ static size_t data_offset;
 /**
  * @brief Last cluster of the writable fragmented file.
  */
-static uint32_t last_cluster;
+static lh_u32_t last_cluster;
 /**
  * @brief Fixture volume variant.
  */
@@ -98,10 +99,10 @@ static lh_bool_t wide;
  * @param[in] value Fixture value.
  */
 static void
-put16(uint8_t *data, uint16_t value)
+put16(lh_u8_t *data, lh_u16_t value)
 {
-    data[0] = (uint8_t)value;
-    data[1] = (uint8_t)(value >> 8u);
+    data[0] = (lh_u8_t)value;
+    data[1] = (lh_u8_t)(value >> 8u);
 }
 
 /**
@@ -110,10 +111,10 @@ put16(uint8_t *data, uint16_t value)
  * @param[in] value Fixture value.
  */
 static void
-put32(uint8_t *data, uint32_t value)
+put32(lh_u8_t *data, lh_u32_t value)
 {
-    put16(data, (uint16_t)value);
-    put16(data + 2, (uint16_t)(value >> 16u));
+    put16(data, (lh_u16_t)value);
+    put16(data + 2, (lh_u16_t)(value >> 16u));
 }
 
 /**
@@ -123,16 +124,16 @@ put32(uint8_t *data, uint32_t value)
  * @param[in] value Fixture successor.
  */
 static void
-fat_copy(unsigned copy, uint32_t cluster, uint32_t value)
+fat_copy(unsigned copy, lh_u32_t cluster, lh_u32_t value)
 {
-    uint8_t *entry = media + BASE + fat_offset + copy * fat_bytes + cluster * (wide ? 4u : 2u);
+    lh_u8_t *entry = media + BASE + fat_offset + copy * fat_bytes + cluster * (wide ? 4u : 2u);
     if (wide)
     {
         put32(entry, value);
     }
     else
     {
-        put16(entry, (uint16_t)value);
+        put16(entry, (lh_u16_t)value);
     }
 }
 
@@ -142,7 +143,7 @@ fat_copy(unsigned copy, uint32_t cluster, uint32_t value)
  * @param[in] value Fixture successor.
  */
 static void
-fat_entry(uint32_t cluster, uint32_t value)
+fat_entry(lh_u32_t cluster, lh_u32_t value)
 {
     fat_copy(0, cluster, value);
     fat_copy(1, cluster, value);
@@ -153,8 +154,8 @@ fat_entry(uint32_t cluster, uint32_t value)
  * @param[in] cluster Cluster number.
  * @return Byte offset in complete medium.
  */
-static size_t
-cluster_offset(uint32_t cluster)
+static lh_usize_t
+cluster_offset(lh_u32_t cluster)
 {
     return BASE + data_offset + (cluster - 2u) * SECTOR;
 }
@@ -168,12 +169,12 @@ cluster_offset(uint32_t cluster)
  * @param[in] size File length.
  */
 static void
-directory_entry(uint8_t *entry, const char *name, uint8_t attr, uint32_t cluster, uint32_t size)
+directory_entry(lh_u8_t *entry, const char *name, lh_u8_t attr, lh_u32_t cluster, lh_u32_t size)
 {
     memcpy(entry, name, 11);
     entry[11] = attr;
-    put16(entry + 20, (uint16_t)(cluster >> 16u));
-    put16(entry + 26, (uint16_t)cluster);
+    put16(entry + 20, (lh_u16_t)(cluster >> 16u));
+    put16(entry + 26, (lh_u16_t)cluster);
     put32(entry + 28, size);
 }
 
@@ -182,16 +183,16 @@ directory_entry(uint8_t *entry, const char *name, uint8_t attr, uint32_t cluster
  * @param[in] sectors Volume extent in sectors.
  */
 static void
-fixture(uint32_t sectors)
+fixture(lh_u32_t sectors)
 {
     memset(media, 0x9b, sizeof(media));
-    uint8_t *boot = media + BASE;
-    memset(boot, 0, (size_t)sectors * SECTOR);
-    uint16_t reserved = wide ? 32u : 1u;
-    uint16_t fat_sectors = wide ? 520u : 20u;
-    uint32_t end = wide ? 0x0fffffffu : 0xffffu;
-    fat_offset = (size_t)reserved * SECTOR;
-    fat_bytes = (size_t)fat_sectors * SECTOR;
+    lh_u8_t *boot = media + BASE;
+    memset(boot, 0, (lh_usize_t)sectors * SECTOR);
+    lh_u16_t reserved = wide ? 32u : 1u;
+    lh_u16_t fat_sectors = wide ? 520u : 20u;
+    lh_u32_t end = wide ? 0x0fffffffu : 0xffffu;
+    fat_offset = (lh_usize_t)reserved * SECTOR;
+    fat_bytes = (lh_usize_t)fat_sectors * SECTOR;
     data_offset = fat_offset + fat_bytes * 2u + (wide ? 0u : SECTOR);
     last_cluster = wide ? 65539u : 11u;
     put16(boot + 11, SECTOR);
@@ -209,7 +210,7 @@ fixture(uint32_t sectors)
     else
     {
         put16(boot + 17, 16u);
-        put16(boot + 19, (uint16_t)sectors);
+        put16(boot + 19, (lh_u16_t)sectors);
         put16(boot + 22, fat_sectors);
     }
     put16(boot + 510, 0xaa55u);
@@ -218,7 +219,7 @@ fixture(uint32_t sectors)
     fat_entry(FIRST_CLUSTER, last_cluster);
     fat_entry(last_cluster, end);
     fat_entry(5, end);
-    uint8_t *root = media + BASE + fat_offset + 2u * fat_bytes;
+    lh_u8_t *root = media + BASE + fat_offset + 2u * fat_bytes;
     directory_entry(root, "FILE    BIN", 0x20, FIRST_CLUSTER, 700);
     directory_entry(root + 32, "LOCKED  BIN", 0x21, 5, 64);
     directory_entry(root + 64, "EMPTY   BIN", 0x20, 0, 0);
@@ -236,7 +237,7 @@ fixture(uint32_t sectors)
  * @return Underlying write result or injected failure.
  */
 static lh_bool_t
-write_blocks(void *context, lh_u64_t first, size_t count, const uint8_t *data)
+write_blocks(void *context, lh_u64_t first, lh_usize_t count, const lh_u8_t *data)
 {
     ++writes;
     return writes != fail_write && original_write(context, first, count, data);
@@ -268,9 +269,9 @@ run_case(lh_test_t *test)
     wide = !strcmp(suite, "fs.fat32");
     lh_test_require(test, wide || !strcmp(suite, "fs.fat16"));
     cnor_fs_fat_kind_t kind = wide ? CNOR_FS_FAT_KIND_32 : CNOR_FS_FAT_KIND_16;
-    uint32_t sectors = wide ? WIDE_SECTORS : SMALL_SECTORS;
-    size_t length = (size_t)sectors * SECTOR;
-    size_t media_size = BASE + length + BASE;
+    lh_u32_t sectors = wide ? WIDE_SECTORS : SMALL_SECTORS;
+    lh_usize_t length = (lh_usize_t)sectors * SECTOR;
+    lh_usize_t media_size = BASE + length + BASE;
     fixture(sectors);
     memcpy(expected, media, media_size);
     cnor_fs_ramdisk_t disk;
@@ -282,7 +283,7 @@ run_case(lh_test_t *test)
     disk.block.flush = flush;
     cnor_fs_fat_t volume;
     cnor_fs_fat_slot_t slots[3];
-    uint8_t scratch[BASE], data[40], readback[40];
+    lh_u8_t scratch[BASE], data[40], readback[40];
     memset(data, 0x44, sizeof(data));
     if (!strcmp(selected, "write_policy"))
     {
@@ -306,7 +307,7 @@ run_case(lh_test_t *test)
         }
         else
         {
-            put16(media + BASE + 19, (uint16_t)(sectors - 1u));
+            put16(media + BASE + 19, (lh_u16_t)(sectors - 1u));
         }
         lh_test_require(test, !cnor_fs_fat_write_init(&volume, kind, &disk.block, BASE, length,
                                                       slots, 3, scratch, sizeof(scratch)));
@@ -316,7 +317,7 @@ run_case(lh_test_t *test)
         lh_test_require(test, cnor_fs_fat_init(&volume, kind, &disk.block, BASE, length, slots, 3,
                                                scratch, sizeof(scratch)));
         lh_test_require(test, !volume.fs.write);
-        uint32_t cookie;
+        lh_u32_t cookie;
         lh_test_require(test, !volume.fs.open(&volume, "file.bin", CNOR_FS_WRITE, &cookie));
         lh_test_require(test, !writes && !flushes && !memcmp(media, expected, media_size));
         return;
@@ -328,10 +329,10 @@ run_case(lh_test_t *test)
     cnor_fs_vfs_file_t file = {0};
     lh_test_require(test, cnor_fs_vfs_init(&vfs, mounts, 1));
     lh_test_require(test, cnor_fs_vfs_mount(&vfs, &mount, "disk", &volume.fs));
-    size_t actual = 99;
+    lh_usize_t actual = 99;
     if (!strcmp(selected, "write_bounds"))
     {
-        uint32_t cookie = 0;
+        lh_u32_t cookie = 0;
         lh_test_require(test, !volume.fs.open(&volume, "file.bin", (cnor_fs_mode_t)0, &cookie) &&
                                   !cookie);
         lh_test_require(test, !cnor_fs_vfs_open(&vfs, "/disk/locked.bin", CNOR_FS_WRITE, &file));

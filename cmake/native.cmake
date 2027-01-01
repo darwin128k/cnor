@@ -23,8 +23,8 @@ if(CNOR_BUILD_ARM_VERSATILE OR CNOR_BUILD_ARM_DB2010 OR CNOR_BUILD_ARM_VERSATILE
     if(CNOR_BUILD_ARM_VERSATILE AND CNOR_BUILD_ARM_DB2010)
         message(FATAL_ERROR "Select one ARM board per build tree")
     endif()
-    if(CNOR_BUILD_X86_MULTIBOOT OR BUILD_TESTING)
-        message(FATAL_ERROR "Use a separate ARM build with BUILD_TESTING=OFF")
+    if(CNOR_BUILD_X86_MULTIBOOT OR (BUILD_TESTING AND NOT CNOR_BUILD_ARM_VERSATILE))
+        message(FATAL_ERROR "Use a separate build for each board; only Versatile/PB runs tests")
     endif()
     if(NOT CMAKE_C_COMPILER_ID STREQUAL "GNU" OR NOT CMAKE_SYSTEM_PROCESSOR STREQUAL "arm")
         message(FATAL_ERROR "ARM smoke targets require the ARM926 GNU cross toolchain")
@@ -35,6 +35,12 @@ if(CNOR_BUILD_ARM_VERSATILE OR CNOR_BUILD_ARM_DB2010 OR CNOR_BUILD_ARM_VERSATILE
         -fno-unwind-tables -fno-asynchronous-unwind-tables
         -fno-tree-loop-distribute-patterns)
     list(APPEND CNOR_ARM_C_FLAGS ${CNOR_FREESTANDING_HEADERS})
+endif()
+
+# With a board the tests run on that board instead of the host.
+set(CNOR_NATIVE_TESTS OFF)
+if(BUILD_TESTING AND (CNOR_BUILD_X86_MULTIBOOT OR CNOR_BUILD_ARM_VERSATILE))
+    set(CNOR_NATIVE_TESTS ON)
 endif()
 
 option(CNOR_QEMU_USE_SIGNED_MODULE "Sign the native module smoke with an ephemeral Ed25519 key" OFF)

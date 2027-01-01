@@ -6,6 +6,7 @@
 #include "adapters/hardware/mmio.h"
 #include "lh/core/timestamp.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -22,11 +23,11 @@
 /**
  * @brief Value of the seconds counter.
  */
-static uint32_t seconds;
+static lh_u32_t seconds;
 /**
  * @brief Value of the control register.
  */
-static uint32_t control = 1u;
+static lh_u32_t control = 1u;
 /**
  * @brief Accesses that the driver must not make.
  */
@@ -60,7 +61,7 @@ cnor_mmio_write32(lh_uaddr_t address, lh_u32_t value)
  * @return true if both conversions agree.
  */
 static bool
-agrees(uint32_t value)
+agrees(lh_u32_t value)
 {
     cnor_pl031_t clock = {BASE};
     lh_datetime_t now, expected;
@@ -87,7 +88,7 @@ run_case(lh_test_t *test)
         lh_test_require(test,
                         now.time.hour == 5u && now.time.minute == 6u && now.time.second == 8u);
         /* The first and the last second of every day that the counter can express. */
-        for (uint32_t day = 0; day <= UINT32_MAX / 86400u; ++day)
+        for (lh_u32_t day = 0; day <= UINT32_MAX / 86400u; ++day)
         {
             lh_test_require(test, agrees(day * 86400u) && (!day || agrees(day * 86400u - 1u)));
         }

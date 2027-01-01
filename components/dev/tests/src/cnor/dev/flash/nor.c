@@ -4,6 +4,7 @@
  */
 #include "cnor/dev/flash/nor.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -44,7 +45,7 @@ read_fixture(void *context, lh_u64_t offset, lh_u8_t *data, lh_usize_t size)
     f->offset = offset;
     for (lh_usize_t i = 0; i < size; ++i)
     {
-        data[i] = (uint8_t)(offset + i);
+        data[i] = (lh_u8_t)(offset + i);
     }
     return !f->fail;
 }
@@ -59,7 +60,7 @@ run_case(lh_test_t *test)
     const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     struct fixture f = {0, 0, lh_bool_false};
     cnor_dev_flash_nor_t nor = {UINT64_MAX, read_fixture, &f};
-    uint8_t bytes[4] = {0xa5, 0xa5, 0xa5, 0xa5};
+    lh_u8_t bytes[4] = {0xa5, 0xa5, 0xa5, 0xa5};
     if (!strcmp(selected, "read"))
     {
         lh_test_require(test, cnor_dev_flash_nor_read(&nor, UINT64_MAX - 2, bytes + 1, 2));

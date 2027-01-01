@@ -6,6 +6,7 @@
 #include "cnor/user/service/abi.h"
 #include "cnor/service.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -19,10 +20,10 @@
  * @return Returned test value.
  */
 static cnor_syscall_result_t
-invoke(void *context, const void *provider, uint32_t argument)
+invoke(void *context, const void *provider, lh_u32_t argument)
 {
-    uint32_t *count = context;
-    const uint32_t *value = provider;
+    lh_u32_t *count = context;
+    const lh_u32_t *value = provider;
     ++*count;
     return (cnor_syscall_result_t){CNOR_SYSCALL_RETURN, CNOR_SYSCALL_OK, *value + argument};
 }
@@ -37,7 +38,7 @@ static cnor_syscall_result_t
 wait(void *context, const void *provider)
 {
     (void)provider;
-    uint32_t *calls = context;
+    lh_u32_t *calls = context;
     ++*calls;
     return (cnor_syscall_result_t){CNOR_SYSCALL_BLOCK, CNOR_SYSCALL_OK, 0};
 }
@@ -51,7 +52,7 @@ wait(void *context, const void *provider)
  * @return Common syscall result.
  */
 static cnor_syscall_result_t
-call(cnor_user_service_t *table, uint32_t number, uint32_t first, uint32_t second)
+call(cnor_user_service_t *table, lh_u32_t number, lh_u32_t first, lh_u32_t second)
 {
     cnor_syscall_request_t req = {number, first, second};
     return cnor_user_service_call(table, &req);
@@ -67,7 +68,7 @@ run_case(lh_test_t *test)
     const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_service_registry_t registry;
     const cnor_service_t *services[1];
-    uint32_t value = 42, calls = 0;
+    lh_u32_t value = 42, calls = 0;
     cnor_service_capability_t capability = {"test", 1, &value};
     cnor_service_t service = {1, 0, NULL, 0, &capability, 1};
     const cnor_user_service_grant_t grants[] = {{7, 1, "test", 1, invoke, &calls, NULL},
@@ -96,10 +97,10 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "stale"))
     {
-        uint32_t old = call(&first, CNOR_USER_SERVICE_OPEN, 7, 0).value;
+        lh_u32_t old = call(&first, CNOR_USER_SERVICE_OPEN, 7, 0).value;
         lh_test_require(test, old && call(&first, CNOR_USER_SERVICE_CLOSE, old, 0).status ==
                                          CNOR_SYSCALL_OK);
-        uint32_t fresh = call(&first, CNOR_USER_SERVICE_OPEN, 7, 0).value;
+        lh_u32_t fresh = call(&first, CNOR_USER_SERVICE_OPEN, 7, 0).value;
         lh_test_require(test, fresh && fresh != old);
         lh_test_require(test, call(&first, CNOR_USER_SERVICE_INVOKE, old, 0).status ==
                                   CNOR_SYSCALL_DENIED);
@@ -110,7 +111,7 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "isolation"))
     {
-        uint32_t token = call(&first, CNOR_USER_SERVICE_OPEN, 7, 0).value;
+        lh_u32_t token = call(&first, CNOR_USER_SERVICE_OPEN, 7, 0).value;
         lh_test_require(test, token);
         lh_test_require(test, call(&second, CNOR_USER_SERVICE_INVOKE, token, 0).status ==
                                   CNOR_SYSCALL_DENIED);
@@ -130,7 +131,7 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "terminal"))
     {
-        uint32_t token = call(&first, CNOR_USER_SERVICE_OPEN, 7, 0).value;
+        lh_u32_t token = call(&first, CNOR_USER_SERVICE_OPEN, 7, 0).value;
         lh_test_require(test, token && cnor_service_withdraw(&registry, 1) == CNOR_SERVICE_BUSY);
         lh_test_require(test,
                         cnor_user_service_close_all(&first) && cnor_user_service_close_all(&first));
@@ -153,7 +154,7 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "wait"))
     {
-        uint32_t token = call(&first, CNOR_USER_SERVICE_OPEN, 7, 0).value;
+        lh_u32_t token = call(&first, CNOR_USER_SERVICE_OPEN, 7, 0).value;
         lh_test_require(test, token);
         lh_test_require(test, call(&first, CNOR_USER_SERVICE_WAIT, token, 0).status ==
                                   CNOR_SYSCALL_DENIED);
@@ -162,7 +163,7 @@ run_case(lh_test_t *test)
         lh_test_require(test, !calls);
         lh_test_require(test,
                         call(&first, CNOR_USER_SERVICE_CLOSE, token, 0).status == CNOR_SYSCALL_OK);
-        uint32_t fresh = call(&first, CNOR_USER_SERVICE_OPEN, 9, 0).value;
+        lh_u32_t fresh = call(&first, CNOR_USER_SERVICE_OPEN, 9, 0).value;
         lh_test_require(test, fresh && fresh != token);
         lh_test_require(test, call(&first, CNOR_USER_SERVICE_WAIT, token, 0).status ==
                                   CNOR_SYSCALL_DENIED);
@@ -175,7 +176,7 @@ run_case(lh_test_t *test)
     else if (!strcmp(selected, "exhaustion"))
     {
         first.next = UINT32_MAX;
-        uint32_t last = call(&first, CNOR_USER_SERVICE_OPEN, 7, 0).value;
+        lh_u32_t last = call(&first, CNOR_USER_SERVICE_OPEN, 7, 0).value;
         lh_test_require(test, last == UINT32_MAX);
         lh_test_require(test,
                         call(&first, CNOR_USER_SERVICE_CLOSE, last, 0).status == CNOR_SYSCALL_OK);

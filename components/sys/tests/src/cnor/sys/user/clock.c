@@ -6,6 +6,8 @@
 #include "cnor/sys/user/clock/abi.h"
 #include "cnor/sys/user/datetime/abi.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -40,7 +42,7 @@
 /**
  * @brief Simulated memory of the process.
  */
-static uint8_t bytes[CNOR_TEST_PAGE * 3u];
+static lh_u8_t bytes[CNOR_TEST_PAGE * 3u];
 
 /**
  * @brief Look up immutable test translations, including the foreign page.
@@ -106,7 +108,7 @@ unmap(void *context, lh_u64_t address)
  * @return true inside the writable pages.
  */
 static lh_bool_t
-write_user(void *context, uint32_t address, const uint8_t *data, size_t size)
+write_user(void *context, lh_u32_t address, const lh_u8_t *data, lh_usize_t size)
 {
     (void)context;
     if (address < CNOR_TEST_DATA || address >= CNOR_TEST_RO || size > CNOR_TEST_RO - address)
@@ -170,7 +172,7 @@ run_case(lh_test_t *test)
     if (!strcmp(selected, "now"))
     {
         /* The record lies across two pages of the process. */
-        static const uint8_t packed[] = {0xea, 0x07, 3, 4, 5, 6, 8, 0};
+        static const lh_u8_t packed[] = {0xea, 0x07, 3, 4, 5, 6, 8, 0};
         memset(bytes, 0x5a, sizeof(bytes));
         cnor_syscall_result_t result = cnor_sys_user_clock_call(&binding, &request);
         lh_test_require(test,
@@ -180,9 +182,9 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "refuse"))
     {
-        static const uint32_t wrong[] = {0, CNOR_TEST_RO, CNOR_TEST_RO - 7u, CNOR_TEST_FOREIGN,
+        static const lh_u32_t wrong[] = {0, CNOR_TEST_RO, CNOR_TEST_RO - 7u, CNOR_TEST_FOREIGN,
                                          UINT32_MAX};
-        for (size_t i = 0; i < sizeof(wrong) / sizeof(wrong[0]); ++i)
+        for (lh_usize_t i = 0; i < sizeof(wrong) / sizeof(wrong[0]); ++i)
         {
             request.first = wrong[i];
             lh_test_require(test, cnor_sys_user_clock_call(&binding, &request).status ==
@@ -201,7 +203,7 @@ run_case(lh_test_t *test)
         lh_test_require(test, cnor_sys_user_clock_init(&binding, NULL, &access));
         lh_test_require(test,
                         cnor_sys_user_clock_call(&binding, &request).status == CNOR_SYSCALL_DENIED);
-        for (size_t i = 0; i < sizeof(bytes); ++i)
+        for (lh_usize_t i = 0; i < sizeof(bytes); ++i)
         {
             lh_test_require(test, !bytes[i]);
         }

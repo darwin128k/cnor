@@ -56,9 +56,11 @@ if(CNOR_PROJECT_TESTS)
     cnor_add_tests(cnor_fs_ext2_tests
         SOURCES tests/src/adapters/ext2/test.c
         LIBRARIES cnor_fs_ext2 cnor_fs_vfs cnor_fs_ramdisk)
-    cnor_add_tests(cnor_fs_ext2_image_tests
-        SOURCES tests/src/adapters/ext2/image.c
-        LIBRARIES cnor_fs_ext2 cnor_fs_vfs cnor_fs_ramdisk)
+    if(NOT CNOR_NATIVE_TESTS)
+        cnor_add_tests(cnor_fs_ext2_image_tests
+            SOURCES tests/src/adapters/ext2/image.c
+            LIBRARIES cnor_fs_ext2 cnor_fs_vfs cnor_fs_ramdisk)
+    endif()
     cnor_add_tests(cnor_fs_mstick_tests
         SOURCES tests/src/adapters/mstick/test.c
         LIBRARIES cnor_fs_mstick_pro)

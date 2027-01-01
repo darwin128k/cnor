@@ -4,10 +4,11 @@
  */
 #include "adapters/hardware/db2010/keypad/matrix.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
-#include <stdint.h>
 #include <stdbool.h>
 
 /**
@@ -35,7 +36,7 @@ run_case(lh_test_t *test)
     const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_dev_input_t queue;
     cnor_dev_input_event_t slots[CNOR_DB2010_KEYPAD_EVENT_CAPACITY], event;
-    uint8_t previous[] = {31, 31, 31, 31, 31}, rows[] = {31, 31, 31, 31, 31};
+    lh_u8_t previous[] = {31, 31, 31, 31, 31}, rows[] = {31, 31, 31, 31, 31};
     lh_test_require(test, cnor_dev_input_init(&queue, slots, sizeof(slots) / sizeof(slots[0])));
     if (!strcmp(selected, "mapping"))
     {
@@ -50,11 +51,11 @@ run_case(lh_test_t *test)
              CNOR_DEV_INPUT_KEY_STAR, CNOR_DEV_INPUT_KEY_UNKNOWN},
             {CNOR_DEV_INPUT_KEY_DOWN, CNOR_DEV_INPUT_KEY_UP, CNOR_DEV_INPUT_KEY_LEFT,
              CNOR_DEV_INPUT_KEY_ENTER, CNOR_DEV_INPUT_KEY_RIGHT}};
-        for (size_t r = 0; r < sizeof(rows); ++r)
+        for (lh_usize_t r = 0; r < sizeof(rows); ++r)
         {
-            for (size_t c = 0; c < CNOR_DB2010_KEYPAD_COLUMN_COUNT; ++c)
+            for (lh_usize_t c = 0; c < CNOR_DB2010_KEYPAD_COLUMN_COUNT; ++c)
             {
-                rows[r] = (uint8_t)(31u & ~(1u << c));
+                rows[r] = (lh_u8_t)(31u & ~(1u << c));
                 cnor_db2010_keypad_update(&queue, previous, rows, 31);
                 if (expected[r][c] != CNOR_DEV_INPUT_KEY_UNKNOWN)
                 {

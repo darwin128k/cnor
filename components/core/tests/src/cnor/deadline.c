@@ -4,6 +4,7 @@
  */
 #include "cnor/time/deadline.h"
 #include "cnor/test/list.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -30,7 +31,7 @@ struct cnor_test_deadline
     /**
      * @brief Number of callbacks observed.
      */
-    size_t count;
+    lh_usize_t count;
     /**
      * @brief Whether reentrant mutations were rejected.
      */

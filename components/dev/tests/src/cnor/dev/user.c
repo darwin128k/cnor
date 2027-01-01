@@ -8,6 +8,8 @@
 #include "cnor/dev/display.h"
 #include "cnor/dev/input/source.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -34,15 +36,15 @@ struct cnor_test_user_memory
     /**
      * @brief Native read invocation count.
      */
-    uint32_t reads;
+    lh_u32_t reads;
     /**
      * @brief Display invocation count.
      */
-    uint32_t presents;
+    lh_u32_t presents;
     /**
      * @brief Fixed user wire request.
      */
-    uint8_t bytes[20];
+    lh_u8_t bytes[20];
     /**
      * @brief Next input status.
      */
@@ -117,7 +119,7 @@ unmap(void *context, lh_u64_t address)
  * @return true for a supported read.
  */
 static lh_bool_t
-read(void *context, uint32_t address, uint8_t *destination, size_t size)
+read(void *context, lh_u32_t address, lh_u8_t *destination, lh_usize_t size)
 {
     (void)address;
     cnor_test_user_memory_t *m = context;
@@ -186,7 +188,7 @@ run_case(lh_test_t *test)
     pages.slots = owned;
     pages.count = 2;
     pages.page_bytes = 4096;
-    uint8_t copied[20], scratch[8];
+    lh_u8_t copied[20], scratch[8];
     memory.bytes[0] = 1;
     memory.bytes[4] = 2;
     memory.bytes[8] = 2;

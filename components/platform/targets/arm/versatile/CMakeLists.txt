@@ -131,3 +131,7 @@ if(CNOR_QEMU_USE_DYNAMIC_MODULE)
     include("${PROJECT_SOURCE_DIR}/targets/qemu/module/build.cmake")
     cnor_qemu_module_build(cnor_arm_versatile arm ON)
 endif()
+
+if(CNOR_NATIVE_TESTS)
+    add_subdirectory(test)
+endif()

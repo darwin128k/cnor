@@ -4,6 +4,7 @@
  */
 #include "cnor/dev/display.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -18,7 +19,7 @@ struct fixture
     /**
      * @brief A 4 by 3 RGB565 display.
      */
-    uint8_t pixels[24];
+    lh_u8_t pixels[24];
     /**
      * @brief Number of provider calls.
      */
@@ -50,7 +51,7 @@ present(void *context, const cnor_dev_display_region_t *region,
     {
         return false;
     }
-    for (uint32_t y = 0; y < region->height; ++y)
+    for (lh_u32_t y = 0; y < region->height; ++y)
     {
         memcpy(fixture->pixels + (region->y + y) * 8 + region->x * 2,
                image->pixels + y * image->stride, region->width * 2);
@@ -69,12 +70,12 @@ run_case(lh_test_t *test)
     fixture_t fixture = {{0}, 0, false};
     cnor_dev_display_t display = {{4, 3, CNOR_PIXEL_RGB565}, present, &fixture};
     cnor_dev_display_region_t region = {1, 1, 2, 2};
-    uint8_t pixels[] = {1, 2, 3, 4, 99, 99, 5, 6, 7, 8};
+    lh_u8_t pixels[] = {1, 2, 3, 4, 99, 99, 5, 6, 7, 8};
     cnor_dev_display_image_t image = {pixels, sizeof(pixels), 6, CNOR_PIXEL_RGB565};
     if (!strcmp(selected, "region"))
     {
         lh_test_require(test, cnor_dev_display_present(&display, &region, &image));
-        uint8_t expected[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2,
+        lh_u8_t expected[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2,
                               3, 4, 0, 0, 0, 0, 5, 6, 7, 8, 0, 0};
         lh_test_require(test,
                         fixture.calls == 1 && !memcmp(expected, fixture.pixels, sizeof(expected)));

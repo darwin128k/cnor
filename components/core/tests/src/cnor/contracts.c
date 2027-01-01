@@ -8,6 +8,8 @@
 #include "cnor/kernel.h"
 #include "cnor/boot.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -20,7 +22,7 @@ static unsigned events[16];
 /**
  * @brief Number of recorded events.
  */
-static size_t event_count;
+static lh_usize_t event_count;
 
 /**
  * @brief Independent test callback state.
@@ -81,7 +83,7 @@ run_case(lh_test_t *test)
     const cnor_module_t *storage[3] = {NULL};
     cnor_module_session_t session = {storage, 3, 0};
     struct state sa = {1, 0}, sb = {2, 0};
-    uint32_t req_a = 1, req_b = 2, req_missing = 3;
+    lh_u32_t req_a = 1, req_b = 2, req_missing = 3;
     cnor_module_t a = {CNOR_MODULE_VERSION, 1, NULL, 0, start, stop, &sa};
     cnor_module_t b = {CNOR_MODULE_VERSION, 2, &req_a, 1, start, stop, &sb};
     const cnor_module_t *modules[] = {&b, &a};

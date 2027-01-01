@@ -9,6 +9,8 @@
 #include "cnor/fs/gpt/format.h"
 #include "cnor/fs/ramdisk.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -38,7 +40,7 @@
 /**
  * @brief Test media byte storage.
  */
-static uint8_t media[MEDIA_BLOCKS * MEDIA_BLOCK];
+static lh_u8_t media[MEDIA_BLOCKS * MEDIA_BLOCK];
 
 /**
  * @brief Encode one little-endian fixture value.
@@ -47,11 +49,11 @@ static uint8_t media[MEDIA_BLOCKS * MEDIA_BLOCK];
  * @param[in] size Byte width of the value.
  */
 static void
-put(uint8_t *data, lh_u64_t value, unsigned size)
+put(lh_u8_t *data, lh_u64_t value, unsigned size)
 {
     for (unsigned i = 0; i < size; ++i)
     {
-        data[i] = (uint8_t)(value >> (i * 8u));
+        data[i] = (lh_u8_t)(value >> (i * 8u));
     }
 }
 
@@ -63,17 +65,17 @@ put(uint8_t *data, lh_u64_t value, unsigned size)
  * @param[in] clear_bytes Width of the cleared field.
  * @return Checksum value.
  */
-static uint32_t
-crc(const uint8_t *data, size_t size, size_t clear, size_t clear_bytes)
+static lh_u32_t
+crc(const lh_u8_t *data, lh_usize_t size, lh_usize_t clear, lh_usize_t clear_bytes)
 {
-    uint32_t value = 0xffffffffu;
-    for (size_t i = 0; i < size; ++i)
+    lh_u32_t value = 0xffffffffu;
+    for (lh_usize_t i = 0; i < size; ++i)
     {
-        uint8_t byte = (i >= clear && i < clear + clear_bytes) ? 0u : data[i];
+        lh_u8_t byte = (i >= clear && i < clear + clear_bytes) ? 0u : data[i];
         value ^= byte;
         for (unsigned bit = 0; bit < 8u; ++bit)
         {
-            uint32_t mask = (uint32_t)0u - (value & 1u);
+            lh_u32_t mask = (lh_u32_t)0u - (value & 1u);
             value = (value >> 1u) ^ (0xedb88320u & mask);
         }
     }
@@ -86,7 +88,7 @@ crc(const uint8_t *data, size_t size, size_t clear, size_t clear_bytes)
 static void
 protective(void)
 {
-    uint8_t *block = media;
+    lh_u8_t *block = media;
     block[450] = 0xeeu;
     put(block + 446 + 8, 1u, 4);
     put(block + 446 + 12, MEDIA_BLOCKS - 1u, 4);
@@ -102,7 +104,7 @@ protective(void)
 static void
 header(unsigned index, lh_u64_t current)
 {
-    uint8_t *block = media + index * MEDIA_BLOCK;
+    lh_u8_t *block = media + index * MEDIA_BLOCK;
     memset(block, 0, MEDIA_BLOCK);
     memcpy(block, "EFI PART", 8);
     put(block + 8, 0x00010000u, 4);
@@ -126,14 +128,14 @@ header(unsigned index, lh_u64_t current)
 static void
 entry(unsigned index, lh_u64_t first, lh_u64_t last, lh_bool_t allocated)
 {
-    uint8_t *record = media + 2u * MEDIA_BLOCK + index * ENTRY_SIZE;
+    lh_u8_t *record = media + 2u * MEDIA_BLOCK + index * ENTRY_SIZE;
     memset(record, 0, ENTRY_SIZE);
     if (allocated)
     {
         for (unsigned i = 0; i < 16u; ++i)
         {
-            record[i] = (uint8_t)(0xa0u + i);
-            record[16u + i] = (uint8_t)(0xb0u + i);
+            record[i] = (lh_u8_t)(0xa0u + i);
+            record[16u + i] = (lh_u8_t)(0xb0u + i);
         }
     }
     put(record + 32, first, 8);
@@ -146,7 +148,7 @@ entry(unsigned index, lh_u64_t first, lh_u64_t last, lh_bool_t allocated)
 static void
 checksums(void)
 {
-    uint32_t entries = crc(media + 2u * MEDIA_BLOCK, ENTRY_COUNT * ENTRY_SIZE, SIZE_MAX, 0);
+    lh_u32_t entries = crc(media + 2u * MEDIA_BLOCK, ENTRY_COUNT * ENTRY_SIZE, SIZE_MAX, 0);
     put(media + MEDIA_BLOCK + 88, entries, 4);
     put(media + (MEDIA_BLOCKS - 1u) * MEDIA_BLOCK + 88, entries, 4);
     put(media + MEDIA_BLOCK + 16, crc(media + MEDIA_BLOCK, 92u, 16u, 4u), 4);
@@ -177,7 +179,7 @@ run_case(lh_test_t *test)
     cnor_fs_gpt_partition_t partition;
     memset(&partition, 0, sizeof(partition));
     cnor_fs_gpt_range_t ranges[ENTRY_COUNT];
-    uint8_t scratch[MEDIA_BLOCK];
+    lh_u8_t scratch[MEDIA_BLOCK];
     memset(ranges, 0, sizeof(ranges));
 
     if (!strcmp(selected, "valid"))
@@ -267,7 +269,7 @@ run_case(lh_test_t *test)
     }
     else if (!strcmp(selected, "unused_extent"))
     {
-        uint8_t *record = media + 2u * MEDIA_BLOCK + 2u * ENTRY_SIZE;
+        lh_u8_t *record = media + 2u * MEDIA_BLOCK + 2u * ENTRY_SIZE;
         memset(record, 0, ENTRY_SIZE);
         put(record + 32, 34u, 8);
         put(record + 40, 35u, 8);

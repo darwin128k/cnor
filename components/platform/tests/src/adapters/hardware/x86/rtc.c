@@ -5,6 +5,8 @@
 #include "adapters/hardware/x86/port.h"
 #include "adapters/hardware/x86/rtc/rtc.h"
 #include "cnor/test/list.h"
+#include "lh/core/numeric/fixed/types.h"
+#include "lh/core/size.h"
 #include <lh/test/check.h>
 #include <lh/test/entry/initializer.h>
 #include <string.h>
@@ -19,11 +21,11 @@ static struct
     /**
      * @brief Register values.
      */
-    uint8_t registers[128];
+    lh_u8_t registers[128];
     /**
      * @brief Selected register.
      */
-    uint8_t index;
+    lh_u8_t index;
     /**
      * @brief Remaining status reads during an update.
      */
@@ -55,7 +57,7 @@ cnor_x86_port_read8(lh_u16_t port)
         --chip.updating;
         return 0xa6u;
     }
-    uint8_t value = chip.registers[chip.index];
+    lh_u8_t value = chip.registers[chip.index];
     if (!chip.index && chip.unstable)
     {
         chip.registers[0] ^= 1u;
@@ -96,8 +98,8 @@ cnor_x86_port_write8(lh_u16_t port, lh_u8_t value)
  * @param[in] second Second register.
  */
 static void
-set(uint8_t status, uint8_t century, uint8_t year, uint8_t month, uint8_t day, uint8_t hour,
-    uint8_t minute, uint8_t second)
+set(lh_u8_t status, lh_u8_t century, lh_u8_t year, lh_u8_t month, lh_u8_t day, lh_u8_t hour,
+    lh_u8_t minute, lh_u8_t second)
 {
     memset(&chip, 0, sizeof(chip));
     chip.registers[0x0a] = 0x26u;
@@ -196,16 +198,16 @@ run_case(lh_test_t *test)
             /**
              * @brief Register with a wrong value.
              */
-            uint8_t index;
+            lh_u8_t index;
             /**
              * @brief Wrong value.
              */
-            uint8_t value;
+            lh_u8_t value;
         } wrong[] = {{0, 0x60}, {0, 0x0a}, {2, 0x60}, {4, 0x24}, {4, 0xa0}, {7, 0x00},
                      {7, 0x32}, {8, 0x00}, {8, 0x13}, {9, 0xa0}, {7, 0x3a}};
 
         lh_test_require(test, !strcmp(selected, "failure"));
-        for (size_t i = 0; i < sizeof(wrong) / sizeof(wrong[0]); ++i)
+        for (lh_usize_t i = 0; i < sizeof(wrong) / sizeof(wrong[0]); ++i)
         {
             set(0x02u, 0x20u, 0x26u, 0x12u, 0x31u, 0x23u, 0x59u, 0x59u);
             chip.registers[wrong[i].index] = wrong[i].value;
