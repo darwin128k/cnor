@@ -6,7 +6,9 @@
 #include "cnor/fs/ext2/format.h"
 #include "lh/core/bit/endian.h"
 #include "lh/core/numeric/fixed/types.h"
+#include "lh/core/memory/std.h"
 #include "lh/core/size.h"
+#include "lh/core/util/addr.h"
 #include "lh/core/bool.h"
 
 lh_bool_t
@@ -20,8 +22,8 @@ cnor_fs_ext2_directory_next(const cnor_fs_ext2_reader_t *reader, const cnor_fs_e
     }
     while (*offset < directory->size)
     {
-        lh_u32_t logical = (lh_u32_t)(*offset / super->block_bytes);
-        lh_u32_t within = (lh_u32_t)(*offset % super->block_bytes);
+        lh_u32_t logical = (lh_u32_t)(*offset >> super->block_shift);
+        lh_u32_t within = (lh_u32_t)lh_addr_align_by_offset(*offset, super->block_bytes);
         lh_u32_t physical;
         if (!cnor_fs_ext2_inode_map(reader, super, directory, logical, &physical) || !physical)
         {
@@ -122,7 +124,7 @@ cnor_fs_ext2_directory_find(const cnor_fs_ext2_reader_t *reader, const cnor_fs_e
         }
         if (index == length)
         {
-            *result = entry;
+            lh_memory_std_copy(result, &entry, sizeof(entry));
             return lh_bool_true;
         }
     }

@@ -7,10 +7,11 @@
 #include "cnor/fs/ext2/format.h"
 #include "lh/core/bit/endian.h"
 #include "lh/core/numeric/fixed/types.h"
+#include "lh/core/memory/std.h"
 #include "lh/core/size.h"
+#include "lh/core/util/addr.h"
 #include "lh/core/bool.h"
 #include "lh/core/numeric/fixed/limits.h"
-#include "lh/core/timestamp.h"
 
 lh_bool_t
 cnor_fs_ext2_inode_read(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_super_t *super,
@@ -29,12 +30,13 @@ cnor_fs_ext2_inode_read(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_
         return lh_bool_false;
     }
     lh_u64_t offset = (lh_u64_t)position * super->inode_bytes;
-    lh_u64_t block = (lh_u64_t)descriptor.inode_table + offset / super->block_bytes;
+    lh_u64_t block = (lh_u64_t)descriptor.inode_table + (offset >> super->block_shift);
     if (block >= super->blocks_count)
     {
         return lh_bool_false;
     }
-    lh_u64_t address = block * super->block_bytes + offset % super->block_bytes;
+    lh_u64_t address =
+        block * super->block_bytes + lh_addr_align_by_offset(offset, super->block_bytes);
     lh_u8_t bytes[CNOR_FS_EXT2_INODE_MAX];
     if (!cnor_fs_ext2_read(reader, address, bytes, super->inode_bytes))
     {
@@ -59,8 +61,8 @@ cnor_fs_ext2_inode_read(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_
     inode.size = size;
     lh_u32_t written = lh_bit_unpack_le32(bytes + CNOR_FS_EXT2_INODE_WRITTEN);
     /* The word is signed: its upper half lies before 1970. */
-    inode.written = written > (lh_u32_t)LH_S32_T_MAX ? (lh_timestamp_t)written - LH_U32_T_MAX - 1
-                                                     : (lh_timestamp_t)written;
+    inode.written =
+        written > (lh_u32_t)LH_S32_T_MAX ? (lh_s64_t)written - LH_U32_T_MAX - 1 : (lh_s64_t)written;
     inode.links = lh_bit_unpack_le16(bytes + CNOR_FS_EXT2_INODE_LINKS);
     for (lh_usize_t i = 0; i < CNOR_FS_EXT2_INODE_BLOCKS; ++i)
     {
@@ -72,7 +74,7 @@ cnor_fs_ext2_inode_read(const cnor_fs_ext2_reader_t *reader, const cnor_fs_ext2_
         }
         inode.blocks[i] = block;
     }
-    *result = inode;
+    lh_memory_std_copy(result, &inode, sizeof(inode));
     return lh_bool_true;
 }
 

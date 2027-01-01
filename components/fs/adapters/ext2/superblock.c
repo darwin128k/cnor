@@ -5,6 +5,7 @@
 #include "lh/core/math/ops.h"
 #include "cnor/fs/ext2/superblock.h"
 #include "cnor/fs/ext2/format.h"
+#include "cnor/fs/block.h"
 #include "lh/core/bit/endian.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
@@ -34,10 +35,12 @@ cnor_fs_ext2_super_parse(const lh_u8_t *data, cnor_fs_ext2_super_t *super)
         return lh_bool_false;
     }
     lh_u32_t block_bytes = CNOR_FS_EXT2_BLOCK_MIN << shift;
+    lh_u32_t block_shift;
     lh_u32_t inode_bytes = lh_bit_unpack_le16(data + CNOR_FS_EXT2_SUPER_INODE_SIZE);
     lh_u32_t revision = lh_bit_unpack_le32(data + CNOR_FS_EXT2_SUPER_REVISION);
     if (inode_bytes < CNOR_FS_EXT2_INODE_MIN || inode_bytes > CNOR_FS_EXT2_INODE_MAX ||
-        !lh_math_is_power_of_two(inode_bytes) || (block_bytes % inode_bytes) || revision > 1u)
+        !lh_math_is_power_of_two(inode_bytes) || (block_bytes % inode_bytes) || revision > 1u ||
+        !cnor_fs_block_shift(block_bytes, &block_shift))
     {
         return lh_bool_false;
     }
@@ -63,7 +66,7 @@ cnor_fs_ext2_super_parse(const lh_u8_t *data, cnor_fs_ext2_super_t *super)
     super->blocks_count = blocks_count;
     super->first_data_block = first_data_block;
     super->block_bytes = block_bytes;
-    super->block_shift = shift;
+    super->block_shift = block_shift;
     super->blocks_per_group = blocks_per_group;
     super->inodes_per_group = inodes_per_group;
     super->groups = groups;

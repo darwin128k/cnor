@@ -1,0 +1,2 @@
+cnor_part(cnor_fs_clock_seconds seconds.c)
+target_link_libraries(cnor_fs_clock_seconds PUBLIC lh_core)

@@ -71,6 +71,18 @@ cnor_fs_metadata_dep = declare_dependency(
     dependencies: [lh_dep],
 )
 
+cnor_fs_clock_seconds_lib = static_library('cnor_fs_clock_seconds',
+    'src/cnor/fs/clock/seconds.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep],
+)
+cnor_fs_clock_seconds_dep = declare_dependency(
+    link_with: cnor_fs_clock_seconds_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep],
+)
+
 cnor_fs_vfs_lib = static_library('cnor_fs_vfs',
     'src/cnor/fs/vfs/vfs.c',
     c_args: cnor_part_args,
@@ -116,13 +128,14 @@ cnor_fs_ext2_lib = static_library('cnor_fs_ext2',
     'adapters/ext2/directory.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_fs_block_bytes_dep, cnor_fs_path_dep, cnor_fs_metadata_dep],
+    dependencies: [lh_dep, cnor_fs_block_bytes_dep, cnor_fs_path_dep, cnor_fs_metadata_dep, cnor_fs_clock_seconds_dep],
 )
 cnor_fs_ext2_dep = declare_dependency(
     link_with: cnor_fs_ext2_lib,
     include_directories: [cnor_inc_include],
     dependencies: [
         lh_dep,
+        cnor_fs_clock_seconds_dep,
         cnor_fs_block_bytes_dep,
         cnor_fs_path_dep, cnor_fs_metadata_dep,
     ],
@@ -383,6 +396,10 @@ cnor_fs_gpt_tests_exe = executable('cnor_fs_gpt_tests',
     dependencies: [cnor_fs_gpt_dep, cnor_fs_ramdisk_dep],
 )
 
+cnor_fs_clock_tests_exe = executable('cnor_fs_clock_tests',
+    'tests/src/cnor/fs/clock.c',
+    dependencies: [cnor_fs_clock_seconds_dep],
+)
 cnor_fs_ext2_tests_exe = executable('cnor_fs_ext2_tests',
     'tests/src/adapters/ext2/test.c',
     dependencies: [cnor_fs_ext2_dep, cnor_fs_vfs_dep, cnor_fs_ramdisk_dep],
@@ -460,6 +477,8 @@ test('fs.gpt.bounds', cnor_fs_gpt_tests_exe, args: ['bounds'])
 test('fs.gpt.unordered', cnor_fs_gpt_tests_exe, args: ['unordered'])
 test('fs.gpt.unused_extent', cnor_fs_gpt_tests_exe, args: ['unused_extent'])
 test('fs.gpt.scratch', cnor_fs_gpt_tests_exe, args: ['scratch'])
+test('fs.clock.days', cnor_fs_clock_tests_exe, args: ['days'])
+test('fs.clock.range', cnor_fs_clock_tests_exe, args: ['range'])
 test('fs.ext2.geometry', cnor_fs_ext2_tests_exe, args: ['geometry'])
 test('fs.ext2.rejects', cnor_fs_ext2_tests_exe, args: ['rejects'])
 test('fs.ext2.args', cnor_fs_ext2_tests_exe, args: ['args'])

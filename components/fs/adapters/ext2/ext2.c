@@ -3,6 +3,7 @@
  * @brief Read-only ext2 lookup, listing and file access.
  */
 #include "cnor/fs/ext2.h"
+#include "cnor/fs/clock/seconds.h"
 #include "cnor/fs/ext2/directory.h"
 #include "cnor/fs/ext2/format.h"
 #include "cnor/fs/ext2/inode.h"
@@ -10,10 +11,10 @@
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/numeric/fixed/limits.h"
 #include "lh/core/size.h"
+#include "lh/core/util/addr.h"
 #include "lh/core/size/limits.h"
 #include "lh/core/bool.h"
 #include "lh/core/null.h"
-#include "lh/core/timestamp.h"
 
 cnor_fs_ext2_slot_t *
 cnor_fs_ext2_open_slot(cnor_fs_ext2_t *volume, lh_u32_t cookie)
@@ -162,8 +163,8 @@ read_file(void *context, lh_u32_t file, lh_u64_t offset, lh_u8_t *data, lh_usize
     while (done < take)
     {
         lh_u64_t position = offset + done;
-        lh_u64_t logical = position / volume->super.block_bytes;
-        lh_u32_t within = (lh_u32_t)(position % volume->super.block_bytes);
+        lh_u64_t logical = position >> volume->super.block_shift;
+        lh_u32_t within = (lh_u32_t)lh_addr_align_by_offset(position, volume->super.block_bytes);
         lh_u32_t physical;
         if (logical > LH_U32_T_MAX || !cnor_fs_ext2_inode_map(&volume->reader, &volume->super,
                                                               &inode, (lh_u32_t)logical, &physical))
@@ -248,7 +249,8 @@ describe(const cnor_fs_ext2_inode_t *inode, lh_bool_t directory, cnor_fs_metadat
                          directory ? 0 : inode->size);
     if (inode->written)
     {
-        lh_timestamp_to_datetime(inode->written, &metadata->written);
+        /* An inode holds no other values than this conversion accepts. */
+        (void)cnor_fs_clock_seconds(inode->written, &metadata->written);
     }
 }
 
