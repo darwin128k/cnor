@@ -481,10 +481,10 @@ storage driver. The caller supplies partition bounds, transfer scratch and open
 slots. The optional `cnor_fs_fat_write` target exposes `cnor_fs_fat_write_init` for
 fixed-length overwrites of regular files on an exclusively owned, independently
 consistency-checked volume. It requires a writable block provider with flush
-and block-aligned volume bounds. It rechecks the exact allocation chain,
-honors read-only attributes and rejects extension beyond EOF. It does not
-allocate clusters, alter metadata or repair corrupt filesystems. I/O failures
-can leave partial changes. See [Decision 0055](docs/decisions/0055-fat-overwrite.md).
+and block-aligned volume bounds. It checks the exact allocation chain
+before the first write to an opened or resized file, honors read-only attributes
+and rejects extension beyond EOF. It does not allocate clusters, alter metadata or
+repair corrupt filesystems. I/O failures can leave partial changes. See [Decision 0055](docs/decisions/0055-fat-overwrite.md).
 
 Six further optional targets let such a volume change its files:
 `cnor_fs_fat_resize` extends and shortens them, `cnor_fs_fat_create` creates empty

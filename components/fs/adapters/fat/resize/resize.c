@@ -55,6 +55,8 @@ store(const cnor_fs_fat_t *volume, cnor_fs_fat_slot_t *slot, lh_u32_t first, lh_
         return lh_bool_false;
     }
     slot->modified = lh_bool_false;
+    slot->verified = lh_bool_false;
+    slot->cluster = 0;
     slot->first = first;
     slot->size = size;
     return lh_bool_true;

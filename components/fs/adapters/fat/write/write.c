@@ -14,7 +14,8 @@
 
 /**
  * @brief Overwrite file data without modifying any filesystem metadata.
- * Preflight the complete exact chain and reject requests extending beyond EOF.
+ * Verify the exact chain before the first write after opening or resizing,
+ * and reject requests extending beyond EOF.
  * The source must not overlap media, scratch or provider state.
  * @param[in,out] context Live serialized writable volume.
  * @param[in] file Native cookie with write access.
@@ -43,11 +44,12 @@ write_file(void *context, lh_u32_t file, lh_u64_t offset, const lh_u8_t *data, l
     lh_u32_t expected = ((slot->size - 1u) >> volume->geometry.cluster_shift) + 1u;
     lh_u32_t count;
     lh_u32_t cluster;
-    if (!cnor_fs_fat_chain_length(volume, slot->first, expected, &count) ||
-        !cnor_fs_fat_chain_seek(volume, slot->first, (lh_u32_t)offset, &cluster))
+    if ((!slot->verified && !cnor_fs_fat_chain_length(volume, slot->first, expected, &count)) ||
+        !cnor_fs_fat_chain_resume(volume, slot, (lh_u32_t)offset, &cluster))
     {
         return lh_bool_false;
     }
+    slot->verified = lh_bool_true;
     slot->modified = lh_bool_true;
     lh_u32_t within = (lh_u32_t)lh_addr_align_by_offset(offset, volume->geometry.cluster_bytes);
     lh_usize_t done = 0;

@@ -70,4 +70,17 @@ lh_bool_t
 cnor_fs_fat_chain_seek(const cnor_fs_fat_t *volume, lh_u32_t first, lh_u32_t offset,
                        lh_u32_t *cluster);
 
+/**
+ * @brief Find the data cluster of an open file, starting at the last visited one if possible.
+ * Consecutive transfers therefore do not follow the chain from its beginning.
+ * @param[in] volume Live volume.
+ * @param[in,out] slot Open file, which remembers the cluster that was found.
+ * @param[in] offset In-file byte offset below the file length.
+ * @param[out] cluster Writable cluster number, unchanged on failure.
+ * @return true for a readable valid cluster at the requested offset.
+ */
+lh_bool_t
+cnor_fs_fat_chain_resume(const cnor_fs_fat_t *volume, cnor_fs_fat_slot_t *slot, lh_u32_t offset,
+                         lh_u32_t *cluster);
+
 #endif /* CNOR_FS_FAT_CHAIN_H */

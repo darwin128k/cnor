@@ -39,6 +39,18 @@ struct cnor_fs_fat_slot
      * @brief Volume offset of the directory record.
      */
     lh_u64_t record;
+    /**
+     * @brief Whether a write has verified the chain since it was opened or changed.
+     */
+    lh_bool_t verified;
+    /**
+     * @brief Last visited cluster, zero if no position is known.
+     */
+    lh_u32_t cluster;
+    /**
+     * @brief Zero-based place of the last visited cluster in the chain.
+     */
+    lh_u32_t place;
 };
 /**
  * @brief Alias for one open-file slot.

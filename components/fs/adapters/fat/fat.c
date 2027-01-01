@@ -85,6 +85,9 @@ open_file(void *context, const char *path, cnor_fs_mode_t mode, lh_u32_t *file)
     volume->slots[index].record = address;
     volume->slots[index].mode = mode;
     volume->slots[index].modified = lh_bool_false;
+    volume->slots[index].verified = lh_bool_false;
+    volume->slots[index].cluster = 0;
+    volume->slots[index].place = 0;
     volume->slots[index].open = lh_bool_true;
     *file = (lh_u32_t)(index + 1u);
     return lh_bool_true;
@@ -120,7 +123,7 @@ read_file(void *context, lh_u32_t file, lh_u64_t offset, lh_u8_t *data, lh_usize
     lh_usize_t take = available < size ? (lh_usize_t)available : size;
     lh_u32_t within = (lh_u32_t)lh_addr_align_by_offset(offset, volume->geometry.cluster_bytes);
     lh_u32_t cluster;
-    if (!cnor_fs_fat_chain_seek(volume, s->first, (lh_u32_t)offset, &cluster))
+    if (!cnor_fs_fat_chain_resume(volume, s, (lh_u32_t)offset, &cluster))
     {
         return lh_bool_false;
     }
@@ -421,6 +424,9 @@ cnor_fs_fat_init(cnor_fs_fat_t *volume, cnor_fs_fat_kind_t kind, const cnor_fs_b
     {
         slots[i].open = lh_bool_false;
         slots[i].modified = lh_bool_false;
+        slots[i].verified = lh_bool_false;
+        slots[i].cluster = 0;
+        slots[i].place = 0;
         slots[i].mode = CNOR_FS_READ;
         slots[i].first = 0;
         slots[i].size = 0;

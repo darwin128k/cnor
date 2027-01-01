@@ -151,3 +151,20 @@ cnor_fs_fat_chain_seek(const cnor_fs_fat_t *volume, lh_u32_t first, lh_u32_t off
     *cluster = first;
     return lh_bool_true;
 }
+
+lh_bool_t
+cnor_fs_fat_chain_resume(const cnor_fs_fat_t *volume, cnor_fs_fat_slot_t *slot, lh_u32_t offset,
+                         lh_u32_t *cluster)
+{
+    lh_u32_t place = offset >> volume->geometry.cluster_shift;
+    lh_bool_t ahead = slot->cluster && place >= slot->place;
+    lh_u32_t skipped = ahead ? slot->place << volume->geometry.cluster_shift : 0u;
+    if (!cnor_fs_fat_chain_seek(volume, ahead ? slot->cluster : slot->first, offset - skipped,
+                                cluster))
+    {
+        return lh_bool_false;
+    }
+    slot->cluster = *cluster;
+    slot->place = place;
+    return lh_bool_true;
+}

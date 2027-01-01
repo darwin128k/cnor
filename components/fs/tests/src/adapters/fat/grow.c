@@ -1367,6 +1367,89 @@ test_stamp(void)
 }
 
 /**
+ * @brief Number of blocks read.
+ */
+static unsigned reads;
+/**
+ * @brief Underlying RAM disk reader.
+ */
+static cnor_fs_block_read_fn_t original_read;
+
+/**
+ * @brief Count the blocks that are read.
+ * @param[in,out] context RAM disk.
+ * @param[in] first First block index.
+ * @param[in] count Block count.
+ * @param[out] data Destination bytes.
+ * @return Underlying read result.
+ */
+static lh_bool_t
+read_blocks(void *context, lh_u64_t first, size_t count, uint8_t *data)
+{
+    reads += (unsigned)count;
+    return original_read(context, first, count, data);
+}
+
+/**
+ * @brief Write and read a long file in small pieces without repeated walks along its chain.
+ * @return Zero for success.
+ */
+static int
+test_sequential(void)
+{
+    cnor_fs_vfs_file_t file = {0}, other = {0};
+    uint8_t data[128], seen[128];
+    size_t actual;
+    const unsigned pieces = 400u;
+    original_read = disk.block.read;
+    disk.block.read = read_blocks;
+    /* The new clusters interleave with a second file, so the chain is not in order. */
+    CHECK(cnor_fs_vfs_create(&vfs, "/disk/a") && cnor_fs_vfs_create(&vfs, "/disk/b"));
+    CHECK(cnor_fs_vfs_open(&vfs, "/disk/a", CNOR_FS_READ_WRITE, &file));
+    CHECK(cnor_fs_vfs_open(&vfs, "/disk/b", CNOR_FS_WRITE, &other));
+    for (uint32_t i = 1u; i <= 100u; ++i)
+    {
+        CHECK(cnor_fs_vfs_resize(&file, i * SECTOR) && cnor_fs_vfs_resize(&other, i * SECTOR));
+    }
+    CHECK(cnor_fs_vfs_close(&other));
+    reads = 0;
+    for (unsigned i = 0; i < pieces; ++i)
+    {
+        memset(data, (int)(i % 251u), sizeof(data));
+        CHECK(cnor_fs_vfs_write(&file, data, sizeof(data), &actual) && actual == sizeof(data));
+    }
+    /* One walk of 100 clusters in two tables, one step per cluster, one block per piece. */
+    CHECK(reads <= 200u + 200u + pieces);
+    CHECK(cnor_fs_vfs_seek(&file, 0));
+    reads = 0;
+    for (unsigned i = 0; i < pieces; ++i)
+    {
+        memset(data, (int)(i % 251u), sizeof(data));
+        CHECK(cnor_fs_vfs_read(&file, seen, sizeof(seen), &actual) && actual == sizeof(seen));
+        CHECK(!memcmp(seen, data, sizeof(data)));
+    }
+    CHECK(reads <= 200u + pieces);
+    /* Jumps in both directions. */
+    for (unsigned i = 0; i < pieces; ++i)
+    {
+        unsigned piece = i * 149u % pieces;
+        CHECK(cnor_fs_vfs_seek(&file, piece * sizeof(seen)));
+        CHECK(cnor_fs_vfs_read(&file, seen, sizeof(seen), &actual) && seen[0] == piece % 251u);
+    }
+    /* The remembered cluster now belongs to another file. */
+    CHECK(cnor_fs_vfs_seek(&file, 99u * SECTOR));
+    CHECK(cnor_fs_vfs_read(&file, seen, sizeof(seen), &actual) && actual == sizeof(seen));
+    CHECK(cnor_fs_vfs_resize(&file, 10u * SECTOR));
+    CHECK(cnor_fs_vfs_open(&vfs, "/disk/b", CNOR_FS_WRITE, &other));
+    CHECK(cnor_fs_vfs_resize(&other, 200u * SECTOR) && cnor_fs_vfs_close(&other));
+    CHECK(cnor_fs_vfs_resize(&file, 100u * SECTOR) && cnor_fs_vfs_seek(&file, 99u * SECTOR));
+    memset(data, 0xee, sizeof(data));
+    CHECK(cnor_fs_vfs_write(&file, data, sizeof(data), &actual));
+    CHECK(cnor_fs_vfs_close(&file) && matches("/disk/b", 200u * SECTOR, 0) && consistent());
+    return 0;
+}
+
+/**
  * @brief Exercise a requested case on one FAT variant.
  * @param[in] argc Argument count.
  * @param[in] argv Variant and case.
@@ -1400,6 +1483,7 @@ main(int argc, char **argv)
                  {"long", test_long},
                  {"long_failure", test_long_failure},
                  {"stamp", test_stamp},
+                 {"sequential", test_sequential},
                  {"space", test_space},
                  {"failure", test_failure},
                  {"interruption", test_interruption}};
