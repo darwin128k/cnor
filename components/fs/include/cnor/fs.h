@@ -13,6 +13,7 @@
 #include "cnor/fs/resize.h"
 #include "cnor/fs/remove.h"
 #include "cnor/fs/mkdir.h"
+#include "cnor/fs/rename.h"
 #include "cnor/fs/close.h"
 #include "cnor/fs/stat.h"
 #include "cnor/fs/readdir.h"
@@ -67,6 +68,10 @@ struct cnor_fs
      * @brief Optional directory creation; null means the set of directories is fixed.
      */
     cnor_fs_mkdir_fn_t mkdir;
+    /**
+     * @brief Optional renaming and moving; null means every entry keeps its name.
+     */
+    cnor_fs_rename_fn_t rename;
     /**
      * @brief Borrowed provider state.
      */

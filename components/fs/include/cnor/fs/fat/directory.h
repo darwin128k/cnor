@@ -34,6 +34,17 @@ lh_bool_t
 cnor_fs_fat_first_cluster(const cnor_fs_fat_t *volume, const lh_u8_t *record, lh_u32_t *cluster);
 
 /**
+ * @brief Step from a directory into one of its directories.
+ * @param[in] volume Live volume.
+ * @param[in] name Validated name of the inner directory.
+ * @param[in,out] directory First cluster, or zero for the fixed FAT16 root;
+ * unspecified on failure.
+ * @return true if the name belongs to a directory with a valid first cluster.
+ */
+lh_bool_t
+cnor_fs_fat_enter(const cnor_fs_fat_t *volume, const cnor_fs_fat_name_t *name, lh_u32_t *directory);
+
+/**
  * @brief Walk to the directory that holds the last component of a path.
  * @param[in] volume Live volume.
  * @param[in] path Canonical relative path with at least one component.
@@ -127,6 +138,16 @@ cnor_fs_fat_list(const cnor_fs_fat_t *volume, lh_u32_t directory, lh_usize_t ind
  */
 lh_bool_t
 cnor_fs_fat_directory_empty(const cnor_fs_fat_t *volume, lh_u32_t directory);
+
+/**
+ * @brief Mark only the long name in front of a record as deleted.
+ * @param[in] volume Live writable volume.
+ * @param[in] directory First cluster, or zero for the fixed FAT16 root.
+ * @param[in] address Volume offset of a record in this directory.
+ * @return true once nothing of a long name is left in front of the record.
+ */
+lh_bool_t
+cnor_fs_fat_directory_strip(const cnor_fs_fat_t *volume, lh_u32_t directory, lh_u64_t address);
 
 /**
  * @brief Mark a record and the long name in front of it as deleted.

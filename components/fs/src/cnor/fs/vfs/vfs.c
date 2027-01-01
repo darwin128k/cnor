@@ -369,6 +369,16 @@ cnor_fs_vfs_mkdir(cnor_fs_vfs_t *vfs, const char *path)
 }
 
 lh_bool_t
+cnor_fs_vfs_rename(cnor_fs_vfs_t *vfs, const char *from, const char *to)
+{
+    const char *old_name;
+    const char *new_name;
+    const cnor_fs_t *fs = provider(vfs, from, &old_name);
+    return fs && fs == provider(vfs, to, &new_name) && fs->rename &&
+           fs->rename(fs->context, old_name, new_name);
+}
+
+lh_bool_t
 cnor_fs_vfs_resize(cnor_fs_vfs_file_t *file, lh_u64_t size)
 {
     if (!tracked(file) || file->mode == CNOR_FS_READ)

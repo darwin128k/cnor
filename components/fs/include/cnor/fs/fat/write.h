@@ -16,7 +16,7 @@
  * In particular, files and directories must not share allocated clusters.
  * The adapter does not perform a full filesystem check or repair cross-linked allocations.
  * Existing files may be overwritten, but not extended, truncated, created, removed or renamed.
- * These changes, except renaming, can be added through cnor/fs/fat/resize.h,
+ * These changes can be added through cnor/fs/fat/resize.h, cnor/fs/fat/rename.h,
  * cnor/fs/fat/create.h, cnor/fs/fat/mkdir.h and cnor/fs/fat/remove.h.
  * Directory records, allocation tables, timestamps and archive attributes remain unchanged.
  * The caller serializes access, and no other actor may mutate the backing media while mounted.

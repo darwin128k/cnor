@@ -5,6 +5,7 @@
 #include "cnor/fs/fat/create.h"
 #include "cnor/fs/fat/mkdir.h"
 #include "cnor/fs/fat/remove.h"
+#include "cnor/fs/fat/rename.h"
 #include "cnor/fs/fat/resize.h"
 #include "cnor/fs/fat/write.h"
 #include "cnor/fs/fat16.h"
@@ -153,7 +154,12 @@ grow(cnor_fs_vfs_t *vfs)
     CHECK(cnor_fs_vfs_mkdir(vfs, "/disk/made") && cnor_fs_vfs_mkdir(vfs, "/disk/made/inner"));
     CHECK(cnor_fs_vfs_create(vfs, "/disk/made/inner/file.txt"));
     CHECK(cnor_fs_vfs_mkdir(vfs, "/disk/gone") && cnor_fs_vfs_remove(vfs, "/disk/gone"));
-    CHECK(cnor_fs_vfs_remove(vfs, "/disk/long folder/long removed file.txt"));
+    /* Move a file away and back, then a directory with its contents. */
+    CHECK(cnor_fs_vfs_rename(vfs, "/disk/grown.txt", "/disk/made/inner/other.txt"));
+    CHECK(cnor_fs_vfs_rename(vfs, "/disk/made/inner/other.txt", "/disk/grown.txt"));
+    CHECK(cnor_fs_vfs_rename(vfs, "/disk/made/inner", "/disk/long folder/moved"));
+    CHECK(cnor_fs_vfs_rename(vfs, "/disk/long folder/long removed file.txt", "/disk/made/gone"));
+    CHECK(cnor_fs_vfs_remove(vfs, "/disk/made/gone"));
     return 0;
 }
 
@@ -212,7 +218,8 @@ main(int argc, char **argv)
                                      &disk.block, 0, image_size, slots, 2, scratch,
                                      sizeof(scratch)));
         CHECK(cnor_fs_fat_create_enable(&volume) && cnor_fs_fat_mkdir_enable(&volume) &&
-              cnor_fs_fat_remove_enable(&volume) && cnor_fs_fat_resize_enable(&volume));
+              cnor_fs_fat_rename_enable(&volume) && cnor_fs_fat_remove_enable(&volume) &&
+              cnor_fs_fat_resize_enable(&volume));
         CHECK(cnor_fs_vfs_mount(&vfs, &mount, "disk", &volume.fs));
         CHECK(!grow(&vfs));
         CHECK(cnor_fs_vfs_open(&vfs, path, CNOR_FS_READ_WRITE, &file));

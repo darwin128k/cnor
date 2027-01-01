@@ -104,10 +104,9 @@ cnor_fs_fat_entry_first(lh_u8_t *record, lh_u32_t cluster)
 }
 
 lh_bool_t
-cnor_fs_fat_entry_store(const cnor_fs_fat_t *volume, const cnor_fs_fat_entry_t *entry)
+cnor_fs_fat_entry_store(const cnor_fs_fat_t *volume, cnor_fs_fat_entry_t *entry)
 {
-    lh_u64_t record = entry->vacancy.record;
-    if (!record && !extend(volume, entry->directory, &record))
+    if (!entry->vacancy.record && !extend(volume, entry->directory, &entry->vacancy.record))
     {
         return lh_bool_false;
     }
@@ -115,6 +114,7 @@ cnor_fs_fat_entry_store(const cnor_fs_fat_t *volume, const cnor_fs_fat_entry_t *
     return (!entry->vacancy.follower ||
             cnor_fs_fat_zero_bytes(volume, entry->vacancy.follower, CNOR_FS_FAT_ENTRY_BYTES)) &&
            cnor_fs_block_flush(volume->block) &&
-           cnor_fs_fat_write_bytes(volume, record, entry->record, CNOR_FS_FAT_ENTRY_BYTES) &&
+           cnor_fs_fat_write_bytes(volume, entry->vacancy.record, entry->record,
+                                   CNOR_FS_FAT_ENTRY_BYTES) &&
            cnor_fs_block_flush(volume->block);
 }

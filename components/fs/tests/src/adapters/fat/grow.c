@@ -5,6 +5,7 @@
 #include "cnor/fs/fat/create.h"
 #include "cnor/fs/fat/mkdir.h"
 #include "cnor/fs/fat/remove.h"
+#include "cnor/fs/fat/rename.h"
 #include "cnor/fs/fat/resize.h"
 #include "cnor/fs/fat/write.h"
 #include "cnor/fs/ramdisk.h"
@@ -277,6 +278,39 @@ record(uint8_t *entry, const char *name, uint8_t attr, uint32_t cluster, uint32_
 }
 
 /**
+ * @brief Build a long name of two records for the following short record.
+ * @param[out] entry First of the two records.
+ * @param[in] alias Eleven padded bytes of the short name.
+ * @param[in] text Long name of 14 to 26 letters.
+ */
+static void
+long_name(uint8_t *entry, const char *alias, const char *text)
+{
+    static const uint8_t units[13] = {1, 3, 5, 7, 9, 14, 16, 18, 20, 22, 24, 28, 30};
+    size_t length = strlen(text);
+    uint8_t sum = 0;
+    for (size_t i = 0; i < 11u; ++i)
+    {
+        sum = (uint8_t)((sum >> 1u | sum << 7u) + (uint8_t)alias[i]);
+    }
+    for (unsigned part = 0; part < 2u; ++part)
+    {
+        uint8_t *lfn = entry + part * 32u;
+        memset(lfn, 0xff, 32);
+        lfn[0] = part ? 1u : 0x42u;
+        lfn[11] = 0x0f;
+        lfn[12] = 0;
+        lfn[13] = sum;
+        put16(lfn + 26, 0);
+        for (size_t i = 0; i < 13u; ++i)
+        {
+            size_t at = (part ? 0u : 13u) + i;
+            put16(lfn + units[i], at < length ? (uint32_t)text[at] : at == length ? 0u : 0xffffu);
+        }
+    }
+}
+
+/**
  * @brief Construct a volume with one file, one directory and garbage everywhere else.
  * @param[in] wide Whether to build FAT32.
  */
@@ -389,7 +423,8 @@ remount(void)
                                   &disk.block, 0, size, slots, 3, scratch, sizeof(scratch)) &&
            cnor_fs_fat_resize_enable(&volume) && cnor_fs_fat_create_enable(&volume) &&
            cnor_fs_fat_remove_enable(&volume) && cnor_fs_fat_mkdir_enable(&volume) &&
-           cnor_fs_vfs_init(&vfs, mounts, 1) && cnor_fs_vfs_mount(&vfs, &mount, "disk", &volume.fs);
+           cnor_fs_fat_rename_enable(&volume) && cnor_fs_vfs_init(&vfs, mounts, 1) &&
+           cnor_fs_vfs_mount(&vfs, &mount, "disk", &volume.fs);
 }
 
 /**
@@ -561,7 +596,9 @@ test_refuse(void)
     volume.fs.resize = NULL;
     volume.fs.remove = NULL;
     volume.fs.mkdir = NULL;
+    volume.fs.rename = NULL;
     CHECK(!cnor_fs_vfs_remove(&vfs, "/disk/file.bin") && !cnor_fs_vfs_mkdir(&vfs, "/disk/new"));
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/new"));
     CHECK(!cnor_fs_vfs_create(&vfs, "/disk/new"));
     CHECK(cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &file) == false);
     return 0;
@@ -623,7 +660,6 @@ test_directory(void)
 static int
 test_remove(void)
 {
-    static const uint8_t units[13] = {1, 3, 5, 7, 9, 14, 16, 18, 20, 22, 24, 28, 30};
     cnor_fs_vfs_file_t file = {0};
     cnor_fs_entry_t entry;
     cnor_fs_metadata_t metadata;
@@ -633,27 +669,7 @@ test_remove(void)
     /* A long name of two records in front of a read-only file and behind an orphan. */
     record(root + 2u * 32u, "LOCKED  BIN", 0x21, 0, 0);
     record(below + 2u * 32u, "KEEP       ", 0x20, 0, 0);
-    uint8_t sum = 0;
-    for (size_t i = 0; i < 11u; ++i)
-    {
-        sum = (uint8_t)((sum >> 1u | sum << 7u) + (uint8_t)"LONGNA~1TXT"[i]);
-    }
-    for (unsigned part = 0; part < 2u; ++part)
-    {
-        uint8_t *lfn = below + (3u + part) * 32u;
-        memset(lfn, 0xff, 32);
-        lfn[0] = part ? 1u : 0x42u;
-        lfn[11] = 0x0f;
-        lfn[12] = 0;
-        lfn[13] = sum;
-        put16(lfn + 26, 0);
-        for (size_t i = 0; i < 13u; ++i)
-        {
-            const char text[] = "long name of it.t";
-            size_t at = (part ? 0u : 13u) + i;
-            put16(lfn + units[i], at < 17u ? (uint32_t)text[at] : at == 17u ? 0u : 0xffffu);
-        }
-    }
+    long_name(below + 3u * 32u, "LONGNA~1TXT", "long name of it.t");
     record(below + 5u * 32u, "LONGNA~1TXT", 0x20, 0, 0);
     record(below + 6u * 32u, "AFTER      ", 0x20, 0, 0);
     CHECK(cnor_fs_vfs_stat(&vfs, "/disk/sub/long name of it.t", &metadata));
@@ -717,6 +733,155 @@ test_mkdir(void)
 }
 
 /**
+ * @brief Look for an entry.
+ * @param[in] path Absolute path.
+ * @return true if the name exists.
+ */
+static bool
+exists(const char *path)
+{
+    cnor_fs_metadata_t metadata;
+    return cnor_fs_vfs_stat(&vfs, path, &metadata);
+}
+
+/**
+ * @brief Rename and move files and directories, and refuse what would damage the tree.
+ * @return Zero for success.
+ */
+static int
+test_rename(void)
+{
+    cnor_fs_vfs_file_t file = {0};
+    cnor_fs_entry_t entry;
+    uint8_t *root = media + layout.root;
+    uint8_t *below = media + layout.data + 2u * SECTOR;
+    uint32_t available = free_clusters();
+    record(root + 2u * 32u, "LOCKED  BIN", 0x21, 0, 0);
+    long_name(below + 2u * 32u, "LONGNA~1TXT", "long name of it.t");
+    record(below + 4u * 32u, "LONGNA~1TXT", 0x20, 0, 0);
+    put16(root + 22, 0x1234u);
+    CHECK(cnor_fs_vfs_mkdir(&vfs, "/disk/box") && cnor_fs_vfs_mkdir(&vfs, "/disk/sub/in"));
+    memcpy(saved, media, sizeof(media));
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/missing", "/disk/new"));
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/locked.bin", "/disk/new"));
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/sub"));
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/FILE.BIN"));
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/Mixed"));
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/none/new"));
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/other/new"));
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk"));
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk", "/disk/new"));
+    CHECK(!cnor_fs_vfs_rename(&vfs, NULL, "/disk/new"));
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", NULL));
+    /* A directory must not disappear into itself, whatever the case of its name. */
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/sub", "/disk/sub/new"));
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/sub", "/disk/SUB/in/new"));
+    CHECK(cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &file));
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/new") && cnor_fs_vfs_close(&file));
+    CHECK(!memcmp(saved, media, sizeof(media)));
+    /* In place: the record keeps its position, its time and its clusters. */
+    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/new.txt"));
+    CHECK(!memcmp(root, "NEW     TXT", 11) && root[12] == 0x18 && get16(root + 22) == 0x1234u);
+    CHECK(!exists("/disk/file.bin") && matches("/disk/new.txt", LENGTH, LENGTH));
+    /* A move, also of an open tree and of a file with a long name. */
+    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/new.txt", "/disk/sub/in/deep"));
+    CHECK(root[0] == 0xe5 && !exists("/disk/new.txt"));
+    CHECK(cnor_fs_vfs_open(&vfs, "/disk/sub/in/deep", CNOR_FS_READ, &file));
+    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/sub", "/disk/box/sub") && cnor_fs_vfs_close(&file));
+    CHECK(matches("/disk/box/sub/in/deep", LENGTH, LENGTH) && !exists("/disk/sub"));
+    const uint8_t *box = root + 3u * 32u;
+    CHECK(!memcmp(box, "BOX", 3) && below[32] == '.' && get16(below + 32 + 26) == get16(box + 26));
+    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/box/sub/long name of it.t", "/disk/box/sub/short"));
+    CHECK(below[2u * 32u] == 0xe5 && below[3u * 32u] == 0xe5 && below[4u * 32u] == 'S');
+    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/box/sub", "/disk/top"));
+    CHECK(!get16(below + 32 + 26) && matches("/disk/top/in/deep", LENGTH, LENGTH));
+    CHECK(!cnor_fs_vfs_readdir(&vfs, "/disk/box", 0, &entry));
+    CHECK(remount() && matches("/disk/top/in/deep", LENGTH, LENGTH) && exists("/disk/top/short"));
+    CHECK(free_clusters() == available - 2u && consistent());
+    /* A parent link that is none must not be overwritten. */
+    below[33] = 'x';
+    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/top", "/disk/box/top"));
+    CHECK(exists("/disk/top") && !exists("/disk/box/top"));
+    return 0;
+}
+
+/**
+ * @brief Fail single writes and stop all writes at every point of a rename.
+ * @return Zero for success.
+ */
+static int
+test_rename_failure(void)
+{
+    /**
+     * @brief Old and new name, and where the contents of the fixture file are then.
+     */
+    static const struct
+    {
+        /**
+         * @brief Old and new name.
+         */
+        const char *from, *to;
+        /**
+         * @brief Path of the file under the old and the new name.
+         */
+        const char *before, *after;
+    } moves[] = {{"/disk/file.bin", "/disk/new.bin", "/disk/file.bin", "/disk/new.bin"},
+                 {"/disk/file.bin", "/disk/box/new", "/disk/file.bin", "/disk/box/new"},
+                 {"/disk/sub", "/disk/box/sub", "/disk/sub/long name of it.t",
+                  "/disk/box/sub/long name of it.t"},
+                 {"/disk/sub/long name of it.t", "/disk/box/it", "/disk/sub/long name of it.t",
+                  "/disk/box/it"}};
+
+    uint8_t *below = media + layout.data + 2u * SECTOR;
+    for (unsigned i = 0; i < sizeof(moves) / sizeof(moves[0]) * 2u; ++i)
+    {
+        unsigned kind = i / 2u;
+        bool stop = i % 2u;
+        for (unsigned at = 1;; ++at)
+        {
+            fixture(layout.wide);
+            long_name(below + 2u * 32u, "LONGNA~1TXT", "long name of it.t");
+            record(below + 4u * 32u, "LONGNA~1TXT", 0x20, kind < 2u ? 0u : 3u,
+                   kind < 2u ? 0u : LENGTH);
+            if (kind >= 2u)
+            {
+                media[layout.root] = 0xe5;
+            }
+            CHECK(remount() && cnor_fs_vfs_mkdir(&vfs, "/disk/box"));
+            uint32_t available = free_clusters();
+            writes = 0;
+            fail_first = at;
+            fail_last = stop ? UINT32_MAX : at;
+            bool ok = cnor_fs_vfs_rename(&vfs, moves[kind].from, moves[kind].to);
+            unsigned reached = writes;
+            CHECK(remount());
+            bool before = exists(moves[kind].before);
+            bool after = exists(moves[kind].after);
+            /* Never without a name, and with two of them only if nothing could be undone. */
+            CHECK(before || after);
+            CHECK(stop || before != after);
+            CHECK(!ok || (after && !before));
+            CHECK(!before || matches(moves[kind].before, LENGTH, LENGTH));
+            CHECK(!after || matches(moves[kind].after, LENGTH, LENGTH));
+            CHECK(free_clusters() == available && consistent());
+            /* The directory box has taken the free first record of the root. */
+            if (kind == 2u && before != after)
+            {
+                uint32_t parent = get16(below + 32 + 26);
+                CHECK(after ? parent == get16(media + layout.root + 26) : !parent || stop);
+            }
+            if (reached < at)
+            {
+                CHECK(ok);
+                break;
+            }
+            CHECK(!ok);
+        }
+    }
+    return 0;
+}
+
+/**
  * @brief Use the very last cluster and give everything back when one is missing.
  * @return Zero for success.
  */
@@ -763,17 +928,6 @@ test_space(void)
 }
 
 /**
- * @brief Look for the fixture file.
- * @return true if its name is still there.
- */
-static bool
-fixture_exists(void)
-{
-    cnor_fs_metadata_t metadata;
-    return cnor_fs_vfs_stat(&vfs, "/disk/file.bin", &metadata);
-}
-
-/**
  * @brief Change the fixture in one way.
  * @param[in] kind Zero to extend, one to shorten, two to create a file, three to
  * create a directory, four to remove the file.
@@ -817,7 +971,7 @@ test_failure(void)
             CHECK(remount());
             if (kind == 4u)
             {
-                CHECK(ok || matches("/disk/file.bin", LENGTH, LENGTH) || !fixture_exists());
+                CHECK(ok || matches("/disk/file.bin", LENGTH, LENGTH) || !exists("/disk/file.bin"));
                 continue;
             }
             if (kind == 1u && !ok)
@@ -871,7 +1025,7 @@ test_interruption(void)
             }
             else
             {
-                CHECK(kind == 4u ? !fixture_exists() : !ok && kind != 2u && kind != 3u);
+                CHECK(kind == 4u ? !exists("/disk/file.bin") : !ok && kind != 2u && kind != 3u);
             }
             if (reached < i)
             {
@@ -905,11 +1059,18 @@ main(int argc, char **argv)
          * @brief Test function.
          */
         int (*run)(void);
-    } cases[] = {{"create", test_create},       {"grow", test_grow},
-                 {"shrink", test_shrink},       {"refuse", test_refuse},
-                 {"directory", test_directory}, {"remove", test_remove},
-                 {"mkdir", test_mkdir},         {"space", test_space},
-                 {"failure", test_failure},     {"interruption", test_interruption}};
+    } cases[] = {{"create", test_create},
+                 {"grow", test_grow},
+                 {"shrink", test_shrink},
+                 {"refuse", test_refuse},
+                 {"directory", test_directory},
+                 {"remove", test_remove},
+                 {"mkdir", test_mkdir},
+                 {"rename", test_rename},
+                 {"rename_failure", test_rename_failure},
+                 {"space", test_space},
+                 {"failure", test_failure},
+                 {"interruption", test_interruption}};
 
     CHECK(argc == 3);
     fixture(!strcmp(argv[1], "32"));

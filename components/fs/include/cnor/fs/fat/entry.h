@@ -57,11 +57,11 @@ cnor_fs_fat_entry_first(lh_u8_t *record, lh_u32_t cluster);
 /**
  * @brief Make a prepared record visible, extending a full directory first.
  * @param[in] volume Live writable volume, whose directory is unchanged since the preparation.
- * @param[in] entry Prepared record.
+ * @param[in,out] entry Prepared record; its place is known afterwards even if it had to be added.
  * @return true after a flushed update; everything written before is flushed first.
  * False also if a full directory cannot grow.
  */
 lh_bool_t
-cnor_fs_fat_entry_store(const cnor_fs_fat_t *volume, const cnor_fs_fat_entry_t *entry);
+cnor_fs_fat_entry_store(const cnor_fs_fat_t *volume, cnor_fs_fat_entry_t *entry);
 
 #endif /* CNOR_FS_FAT_ENTRY_H */

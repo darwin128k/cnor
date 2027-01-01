@@ -245,6 +245,16 @@ cnor_fs_fat_first_cluster(const cnor_fs_fat_t *volume, const lh_u8_t *record, lh
 }
 
 lh_bool_t
+cnor_fs_fat_enter(const cnor_fs_fat_t *volume, const cnor_fs_fat_name_t *name, lh_u32_t *directory)
+{
+    lh_u8_t record[CNOR_FS_FAT_ENTRY_BYTES];
+    return cnor_fs_fat_lookup(volume, *directory, name, record, lh_null) &&
+           (record[CNOR_FS_FAT_ATTR_OFFSET] & CNOR_FS_FAT_ATTR_DIRECTORY) &&
+           cnor_fs_fat_first_cluster(volume, record, directory) &&
+           cnor_fs_fat_valid_cluster(volume, *directory);
+}
+
+lh_bool_t
 cnor_fs_fat_parent(const cnor_fs_fat_t *volume, const char *path, lh_u32_t *directory,
                    cnor_fs_fat_name_t *name, const char **last)
 {
@@ -252,7 +262,6 @@ cnor_fs_fat_parent(const cnor_fs_fat_t *volume, const char *path, lh_u32_t *dire
     for (;;)
     {
         const char *component = path;
-        lh_u8_t record[CNOR_FS_FAT_ENTRY_BYTES];
         if (!cnor_fs_fat_name_parse(&path, name))
         {
             return lh_bool_false;
@@ -266,10 +275,7 @@ cnor_fs_fat_parent(const cnor_fs_fat_t *volume, const char *path, lh_u32_t *dire
             }
             return lh_bool_true;
         }
-        if (!cnor_fs_fat_lookup(volume, current, name, record, lh_null) ||
-            !(record[CNOR_FS_FAT_ATTR_OFFSET] & CNOR_FS_FAT_ATTR_DIRECTORY) ||
-            !cnor_fs_fat_first_cluster(volume, record, &current) ||
-            !cnor_fs_fat_valid_cluster(volume, current))
+        if (!cnor_fs_fat_enter(volume, name, &current))
         {
             return lh_bool_false;
         }
@@ -394,20 +400,46 @@ current(const struct cnor_fs_fat_cursor *cursor)
     return cursor->offset + (lh_u64_t)cursor->index * CNOR_FS_FAT_ENTRY_BYTES;
 }
 
-lh_bool_t
-cnor_fs_fat_directory_erase(const cnor_fs_fat_t *volume, lh_u32_t directory, lh_u64_t address)
+/**
+ * @brief Long name in front of a record, counted in records from the start of the directory.
+ */
+struct cnor_fs_fat_span
 {
-    static const lh_u8_t deleted = CNOR_FS_FAT_DELETED;
-    lh_u32_t clusters = 1u;
-    lh_u32_t position = 0;
-    lh_u32_t start = 0;
+    /**
+     * @brief Number of clusters of the directory.
+     */
+    lh_u32_t clusters;
+    /**
+     * @brief First record of the long name; the record itself if there is none.
+     */
+    lh_u32_t start;
+    /**
+     * @brief Position of the record.
+     */
+    lh_u32_t end;
+};
+
+/**
+ * @brief Find the long name in front of a record; it can begin in an earlier cluster.
+ * @param[in] volume Live volume.
+ * @param[in] directory First cluster, or zero for the fixed FAT16 root.
+ * @param[in] address Volume offset of a record in this directory.
+ * @param[out] span Range of the long name.
+ * @return true if the directory is readable up to the record.
+ */
+static lh_bool_t
+measure(const cnor_fs_fat_t *volume, lh_u32_t directory, lh_u64_t address,
+        struct cnor_fs_fat_span *span)
+{
     struct cnor_fs_fat_cursor cursor;
-    if (directory && !cnor_fs_fat_chain_length(volume, directory, 0u, &clusters))
+    span->clusters = 1u;
+    span->start = 0;
+    span->end = 0;
+    if (directory && !cnor_fs_fat_chain_length(volume, directory, 0u, &span->clusters))
     {
         return lh_bool_false;
     }
-    /* The long name can begin in an earlier cluster, so first count the way to it. */
-    begin(volume, directory, clusters, &cursor);
+    begin(volume, directory, span->clusters, &cursor);
     while (current(&cursor) != address)
     {
         lh_u8_t entry[CNOR_FS_FAT_ENTRY_BYTES];
@@ -416,21 +448,32 @@ cnor_fs_fat_directory_erase(const cnor_fs_fat_t *volume, lh_u32_t directory, lh_
         {
             return lh_bool_false;
         }
-        ++position;
+        ++span->end;
         if (entry[0] == CNOR_FS_FAT_DELETED ||
             entry[CNOR_FS_FAT_ATTR_OFFSET] != CNOR_FS_FAT_LFN_ATTR)
         {
-            start = position;
+            span->start = span->end;
         }
     }
-    if (!cnor_fs_fat_write_bytes(volume, address, &deleted, sizeof(deleted)))
+    return lh_bool_true;
+}
+
+/**
+ * @brief Mark every record of a long name as deleted.
+ * @param[in] volume Live writable volume.
+ * @param[in] directory First cluster, or zero for the fixed FAT16 root.
+ * @param[in] span Measured range.
+ * @return true after all writes.
+ */
+static lh_bool_t
+erase_span(const cnor_fs_fat_t *volume, lh_u32_t directory, const struct cnor_fs_fat_span *span)
+{
+    static const lh_u8_t deleted = CNOR_FS_FAT_DELETED;
+    struct cnor_fs_fat_cursor cursor;
+    begin(volume, directory, span->clusters, &cursor);
+    for (lh_u32_t i = 0; i < span->end; ++i)
     {
-        return lh_bool_false;
-    }
-    begin(volume, directory, clusters, &cursor);
-    for (lh_u32_t i = 0; i < position; ++i)
-    {
-        if ((i >= start &&
+        if ((i >= span->start &&
              !cnor_fs_fat_write_bytes(volume, current(&cursor), &deleted, sizeof(deleted))) ||
             !advance(volume, &cursor))
         {
@@ -438,4 +481,21 @@ cnor_fs_fat_directory_erase(const cnor_fs_fat_t *volume, lh_u32_t directory, lh_
         }
     }
     return lh_bool_true;
+}
+
+lh_bool_t
+cnor_fs_fat_directory_strip(const cnor_fs_fat_t *volume, lh_u32_t directory, lh_u64_t address)
+{
+    struct cnor_fs_fat_span span;
+    return measure(volume, directory, address, &span) && erase_span(volume, directory, &span);
+}
+
+lh_bool_t
+cnor_fs_fat_directory_erase(const cnor_fs_fat_t *volume, lh_u32_t directory, lh_u64_t address)
+{
+    static const lh_u8_t deleted = CNOR_FS_FAT_DELETED;
+    struct cnor_fs_fat_span span;
+    return measure(volume, directory, address, &span) &&
+           cnor_fs_fat_write_bytes(volume, address, &deleted, sizeof(deleted)) &&
+           erase_span(volume, directory, &span);
 }

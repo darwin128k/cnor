@@ -166,6 +166,17 @@ lh_bool_t
 cnor_fs_vfs_mkdir(cnor_fs_vfs_t *vfs, const char *path);
 
 /**
+ * @brief Give a file or a directory another name within its mounted volume.
+ * @param[in] vfs Initialized serialized namespace.
+ * @param[in] from Readable terminated absolute path of the entry.
+ * @param[in] to Readable terminated absolute path that does not exist yet.
+ * @return true once only the new name is left; false also for paths on two volumes,
+ * for an open file, or if the provider cannot rename.
+ */
+lh_bool_t
+cnor_fs_vfs_rename(cnor_fs_vfs_t *vfs, const char *from, const char *to);
+
+/**
  * @brief Set the length of a tracked writable file.
  * @param[in,out] file Live tracked file with write access.
  * @param[in] size New length in bytes; added bytes read as zero.
