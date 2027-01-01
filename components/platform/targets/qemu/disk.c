@@ -6,6 +6,7 @@
 #include "cnor/fs/fat/create.h"
 #include "cnor/fs/fat/mkdir.h"
 #include "cnor/fs/fat/remove.h"
+#include "cnor/fs/fat/rename.h"
 #include "cnor/fs/fat/resize.h"
 #include "cnor/fs/fat/write.h"
 #include "lh/core/numeric/fixed/types.h"
@@ -26,7 +27,8 @@ cnor_qemu_disk_open(cnor_qemu_disk_t *disk, const cnor_fs_block_t *block)
         if (cnor_fs_fat_write_init(&disk->volume, kinds[i], block, 0u, capacity, disk->files,
                                    CNOR_QEMU_DISK_FILES, disk->scratch, sizeof(disk->scratch)) &&
             cnor_fs_fat_resize_enable(&disk->volume) && cnor_fs_fat_create_enable(&disk->volume) &&
-            cnor_fs_fat_remove_enable(&disk->volume) && cnor_fs_fat_mkdir_enable(&disk->volume))
+            cnor_fs_fat_remove_enable(&disk->volume) && cnor_fs_fat_mkdir_enable(&disk->volume) &&
+            cnor_fs_fat_rename_enable(&disk->volume))
         {
             return &disk->volume.fs;
         }

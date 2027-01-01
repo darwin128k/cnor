@@ -378,6 +378,7 @@ cnor_qemu_shell(cnor_physical_t *physical, const cnor_qemu_program_native_t *nat
                                                  {CNOR_SYS_USER_FILE_RESIZE, file_call},
                                                  {CNOR_SYS_USER_FILE_REMOVE, file_call},
                                                  {CNOR_SYS_USER_FILE_MKDIR, file_call},
+                                                 {CNOR_SYS_USER_FILE_RENAME, file_call},
                                                  {CNOR_SYS_USER_DIRECTORY_READ, directory_call},
                                                  {CNOR_USER_CONSOLE_READ, console_call},
                                                  {CNOR_USER_CONSOLE_WAIT, console_call},

@@ -142,6 +142,14 @@ if(CNOR_SMOKE_SHELL)
             "write /disk/made/b.txt gone\n"
             "rm /disk/made/b.txt\n"
             "cat /disk/made/b.txt\n"
+            "write /disk/made/c.txt moved\n"
+            "mv /disk/made/c.txt /disk/made/in/d.txt\n"
+            "mv /disk/made/in/d.txt /disk/made/in/e.txt\n"
+            "cat /disk/made/in/e.txt\n"
+            "mv /disk/made/in /disk/in\n"
+            "mv /disk/in /disk/in/self\n"
+            "mv /disk/in/e.txt\n"
+            "mv /disk/in/e.txt /boot/e.txt\n"
             "rm /boot/readme.txt\n"
             "mkdir /boot/new\n")
         list(APPEND transcript
@@ -156,6 +164,10 @@ if(CNOR_SMOKE_SHELL)
             "/disk/made: cannot be created"
             "cnor> rm /disk/made/b.txt\ncnor> cat /disk/made/b.txt\n"
             "/disk/made/b.txt: not permitted or missing"
+            "cnor> cat /disk/made/in/e.txt\nmoved\ncnor> mv /disk/made/in /disk/in\ncnor> mv"
+            "/disk/in: cannot be renamed"
+            "cnor> mv /disk/in/e.txt\n/disk/in/e.txt: cannot be renamed"
+            "/disk/in/e.txt: cannot be renamed"
             "/boot/readme.txt: cannot be removed"
             "/boot/new: cannot be created")
     endif()
@@ -271,9 +283,11 @@ check_session("${session}" ${markers})
 if(CNOR_DISK_FAT)
     string(CONCAT session
         "cat /disk/notes.txt\n"
-        "cat /disk/made/in/a.txt\n"
-        "rm /disk/made/in/a.txt\n"
-        "rm /disk/made/in\n"
+        "cat /disk/in/a.txt\n"
+        "cat /disk/in/e.txt\n"
+        "rm /disk/in/a.txt\n"
+        "rm /disk/in/e.txt\n"
+        "rm /disk/in\n"
         "ls /disk/made\n"
         "rm /disk/made\n"
         "ls /disk\n"
@@ -281,7 +295,7 @@ if(CNOR_DISK_FAT)
         "exit\n")
     check_session("${session}"
         "cnor> cat /disk/notes.txt\nfirst line\nsecond line\n"
-        "cnor> cat /disk/made/in/a.txt\nkept\n"
+        "cnor> cat /disk/in/a.txt\nkept\ncnor> cat /disk/in/e.txt\nmoved\n"
         "cnor> ls /disk/made\ncnor> rm /disk/made\ncnor> ls /disk\nbin/\nnotes.txt 23 bytes\ncnor> append"
         "cnor> exit\n"
         "${prefix}: shell OK")

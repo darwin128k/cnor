@@ -193,6 +193,34 @@ change_path(cnor_sys_user_file_t *table, lh_u32_t address,
 }
 
 /**
+ * @brief Rename one entry between two explicitly granted paths.
+ * @param[in,out] table Initialized file table.
+ * @param[in] first Untrusted pointer to the present pathname.
+ * @param[in] second Untrusted pointer to the new pathname.
+ * @return Scalar status.
+ */
+static cnor_syscall_result_t
+rename_path(cnor_sys_user_file_t *table, lh_u32_t first, lh_u32_t second)
+{
+    cnor_syscall_result_t result = {CNOR_SYSCALL_RETURN, CNOR_SYSCALL_DENIED, 0};
+    const cnor_sys_user_file_access_t *access = table->access;
+    char from[CNOR_SYS_USER_FILE_PATH_BYTES];
+    char to[CNOR_SYS_USER_FILE_PATH_BYTES];
+    /* The new path can allow more than the old one, so the old one must be readable as well. */
+    if (cnor_user_memory_string(access->pages, access->read, access->context, first, from,
+                                sizeof(from)) &&
+        cnor_user_memory_string(access->pages, access->read, access->context, second, to,
+                                sizeof(to)) &&
+        granted(table, from, CNOR_FS_WRITE) && granted(table, from, CNOR_FS_READ) &&
+        granted(table, to, CNOR_FS_WRITE))
+    {
+        result.status =
+            cnor_fs_vfs_rename(table->vfs, from, to) ? CNOR_SYSCALL_OK : CNOR_SYSCALL_UNAVAILABLE;
+    }
+    return result;
+}
+
+/**
  * @brief Change the length of an open file by a bounded amount of kernel work.
  * @param[in,out] file Live VFS file.
  * @param[in] size Untrusted new length.
@@ -304,6 +332,8 @@ cnor_sys_user_file_call(void *context, const cnor_syscall_request_t *request)
         return request->second ? result : change_path(table, request->first, cnor_fs_vfs_remove);
     case CNOR_SYS_USER_FILE_MKDIR:
         return request->second ? result : change_path(table, request->first, cnor_fs_vfs_mkdir);
+    case CNOR_SYS_USER_FILE_RENAME:
+        return rename_path(table, request->first, request->second);
     default:
         break;
     }

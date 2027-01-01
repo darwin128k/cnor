@@ -47,7 +47,7 @@ typedef struct cnor_qemu_disk cnor_qemu_disk_t;
 
 /**
  * @brief Recognize a FAT volume that occupies a disk without a partition table.
- * Its files can be created, extended, shortened and removed, its directories created and removed.
+ * Its files can be extended and shortened, its files and directories created, renamed and removed.
  * @param[out] disk Stable storage, kept while the provider is used.
  * @param[in] block Initialized writable disk, kept as well.
  * @return Provider to mount, or NULL if there is no supported volume.

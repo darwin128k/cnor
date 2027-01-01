@@ -253,7 +253,7 @@ retry_close(void *context, uint32_t file)
 }
 
 /**
- * @brief Path of the last creation or removal.
+ * @brief Path of the last creation, removal or renaming.
  */
 static char created[CNOR_SYS_USER_FILE_PATH_BYTES];
 /**
@@ -301,6 +301,21 @@ make(void *context, const char *path)
     lh_bool_t done = create(context, path);
     created[0] = '+';
     return done;
+}
+
+/**
+ * @brief Remember a renaming as both paths with an arrow.
+ * @param[in,out] context Live extent volume.
+ * @param[in] from Old mount-relative path.
+ * @param[in] to New mount-relative path.
+ * @return false for the name that is taken.
+ */
+static lh_bool_t
+move(void *context, const char *from, const char *to)
+{
+    (void)context;
+    snprintf(created, sizeof(created), "%s>%s", from, to);
+    return strcmp(to, "taken") != 0;
 }
 
 /**
@@ -409,13 +424,80 @@ change(cnor_fs_vfs_t *vfs, const cnor_sys_user_file_access_t *access,
           resized == CNOR_SYS_USER_FILE_GROWTH_BYTES);
     CHECK(call(&table, CNOR_SYS_USER_FILE_RESIZE, token, 13).status == CNOR_SYSCALL_UNAVAILABLE);
     CHECK(call(&table, CNOR_SYS_USER_FILE_RESIZE, token + 1u, 1).status == CNOR_SYSCALL_DENIED);
-    CHECK(call(&table, CNOR_SYS_USER_FILE_MKDIR + 1u, token, 1).status == CNOR_SYSCALL_UNSUPPORTED);
+    CHECK(call(&table, CNOR_SYS_USER_FILE_RENAME + 1u, token, 1).status ==
+          CNOR_SYSCALL_UNSUPPORTED);
     CHECK(cnor_sys_user_file_close_all(&table));
     for (size_t j = 0; j < sizeof(operations) / sizeof(operations[0]); ++j)
     {
         CHECK(call(&table, operations[j].number, CNOR_TEST_FILE_PATH, 0).status ==
               CNOR_SYSCALL_DENIED);
     }
+    return 0;
+}
+
+/**
+ * @brief Rename files with and without permission for both paths.
+ * @param[in,out] vfs Namespace with the volume mounted at /ram.
+ * @param[in] access Copy binding.
+ * @param[in,out] memory Simulated user memory.
+ * @return Zero for success.
+ */
+static int
+move_files(cnor_fs_vfs_t *vfs, const cnor_sys_user_file_access_t *access,
+           cnor_test_file_memory_t *memory)
+{
+    /**
+     * @brief Both paths and the expected status.
+     */
+    static const struct
+    {
+        /**
+         * @brief Old and new path.
+         */
+        const char *from, *to;
+        /**
+         * @brief Expected status.
+         */
+        uint32_t status;
+    } requests[] = {{"/ram/box/a", "/ram/box/b", CNOR_SYSCALL_OK},
+                    {"/ram/box/a", "/ram/drop/b", CNOR_SYSCALL_OK},
+                    {"/ram/box/a", "/ram/taken", CNOR_SYSCALL_UNAVAILABLE},
+                    {"/ram/drop/a", "/ram/box/b", CNOR_SYSCALL_DENIED},
+                    {"/ram/look/a", "/ram/box/b", CNOR_SYSCALL_DENIED},
+                    {"/ram/box/a", "/ram/look/b", CNOR_SYSCALL_DENIED},
+                    {"/ram/box", "/ram/box/b", CNOR_SYSCALL_DENIED},
+                    {"/ram/box/a", "/ram/other", CNOR_SYSCALL_DENIED},
+                    {"/ram/box/../look/a", "/ram/box/b", CNOR_SYSCALL_UNAVAILABLE}};
+
+    const cnor_sys_user_file_grant_t grants[] = {{"/ram/box", CNOR_FS_READ_WRITE, true},
+                                                 {"/ram/drop", CNOR_FS_WRITE, true},
+                                                 {"/ram/look", CNOR_FS_READ, true},
+                                                 {"/ram/taken", CNOR_FS_WRITE, false}};
+    const uint32_t second = CNOR_TEST_FILE_PATH + CNOR_SYS_USER_FILE_PATH_BYTES;
+    cnor_sys_user_file_t table;
+    cnor_sys_user_file_slot_t slots[1];
+    CHECK(cnor_sys_user_file_init(&table, vfs, grants, 4, slots, 1, access));
+    for (size_t i = 0; i < sizeof(requests) / sizeof(requests[0]); ++i)
+    {
+        char expected[CNOR_SYS_USER_FILE_PATH_BYTES];
+        created[0] = 0;
+        strcpy((char *)memory->bytes, requests[i].from);
+        strcpy((char *)memory->bytes + CNOR_SYS_USER_FILE_PATH_BYTES, requests[i].to);
+        CHECK(call(&table, CNOR_SYS_USER_FILE_RENAME, CNOR_TEST_FILE_PATH, second).status ==
+              requests[i].status);
+        snprintf(expected, sizeof(expected), "%s>%s", requests[i].from + 5, requests[i].to + 5);
+        CHECK(requests[i].status != CNOR_SYSCALL_OK || !strcmp(created, expected));
+        CHECK(requests[i].status != CNOR_SYSCALL_DENIED || !created[0]);
+    }
+    created[0] = 0;
+    strcpy((char *)memory->bytes, "/ram/box/a");
+    CHECK(call(&table, CNOR_SYS_USER_FILE_RENAME, CNOR_TEST_FILE_PATH, CNOR_TEST_FILE_FOREIGN)
+              .status == CNOR_SYSCALL_DENIED);
+    CHECK(call(&table, CNOR_SYS_USER_FILE_RENAME, CNOR_TEST_FILE_FOREIGN, CNOR_TEST_FILE_PATH)
+              .status == CNOR_SYSCALL_DENIED);
+    CHECK(call(&table, CNOR_SYS_USER_FILE_RENAME, CNOR_TEST_FILE_PATH, 0).status ==
+          CNOR_SYSCALL_DENIED);
+    CHECK(!created[0] && cnor_sys_user_file_close_all(&table));
     return 0;
 }
 
@@ -456,6 +538,7 @@ main(int argc, char **argv)
     provider.resize = resize;
     provider.remove = erase;
     provider.mkdir = make;
+    provider.rename = move;
     CHECK(cnor_fs_vfs_init(&vfs, mounts, 1) && cnor_fs_vfs_mount(&vfs, &mount, "ram", &provider));
     cnor_sys_user_file_access_t access = {&pages,  read_user, write_user,
                                           &memory, scratch,   sizeof(scratch)};
@@ -486,6 +569,10 @@ main(int argc, char **argv)
     else if (!strcmp(argv[1], "change"))
     {
         CHECK(!change(&vfs, &access, &memory));
+    }
+    else if (!strcmp(argv[1], "rename"))
+    {
+        CHECK(!move_files(&vfs, &access, &memory));
     }
     else if (!strcmp(argv[1], "path"))
     {

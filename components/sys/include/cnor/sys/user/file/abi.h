@@ -66,6 +66,12 @@
 #    define CNOR_SYS_USER_FILE_MKDIR 0x119u
 #endif /* CNOR_SYS_USER_FILE_MKDIR */
 /**
+ * @brief Rename or move an entry from a first to a second user pathname.
+ */
+#ifndef CNOR_SYS_USER_FILE_RENAME
+#    define CNOR_SYS_USER_FILE_RENAME 0x11au
+#endif /* CNOR_SYS_USER_FILE_RENAME */
+/**
  * @brief Largest extension by one call in bytes, because the kernel fills it with zeros.
  */
 #ifndef CNOR_SYS_USER_FILE_GROWTH_BYTES
@@ -88,8 +94,8 @@
     CNOR_SYS_USER_FILE_CLOSE != 0x114u || CNOR_SYS_USER_FILE_SIZE != 0x115u ||                     \
     CNOR_SYS_USER_FILE_CREATE != 0x116u || CNOR_SYS_USER_FILE_RESIZE != 0x117u ||                  \
     CNOR_SYS_USER_FILE_REMOVE != 0x118u || CNOR_SYS_USER_FILE_MKDIR != 0x119u ||                   \
-    CNOR_SYS_USER_FILE_GROWTH_BYTES != 0x10000u || CNOR_SYS_USER_FILE_IO_BYTES != 8u ||            \
-    CNOR_SYS_USER_FILE_PATH_BYTES != 128u
+    CNOR_SYS_USER_FILE_RENAME != 0x11au || CNOR_SYS_USER_FILE_GROWTH_BYTES != 0x10000u ||          \
+    CNOR_SYS_USER_FILE_IO_BYTES != 8u || CNOR_SYS_USER_FILE_PATH_BYTES != 128u
 #    error "Incompatible version-one user file ABI"
 
 #endif /* CNOR user file ABI constants */

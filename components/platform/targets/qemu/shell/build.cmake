@@ -36,6 +36,6 @@ endfunction()
 function(cnor_qemu_shell_disk kernel)
     target_sources(${kernel} PRIVATE "${PROJECT_SOURCE_DIR}/targets/qemu/disk.c" ${ARGN})
     target_link_libraries(${kernel} PRIVATE cnor_fs_fat_resize cnor_fs_fat_create
-        cnor_fs_fat_remove cnor_fs_fat_mkdir cnor_fs_fat_write)
+        cnor_fs_fat_remove cnor_fs_fat_mkdir cnor_fs_fat_rename cnor_fs_fat_write)
     target_compile_definitions(${kernel} PRIVATE CNOR_QEMU_USE_DISK=1)
 endfunction()

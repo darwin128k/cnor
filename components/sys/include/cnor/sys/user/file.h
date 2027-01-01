@@ -32,7 +32,9 @@ cnor_sys_user_file_init(cnor_sys_user_file_t *table, cnor_fs_vfs_t *vfs,
 /**
  * @brief Execute an untrusted file syscall in the trusted caller namespace.
  * A path is accessible as soon as one grant allows the requested access to it.
- * CREATE, RESIZE, REMOVE and MKDIR need write access and a provider with these operations.
+ * CREATE, RESIZE, REMOVE, MKDIR and RENAME need write access and a provider with these
+ * operations. RENAME also needs read access to the old path: the contents may become
+ * readable under the new one.
  * @param[in,out] context Initialized caller-owned file table.
  * @param[in] request Normalized scalar arguments.
  * @return Common status and scalar token, size or transfer count.
