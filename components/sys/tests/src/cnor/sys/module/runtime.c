@@ -9,27 +9,13 @@
 #include "cnor/service.h"
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/extent.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Return test failure at the assertion site.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Writable fixture state for lifecycle callback effects.
  */
@@ -232,6 +218,7 @@ bound_fixture(uint8_t *data)
 
 /**
  * @brief Exercise exact capability matching and transactional runtime binding.
+ * @param[in,out] test Running test.
  * @param[in] selector Test case name.
  * @param[in,out] runtime Initialized namespace.
  * @param[in] base Static module descriptor.
@@ -239,12 +226,12 @@ bound_fixture(uint8_t *data)
  * @param[in,out] image Detached native image.
  * @param[in] backend Fake staging peer.
  * @param[in,out] loaded_state Module callback counters.
- * @return Zero for successful assertions.
  */
-static int
-bound_test(const char *selector, cnor_module_runtime_t *runtime, const cnor_module_t *base,
-           cnor_module_runtime_entry_t *base_entry, cnor_module_image_t *image,
-           const cnor_module_image_backend_t *backend, state_t *loaded_state)
+static void
+bound_test(lh_test_t *test, const char *selector, cnor_module_runtime_t *runtime,
+           const cnor_module_t *base, cnor_module_runtime_entry_t *base_entry,
+           cnor_module_image_t *image, const cnor_module_image_backend_t *backend,
+           state_t *loaded_state)
 {
     unsigned input = 17, result = 42;
     cnor_service_capability_t provided = {"test.input", 3, &input};
@@ -256,44 +243,48 @@ bound_test(const char *selector, cnor_module_runtime_t *runtime, const cnor_modu
     uint8_t data[BOUND_BYTES];
     bound_fixture(data);
     cnor_module_image_view_t view;
-    CHECK(cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
-    CHECK(cnor_module_image_matches(&view, &plan));
+    lh_test_require(test, cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
+    lh_test_require(test, cnor_module_image_matches(&view, &plan));
     if (!strcmp(selector, "bound_parse"))
     {
         for (size_t size = 0; size < sizeof(data); ++size)
         {
-            CHECK(!cnor_module_image_parse(data, size, 40, 4, &view));
+            lh_test_require(test, !cnor_module_image_parse(data, size, 40, 4, &view));
         }
         put32(data + CNOR_MODULE_IMAGE_IMPORT_COUNT_OFFSET, UINT32_MAX);
-        CHECK(!cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
+        lh_test_require(test, !cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
         bound_fixture(data);
         data[CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES + CNOR_MODULE_IMAGE_CAP_BYTES - 1u] = 1;
-        CHECK(!cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
+        lh_test_require(test, !cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
         bound_fixture(data);
         put32(data + CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES, 2);
-        CHECK(!cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
+        lh_test_require(test, !cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
         bound_fixture(data);
         put32(data + CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES + CNOR_MODULE_IMAGE_CAP_BYTES, 1);
-        CHECK(!cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
+        lh_test_require(test, !cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
         bound_fixture(data);
         put32(data + CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET,
               0);
-        CHECK(!cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
-        return 0;
+        lh_test_require(test, !cnor_module_image_parse(data, sizeof(data), 40, 4, &view));
+        return;
     }
-    CHECK(cnor_module_runtime_start_bound(runtime, base_entry, base, &base_plan) == CNOR_OK);
+    lh_test_require(test, cnor_module_runtime_start_bound(runtime, base_entry, base, &base_plan) ==
+                              CNOR_OK);
     if (!strcmp(selector, "bound_mismatch"))
     {
         imports[0].version = 2;
-        CHECK(cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
-                                           loaded_state, &plan) == CNOR_INVALID);
+        lh_test_require(test,
+                        cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
+                                                     loaded_state, &plan) == CNOR_INVALID);
         imports[0].version = 3;
         exported.version = 9;
-        CHECK(cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
-                                           loaded_state, &plan) == CNOR_INVALID);
-        CHECK(cnor_module_image_load(image, runtime, data, sizeof(data), backend, loaded_state) ==
-              CNOR_INVALID);
-        CHECK(!((backend_state_t *)backend->context)->stages && !loaded_state->starts);
+        lh_test_require(test,
+                        cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
+                                                     loaded_state, &plan) == CNOR_INVALID);
+        lh_test_require(test, cnor_module_image_load(image, runtime, data, sizeof(data), backend,
+                                                     loaded_state) == CNOR_INVALID);
+        lh_test_require(test,
+                        !((backend_state_t *)backend->context)->stages && !loaded_state->starts);
     }
     else if (!strcmp(selector, "bound_missing"))
     {
@@ -301,10 +292,11 @@ bound_test(const char *selector, cnor_module_runtime_t *runtime, const cnor_modu
         put32(data + CNOR_MODULE_IMAGE_BOUND_HEADER_BYTES + CNOR_MODULE_IMAGE_CAP_VERSION_OFFSET,
               2);
         imports[0].version = 2;
-        CHECK(cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
-                                           loaded_state, &plan) == CNOR_DEPENDENCY);
-        CHECK(!image->prepared && !interfaces[0] && !loaded_state->starts &&
-              !runtime->registry.leases);
+        lh_test_require(test,
+                        cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
+                                                     loaded_state, &plan) == CNOR_DEPENDENCY);
+        lh_test_require(test, !image->prepared && !interfaces[0] && !loaded_state->starts &&
+                                  !runtime->registry.leases);
     }
     else if (!strcmp(selector, "bound_invalid"))
     {
@@ -312,70 +304,73 @@ bound_test(const char *selector, cnor_module_runtime_t *runtime, const cnor_modu
         cnor_module_runtime_entry_t consumer_entry = {0};
         imports[1] = imports[0];
         plan.import_count = 2;
-        CHECK(cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer, &plan) ==
-              CNOR_INVALID);
+        lh_test_require(test, cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer,
+                                                              &plan) == CNOR_INVALID);
         plan.import_count = 1;
         imports[0].provider = 2;
-        CHECK(cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer, &plan) ==
-              CNOR_INVALID);
+        lh_test_require(test, cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer,
+                                                              &plan) == CNOR_INVALID);
         imports[0].provider = 1;
         exported.contract = CNOR_MODULE_RUNTIME_CONTRACT;
-        CHECK(cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer, &plan) ==
-              CNOR_INVALID);
+        lh_test_require(test, cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer,
+                                                              &plan) == CNOR_INVALID);
         exported.contract = "test.result";
         interfaces[0] = &input;
-        CHECK(cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer, &plan) ==
-                  CNOR_INVALID &&
-              interfaces[0] == &input);
+        lh_test_require(test, cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer,
+                                                              &plan) == CNOR_INVALID &&
+                                  interfaces[0] == &input);
         interfaces[0] = NULL;
-        CHECK(!loaded_state->starts && !runtime->registry.leases && !consumer_entry.owner);
+        lh_test_require(test, !loaded_state->starts && !runtime->registry.leases &&
+                                  !consumer_entry.owner);
     }
     else if (!strcmp(selector, "bound_rollback"))
     {
         cnor_module_t consumer = {CNOR_MODULE_VERSION, 2, NULL, 0, start, stop, loaded_state};
         cnor_module_runtime_entry_t consumer_entry = {0};
         plan.import_count = 2;
-        CHECK(cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer, &plan) ==
-              CNOR_DEPENDENCY);
-        CHECK(!interfaces[0] && !interfaces[1] && !runtime->registry.leases);
+        lh_test_require(test, cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer,
+                                                              &plan) == CNOR_DEPENDENCY);
+        lh_test_require(test, !interfaces[0] && !interfaces[1] && !runtime->registry.leases);
         plan.import_count = 1;
         loaded_state->fail = true;
-        CHECK(cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
-                                           loaded_state, &plan) == CNOR_START_FAILED);
-        CHECK(!image->prepared && !interfaces[0] && !runtime->registry.leases &&
-              runtime->registry.count == 1 && !loaded_state->starts);
+        lh_test_require(test,
+                        cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
+                                                     loaded_state, &plan) == CNOR_START_FAILED);
+        lh_test_require(test, !image->prepared && !interfaces[0] && !runtime->registry.leases &&
+                                  runtime->registry.count == 1 && !loaded_state->starts);
     }
     else
     {
-        CHECK(cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
-                                           loaded_state, &plan) == CNOR_OK);
-        CHECK(interfaces[0] == &input && loaded_state->starts == 1);
+        lh_test_require(test,
+                        cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
+                                                     loaded_state, &plan) == CNOR_OK);
+        lh_test_require(test, interfaces[0] == &input && loaded_state->starts == 1);
         memset(data, 0, sizeof(data));
-        CHECK(cnor_module_runtime_stop(base_entry) == CNOR_BUSY);
+        lh_test_require(test, cnor_module_runtime_stop(base_entry) == CNOR_BUSY);
         cnor_service_lease_t lease = {0};
-        CHECK(cnor_module_runtime_acquire_service(runtime, 2, "test.result", 3, &lease) ==
-              CNOR_SERVICE_NO_CAPABILITY);
-        CHECK(cnor_module_runtime_acquire_service(runtime, 2, "test.result", 4, &lease) ==
-              CNOR_SERVICE_OK);
-        CHECK(cnor_service_interface(&lease) == &result);
-        CHECK(cnor_module_image_unload(image) == CNOR_BUSY);
-        CHECK(cnor_module_runtime_release(runtime, &lease));
+        lh_test_require(test,
+                        cnor_module_runtime_acquire_service(runtime, 2, "test.result", 3, &lease) ==
+                            CNOR_SERVICE_NO_CAPABILITY);
+        lh_test_require(test, cnor_module_runtime_acquire_service(runtime, 2, "test.result", 4,
+                                                                  &lease) == CNOR_SERVICE_OK);
+        lh_test_require(test, cnor_service_interface(&lease) == &result);
+        lh_test_require(test, cnor_module_image_unload(image) == CNOR_BUSY);
+        lh_test_require(test, cnor_module_runtime_release(runtime, &lease));
         /* A static module imports the dynamically loaded provider using the same API. */
         cnor_module_t consumer = {CNOR_MODULE_VERSION, 3, NULL, 0, start, stop, loaded_state};
         cnor_module_import_t required = {2, "test.result", 4};
         const void *value = NULL;
         cnor_module_bindings_t consumer_plan = {&required, 1, &value, NULL, 0};
         cnor_module_runtime_entry_t consumer_entry = {0};
-        CHECK(cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer,
-                                              &consumer_plan) == CNOR_OK &&
-              value == &result);
-        CHECK(cnor_module_image_unload(image) == CNOR_BUSY);
-        CHECK(cnor_module_runtime_stop(&consumer_entry) == CNOR_OK && !value);
-        CHECK(cnor_module_image_unload(image) == CNOR_OK && !interfaces[0]);
+        lh_test_require(test, cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer,
+                                                              &consumer_plan) == CNOR_OK &&
+                                  value == &result);
+        lh_test_require(test, cnor_module_image_unload(image) == CNOR_BUSY);
+        lh_test_require(test, cnor_module_runtime_stop(&consumer_entry) == CNOR_OK && !value);
+        lh_test_require(test, cnor_module_image_unload(image) == CNOR_OK && !interfaces[0]);
     }
-    CHECK(cnor_module_runtime_stop(base_entry) == CNOR_OK && !runtime->registry.count &&
-          !runtime->registry.leases);
-    return 0;
+    lh_test_require(test, cnor_module_runtime_stop(base_entry) == CNOR_OK &&
+                              !runtime->registry.count && !runtime->registry.leases);
 }
 
 /**
@@ -454,6 +449,7 @@ verify_fixture(void *context, uint32_t algorithm, uint32_t key, const uint8_t *m
 
 /**
  * @brief Check authenticated entry ordering and source lifetime.
+ * @param[in,out] test Running test.
  * @param[in] selector Test case name.
  * @param[in,out] runtime Initialized namespace.
  * @param[in] base Static prerequisite.
@@ -461,12 +457,12 @@ verify_fixture(void *context, uint32_t algorithm, uint32_t key, const uint8_t *m
  * @param[in,out] image Detached loaded image.
  * @param[in] backend Simulated staging backend.
  * @param[in,out] loaded_state Module callback counters.
- * @return Zero for successful assertions.
  */
-static int
-signed_test(const char *selector, cnor_module_runtime_t *runtime, const cnor_module_t *base,
-            cnor_module_runtime_entry_t *base_entry, cnor_module_image_t *image,
-            const cnor_module_image_backend_t *backend, state_t *loaded_state)
+static void
+signed_test(lh_test_t *test, const char *selector, cnor_module_runtime_t *runtime,
+            const cnor_module_t *base, cnor_module_runtime_entry_t *base_entry,
+            cnor_module_image_t *image, const cnor_module_image_backend_t *backend,
+            state_t *loaded_state)
 {
     uint8_t data[SIGNED_BYTES], expected[SIGNED_BYTES];
     signed_fixture(data);
@@ -478,24 +474,29 @@ signed_test(const char *selector, cnor_module_runtime_t *runtime, const cnor_mod
     {
         for (size_t size = 0; size < sizeof(data); ++size)
         {
-            CHECK(cnor_module_image_load_signed(image, runtime, data, size, backend, loaded_state,
-                                                NULL, &verifier) == CNOR_AUTH_FAILED);
+            lh_test_require(test, cnor_module_image_load_signed(image, runtime, data, size, backend,
+                                                                loaded_state, NULL,
+                                                                &verifier) == CNOR_AUTH_FAILED);
         }
         put32(data + CNOR_MODULE_SIGNED_IMAGE_OFFSET, UINT32_MAX);
-        CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
-                                            loaded_state, NULL, &verifier) == CNOR_AUTH_FAILED);
+        lh_test_require(test, cnor_module_image_load_signed(image, runtime, data, sizeof(data),
+                                                            backend, loaded_state, NULL,
+                                                            &verifier) == CNOR_AUTH_FAILED);
         signed_fixture(data);
         put32(data + CNOR_MODULE_SIGNED_SIGNATURE_OFFSET, UINT32_MAX);
-        CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
-                                            loaded_state, NULL, &verifier) == CNOR_AUTH_FAILED);
+        lh_test_require(test, cnor_module_image_load_signed(image, runtime, data, sizeof(data),
+                                                            backend, loaded_state, NULL,
+                                                            &verifier) == CNOR_AUTH_FAILED);
         signed_fixture(data);
         put32(data + CNOR_MODULE_SIGNED_KEY_OFFSET, 0);
-        CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
-                                            loaded_state, NULL, &verifier) == CNOR_AUTH_FAILED);
-        CHECK(!peer.calls && !stage_state->stages);
-        CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
-                                            loaded_state, NULL, NULL) == CNOR_INVALID);
-        return 0;
+        lh_test_require(test, cnor_module_image_load_signed(image, runtime, data, sizeof(data),
+                                                            backend, loaded_state, NULL,
+                                                            &verifier) == CNOR_AUTH_FAILED);
+        lh_test_require(test, !peer.calls && !stage_state->stages);
+        lh_test_require(test,
+                        cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
+                                                      loaded_state, NULL, NULL) == CNOR_INVALID);
+        return;
     }
     if (!strcmp(selector, "signed_tamper"))
     {
@@ -505,26 +506,30 @@ signed_test(const char *selector, cnor_module_runtime_t *runtime, const cnor_mod
         for (size_t i = 0; i < sizeof(offsets) / sizeof(offsets[0]); ++i)
         {
             data[offsets[i]] ^= 2u;
-            CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
-                                                loaded_state, NULL, &verifier) == CNOR_AUTH_FAILED);
+            lh_test_require(test, cnor_module_image_load_signed(image, runtime, data, sizeof(data),
+                                                                backend, loaded_state, NULL,
+                                                                &verifier) == CNOR_AUTH_FAILED);
             data[offsets[i]] ^= 2u;
         }
         peer.deny = true;
-        CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
-                                            loaded_state, NULL, &verifier) == CNOR_AUTH_FAILED);
-        CHECK(peer.calls == 5 && !stage_state->stages && !loaded_state->starts && !image->prepared);
-        return 0;
+        lh_test_require(test, cnor_module_image_load_signed(image, runtime, data, sizeof(data),
+                                                            backend, loaded_state, NULL,
+                                                            &verifier) == CNOR_AUTH_FAILED);
+        lh_test_require(test, peer.calls == 5 && !stage_state->stages && !loaded_state->starts &&
+                                  !image->prepared);
+        return;
     }
     if (!strcmp(selector, "signed_incompatible"))
     {
         put32(data + CNOR_MODULE_SIGNED_HEADER_BYTES + CNOR_MODULE_IMAGE_ABI_OFFSET, 9);
         memcpy(expected, data, sizeof(data));
-        CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
-                                            loaded_state, NULL, &verifier) == CNOR_INVALID);
-        CHECK(peer.calls == 1 && !stage_state->stages);
-        return 0;
+        lh_test_require(test, cnor_module_image_load_signed(image, runtime, data, sizeof(data),
+                                                            backend, loaded_state, NULL,
+                                                            &verifier) == CNOR_INVALID);
+        lh_test_require(test, peer.calls == 1 && !stage_state->stages);
+        return;
     }
-    CHECK(cnor_module_runtime_start(runtime, base_entry, base) == CNOR_OK);
+    lh_test_require(test, cnor_module_runtime_start(runtime, base_entry, base) == CNOR_OK);
     if (!strcmp(selector, "signed_file"))
     {
         uint8_t media[256] = {0}, sector[16], scratch[SIGNED_BYTES];
@@ -535,50 +540,50 @@ signed_test(const char *selector, cnor_module_runtime_t *runtime, const cnor_mod
         cnor_fs_vfs_t vfs;
         cnor_fs_vfs_mount_t mount = {0}, *mounts[1];
         cnor_fs_vfs_file_t file = {0};
-        CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, false));
-        CHECK(cnor_fs_extent_init(&volume, &disk.block, &extent, 1, sector, sizeof(sector)));
-        CHECK(cnor_fs_vfs_init(&vfs, mounts, 1) &&
-              cnor_fs_vfs_mount(&vfs, &mount, "ram", &volume.fs));
-        CHECK(cnor_fs_vfs_open(&vfs, "/ram/signed.cnm", CNOR_FS_READ, &file));
-        CHECK(cnor_sys_module_image_load_signed_file(image, runtime, &file, scratch, 8, backend,
-                                                     loaded_state, NULL,
-                                                     &verifier) == CNOR_INVALID);
-        CHECK(!peer.calls);
-        CHECK(cnor_sys_module_image_load_signed_file(image, runtime, &file, scratch,
-                                                     sizeof(scratch), backend, loaded_state, NULL,
-                                                     &verifier) == CNOR_OK);
-        CHECK(cnor_fs_vfs_close(&file) && cnor_fs_vfs_unmount(&mount));
+        lh_test_require(test, cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, false));
+        lh_test_require(
+            test, cnor_fs_extent_init(&volume, &disk.block, &extent, 1, sector, sizeof(sector)));
+        lh_test_require(test, cnor_fs_vfs_init(&vfs, mounts, 1) &&
+                                  cnor_fs_vfs_mount(&vfs, &mount, "ram", &volume.fs));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ram/signed.cnm", CNOR_FS_READ, &file));
+        lh_test_require(test, cnor_sys_module_image_load_signed_file(image, runtime, &file, scratch,
+                                                                     8, backend, loaded_state, NULL,
+                                                                     &verifier) == CNOR_INVALID);
+        lh_test_require(test, !peer.calls);
+        lh_test_require(test, cnor_sys_module_image_load_signed_file(
+                                  image, runtime, &file, scratch, sizeof(scratch), backend,
+                                  loaded_state, NULL, &verifier) == CNOR_OK);
+        lh_test_require(test, cnor_fs_vfs_close(&file) && cnor_fs_vfs_unmount(&mount));
         memset(scratch, 0, sizeof(scratch));
     }
     else
     {
-        CHECK(cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
-                                            loaded_state, NULL, &verifier) == CNOR_OK);
+        lh_test_require(test,
+                        cnor_module_image_load_signed(image, runtime, data, sizeof(data), backend,
+                                                      loaded_state, NULL, &verifier) == CNOR_OK);
     }
     memset(data, 0, sizeof(data));
-    CHECK(peer.calls == 1 && stage_state->stages == 1 && image->prepared &&
-          loaded_state->starts == 1);
-    CHECK(cnor_module_runtime_stop(base_entry) == CNOR_BUSY);
-    CHECK(cnor_module_image_unload(image) == CNOR_OK && loaded_state->stops == 1);
-    CHECK(cnor_module_runtime_stop(base_entry) == CNOR_OK && !runtime->registry.count);
-    return 0;
+    lh_test_require(test, peer.calls == 1 && stage_state->stages == 1 && image->prepared &&
+                              loaded_state->starts == 1);
+    lh_test_require(test, cnor_module_runtime_stop(base_entry) == CNOR_BUSY);
+    lh_test_require(test, cnor_module_image_unload(image) == CNOR_OK && loaded_state->stops == 1);
+    lh_test_require(test,
+                    cnor_module_runtime_stop(base_entry) == CNOR_OK && !runtime->registry.count);
 }
 
 /**
  * @brief Run selected runtime and dynamic module test cases.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for successful assertions.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_memory_range_t memory = {4096, 65536, CNOR_MEMORY_AVAILABLE};
     cnor_boot_info_t boot = {CNOR_BOOT_VERSION, &memory, 1, NULL};
     cnor_module_runtime_t runtime;
     const cnor_service_t *slots[3];
-    CHECK(cnor_module_runtime_init(&runtime, slots, 3, &boot));
+    lh_test_require(test, cnor_module_runtime_init(&runtime, slots, 3, &boot));
     state_t base_state = {0}, loaded_state = {0}, peer_state = {0};
     cnor_module_t base = {CNOR_MODULE_VERSION, 1, NULL, 0, start, stop, &base_state};
     cnor_module_runtime_entry_t base_entry = {0}, peer_entry = {0};
@@ -587,82 +592,87 @@ main(int argc, char **argv)
     cnor_module_image_backend_t backend = {40, 4, stage, release, &stage_state};
     uint8_t bytes[48];
     fixture(bytes);
-    if (!strncmp(argv[1], "signed_", 7))
+    if (!strncmp(selected, "signed_", 7))
     {
-        return signed_test(argv[1], &runtime, &base, &base_entry, &image, &backend, &loaded_state);
+        signed_test(test, selected, &runtime, &base, &base_entry, &image, &backend, &loaded_state);
+        return;
     }
-    if (!strncmp(argv[1], "bound_", 6))
+    if (!strncmp(selected, "bound_", 6))
     {
-        return bound_test(argv[1], &runtime, &base, &base_entry, &image, &backend, &loaded_state);
+        bound_test(test, selected, &runtime, &base, &base_entry, &image, &backend, &loaded_state);
+        return;
     }
-    if (!strcmp(argv[1], "parse"))
+    if (!strcmp(selected, "parse"))
     {
         cnor_module_image_view_t view;
-        CHECK(cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
-        CHECK(view.id == 2 && view.payload_size == 8 && view.start == 0 && view.stop == 4);
-        CHECK(cnor_module_image_requirement(&view, 0) == 1 &&
-              !cnor_module_image_requirement(&view, 1));
+        lh_test_require(test, cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
+        lh_test_require(test, view.id == 2 && view.payload_size == 8 && view.start == 0 &&
+                                  view.stop == 4);
+        lh_test_require(test, cnor_module_image_requirement(&view, 0) == 1 &&
+                                  !cnor_module_image_requirement(&view, 1));
         for (size_t size = 0; size < sizeof(bytes); ++size)
         {
-            CHECK(!cnor_module_image_parse(bytes, size, 40, 4, &view));
+            lh_test_require(test, !cnor_module_image_parse(bytes, size, 40, 4, &view));
         }
-        CHECK(!cnor_module_image_parse(bytes, sizeof(bytes), 3, 4, &view));
-        CHECK(!cnor_module_image_parse(bytes, sizeof(bytes), 40, 3, &view));
+        lh_test_require(test, !cnor_module_image_parse(bytes, sizeof(bytes), 3, 4, &view));
+        lh_test_require(test, !cnor_module_image_parse(bytes, sizeof(bytes), 40, 3, &view));
         put32(bytes + 8, 2);
-        CHECK(!cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
+        lh_test_require(test, !cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
         fixture(bytes);
         put32(bytes + 28, 2);
-        CHECK(!cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
+        lh_test_require(test, !cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
         fixture(bytes);
         put32(bytes + 32, 8);
-        CHECK(!cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
+        lh_test_require(test, !cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
         fixture(bytes);
         put32(bytes + 36, 2);
-        CHECK(!cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
+        lh_test_require(test, !cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
         fixture(bytes);
         put32(bytes + 20, UINT32_MAX);
-        CHECK(!cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
-        return 0;
+        lh_test_require(test, !cnor_module_image_parse(bytes, sizeof(bytes), 40, 4, &view));
+        return;
     }
-    if (!strcmp(argv[1], "missing"))
+    if (!strcmp(selected, "missing"))
     {
-        CHECK(cnor_module_image_load(&image, &runtime, bytes, sizeof(bytes), &backend,
-                                     &loaded_state) == CNOR_DEPENDENCY);
-        CHECK(!image.prepared && stage_state.releases == 1 && !loaded_state.starts &&
-              !runtime.registry.count);
-        return 0;
+        lh_test_require(test, cnor_module_image_load(&image, &runtime, bytes, sizeof(bytes),
+                                                     &backend, &loaded_state) == CNOR_DEPENDENCY);
+        lh_test_require(test, !image.prepared && stage_state.releases == 1 &&
+                                  !loaded_state.starts && !runtime.registry.count);
+        return;
     }
-    CHECK(cnor_module_runtime_start(&runtime, &base_entry, &base) == CNOR_OK);
-    if (!strcmp(argv[1], "duplicate"))
+    lh_test_require(test, cnor_module_runtime_start(&runtime, &base_entry, &base) == CNOR_OK);
+    if (!strcmp(selected, "duplicate"))
     {
-        CHECK(cnor_module_runtime_start(&runtime, &peer_entry, &base) == CNOR_DUPLICATE);
-        CHECK(base_state.starts == 1 && !peer_entry.owner);
-        CHECK(cnor_module_runtime_stop(&base_entry) == CNOR_OK);
-        return 0;
+        lh_test_require(test,
+                        cnor_module_runtime_start(&runtime, &peer_entry, &base) == CNOR_DUPLICATE);
+        lh_test_require(test, base_state.starts == 1 && !peer_entry.owner);
+        lh_test_require(test, cnor_module_runtime_stop(&base_entry) == CNOR_OK);
+        return;
     }
-    if (!strcmp(argv[1], "stage_fail") || !strcmp(argv[1], "start_fail") ||
-        !strcmp(argv[1], "bad_backend") || !strcmp(argv[1], "rollback_retry"))
+    if (!strcmp(selected, "stage_fail") || !strcmp(selected, "start_fail") ||
+        !strcmp(selected, "bad_backend") || !strcmp(selected, "rollback_retry"))
     {
-        stage_state.fail_stage = !strcmp(argv[1], "stage_fail");
-        loaded_state.fail = !strcmp(argv[1], "start_fail") || !strcmp(argv[1], "rollback_retry");
-        stage_state.bad_callback = !strcmp(argv[1], "bad_backend");
-        stage_state.fail_release = !strcmp(argv[1], "rollback_retry");
+        stage_state.fail_stage = !strcmp(selected, "stage_fail");
+        loaded_state.fail = !strcmp(selected, "start_fail") || !strcmp(selected, "rollback_retry");
+        stage_state.bad_callback = !strcmp(selected, "bad_backend");
+        stage_state.fail_release = !strcmp(selected, "rollback_retry");
         cnor_status_t expected = stage_state.fail_release ? CNOR_RELEASE_FAILED
                                  : loaded_state.fail      ? CNOR_START_FAILED
                                                           : CNOR_LOAD_FAILED;
-        CHECK(cnor_module_image_load(&image, &runtime, bytes, sizeof(bytes), &backend,
-                                     &loaded_state) == expected);
-        CHECK(!loaded_state.starts && !loaded_state.stops && runtime.registry.count == 1);
-        CHECK(image.prepared == stage_state.fail_release);
+        lh_test_require(test, cnor_module_image_load(&image, &runtime, bytes, sizeof(bytes),
+                                                     &backend, &loaded_state) == expected);
+        lh_test_require(test,
+                        !loaded_state.starts && !loaded_state.stops && runtime.registry.count == 1);
+        lh_test_require(test, image.prepared == stage_state.fail_release);
         if (image.prepared)
         {
             stage_state.fail_release = false;
-            CHECK(cnor_module_image_unload(&image) == CNOR_OK);
+            lh_test_require(test, cnor_module_image_unload(&image) == CNOR_OK);
         }
-        CHECK(cnor_module_runtime_stop(&base_entry) == CNOR_OK);
-        return 0;
+        lh_test_require(test, cnor_module_runtime_stop(&base_entry) == CNOR_OK);
+        return;
     }
-    if (!strcmp(argv[1], "file"))
+    if (!strcmp(selected, "file"))
     {
         uint8_t media[128] = {0}, sector[16], scratch[64];
         memcpy(media, bytes, sizeof(bytes));
@@ -672,56 +682,92 @@ main(int argc, char **argv)
         cnor_fs_vfs_t vfs;
         cnor_fs_vfs_mount_t mount = {0}, *mounts[1];
         cnor_fs_vfs_file_t file = {0};
-        CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, false));
-        CHECK(cnor_fs_extent_init(&volume, &disk.block, &extent, 1, sector, sizeof(sector)));
-        CHECK(cnor_fs_vfs_init(&vfs, mounts, 1) &&
-              cnor_fs_vfs_mount(&vfs, &mount, "ram", &volume.fs));
-        CHECK(cnor_fs_vfs_open(&vfs, "/ram/module.cnm", CNOR_FS_READ, &file));
-        CHECK(cnor_sys_module_image_load_file(&image, &runtime, &file, scratch, 8, &backend,
-                                              &loaded_state) == CNOR_INVALID);
-        CHECK(cnor_sys_module_image_load_file(&image, &runtime, &file, scratch, sizeof(scratch),
-                                              &backend, &loaded_state) == CNOR_OK);
-        CHECK(cnor_fs_vfs_close(&file) && cnor_fs_vfs_unmount(&mount));
+        lh_test_require(test, cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, false));
+        lh_test_require(
+            test, cnor_fs_extent_init(&volume, &disk.block, &extent, 1, sector, sizeof(sector)));
+        lh_test_require(test, cnor_fs_vfs_init(&vfs, mounts, 1) &&
+                                  cnor_fs_vfs_mount(&vfs, &mount, "ram", &volume.fs));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ram/module.cnm", CNOR_FS_READ, &file));
+        lh_test_require(test,
+                        cnor_sys_module_image_load_file(&image, &runtime, &file, scratch, 8,
+                                                        &backend, &loaded_state) == CNOR_INVALID);
+        lh_test_require(test, cnor_sys_module_image_load_file(&image, &runtime, &file, scratch,
+                                                              sizeof(scratch), &backend,
+                                                              &loaded_state) == CNOR_OK);
+        lh_test_require(test, cnor_fs_vfs_close(&file) && cnor_fs_vfs_unmount(&mount));
         memset(scratch, 0, sizeof(scratch));
     }
     else
     {
         loaded_state.runtime = &runtime;
-        if (!strcmp(argv[1], "no_stop"))
+        if (!strcmp(selected, "no_stop"))
         {
             put32(bytes + 32, UINT32_MAX);
         }
-        CHECK(cnor_module_image_load(&image, &runtime, bytes, sizeof(bytes), &backend,
-                                     &loaded_state) == CNOR_OK);
+        lh_test_require(test, cnor_module_image_load(&image, &runtime, bytes, sizeof(bytes),
+                                                     &backend, &loaded_state) == CNOR_OK);
     }
-    CHECK(image.prepared && loaded_state.starts == 1 &&
-          cnor_module_runtime_stop(&base_entry) == CNOR_BUSY);
+    lh_test_require(test, image.prepared && loaded_state.starts == 1 &&
+                              cnor_module_runtime_stop(&base_entry) == CNOR_BUSY);
     cnor_module_image_t copied = image;
-    CHECK(cnor_module_image_unload(&copied) == CNOR_INVALID);
+    lh_test_require(test, cnor_module_image_unload(&copied) == CNOR_INVALID);
     cnor_module_runtime_entry_t copied_base = base_entry;
-    CHECK(cnor_module_runtime_stop(&copied_base) == CNOR_INVALID);
+    lh_test_require(test, cnor_module_runtime_stop(&copied_base) == CNOR_INVALID);
     cnor_service_lease_t lease = {0};
-    CHECK(cnor_module_runtime_acquire(&runtime, 2, &lease));
-    CHECK(cnor_module_runtime_descriptor(&lease) == &image.module);
-    CHECK(cnor_module_image_unload(&image) == CNOR_BUSY && !loaded_state.stops &&
-          !stage_state.releases);
-    CHECK(cnor_module_runtime_release(&runtime, &lease));
+    lh_test_require(test, cnor_module_runtime_acquire(&runtime, 2, &lease));
+    lh_test_require(test, cnor_module_runtime_descriptor(&lease) == &image.module);
+    lh_test_require(test, cnor_module_image_unload(&image) == CNOR_BUSY && !loaded_state.stops &&
+                              !stage_state.releases);
+    lh_test_require(test, cnor_module_runtime_release(&runtime, &lease));
     uint32_t dependency = 2;
     cnor_module_t peer = {CNOR_MODULE_VERSION, 3, &dependency, 1, start, stop, &peer_state};
-    CHECK(cnor_module_runtime_start(&runtime, &peer_entry, &peer) == CNOR_OK);
-    CHECK(cnor_module_image_unload(&image) == CNOR_BUSY);
-    CHECK(cnor_module_runtime_stop(&peer_entry) == CNOR_OK);
-    if (!strcmp(argv[1], "release_retry"))
+    lh_test_require(test, cnor_module_runtime_start(&runtime, &peer_entry, &peer) == CNOR_OK);
+    lh_test_require(test, cnor_module_image_unload(&image) == CNOR_BUSY);
+    lh_test_require(test, cnor_module_runtime_stop(&peer_entry) == CNOR_OK);
+    if (!strcmp(selected, "release_retry"))
     {
         stage_state.fail_release = true;
-        CHECK(cnor_module_image_unload(&image) == CNOR_RELEASE_FAILED && image.prepared &&
-              loaded_state.stops == 1);
-        CHECK(!cnor_module_runtime_acquire(&runtime, 2, &lease));
+        lh_test_require(test, cnor_module_image_unload(&image) == CNOR_RELEASE_FAILED &&
+                                  image.prepared && loaded_state.stops == 1);
+        lh_test_require(test, !cnor_module_runtime_acquire(&runtime, 2, &lease));
         stage_state.fail_release = false;
     }
-    CHECK(cnor_module_image_unload(&image) == CNOR_OK && !image.prepared);
-    CHECK(loaded_state.stops == (strcmp(argv[1], "no_stop") ? 1u : 0u));
-    CHECK(cnor_module_runtime_stop(&base_entry) == CNOR_OK && !runtime.registry.count);
-    CHECK(base_state.stops == 1);
-    return 0;
+    lh_test_require(test, cnor_module_image_unload(&image) == CNOR_OK && !image.prepared);
+    lh_test_require(test, loaded_state.stops == (strcmp(selected, "no_stop") ? 1u : 0u));
+    lh_test_require(test,
+                    cnor_module_runtime_stop(&base_entry) == CNOR_OK && !runtime.registry.count);
+    lh_test_require(test, base_state.stops == 1);
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("sys.module_runtime", "parse", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "missing", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "duplicate", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "stage_fail", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "start_fail", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "bad_backend", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "rollback_retry", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "file", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "lifecycle", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "release_retry", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "no_stop", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "bound_parse", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "bound_mismatch", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "bound_missing", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "bound_invalid", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "bound_rollback", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "bound_lifecycle", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "signed_malformed", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "signed_tamper", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "signed_incompatible", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "signed_lifecycle", run_case),
+    lh_test_entry_initializer("sys.module_runtime", "signed_file", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

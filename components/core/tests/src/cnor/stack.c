@@ -3,27 +3,12 @@
  * @brief Hosted execution-lifecycle tests with a non-switching terminal fake backend.
  */
 #include "cnor/task/stack.h"
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <stdint.h>
-#include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
-
-/**
- * @brief Fail the current test if a condition is false.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Fake native context for preparation and terminal lifecycle tests.
@@ -105,55 +90,68 @@ entry(void *context, const cnor_task_control_t *control)
 
 /**
  * @brief Execute the selected shared-stack lifecycle test.
- * @param[in] argc Argument count.
- * @param[in] argv Name of the selected test.
- * @return Zero for success, nonzero otherwise.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_stack_task_t task;
     cnor_test_stack_context_t native = {0};
     cnor_test_stack_context_t host = {0};
     cnor_stack_backend_t backend = {prepare, switch_context};
     uint8_t stack[32];
     lh_bool_t success = true;
-    CHECK(argc == 2);
-    CHECK(cnor_stack_task_init(&task, &backend, &native, &host, stack, sizeof(stack), entry,
-                               &success));
-    if (!strcmp(argv[1], "complete"))
+    lh_test_require(test, cnor_stack_task_init(&task, &backend, &native, &host, stack,
+                                               sizeof(stack), entry, &success));
+    if (!strcmp(selected, "complete"))
     {
-        CHECK(cnor_stack_task_resume(&task) == CNOR_TASK_FINISHED && !task.active);
-        CHECK(cnor_stack_task_resume(&task) == CNOR_TASK_ERROR);
+        lh_test_require(test, cnor_stack_task_resume(&task) == CNOR_TASK_FINISHED && !task.active);
+        lh_test_require(test, cnor_stack_task_resume(&task) == CNOR_TASK_ERROR);
     }
-    else if (!strcmp(argv[1], "failure"))
+    else if (!strcmp(selected, "failure"))
     {
         success = false;
-        CHECK(cnor_stack_task_resume(&task) == CNOR_TASK_ERROR && !task.active);
-        CHECK(task.result == CNOR_TASK_ERROR);
+        lh_test_require(test, cnor_stack_task_resume(&task) == CNOR_TASK_ERROR && !task.active);
+        lh_test_require(test, task.result == CNOR_TASK_ERROR);
     }
-    else if (!strcmp(argv[1], "invalid"))
+    else if (!strcmp(selected, "invalid"))
     {
-        CHECK(!cnor_stack_task_init(&task, NULL, &native, &host, stack, sizeof(stack), entry,
-                                    &success));
-        CHECK(!cnor_stack_task_init(&task, &backend, &native, &native, stack, sizeof(stack), entry,
-                                    &success));
-        CHECK(!cnor_stack_task_init(&task, &backend, &native, &host, stack, 0, entry, &success));
+        lh_test_require(test, !cnor_stack_task_init(&task, NULL, &native, &host, stack,
+                                                    sizeof(stack), entry, &success));
+        lh_test_require(test, !cnor_stack_task_init(&task, &backend, &native, &native, stack,
+                                                    sizeof(stack), entry, &success));
+        lh_test_require(test, !cnor_stack_task_init(&task, &backend, &native, &host, stack, 0,
+                                                    entry, &success));
         native.reject = true;
-        CHECK(!cnor_stack_task_init(&task, &backend, &native, &host, stack, sizeof(stack), entry,
-                                    &success));
+        lh_test_require(test, !cnor_stack_task_init(&task, &backend, &native, &host, stack,
+                                                    sizeof(stack), entry, &success));
     }
-    else if (!strcmp(argv[1], "inactive"))
+    else if (!strcmp(selected, "inactive"))
     {
-        CHECK(!cnor_stack_task_suspend(&task, CNOR_TASK_YIELDED));
-        CHECK(!cnor_stack_task_suspend(&task, CNOR_TASK_BLOCKED));
-        CHECK(cnor_stack_task_resume(NULL) == CNOR_TASK_ERROR);
+        lh_test_require(test, !cnor_stack_task_suspend(&task, CNOR_TASK_YIELDED));
+        lh_test_require(test, !cnor_stack_task_suspend(&task, CNOR_TASK_BLOCKED));
+        lh_test_require(test, cnor_stack_task_resume(NULL) == CNOR_TASK_ERROR);
         task.active = true;
-        CHECK(cnor_stack_task_resume(&task) == CNOR_TASK_ERROR);
+        lh_test_require(test, cnor_stack_task_resume(&task) == CNOR_TASK_ERROR);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("stack", "complete", run_case),
+    lh_test_entry_initializer("stack", "failure", run_case),
+    lh_test_entry_initializer("stack", "invalid", run_case),
+    lh_test_entry_initializer("stack", "inactive", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

@@ -3,27 +3,12 @@
  * @brief Hosted code-arena policy and rollback tests.
  */
 #include "cnor/module/arena.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
-
-/**
- * @brief Return test failure at the assertion site.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Mock permission transitions with atomic injected failures.
@@ -106,77 +91,96 @@ empty(const uint8_t *bytes, size_t size)
 
 /**
  * @brief Run selected protection lifecycle test.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for successful assertions.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     uint8_t memory[16], code[4] = {1, 2, 3, 4};
     memset(memory, 0x55, sizeof(memory));
     peer_t peer = {0};
     cnor_module_arena_t arena = {0};
     cnor_module_arena_backend_t backend = {CNOR_MODULE_CODE_READ_ONLY, protect, sync, &peer};
-    if (!strcmp(argv[1], "strength"))
+    if (!strcmp(selected, "strength"))
     {
-        CHECK(
-            !cnor_module_arena_init(&arena, memory, sizeof(memory), &backend, CNOR_MODULE_CODE_WX));
-        CHECK(!peer.transitions && memory[0] == 0x55);
+        lh_test_require(test, !cnor_module_arena_init(&arena, memory, sizeof(memory), &backend,
+                                                      CNOR_MODULE_CODE_WX));
+        lh_test_require(test, !peer.transitions && memory[0] == 0x55);
         backend.policy = CNOR_MODULE_CODE_FLAT;
-        CHECK(!cnor_module_arena_init(&arena, memory, sizeof(memory), &backend,
-                                      CNOR_MODULE_CODE_READ_ONLY));
-        CHECK(!peer.transitions);
-        CHECK(cnor_module_arena_init(&arena, memory, sizeof(memory), &backend,
-                                     CNOR_MODULE_CODE_FLAT));
-        CHECK(cnor_module_arena_stage(&arena, code, sizeof(code)));
-        CHECK(cnor_module_arena_release(&arena) && empty(memory, sizeof(memory)));
-        return 0;
+        lh_test_require(test, !cnor_module_arena_init(&arena, memory, sizeof(memory), &backend,
+                                                      CNOR_MODULE_CODE_READ_ONLY));
+        lh_test_require(test, !peer.transitions);
+        lh_test_require(test, cnor_module_arena_init(&arena, memory, sizeof(memory), &backend,
+                                                     CNOR_MODULE_CODE_FLAT));
+        lh_test_require(test, cnor_module_arena_stage(&arena, code, sizeof(code)));
+        lh_test_require(test, cnor_module_arena_release(&arena) && empty(memory, sizeof(memory)));
+        return;
     }
-    if (!strcmp(argv[1], "init_failure"))
+    if (!strcmp(selected, "init_failure"))
     {
         peer.fail_write = true;
-        CHECK(!cnor_module_arena_init(&arena, memory, sizeof(memory), &backend,
-                                      CNOR_MODULE_CODE_READ_ONLY));
-        CHECK(!peer.syncs && memory[0] == 0x55);
-        return 0;
+        lh_test_require(test, !cnor_module_arena_init(&arena, memory, sizeof(memory), &backend,
+                                                      CNOR_MODULE_CODE_READ_ONLY));
+        lh_test_require(test, !peer.syncs && memory[0] == 0x55);
+        return;
     }
     backend.policy = CNOR_MODULE_CODE_WX;
-    CHECK(cnor_module_arena_init(&arena, memory, sizeof(memory), &backend, CNOR_MODULE_CODE_WX));
-    CHECK(empty(memory, sizeof(memory)) && !arena.sealed && !peer.sealed && peer.syncs == 1);
-    if (!strcmp(argv[1], "bounds"))
+    lh_test_require(test, cnor_module_arena_init(&arena, memory, sizeof(memory), &backend,
+                                                 CNOR_MODULE_CODE_WX));
+    lh_test_require(test, empty(memory, sizeof(memory)) && !arena.sealed && !peer.sealed &&
+                              peer.syncs == 1);
+    if (!strcmp(selected, "bounds"))
     {
-        CHECK(!cnor_module_arena_stage(&arena, memory, 4));
-        CHECK(!cnor_module_arena_stage(&arena, memory + 12, 4));
-        CHECK(!cnor_module_arena_stage(&arena, NULL, 4));
-        CHECK(!cnor_module_arena_stage(&arena, code, 0));
-        CHECK(!cnor_module_arena_stage(&arena, code, sizeof(memory) + 1));
-        CHECK(peer.transitions == 1 && peer.syncs == 1 && empty(memory, sizeof(memory)));
-        return 0;
+        lh_test_require(test, !cnor_module_arena_stage(&arena, memory, 4));
+        lh_test_require(test, !cnor_module_arena_stage(&arena, memory + 12, 4));
+        lh_test_require(test, !cnor_module_arena_stage(&arena, NULL, 4));
+        lh_test_require(test, !cnor_module_arena_stage(&arena, code, 0));
+        lh_test_require(test, !cnor_module_arena_stage(&arena, code, sizeof(memory) + 1));
+        lh_test_require(test,
+                        peer.transitions == 1 && peer.syncs == 1 && empty(memory, sizeof(memory)));
+        return;
     }
-    if (!strcmp(argv[1], "seal_failure"))
+    if (!strcmp(selected, "seal_failure"))
     {
         peer.fail_seal = true;
-        CHECK(!cnor_module_arena_stage(&arena, code, sizeof(code)));
-        CHECK(!arena.sealed && !peer.sealed && empty(memory, sizeof(memory)) && peer.syncs == 3);
+        lh_test_require(test, !cnor_module_arena_stage(&arena, code, sizeof(code)));
+        lh_test_require(test, !arena.sealed && !peer.sealed && empty(memory, sizeof(memory)) &&
+                                  peer.syncs == 3);
         peer.fail_seal = false;
     }
-    CHECK(cnor_module_arena_stage(&arena, code, sizeof(code)));
-    CHECK(arena.sealed && peer.sealed && !memcmp(memory, code, sizeof(code)) &&
-          empty(memory + sizeof(code), sizeof(memory) - sizeof(code)));
-    CHECK(!cnor_module_arena_stage(&arena, code, sizeof(code)));
-    CHECK(!cnor_module_arena_init(&arena, memory, sizeof(memory), &backend, CNOR_MODULE_CODE_WX));
-    CHECK(arena.sealed && peer.sealed && !memcmp(memory, code, sizeof(code)));
-    if (!strcmp(argv[1], "release_retry"))
+    lh_test_require(test, cnor_module_arena_stage(&arena, code, sizeof(code)));
+    lh_test_require(test, arena.sealed && peer.sealed && !memcmp(memory, code, sizeof(code)) &&
+                              empty(memory + sizeof(code), sizeof(memory) - sizeof(code)));
+    lh_test_require(test, !cnor_module_arena_stage(&arena, code, sizeof(code)));
+    lh_test_require(test, !cnor_module_arena_init(&arena, memory, sizeof(memory), &backend,
+                                                  CNOR_MODULE_CODE_WX));
+    lh_test_require(test, arena.sealed && peer.sealed && !memcmp(memory, code, sizeof(code)));
+    if (!strcmp(selected, "release_retry"))
     {
         peer.fail_write = true;
-        CHECK(!cnor_module_arena_release(&arena));
-        CHECK(arena.sealed && peer.sealed && !memcmp(memory, code, sizeof(code)));
+        lh_test_require(test, !cnor_module_arena_release(&arena));
+        lh_test_require(test, arena.sealed && peer.sealed && !memcmp(memory, code, sizeof(code)));
         peer.fail_write = false;
     }
-    CHECK(cnor_module_arena_release(&arena));
-    CHECK(!arena.sealed && !peer.sealed && empty(memory, sizeof(memory)));
-    CHECK(!cnor_module_arena_release(&arena));
-    return 0;
+    lh_test_require(test, cnor_module_arena_release(&arena));
+    lh_test_require(test, !arena.sealed && !peer.sealed && empty(memory, sizeof(memory)));
+    lh_test_require(test, !cnor_module_arena_release(&arena));
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("module_arena", "strength", run_case),
+    lh_test_entry_initializer("module_arena", "init_failure", run_case),
+    lh_test_entry_initializer("module_arena", "bounds", run_case),
+    lh_test_entry_initializer("module_arena", "seal_failure", run_case),
+    lh_test_entry_initializer("module_arena", "lifecycle", run_case),
+    lh_test_entry_initializer("module_arena", "release_retry", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

@@ -7,26 +7,11 @@
 
 #include "cnor/kernel.h"
 #include "cnor/boot.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
-
-/**
- * @brief Return a failing test result when an assertion is false.
- * @param[in] x Expression to check.
- */
-#ifndef CHECK
-#    define CHECK(x)                                                                               \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(x))                                                                              \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #x);                                    \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Recorded activation and shutdown event sequence.
@@ -83,13 +68,14 @@ stop(void *ctx)
 
 /**
  * @brief Dispatch a named hosted contract test.
- * @param[in] argc Argument count.
- * @param[in] argv Argument array containing a test name.
- * @return Zero on success, nonzero on unknown or failed test.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
+    memset(events, 0, sizeof(events));
+    event_count = 0;
     cnor_memory_range_t memory = {4096, 65536, CNOR_MEMORY_AVAILABLE};
     cnor_boot_info_t boot = {CNOR_BOOT_VERSION, &memory, 1, NULL};
     const cnor_module_t *storage[3] = {NULL};
@@ -99,71 +85,91 @@ main(int argc, char **argv)
     cnor_module_t a = {CNOR_MODULE_VERSION, 1, NULL, 0, start, stop, &sa};
     cnor_module_t b = {CNOR_MODULE_VERSION, 2, &req_a, 1, start, stop, &sb};
     const cnor_module_t *modules[] = {&b, &a};
-    CHECK(argc == 2);
-    if (!strcmp(argv[1], "headless"))
+    if (!strcmp(selected, "headless"))
     {
-        CHECK(cnor_kernel_enter(&boot, &session, NULL, 0) == CNOR_OK);
-        CHECK(session.count == 0);
+        lh_test_require(test, cnor_kernel_enter(&boot, &session, NULL, 0) == CNOR_OK);
+        lh_test_require(test, session.count == 0);
     }
-    else if (!strcmp(argv[1], "boot_invalid"))
+    else if (!strcmp(selected, "boot_invalid"))
     {
         memory.base = UINT64_MAX - 2;
-        CHECK(!cnor_boot_validate(&boot));
-        CHECK(cnor_kernel_enter(&boot, &session, modules, 2) == CNOR_INVALID);
-        CHECK(event_count == 0);
+        lh_test_require(test, !cnor_boot_validate(&boot));
+        lh_test_require(test, cnor_kernel_enter(&boot, &session, modules, 2) == CNOR_INVALID);
+        lh_test_require(test, event_count == 0);
     }
-    else if (!strcmp(argv[1], "framebuffer"))
+    else if (!strcmp(selected, "framebuffer"))
     {
         cnor_framebuffer_t fb = {0x400000, 800u * 600u * 4u, 800, 600, 3200, CNOR_PIXEL_RGBX8888};
         boot.framebuffer = &fb;
-        CHECK(cnor_boot_validate(&boot));
+        lh_test_require(test, cnor_boot_validate(&boot));
         --fb.stride;
-        CHECK(!cnor_boot_validate(&boot));
+        lh_test_require(test, !cnor_boot_validate(&boot));
     }
-    else if (!strcmp(argv[1], "order"))
+    else if (!strcmp(selected, "order"))
     {
-        CHECK(cnor_kernel_enter(&boot, &session, modules, 2) == CNOR_OK);
-        CHECK(event_count == 2 && events[0] == 1 && events[1] == 2);
+        lh_test_require(test, cnor_kernel_enter(&boot, &session, modules, 2) == CNOR_OK);
+        lh_test_require(test, event_count == 2 && events[0] == 1 && events[1] == 2);
         cnor_modules_stop(&session);
-        CHECK(event_count == 4 && events[2] == 102 && events[3] == 101 && !session.count);
+        lh_test_require(test,
+                        event_count == 4 && events[2] == 102 && events[3] == 101 && !session.count);
     }
-    else if (!strcmp(argv[1], "missing"))
+    else if (!strcmp(selected, "missing"))
     {
         b.
             requires
         = &req_missing;
-        CHECK(cnor_kernel_enter(&boot, &session, modules, 2) == CNOR_DEPENDENCY);
-        CHECK(event_count == 0);
+        lh_test_require(test, cnor_kernel_enter(&boot, &session, modules, 2) == CNOR_DEPENDENCY);
+        lh_test_require(test, event_count == 0);
     }
-    else if (!strcmp(argv[1], "cycle"))
+    else if (!strcmp(selected, "cycle"))
     {
         a.
             requires
         = &req_b;
         a.requires_count = 1;
-        CHECK(cnor_kernel_enter(&boot, &session, modules, 2) == CNOR_DEPENDENCY);
-        CHECK(!session.count && event_count == 0);
+        lh_test_require(test, cnor_kernel_enter(&boot, &session, modules, 2) == CNOR_DEPENDENCY);
+        lh_test_require(test, !session.count && event_count == 0);
     }
-    else if (!strcmp(argv[1], "duplicate"))
+    else if (!strcmp(selected, "duplicate"))
     {
         b.id = 1;
-        CHECK(cnor_kernel_enter(&boot, &session, modules, 2) == CNOR_DUPLICATE);
+        lh_test_require(test, cnor_kernel_enter(&boot, &session, modules, 2) == CNOR_DUPLICATE);
     }
-    else if (!strcmp(argv[1], "failure"))
+    else if (!strcmp(selected, "failure"))
     {
         sb.fail = 1;
-        CHECK(cnor_kernel_enter(&boot, &session, modules, 2) == CNOR_START_FAILED);
-        CHECK(!session.count && event_count == 2 && events[0] == 1 && events[1] == 101);
+        lh_test_require(test, cnor_kernel_enter(&boot, &session, modules, 2) == CNOR_START_FAILED);
+        lh_test_require(test,
+                        !session.count && event_count == 2 && events[0] == 1 && events[1] == 101);
     }
-    else if (!strcmp(argv[1], "capacity"))
+    else if (!strcmp(selected, "capacity"))
     {
         session.capacity = 1;
-        CHECK(cnor_kernel_enter(&boot, &session, modules, 2) == CNOR_CAPACITY);
-        CHECK(event_count == 0);
+        lh_test_require(test, cnor_kernel_enter(&boot, &session, modules, 2) == CNOR_CAPACITY);
+        lh_test_require(test, event_count == 0);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("contracts", "headless", run_case),
+    lh_test_entry_initializer("contracts", "boot_invalid", run_case),
+    lh_test_entry_initializer("contracts", "framebuffer", run_case),
+    lh_test_entry_initializer("contracts", "order", run_case),
+    lh_test_entry_initializer("contracts", "missing", run_case),
+    lh_test_entry_initializer("contracts", "cycle", run_case),
+    lh_test_entry_initializer("contracts", "duplicate", run_case),
+    lh_test_entry_initializer("contracts", "failure", run_case),
+    lh_test_entry_initializer("contracts", "capacity", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

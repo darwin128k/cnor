@@ -5,26 +5,11 @@
 #include "cnor/dev/input.h"
 #include "cnor/dev/input/wait.h"
 #include "cnor/dev/user/input/wait.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdbool.h>
-
-/**
- * @brief Fail the current test at the assertion site.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Simulated serialized input provider and its exclusive subscriber.
@@ -198,14 +183,12 @@ resume(void *context)
 
 /**
  * @brief Execute a selected readiness and lifetime test.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for success, one for assertion failure, two for unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_test_input_t input = {0};
     cnor_dev_input_event_t events[1], event;
     cnor_dev_input_source_t source = {poll, &input}, foreign = {poll, &input};
@@ -215,82 +198,106 @@ main(int argc, char **argv)
     cnor_dev_input_wait_t wait, other;
     cnor_test_wait_task_t first = {&wait, &source, 0, 0, 0};
     cnor_test_wait_task_t second = {&wait, &source, 0, 0, 0};
-    CHECK(cnor_dev_input_init(&input.queue, events, 1));
-    CHECK(cnor_scheduler_init(&scheduler, slots, 2));
-    CHECK(cnor_dev_input_wait_init(&wait, &notification, &scheduler));
-    CHECK(cnor_scheduler_add(&scheduler, resume, &first));
-    if (!strcmp(argv[1], "early"))
+    lh_test_require(test, cnor_dev_input_init(&input.queue, events, 1));
+    lh_test_require(test, cnor_scheduler_init(&scheduler, slots, 2));
+    lh_test_require(test, cnor_dev_input_wait_init(&wait, &notification, &scheduler));
+    lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &first));
+    if (!strcmp(selected, "early"))
     {
-        CHECK(push(&input) && ready(&input));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(first.consumed == 1 && first.blocked == 0);
+        lh_test_require(test, push(&input) && ready(&input));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, first.consumed == 1 && first.blocked == 0);
     }
-    else if (!strcmp(argv[1], "wake"))
+    else if (!strcmp(selected, "wake"))
     {
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(first.calls == 1 && first.blocked == 1);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING && first.calls == 1);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, first.calls == 1 && first.blocked == 1);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING &&
+                                  first.calls == 1);
         input.notify(input.subscriber);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING && first.calls == 1);
-        CHECK(push(&input));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(first.calls == 2 && first.consumed == 1);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING &&
+                                  first.calls == 1);
+        lh_test_require(test, push(&input));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, first.calls == 2 && first.consumed == 1);
     }
-    else if (!strcmp(argv[1], "stale"))
+    else if (!strcmp(selected, "stale"))
     {
-        CHECK(push(&input));
-        CHECK(poll(&input, &event) == CNOR_DEV_INPUT_EVENT);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(first.blocked == 1 && cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING);
-        CHECK(push(&input));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && first.consumed == 1);
+        lh_test_require(test, push(&input));
+        lh_test_require(test, poll(&input, &event) == CNOR_DEV_INPUT_EVENT);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, first.blocked == 1 &&
+                                  cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING);
+        lh_test_require(test, push(&input));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS &&
+                                  first.consumed == 1);
     }
-    else if (!strcmp(argv[1], "loss"))
+    else if (!strcmp(selected, "loss"))
     {
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(push(&input) && !push(&input) && ready(&input));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && first.consumed == 1);
-        CHECK(!ready(&input));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, push(&input) && !push(&input) && ready(&input));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS &&
+                                  first.consumed == 1);
+        lh_test_require(test, !ready(&input));
     }
-    else if (!strcmp(argv[1], "cancel"))
+    else if (!strcmp(selected, "cancel"))
     {
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(!cnor_dev_input_wait_close(&wait));
-        CHECK(cnor_scheduler_cancel(&scheduler, resume, &first));
-        CHECK(cnor_scheduler_remove(&scheduler, resume, &first));
-        CHECK(cnor_dev_input_wait_close(&wait) && !input.notify);
-        CHECK(push(&input));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE && first.calls == 1);
-        CHECK(cnor_dev_input_wait_init(&other, &notification, &scheduler));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, !cnor_dev_input_wait_close(&wait));
+        lh_test_require(test, cnor_scheduler_cancel(&scheduler, resume, &first));
+        lh_test_require(test, cnor_scheduler_remove(&scheduler, resume, &first));
+        lh_test_require(test, cnor_dev_input_wait_close(&wait) && !input.notify);
+        lh_test_require(test, push(&input));
+        lh_test_require(test,
+                        cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE && first.calls == 1);
+        lh_test_require(test, cnor_dev_input_wait_init(&other, &notification, &scheduler));
         second.wait = &other;
-        CHECK(cnor_scheduler_add(&scheduler, resume, &second));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && second.consumed == 1);
-        CHECK(cnor_dev_input_wait_close(&other));
-        return 0;
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &second));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS &&
+                                  second.consumed == 1);
+        lh_test_require(test, cnor_dev_input_wait_close(&other));
+        return;
     }
-    else if (!strcmp(argv[1], "exclusive"))
+    else if (!strcmp(selected, "exclusive"))
     {
-        CHECK(!cnor_dev_input_wait_init(&other, &notification, &scheduler));
-        CHECK(cnor_dev_input_wait_for(&wait, &foreign) == CNOR_WAIT_ERROR);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_scheduler_add(&scheduler, resume, &second));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_FAILURE);
-        CHECK(!second.blocked && first.blocked == 1);
-        CHECK(cnor_scheduler_cancel(&scheduler, resume, &first));
+        lh_test_require(test, !cnor_dev_input_wait_init(&other, &notification, &scheduler));
+        lh_test_require(test, cnor_dev_input_wait_for(&wait, &foreign) == CNOR_WAIT_ERROR);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &second));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_FAILURE);
+        lh_test_require(test, !second.blocked && first.blocked == 1);
+        lh_test_require(test, cnor_scheduler_cancel(&scheduler, resume, &first));
     }
-    else if (!strcmp(argv[1], "detach_retry"))
+    else if (!strcmp(selected, "detach_retry"))
     {
         input.fail_detach = true;
-        CHECK(!cnor_dev_input_wait_close(&wait) && input.notify);
+        lh_test_require(test, !cnor_dev_input_wait_close(&wait) && input.notify);
         input.fail_detach = false;
-        CHECK(cnor_dev_input_wait_close(&wait) && !input.notify);
-        CHECK(cnor_dev_input_wait_close(&wait));
-        return 0;
+        lh_test_require(test, cnor_dev_input_wait_close(&wait) && !input.notify);
+        lh_test_require(test, cnor_dev_input_wait_close(&wait));
+        return;
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    CHECK(cnor_dev_input_wait_close(&wait) && !input.notify);
-    return 0;
+    lh_test_require(test, cnor_dev_input_wait_close(&wait) && !input.notify);
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("dev.input_wait", "early", run_case),
+    lh_test_entry_initializer("dev.input_wait", "wake", run_case),
+    lh_test_entry_initializer("dev.input_wait", "stale", run_case),
+    lh_test_entry_initializer("dev.input_wait", "loss", run_case),
+    lh_test_entry_initializer("dev.input_wait", "cancel", run_case),
+    lh_test_entry_initializer("dev.input_wait", "exclusive", run_case),
+    lh_test_entry_initializer("dev.input_wait", "detach_retry", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

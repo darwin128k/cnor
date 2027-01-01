@@ -3,27 +3,12 @@
  * @brief Hosted user-session validation and address-space restoration tests.
  */
 #include "cnor/process/preempt.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
-
-/**
- * @brief Fail the current test if a condition is false.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Fake kernel-owned execution control.
@@ -218,13 +203,12 @@ enter_preempt(cnor_process_session_t *session, lh_uaddr_t entry, lh_uaddr_t stac
 
 /**
  * @brief Execute the selected process contract test.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for success, one for assertion failure, two for unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_test_process_t state = {true, false, true, false, false, 0, CNOR_SYSCALL_EXIT};
     cnor_virtual_backend_t backend = {map, unmap, lookup, &state};
     cnor_virtual_t virtual_space;
@@ -235,95 +219,123 @@ main(int argc, char **argv)
     int native, previous;
     cnor_process_image_t image = {&virtual_space, &native, 0x1000, 0x3000,
                                   &state,         &state,  NULL,   NULL};
-    CHECK(argc == 2);
-    CHECK(cnor_virtual_init(&virtual_space, 4096, &backend));
-    CHECK(cnor_space_init(&cpu, select));
-    CHECK(cnor_syscall_init(&calls, entries, 1));
-    CHECK(cnor_process_init(&session));
-    CHECK(cnor_space_select(&cpu, &previous));
-    if (!strcmp(argv[1], "exit"))
+    lh_test_require(test, cnor_virtual_init(&virtual_space, 4096, &backend));
+    lh_test_require(test, cnor_space_init(&cpu, select));
+    lh_test_require(test, cnor_syscall_init(&calls, entries, 1));
+    lh_test_require(test, cnor_process_init(&session));
+    lh_test_require(test, cnor_space_select(&cpu, &previous));
+    if (!strcmp(selected, "exit"))
     {
-        CHECK(cnor_process_run(&session, &cpu, &image, &calls, enter));
-        CHECK(session.outcome == CNOR_PROCESS_EXITED && session.exit_code == 42 &&
-              state.calls == 1);
-        CHECK(active == &previous && cpu.active == &previous && !session.image && !session.calls);
+        lh_test_require(test, cnor_process_run(&session, &cpu, &image, &calls, enter));
+        lh_test_require(test, session.outcome == CNOR_PROCESS_EXITED && session.exit_code == 42 &&
+                                  state.calls == 1);
+        lh_test_require(test, active == &previous && cpu.active == &previous && !session.image &&
+                                  !session.calls);
     }
-    else if (!strcmp(argv[1], "fault"))
+    else if (!strcmp(selected, "fault"))
     {
         state.fault = true;
-        CHECK(cnor_process_run(&session, &cpu, &image, &calls, enter));
-        CHECK(session.outcome == CNOR_PROCESS_FAULTED && session.fault_address == 0x4000 &&
-              session.fault_reason == CNOR_EXCEPTION_PROTECTION && !state.calls);
-        CHECK(active == &previous);
+        lh_test_require(test, cnor_process_run(&session, &cpu, &image, &calls, enter));
+        lh_test_require(
+            test, session.outcome == CNOR_PROCESS_FAULTED && session.fault_address == 0x4000 &&
+                      session.fault_reason == CNOR_EXCEPTION_PROTECTION && !state.calls);
+        lh_test_require(test, active == &previous);
     }
-    else if (!strcmp(argv[1], "yield") || !strcmp(argv[1], "block"))
+    else if (!strcmp(selected, "yield") || !strcmp(selected, "block"))
     {
-        lh_bool_t blocking = !strcmp(argv[1], "block");
+        lh_bool_t blocking = !strcmp(selected, "block");
         state.action = blocking ? CNOR_SYSCALL_BLOCK : CNOR_SYSCALL_YIELD;
-        CHECK(cnor_process_run(&session, &cpu, &image, &calls, enter));
-        CHECK(session.outcome == (blocking ? CNOR_PROCESS_BLOCKED : CNOR_PROCESS_SUSPENDED));
-        CHECK(session.image == &image && session.calls == &calls && active == &previous);
+        lh_test_require(test, cnor_process_run(&session, &cpu, &image, &calls, enter));
+        lh_test_require(test, session.outcome ==
+                                  (blocking ? CNOR_PROCESS_BLOCKED : CNOR_PROCESS_SUSPENDED));
+        lh_test_require(test,
+                        session.image == &image && session.calls == &calls && active == &previous);
         cnor_process_image_t other = image;
-        CHECK(!cnor_process_run(&session, &cpu, &other, &calls, enter));
-        CHECK(state.calls == 1 && active == &previous);
+        lh_test_require(test, !cnor_process_run(&session, &cpu, &other, &calls, enter));
+        lh_test_require(test, state.calls == 1 && active == &previous);
         state.action = CNOR_SYSCALL_EXIT;
-        CHECK(cnor_process_run(&session, &cpu, &image, &calls, enter));
-        CHECK(session.outcome == CNOR_PROCESS_EXITED && state.calls == 2 &&
-              session.exit_code == 42 && !session.image && !session.calls && active == &previous);
+        lh_test_require(test, cnor_process_run(&session, &cpu, &image, &calls, enter));
+        lh_test_require(test, session.outcome == CNOR_PROCESS_EXITED && state.calls == 2 &&
+                                  session.exit_code == 42 && !session.image && !session.calls &&
+                                  active == &previous);
     }
-    else if (!strcmp(argv[1], "task"))
+    else if (!strcmp(selected, "task"))
     {
         cnor_process_task_t task;
-        CHECK(!cnor_process_task_init(NULL, &cpu, &image, &calls, enter));
-        CHECK(cnor_process_task_init(&task, &cpu, &image, &calls, enter));
+        lh_test_require(test, !cnor_process_task_init(NULL, &cpu, &image, &calls, enter));
+        lh_test_require(test, cnor_process_task_init(&task, &cpu, &image, &calls, enter));
         state.action = CNOR_SYSCALL_YIELD;
-        CHECK(cnor_process_task_resume(&task) == CNOR_TASK_YIELDED);
-        CHECK(task.session.outcome == CNOR_PROCESS_SUSPENDED && active == &previous);
+        lh_test_require(test, cnor_process_task_resume(&task) == CNOR_TASK_YIELDED);
+        lh_test_require(test,
+                        task.session.outcome == CNOR_PROCESS_SUSPENDED && active == &previous);
         state.action = CNOR_SYSCALL_BLOCK;
-        CHECK(cnor_process_task_resume(&task) == CNOR_TASK_BLOCKED);
-        CHECK(task.session.outcome == CNOR_PROCESS_BLOCKED && active == &previous);
+        lh_test_require(test, cnor_process_task_resume(&task) == CNOR_TASK_BLOCKED);
+        lh_test_require(test, task.session.outcome == CNOR_PROCESS_BLOCKED && active == &previous);
         state.action = CNOR_SYSCALL_EXIT;
-        CHECK(cnor_process_task_resume(&task) == CNOR_TASK_FINISHED);
-        CHECK(task.session.outcome == CNOR_PROCESS_EXITED && state.calls == 3);
-        CHECK(cnor_process_task_resume(&task) == CNOR_TASK_ERROR);
+        lh_test_require(test, cnor_process_task_resume(&task) == CNOR_TASK_FINISHED);
+        lh_test_require(test, task.session.outcome == CNOR_PROCESS_EXITED && state.calls == 3);
+        lh_test_require(test, cnor_process_task_resume(&task) == CNOR_TASK_ERROR);
     }
-    else if (!strcmp(argv[1], "preempt"))
+    else if (!strcmp(selected, "preempt"))
     {
         cnor_process_preempt_t task;
-        CHECK(!cnor_process_interrupt(NULL));
-        CHECK(!cnor_process_interrupt(&session));
-        CHECK(!cnor_process_preempt_init(&task, &cpu, &image, &calls, enter_preempt, 0));
-        CHECK(cnor_process_preempt_init(&task, &cpu, &image, &calls, enter_preempt, 2));
-        CHECK(!image.interrupt && task.image.interrupt);
-        CHECK(cnor_process_preempt_resume(&task) == CNOR_TASK_YIELDED);
-        CHECK(task.preemptions == 1 && task.task.session.outcome == CNOR_PROCESS_SUSPENDED &&
-              active == &previous);
-        CHECK(!cnor_process_interrupt(&task.task.session));
-        CHECK(cnor_process_preempt_resume(&task) == CNOR_TASK_FINISHED);
-        CHECK(task.preemptions == 1 && task.task.session.exit_code == 42 && active == &previous);
+        lh_test_require(test, !cnor_process_interrupt(NULL));
+        lh_test_require(test, !cnor_process_interrupt(&session));
+        lh_test_require(test,
+                        !cnor_process_preempt_init(&task, &cpu, &image, &calls, enter_preempt, 0));
+        lh_test_require(test,
+                        cnor_process_preempt_init(&task, &cpu, &image, &calls, enter_preempt, 2));
+        lh_test_require(test, !image.interrupt && task.image.interrupt);
+        lh_test_require(test, cnor_process_preempt_resume(&task) == CNOR_TASK_YIELDED);
+        lh_test_require(test, task.preemptions == 1 &&
+                                  task.task.session.outcome == CNOR_PROCESS_SUSPENDED &&
+                                  active == &previous);
+        lh_test_require(test, !cnor_process_interrupt(&task.task.session));
+        lh_test_require(test, cnor_process_preempt_resume(&task) == CNOR_TASK_FINISHED);
+        lh_test_require(test, task.preemptions == 1 && task.task.session.exit_code == 42 &&
+                                  active == &previous);
     }
-    else if (!strcmp(argv[1], "invalid_mapping"))
+    else if (!strcmp(selected, "invalid_mapping"))
     {
         state.entry_user = false;
-        CHECK(!cnor_process_run(&session, &cpu, &image, &calls, enter));
+        lh_test_require(test, !cnor_process_run(&session, &cpu, &image, &calls, enter));
         state.entry_user = true;
         state.entry_write = true;
-        CHECK(!cnor_process_run(&session, &cpu, &image, &calls, enter));
+        lh_test_require(test, !cnor_process_run(&session, &cpu, &image, &calls, enter));
         state.entry_write = false;
         state.stack_write = false;
-        CHECK(!cnor_process_run(&session, &cpu, &image, &calls, enter));
-        CHECK(active == &previous && !state.calls);
+        lh_test_require(test, !cnor_process_run(&session, &cpu, &image, &calls, enter));
+        lh_test_require(test, active == &previous && !state.calls);
     }
-    else if (!strcmp(argv[1], "entry_failure"))
+    else if (!strcmp(selected, "entry_failure"))
     {
         state.refuse = true;
-        CHECK(!cnor_process_run(&session, &cpu, &image, &calls, enter));
-        CHECK(active == &previous && session.outcome == CNOR_PROCESS_IDLE && !session.image);
+        lh_test_require(test, !cnor_process_run(&session, &cpu, &image, &calls, enter));
+        lh_test_require(test, active == &previous && session.outcome == CNOR_PROCESS_IDLE &&
+                                  !session.image);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    CHECK(cnor_space_select(&cpu, NULL));
-    return 0;
+    lh_test_require(test, cnor_space_select(&cpu, NULL));
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("process", "exit", run_case),
+    lh_test_entry_initializer("process", "fault", run_case),
+    lh_test_entry_initializer("process", "invalid_mapping", run_case),
+    lh_test_entry_initializer("process", "entry_failure", run_case),
+    lh_test_entry_initializer("process", "yield", run_case),
+    lh_test_entry_initializer("process", "block", run_case),
+    lh_test_entry_initializer("process", "task", run_case),
+    lh_test_entry_initializer("process", "preempt", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

@@ -5,27 +5,13 @@
 #include "adapters/hardware/arm/pl031/pl031.h"
 #include "adapters/hardware/mmio.h"
 #include "lh/core/timestamp.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Report a failed assertion.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Base of the simulated registers.
  */
@@ -85,39 +71,51 @@ agrees(uint32_t value)
 
 /**
  * @brief Exercise one case.
- * @param[in] argc Argument count.
- * @param[in] argv Case name.
- * @return Zero for success.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_pl031_t clock = {BASE};
     lh_datetime_t now = {{1, 2, 3}, {4, 5, 6}};
-    CHECK(argc == 2);
-    if (!strcmp(argv[1], "date"))
+    if (!strcmp(selected, "date"))
     {
         seconds = 1772600768u;
-        CHECK(cnor_pl031_now(&clock, &now));
-        CHECK(now.date.year == 2026u && now.date.month == 3u && now.date.day == 4u);
-        CHECK(now.time.hour == 5u && now.time.minute == 6u && now.time.second == 8u);
+        lh_test_require(test, cnor_pl031_now(&clock, &now));
+        lh_test_require(test, now.date.year == 2026u && now.date.month == 3u && now.date.day == 4u);
+        lh_test_require(test,
+                        now.time.hour == 5u && now.time.minute == 6u && now.time.second == 8u);
         /* The first and the last second of every day that the counter can express. */
         for (uint32_t day = 0; day <= UINT32_MAX / 86400u; ++day)
         {
-            CHECK(agrees(day * 86400u) && (!day || agrees(day * 86400u - 1u)));
+            lh_test_require(test, agrees(day * 86400u) && (!day || agrees(day * 86400u - 1u)));
         }
-        CHECK(agrees(UINT32_MAX));
+        lh_test_require(test, agrees(UINT32_MAX));
     }
     else
     {
-        CHECK(!strcmp(argv[1], "failure"));
-        CHECK(!cnor_pl031_now(NULL, &now) && !cnor_pl031_now(&clock, NULL));
+        lh_test_require(test, !strcmp(selected, "failure"));
+        lh_test_require(test, !cnor_pl031_now(NULL, &now) && !cnor_pl031_now(&clock, NULL));
         control = 0;
-        CHECK(!cnor_pl031_now(&clock, &now) && now.date.year == 1u && now.time.second == 6u);
+        lh_test_require(test, !cnor_pl031_now(&clock, &now) && now.date.year == 1u &&
+                                  now.time.second == 6u);
         control = 1u;
         clock.base = 0;
-        CHECK(!cnor_pl031_now(&clock, &now));
+        lh_test_require(test, !cnor_pl031_now(&clock, &now));
     }
-    CHECK(!violations);
-    return 0;
+    lh_test_require(test, !violations);
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("pl031", "date", run_case),
+    lh_test_entry_initializer("pl031", "failure", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

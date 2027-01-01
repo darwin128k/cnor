@@ -3,80 +3,77 @@
  * @brief Hosted bounded mailbox ownership and FIFO tests.
  */
 #include "cnor/ipc.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 
 /**
- * @brief Fail the current test if a condition is false.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
-
-/**
  * @brief Execute the selected mailbox test.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for success, one for assertion failure, two for unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_ipc_t box;
     cnor_ipc_message_t slots[2], result = {99, 99};
-    CHECK(argc == 2);
-    CHECK(cnor_ipc_init(&box, 1, slots, 2));
-    if (!strcmp(argv[1], "invalid"))
+    lh_test_require(test, cnor_ipc_init(&box, 1, slots, 2));
+    if (!strcmp(selected, "invalid"))
     {
-        CHECK(!cnor_ipc_init(NULL, 1, slots, 2));
-        CHECK(!cnor_ipc_init(&box, 0, slots, 2));
-        CHECK(!cnor_ipc_init(&box, 1, NULL, 2));
-        CHECK(!cnor_ipc_init(&box, 1, slots, 0));
-        CHECK(!cnor_ipc_send(&box, 0, 5));
-        CHECK(!cnor_ipc_send(NULL, 1, 5));
-        CHECK(!cnor_ipc_receive(NULL, 1, &result));
-        CHECK(!cnor_ipc_receive(&box, 1, NULL));
+        lh_test_require(test, !cnor_ipc_init(NULL, 1, slots, 2));
+        lh_test_require(test, !cnor_ipc_init(&box, 0, slots, 2));
+        lh_test_require(test, !cnor_ipc_init(&box, 1, NULL, 2));
+        lh_test_require(test, !cnor_ipc_init(&box, 1, slots, 0));
+        lh_test_require(test, !cnor_ipc_send(&box, 0, 5));
+        lh_test_require(test, !cnor_ipc_send(NULL, 1, 5));
+        lh_test_require(test, !cnor_ipc_receive(NULL, 1, &result));
+        lh_test_require(test, !cnor_ipc_receive(&box, 1, NULL));
     }
-    else if (!strcmp(argv[1], "empty"))
+    else if (!strcmp(selected, "empty"))
     {
-        CHECK(!cnor_ipc_receive(&box, 1, &result));
-        CHECK(result.sender == 99 && result.value == 99);
+        lh_test_require(test, !cnor_ipc_receive(&box, 1, &result));
+        lh_test_require(test, result.sender == 99 && result.value == 99);
     }
-    else if (!strcmp(argv[1], "ownership"))
+    else if (!strcmp(selected, "ownership"))
     {
-        CHECK(cnor_ipc_send(&box, 2, 42));
-        CHECK(!cnor_ipc_receive(&box, 2, &result));
-        CHECK(result.sender == 99 && result.value == 99);
-        CHECK(cnor_ipc_receive(&box, 1, &result));
-        CHECK(result.sender == 2 && result.value == 42);
+        lh_test_require(test, cnor_ipc_send(&box, 2, 42));
+        lh_test_require(test, !cnor_ipc_receive(&box, 2, &result));
+        lh_test_require(test, result.sender == 99 && result.value == 99);
+        lh_test_require(test, cnor_ipc_receive(&box, 1, &result));
+        lh_test_require(test, result.sender == 2 && result.value == 42);
     }
-    else if (!strcmp(argv[1], "wrap"))
+    else if (!strcmp(selected, "wrap"))
     {
-        CHECK(cnor_ipc_send(&box, 2, 40));
-        CHECK(cnor_ipc_send(&box, 3, 41));
-        CHECK(!cnor_ipc_send(&box, 4, 42));
-        CHECK(cnor_ipc_receive(&box, 1, &result));
-        CHECK(result.sender == 2 && result.value == 40);
-        CHECK(cnor_ipc_send(&box, 4, 42));
-        CHECK(cnor_ipc_receive(&box, 1, &result));
-        CHECK(result.sender == 3 && result.value == 41);
-        CHECK(cnor_ipc_receive(&box, 1, &result));
-        CHECK(result.sender == 4 && result.value == 42);
-        CHECK(!cnor_ipc_receive(&box, 1, &result));
+        lh_test_require(test, cnor_ipc_send(&box, 2, 40));
+        lh_test_require(test, cnor_ipc_send(&box, 3, 41));
+        lh_test_require(test, !cnor_ipc_send(&box, 4, 42));
+        lh_test_require(test, cnor_ipc_receive(&box, 1, &result));
+        lh_test_require(test, result.sender == 2 && result.value == 40);
+        lh_test_require(test, cnor_ipc_send(&box, 4, 42));
+        lh_test_require(test, cnor_ipc_receive(&box, 1, &result));
+        lh_test_require(test, result.sender == 3 && result.value == 41);
+        lh_test_require(test, cnor_ipc_receive(&box, 1, &result));
+        lh_test_require(test, result.sender == 4 && result.value == 42);
+        lh_test_require(test, !cnor_ipc_receive(&box, 1, &result));
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("ipc", "invalid", run_case),
+    lh_test_entry_initializer("ipc", "empty", run_case),
+    lh_test_entry_initializer("ipc", "ownership", run_case),
+    lh_test_entry_initializer("ipc", "wrap", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

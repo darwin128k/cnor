@@ -18,40 +18,25 @@ add_subdirectory(src/cnor/sys/module/image/file ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/sys/module/image/signed/file ${CNOR_PART_EXCLUDE})
 
 if(CNOR_PROJECT_TESTS)
-    add_executable(cnor_sys_dev_catalog_tests tests/src/cnor/sys/dev/catalog.c)
-    target_link_libraries(cnor_sys_dev_catalog_tests PRIVATE cnor_sys_dev_catalog_file cnor_fs_ramdisk cnor_fs_extent)
-    foreach(case selection signer identity signature no_stop source missing_export mismatch probe lifecycle remove_retry external_lease release_retry file)
-        add_test(NAME sys.dev_catalog.${case} COMMAND cnor_sys_dev_catalog_tests ${case})
-    endforeach()
-    add_executable(cnor_sys_module_runtime_tests tests/src/cnor/sys/module/runtime.c)
-    target_link_libraries(cnor_sys_module_runtime_tests PRIVATE cnor_sys_module_image_file cnor_sys_module_image_signed_file cnor_fs_ramdisk cnor_fs_extent)
-    foreach(case parse missing duplicate stage_fail start_fail bad_backend rollback_retry file lifecycle release_retry no_stop bound_parse bound_mismatch bound_missing bound_invalid bound_rollback bound_lifecycle signed_malformed signed_tamper signed_incompatible signed_lifecycle signed_file)
-        add_test(NAME sys.module_runtime.${case} COMMAND cnor_sys_module_runtime_tests ${case})
-    endforeach()
-    add_executable(cnor_sys_user_file_tests tests/src/cnor/sys/user/file.c)
-    target_link_libraries(cnor_sys_user_file_tests PRIVATE cnor_sys_user_file cnor_fs_ramdisk cnor_fs_extent)
-    foreach(case grant path change rename stale cleanup cleanup_retry exhaustion bounds roundtrip copy_retry)
-        add_test(NAME sys.user_file.${case} COMMAND cnor_sys_user_file_tests ${case})
-    endforeach()
-    add_executable(cnor_sys_user_directory_tests tests/src/cnor/sys/user/directory.c)
-    target_link_libraries(cnor_sys_user_directory_tests PRIVATE cnor_sys_user_directory cnor_fs_ramdisk cnor_fs_extent)
-    foreach(case list end rights below bounds invalid)
-        add_test(NAME sys.user_directory.${case} COMMAND cnor_sys_user_directory_tests ${case})
-    endforeach()
-    add_executable(cnor_sys_user_clock_tests tests/src/cnor/sys/user/clock.c)
-    target_link_libraries(cnor_sys_user_clock_tests PRIVATE cnor_sys_user_clock)
-    foreach(case now refuse invalid)
-        add_test(NAME sys.user_clock.${case} COMMAND cnor_sys_user_clock_tests ${case})
-    endforeach()
-    add_executable(cnor_sys_user_process_tests tests/src/cnor/sys/user/process.c)
-    target_link_libraries(cnor_sys_user_process_tests PRIVATE cnor_sys_user_process)
-    foreach(case run argument rights token wait blocked busy fault failed cancelled full orphan nested reap_retry orphan_retry exhaustion)
-        add_test(NAME sys.user_process.${case} COMMAND cnor_sys_user_process_tests ${case})
-    endforeach()
-    add_executable(cnor_sys_process_load_tests tests/src/cnor/sys/process/load.c)
-    target_link_libraries(cnor_sys_process_load_tests PRIVATE cnor_process_load cnor_process_instance
-        cnor_sys_process_load_file cnor_fs_ramdisk cnor_fs_extent cnor_elf32_fixture)
-    foreach(case success capacity guard fill_failure map_failure rollback_retry bad_file entry_alignment page_overlap exhaustion partial foreign_mapping exit fault reclaim_retry cancel_ready cancel_waiting cancel_detach_retry cancel_suspended file_success file_short file_capacity file_eof file_bad)
-        add_test(NAME sys.process_load.${case} COMMAND cnor_sys_process_load_tests ${case})
-    endforeach()
+    cnor_add_tests(cnor_sys_dev_catalog_tests
+        SOURCES tests/src/cnor/sys/dev/catalog.c
+        LIBRARIES cnor_sys_dev_catalog_file cnor_fs_ramdisk cnor_fs_extent)
+    cnor_add_tests(cnor_sys_module_runtime_tests
+        SOURCES tests/src/cnor/sys/module/runtime.c
+        LIBRARIES cnor_sys_module_image_file cnor_sys_module_image_signed_file cnor_fs_ramdisk cnor_fs_extent)
+    cnor_add_tests(cnor_sys_user_file_tests
+        SOURCES tests/src/cnor/sys/user/file.c
+        LIBRARIES cnor_sys_user_file cnor_fs_ramdisk cnor_fs_extent)
+    cnor_add_tests(cnor_sys_user_directory_tests
+        SOURCES tests/src/cnor/sys/user/directory.c
+        LIBRARIES cnor_sys_user_directory cnor_fs_ramdisk cnor_fs_extent)
+    cnor_add_tests(cnor_sys_user_clock_tests
+        SOURCES tests/src/cnor/sys/user/clock.c
+        LIBRARIES cnor_sys_user_clock)
+    cnor_add_tests(cnor_sys_user_process_tests
+        SOURCES tests/src/cnor/sys/user/process.c
+        LIBRARIES cnor_sys_user_process)
+    cnor_add_tests(cnor_sys_process_load_tests
+        SOURCES tests/src/cnor/sys/process/load.c
+        LIBRARIES cnor_process_load cnor_process_instance cnor_sys_process_load_file cnor_fs_ramdisk cnor_fs_extent cnor_elf32_fixture)
 endif()

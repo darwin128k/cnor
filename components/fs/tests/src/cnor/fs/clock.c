@@ -4,27 +4,12 @@
  */
 #include "cnor/fs/clock/seconds.h"
 #include "lh/core/timestamp.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
-
-/**
- * @brief Report a failed assertion.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Convert one count in both ways.
@@ -41,31 +26,42 @@ agrees(int64_t seconds)
 
 /**
  * @brief Exercise one case.
- * @param[in] argc Argument count.
- * @param[in] argv Case name.
- * @return Zero for success.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     lh_datetime_t result = {{1, 2, 3}, {4, 5, 6}};
-    CHECK(argc == 2);
-    if (!strcmp(argv[1], "days"))
+    if (!strcmp(selected, "days"))
     {
         /* The first and the last second of every day that a counter can express. */
         for (int64_t day = INT32_MIN / 86400; day <= UINT32_MAX / 86400; ++day)
         {
-            CHECK(agrees(day * 86400) && agrees(day * 86400 - 1));
+            lh_test_require(test, agrees(day * 86400) && agrees(day * 86400 - 1));
         }
-        CHECK(agrees(INT32_MIN) && agrees(INT32_MAX) && agrees(UINT32_MAX));
+        lh_test_require(test, agrees(INT32_MIN) && agrees(INT32_MAX) && agrees(UINT32_MAX));
     }
     else
     {
-        CHECK(!strcmp(argv[1], "range"));
-        CHECK(!cnor_fs_clock_seconds(0, NULL));
-        CHECK(!cnor_fs_clock_seconds((int64_t)INT32_MIN - 1, &result));
-        CHECK(!cnor_fs_clock_seconds((int64_t)UINT32_MAX + 1, &result));
-        CHECK(result.date.year == 1u && result.date.day == 3u && result.time.second == 6u);
+        lh_test_require(test, !strcmp(selected, "range"));
+        lh_test_require(test, !cnor_fs_clock_seconds(0, NULL));
+        lh_test_require(test, !cnor_fs_clock_seconds((int64_t)INT32_MIN - 1, &result));
+        lh_test_require(test, !cnor_fs_clock_seconds((int64_t)UINT32_MAX + 1, &result));
+        lh_test_require(test, result.date.year == 1u && result.date.day == 3u &&
+                                  result.time.second == 6u);
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("fs.clock", "days", run_case),
+    lh_test_entry_initializer("fs.clock", "range", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

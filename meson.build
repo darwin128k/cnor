@@ -85,8 +85,16 @@ lh_options.add_cmake_defines({
     'LH_LIBRARY_OPTION_LTO': 'OFF',
     'LH_LIBRARY_OPTION_MEMORY_STD_BACKEND': 'OWN',
 })
-lh_dep = import('cmake').subproject('lh', options: lh_options).dependency('lh_core')
-lh_dep = lh_dep.as_system('system')
+lh_project = import('cmake').subproject('lh', options: lh_options)
+lh_dep = lh_project.dependency('lh_core').as_system('system')
+
+# The entry point shared by the hosted test programs. A program runs all its
+# cases at once here; CMake registers each of them as a test of its own.
+cnor_test_dep = declare_dependency(
+    sources: files('tests/src/cnor/test/main.c'),
+    include_directories: include_directories('tests/include'),
+    dependencies: [lh_project.dependency('lh_test').as_system('system'), lh_dep],
+)
 
 foreach cnor_project : cnor_project_order
     if cnor_selected_projects.contains(cnor_project)

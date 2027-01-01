@@ -6,26 +6,11 @@
 #include "adapters/description/fdt/fdt.h"
 #include "adapters/description/fdt/format.h"
 #include "targets/arm/versatile/clock/normalize.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
-
-/**
- * @brief Fail the current test if a condition is false.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Store a big-endian test cell.
@@ -43,100 +28,103 @@ put32(uint8_t *p, uint32_t value)
 
 /**
  * @brief Execute the selected FDT test.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for success, one for assertion failure, two for unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     uint8_t storage[1024];
     uint8_t *bytes = storage + 1;
     cnor_fdt_t tree;
     cnor_fdt_property_t p;
     size_t size = cnor_test_fdt_size;
-    CHECK(argc == 2 && size < sizeof(storage));
+    lh_test_require(test, size < sizeof(storage));
     memcpy(bytes, cnor_test_fdt, size);
-    CHECK(cnor_fdt_open(&tree, bytes, size));
+    lh_test_require(test, cnor_fdt_open(&tree, bytes, size));
     size_t timer = cnor_fdt_child(&tree, tree.root, "timer@101e2000");
     size_t vic = cnor_fdt_child(&tree, tree.root, "interrupt-controller@10140000");
-    CHECK(timer != SIZE_MAX && vic != SIZE_MAX);
-    if (!strcmp(argv[1], "lookup"))
+    lh_test_require(test, timer != SIZE_MAX && vic != SIZE_MAX);
+    if (!strcmp(selected, "lookup"))
     {
         uint32_t cell;
         const char *names[2];
         size_t count = 0;
-        CHECK(cnor_fdt_child(&tree, tree.root, "timer") == SIZE_MAX);
-        CHECK(cnor_fdt_property(&tree, tree.root, "reg", &p) == CNOR_FDT_ABSENT);
-        CHECK(cnor_fdt_property(&tree, timer, "reg", &p) == CNOR_FDT_FOUND);
-        CHECK(cnor_fdt_cell(&p, 0, &cell) && cell == 0x101e2000);
-        CHECK(cnor_fdt_cell(&p, 1, &cell) && cell == 0x20);
-        CHECK(!cnor_fdt_cell(&p, 2, &cell) && cell == 0x20);
-        CHECK(cnor_fdt_property(&tree, timer, "compatible", &p) == CNOR_FDT_FOUND);
-        CHECK(cnor_fdt_strings(&p, names, 2, &count) && count == 1);
-        CHECK(!strcmp(names[0], "arm,sp804"));
-        CHECK(cnor_fdt_property(&tree, vic, "interrupt-controller", &p) == CNOR_FDT_FOUND);
-        CHECK(p.size == 0);
+        lh_test_require(test, cnor_fdt_child(&tree, tree.root, "timer") == SIZE_MAX);
+        lh_test_require(test, cnor_fdt_property(&tree, tree.root, "reg", &p) == CNOR_FDT_ABSENT);
+        lh_test_require(test, cnor_fdt_property(&tree, timer, "reg", &p) == CNOR_FDT_FOUND);
+        lh_test_require(test, cnor_fdt_cell(&p, 0, &cell) && cell == 0x101e2000);
+        lh_test_require(test, cnor_fdt_cell(&p, 1, &cell) && cell == 0x20);
+        lh_test_require(test, !cnor_fdt_cell(&p, 2, &cell) && cell == 0x20);
+        lh_test_require(test, cnor_fdt_property(&tree, timer, "compatible", &p) == CNOR_FDT_FOUND);
+        lh_test_require(test, cnor_fdt_strings(&p, names, 2, &count) && count == 1);
+        lh_test_require(test, !strcmp(names[0], "arm,sp804"));
+        lh_test_require(test, cnor_fdt_property(&tree, vic, "interrupt-controller", &p) ==
+                                  CNOR_FDT_FOUND);
+        lh_test_require(test, p.size == 0);
     }
-    else if (!strcmp(argv[1], "truncation"))
+    else if (!strcmp(selected, "truncation"))
     {
         for (size_t i = 0; i < size; ++i)
         {
-            CHECK(!cnor_fdt_open(&tree, bytes, i));
+            lh_test_require(test, !cnor_fdt_open(&tree, bytes, i));
         }
     }
-    else if (!strcmp(argv[1], "header"))
+    else if (!strcmp(selected, "header"))
     {
         bytes[0] = 0;
-        CHECK(!cnor_fdt_open(&tree, bytes, size));
+        lh_test_require(test, !cnor_fdt_open(&tree, bytes, size));
         memcpy(bytes, cnor_test_fdt, size);
         put32(bytes + CNOR_FDT_VERSION_OFFSET, 16);
-        CHECK(!cnor_fdt_open(&tree, bytes, size));
+        lh_test_require(test, !cnor_fdt_open(&tree, bytes, size));
         memcpy(bytes, cnor_test_fdt, size);
         put32(bytes + CNOR_FDT_TOTAL_OFFSET, UINT32_MAX);
-        CHECK(!cnor_fdt_open(&tree, bytes, size));
+        lh_test_require(test, !cnor_fdt_open(&tree, bytes, size));
         memcpy(bytes, cnor_test_fdt, size);
         put32(bytes + CNOR_FDT_STRINGS_OFFSET, 40);
-        CHECK(!cnor_fdt_open(&tree, bytes, size));
+        lh_test_require(test, !cnor_fdt_open(&tree, bytes, size));
         memcpy(bytes, cnor_test_fdt, size);
         put32(bytes + CNOR_FDT_STRUCT_SIZE_OFFSET, UINT32_MAX);
-        CHECK(!cnor_fdt_open(&tree, bytes, size));
+        lh_test_require(test, !cnor_fdt_open(&tree, bytes, size));
     }
-    else if (!strcmp(argv[1], "reservation"))
+    else if (!strcmp(selected, "reservation"))
     {
         uint8_t *reserve = bytes + CNOR_FDT_HEADER_SIZE;
         reserve[0] = 1;
-        CHECK(!cnor_fdt_open(&tree, bytes, size));
+        lh_test_require(test, !cnor_fdt_open(&tree, bytes, size));
     }
-    else if (!strcmp(argv[1], "structure"))
+    else if (!strcmp(selected, "structure"))
     {
         size_t off = (size_t)(tree.structure - bytes);
         put32(bytes + off + tree.root, CNOR_FDT_END_NODE);
-        CHECK(!cnor_fdt_open(&tree, bytes, size));
+        lh_test_require(test, !cnor_fdt_open(&tree, bytes, size));
         memcpy(bytes, cnor_test_fdt, size);
         put32(bytes + off + tree.structure_size - CNOR_FDT_CELL_BYTES, CNOR_FDT_NOP);
-        CHECK(!cnor_fdt_open(&tree, bytes, size));
+        lh_test_require(test, !cnor_fdt_open(&tree, bytes, size));
         memcpy(bytes, cnor_test_fdt, size);
-        CHECK(cnor_fdt_property(&tree, timer, "reg", &p) == CNOR_FDT_FOUND);
+        lh_test_require(test, cnor_fdt_property(&tree, timer, "reg", &p) == CNOR_FDT_FOUND);
         put32(bytes + (p.bytes - bytes) - 2u * CNOR_FDT_CELL_BYTES, UINT32_MAX);
-        CHECK(!cnor_fdt_open(&tree, bytes, size));
+        lh_test_require(test, !cnor_fdt_open(&tree, bytes, size));
         memcpy(bytes, cnor_test_fdt, size);
         put32(bytes + (p.bytes - bytes) - CNOR_FDT_CELL_BYTES, UINT32_MAX);
-        CHECK(!cnor_fdt_open(&tree, bytes, size));
+        lh_test_require(test, !cnor_fdt_open(&tree, bytes, size));
     }
-    else if (!strcmp(argv[1], "duplicate"))
+    else if (!strcmp(selected, "duplicate"))
     {
         cnor_fdt_property_t address, extent;
-        CHECK(cnor_fdt_property(&tree, tree.root, "#address-cells", &address) == CNOR_FDT_FOUND);
-        CHECK(cnor_fdt_property(&tree, tree.root, "#size-cells", &extent) == CNOR_FDT_FOUND);
+        lh_test_require(test, cnor_fdt_property(&tree, tree.root, "#address-cells", &address) ==
+                                  CNOR_FDT_FOUND);
+        lh_test_require(test, cnor_fdt_property(&tree, tree.root, "#size-cells", &extent) ==
+                                  CNOR_FDT_FOUND);
         memcpy(bytes + (extent.bytes - bytes) - CNOR_FDT_CELL_BYTES,
                address.bytes - CNOR_FDT_CELL_BYTES, CNOR_FDT_CELL_BYTES);
-        CHECK(cnor_fdt_open(&tree, bytes, size));
-        CHECK(cnor_fdt_property(&tree, tree.root, "#address-cells", &p) == CNOR_FDT_INVALID);
+        lh_test_require(test, cnor_fdt_open(&tree, bytes, size));
+        lh_test_require(test, cnor_fdt_property(&tree, tree.root, "#address-cells", &p) ==
+                                  CNOR_FDT_INVALID);
         cnor_versatile_timer_description_t description;
-        CHECK(!cnor_versatile_timer_from_dtb(&description, bytes, size));
+        lh_test_require(test, !cnor_versatile_timer_from_dtb(&description, bytes, size));
     }
-    else if (!strcmp(argv[1], "mutations"))
+    else if (!strcmp(selected, "mutations"))
     {
         for (size_t i = 0; i < size; ++i)
         {
@@ -154,7 +142,7 @@ main(int argc, char **argv)
             bytes[i] ^= 0xffu;
         }
     }
-    else if (!strcmp(argv[1], "strings"))
+    else if (!strcmp(selected, "strings"))
     {
         const uint8_t good[] = {'a', 0, 'b', 0};
         const uint8_t unterminated[] = {'a', 'b'};
@@ -162,47 +150,71 @@ main(int argc, char **argv)
         const char *names[2];
         size_t count = 99;
         p = (cnor_fdt_property_t){good, sizeof(good)};
-        CHECK(!cnor_fdt_strings(&p, names, 1, &count) && count == 99);
-        CHECK(cnor_fdt_strings(&p, names, 2, &count) && count == 2);
-        CHECK(!strcmp(names[0], "a") && !strcmp(names[1], "b"));
+        lh_test_require(test, !cnor_fdt_strings(&p, names, 1, &count) && count == 99);
+        lh_test_require(test, cnor_fdt_strings(&p, names, 2, &count) && count == 2);
+        lh_test_require(test, !strcmp(names[0], "a") && !strcmp(names[1], "b"));
         p = (cnor_fdt_property_t){unterminated, sizeof(unterminated)};
-        CHECK(!cnor_fdt_strings(&p, names, 2, &count));
+        lh_test_require(test, !cnor_fdt_strings(&p, names, 2, &count));
         p = (cnor_fdt_property_t){empty, sizeof(empty)};
-        CHECK(!cnor_fdt_strings(&p, names, 2, &count));
+        lh_test_require(test, !cnor_fdt_strings(&p, names, 2, &count));
     }
-    else if (!strcmp(argv[1], "normalize"))
+    else if (!strcmp(selected, "normalize"))
     {
         cnor_versatile_timer_description_t description;
-        CHECK(cnor_versatile_timer_from_dtb(&description, bytes, size));
-        CHECK(description.device.resource_count == 3 && description.device.compatible_count == 1);
-        CHECK(!strcmp(description.device.compatible[0], "arm,sp804"));
-        CHECK(description.resources[0].value.range.base == 0x101e2000 &&
-              description.resources[0].value.range.size == 0x20);
-        CHECK(description.resources[1].value.irq.line == 4);
-        CHECK(description.resources[2].value.clock_hz == 1000000);
-        CHECK(cnor_fdt_property(&tree, timer, "clock-frequency", &p) == CNOR_FDT_FOUND);
+        lh_test_require(test, cnor_versatile_timer_from_dtb(&description, bytes, size));
+        lh_test_require(test, description.device.resource_count == 3 &&
+                                  description.device.compatible_count == 1);
+        lh_test_require(test, !strcmp(description.device.compatible[0], "arm,sp804"));
+        lh_test_require(test, description.resources[0].value.range.base == 0x101e2000 &&
+                                  description.resources[0].value.range.size == 0x20);
+        lh_test_require(test, description.resources[1].value.irq.line == 4);
+        lh_test_require(test, description.resources[2].value.clock_hz == 1000000);
+        lh_test_require(test,
+                        cnor_fdt_property(&tree, timer, "clock-frequency", &p) == CNOR_FDT_FOUND);
         put32(bytes + (p.bytes - bytes), 2000000);
-        CHECK(cnor_versatile_timer_from_dtb(&description, bytes, size));
-        CHECK(description.resources[2].value.clock_hz == 2000000);
+        lh_test_require(test, cnor_versatile_timer_from_dtb(&description, bytes, size));
+        lh_test_require(test, description.resources[2].value.clock_hz == 2000000);
     }
-    else if (!strcmp(argv[1], "unsupported"))
+    else if (!strcmp(selected, "unsupported"))
     {
         cnor_versatile_timer_description_t description;
-        CHECK(cnor_fdt_property(&tree, timer, "interrupt-parent", &p) == CNOR_FDT_FOUND);
+        lh_test_require(test,
+                        cnor_fdt_property(&tree, timer, "interrupt-parent", &p) == CNOR_FDT_FOUND);
         put32(bytes + (p.bytes - bytes), 999);
-        CHECK(!cnor_versatile_timer_from_dtb(&description, bytes, size));
+        lh_test_require(test, !cnor_versatile_timer_from_dtb(&description, bytes, size));
         memcpy(bytes, cnor_test_fdt, size);
-        CHECK(cnor_fdt_property(&tree, tree.root, "#address-cells", &p) == CNOR_FDT_FOUND);
+        lh_test_require(test, cnor_fdt_property(&tree, tree.root, "#address-cells", &p) ==
+                                  CNOR_FDT_FOUND);
         put32(bytes + (p.bytes - bytes), 2);
-        CHECK(!cnor_versatile_timer_from_dtb(&description, bytes, size));
+        lh_test_require(test, !cnor_versatile_timer_from_dtb(&description, bytes, size));
         memcpy(bytes, cnor_test_fdt, size);
-        CHECK(cnor_fdt_property(&tree, timer, "status", &p) == CNOR_FDT_FOUND);
+        lh_test_require(test, cnor_fdt_property(&tree, timer, "status", &p) == CNOR_FDT_FOUND);
         memcpy(bytes + (p.bytes - bytes), "fail", 5);
-        CHECK(!cnor_versatile_timer_from_dtb(&description, bytes, size));
+        lh_test_require(test, !cnor_versatile_timer_from_dtb(&description, bytes, size));
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("fdt", "lookup", run_case),
+    lh_test_entry_initializer("fdt", "truncation", run_case),
+    lh_test_entry_initializer("fdt", "header", run_case),
+    lh_test_entry_initializer("fdt", "reservation", run_case),
+    lh_test_entry_initializer("fdt", "structure", run_case),
+    lh_test_entry_initializer("fdt", "duplicate", run_case),
+    lh_test_entry_initializer("fdt", "mutations", run_case),
+    lh_test_entry_initializer("fdt", "strings", run_case),
+    lh_test_entry_initializer("fdt", "normalize", run_case),
+    lh_test_entry_initializer("fdt", "unsupported", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

@@ -42,65 +42,42 @@ if(CNOR_BUILD_ARM_DB2010)
 endif()
 
 if(CNOR_PROJECT_TESTS)
-    add_executable(cnor_flash_nor_mapped_tests tests/src/adapters/hardware/flash/nor.c)
-    target_link_libraries(cnor_flash_nor_mapped_tests PRIVATE cnor_flash_nor_mapped)
-    foreach(case read invalid)
-        add_test(NAME flash_nor_mapped.${case} COMMAND cnor_flash_nor_mapped_tests ${case})
-    endforeach()
-    add_executable(cnor_pdi_tests tests/src/adapters/hardware/db2010/pdi.c)
-    target_link_libraries(cnor_pdi_tests PRIVATE cnor_db2010_pdi_packet)
-    foreach(case window latches maximum invalid roundtrip)
-        add_test(NAME pdi.${case} COMMAND cnor_pdi_tests ${case})
-    endforeach()
-    add_executable(cnor_fdt_tests tests/src/adapters/description/fdt/test.c
-        tests/src/adapters/description/fdt/fixture.c targets/arm/versatile/clock/normalize.c)
-    target_link_libraries(cnor_fdt_tests PRIVATE cnor_fdt cnor_dev)
-    foreach(case lookup truncation header reservation structure duplicate mutations strings normalize unsupported)
-        add_test(NAME fdt.${case} COMMAND cnor_fdt_tests ${case})
-    endforeach()
-    add_executable(cnor_keypad_tests tests/src/adapters/hardware/db2010/keypad.c)
-    target_link_libraries(cnor_keypad_tests PRIVATE cnor_db2010_keypad_matrix)
-    foreach(case mapping held multiple power unsupported loss)
-        add_test(NAME keypad.${case} COMMAND cnor_keypad_tests ${case})
-    endforeach()
+    cnor_add_tests(cnor_flash_nor_mapped_tests
+        SOURCES tests/src/adapters/hardware/flash/nor.c
+        LIBRARIES cnor_flash_nor_mapped)
+    cnor_add_tests(cnor_pdi_tests
+        SOURCES tests/src/adapters/hardware/db2010/pdi.c
+        LIBRARIES cnor_db2010_pdi_packet)
+    cnor_add_tests(cnor_fdt_tests
+        SOURCES tests/src/adapters/description/fdt/test.c tests/src/adapters/description/fdt/fixture.c targets/arm/versatile/clock/normalize.c
+        LIBRARIES cnor_fdt cnor_dev)
+    cnor_add_tests(cnor_keypad_tests
+        SOURCES tests/src/adapters/hardware/db2010/keypad.c
+        LIBRARIES cnor_db2010_keypad_matrix)
     # The native drivers run on the host against simulated ports and registers.
-    add_executable(cnor_ata_tests tests/src/adapters/hardware/x86/ata.c adapters/hardware/x86/ata/ata.c)
+    cnor_add_tests(cnor_ata_tests
+        SOURCES tests/src/adapters/hardware/x86/ata.c adapters/hardware/x86/ata/ata.c
+        LIBRARIES cnor_fs_block lh_core)
     target_include_directories(cnor_ata_tests PRIVATE "${PROJECT_SOURCE_DIR}")
-    target_link_libraries(cnor_ata_tests PRIVATE cnor_fs_block lh_core)
-    foreach(case transfer large absent failure)
-        add_test(NAME ata.${case} COMMAND cnor_ata_tests ${case})
-    endforeach()
-    add_executable(cnor_pl181_tests tests/src/adapters/hardware/arm/pl181.c adapters/hardware/arm/pl181/pl181.c)
+    cnor_add_tests(cnor_pl181_tests
+        SOURCES tests/src/adapters/hardware/arm/pl181.c adapters/hardware/arm/pl181/pl181.c
+        LIBRARIES cnor_fs_sd_card lh_core)
     target_include_directories(cnor_pl181_tests PRIVATE "${PROJECT_SOURCE_DIR}")
-    target_link_libraries(cnor_pl181_tests PRIVATE cnor_fs_sd_card lh_core)
-    foreach(case command transfer failure)
-        add_test(NAME pl181.${case} COMMAND cnor_pl181_tests ${case})
-    endforeach()
-    add_executable(cnor_rtc_tests tests/src/adapters/hardware/x86/rtc.c adapters/hardware/x86/rtc/rtc.c)
+    cnor_add_tests(cnor_rtc_tests
+        SOURCES tests/src/adapters/hardware/x86/rtc.c adapters/hardware/x86/rtc/rtc.c
+        LIBRARIES lh_core)
     target_include_directories(cnor_rtc_tests PRIVATE "${PROJECT_SOURCE_DIR}")
-    target_link_libraries(cnor_rtc_tests PRIVATE lh_core)
-    foreach(case format update failure)
-        add_test(NAME rtc.${case} COMMAND cnor_rtc_tests ${case})
-    endforeach()
-    add_executable(cnor_pl031_tests tests/src/adapters/hardware/arm/pl031.c adapters/hardware/arm/pl031/pl031.c)
+    cnor_add_tests(cnor_pl031_tests
+        SOURCES tests/src/adapters/hardware/arm/pl031.c adapters/hardware/arm/pl031/pl031.c
+        LIBRARIES cnor_fs_clock_seconds lh_core)
     target_include_directories(cnor_pl031_tests PRIVATE "${PROJECT_SOURCE_DIR}")
-    target_link_libraries(cnor_pl031_tests PRIVATE cnor_fs_clock_seconds lh_core)
-    foreach(case date failure)
-        add_test(NAME pl031.${case} COMMAND cnor_pl031_tests ${case})
-    endforeach()
-    add_executable(cnor_multiboot_tests tests/src/adapters/boot/multiboot.c)
-    target_link_libraries(cnor_multiboot_tests PRIVATE cnor_multiboot)
-    foreach(case sorted truncated capacity overlap wide short)
-        add_test(NAME multiboot.${case} COMMAND cnor_multiboot_tests ${case})
-    endforeach()
-    add_executable(cnor_db2010_tests tests/src/adapters/boot/db2010.c)
-    target_link_libraries(cnor_db2010_tests PRIVATE cnor_db2010_handoff)
-    foreach(case valid invalid)
-        add_test(NAME db2010.${case} COMMAND cnor_db2010_tests ${case})
-    endforeach()
-    add_executable(cnor_versatile_tests tests/src/adapters/boot/versatile.c)
-    target_link_libraries(cnor_versatile_tests PRIVATE cnor_versatile_handoff)
-    foreach(case valid invalid edge)
-        add_test(NAME versatile.${case} COMMAND cnor_versatile_tests ${case})
-    endforeach()
+    cnor_add_tests(cnor_multiboot_tests
+        SOURCES tests/src/adapters/boot/multiboot.c
+        LIBRARIES cnor_multiboot)
+    cnor_add_tests(cnor_db2010_tests
+        SOURCES tests/src/adapters/boot/db2010.c
+        LIBRARIES cnor_db2010_handoff)
+    cnor_add_tests(cnor_versatile_tests
+        SOURCES tests/src/adapters/boot/versatile.c
+        LIBRARIES cnor_versatile_handoff)
 endif()

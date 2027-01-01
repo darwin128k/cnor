@@ -427,268 +427,140 @@ cnor_core_dep = declare_dependency(
 
 cnor_service_tests_exe = executable('cnor_service_tests',
     'tests/src/cnor/service.c',
-    dependencies: [cnor_service_dep],
+    dependencies: [cnor_test_dep, cnor_service_dep],
 )
+test('cnor_service_tests', cnor_service_tests_exe)
 
 cnor_user_service_tests_exe = executable('cnor_user_service_tests',
     'tests/src/cnor/user/service.c',
-    dependencies: [cnor_user_service_dep],
+    dependencies: [cnor_test_dep, cnor_user_service_dep],
 )
+test('cnor_user_service_tests', cnor_user_service_tests_exe)
 
 cnor_contract_tests_exe = executable('cnor_contract_tests',
     'tests/src/cnor/contracts.c',
-    dependencies: [cnor_core_dep],
+    dependencies: [cnor_test_dep, cnor_core_dep],
 )
+test('cnor_contract_tests', cnor_contract_tests_exe)
 
 cnor_irq_tests_exe = executable('cnor_irq_tests',
     'tests/src/cnor/irq.c',
-    dependencies: [cnor_irq_dep],
+    dependencies: [cnor_test_dep, cnor_irq_dep],
 )
+test('cnor_irq_tests', cnor_irq_tests_exe)
 
 cnor_physical_tests_exe = executable('cnor_physical_tests',
     'tests/src/cnor/physical.c',
-    dependencies: [cnor_memory_physical_dep],
+    dependencies: [cnor_test_dep, cnor_memory_physical_dep],
 )
+test('cnor_physical_tests', cnor_physical_tests_exe)
 
 cnor_virtual_tests_exe = executable('cnor_virtual_tests',
     'tests/src/cnor/virtual.c',
-    dependencies: [cnor_memory_virtual_dep],
+    dependencies: [cnor_test_dep, cnor_memory_virtual_dep],
 )
+test('cnor_virtual_tests', cnor_virtual_tests_exe)
 
 cnor_space_tests_exe = executable('cnor_space_tests',
     'tests/src/cnor/space.c',
-    dependencies: [cnor_memory_space_dep],
+    dependencies: [cnor_test_dep, cnor_memory_space_dep],
 )
+test('cnor_space_tests', cnor_space_tests_exe)
 
 cnor_syscall_tests_exe = executable('cnor_syscall_tests',
     'tests/src/cnor/syscall.c',
-    dependencies: [cnor_syscall_dep],
+    dependencies: [cnor_test_dep, cnor_syscall_dep],
 )
+test('cnor_syscall_tests', cnor_syscall_tests_exe)
 
 cnor_process_tests_exe = executable('cnor_process_tests',
     'tests/src/cnor/process.c',
-    dependencies: [cnor_process_preempt_dep],
+    dependencies: [cnor_test_dep, cnor_process_preempt_dep],
 )
+test('cnor_process_tests', cnor_process_tests_exe)
 
 cnor_ipc_tests_exe = executable('cnor_ipc_tests',
     'tests/src/cnor/ipc.c',
-    dependencies: [cnor_ipc_dep],
+    dependencies: [cnor_test_dep, cnor_ipc_dep],
 )
+test('cnor_ipc_tests', cnor_ipc_tests_exe)
 
 cnor_user_console_tests_exe = executable('cnor_user_console_tests',
     'tests/src/cnor/user/console.c',
-    dependencies: [cnor_user_console_dep, cnor_console_input_dep],
+    dependencies: [cnor_test_dep, cnor_user_console_dep, cnor_console_input_dep],
 )
+test('cnor_user_console_tests', cnor_user_console_tests_exe)
 
 cnor_console_tests_exe = executable('cnor_console_tests',
     'tests/src/cnor/console.c',
-    dependencies: [cnor_console_input_dep],
+    dependencies: [cnor_test_dep, cnor_console_input_dep],
 )
+test('cnor_console_tests', cnor_console_tests_exe)
 
 cnor_channel_tests_exe = executable('cnor_channel_tests',
     'tests/src/cnor/channel.c',
-    dependencies: [cnor_ipc_channel_dep],
+    dependencies: [cnor_test_dep, cnor_ipc_channel_dep],
 )
+test('cnor_channel_tests', cnor_channel_tests_exe)
 
 cnor_exception_tests_exe = executable('cnor_exception_tests',
     'tests/src/cnor/exception.c',
-    dependencies: [cnor_exception_dep],
+    dependencies: [cnor_test_dep, cnor_exception_dep],
 )
+test('cnor_exception_tests', cnor_exception_tests_exe)
 
 cnor_scheduler_tests_exe = executable('cnor_scheduler_tests',
     'tests/src/cnor/scheduler.c',
-    dependencies: [cnor_scheduler_dep],
+    dependencies: [cnor_test_dep, cnor_scheduler_dep],
 )
+test('cnor_scheduler_tests', cnor_scheduler_tests_exe)
 
 cnor_wait_tests_exe = executable('cnor_wait_tests',
     'tests/src/cnor/wait.c',
-    dependencies: [cnor_scheduler_dep],
+    dependencies: [cnor_test_dep, cnor_scheduler_dep],
 )
+test('cnor_wait_tests', cnor_wait_tests_exe)
 
 cnor_deadline_tests_exe = executable('cnor_deadline_tests',
     'tests/src/cnor/deadline.c',
-    dependencies: [cnor_deadline_dep],
+    dependencies: [cnor_test_dep, cnor_deadline_dep],
 )
+test('cnor_deadline_tests', cnor_deadline_tests_exe)
 
 cnor_sleep_tests_exe = executable('cnor_sleep_tests',
     'tests/src/cnor/sleep.c',
-    dependencies: [cnor_sleep_dep],
+    dependencies: [cnor_test_dep, cnor_sleep_dep],
 )
+test('cnor_sleep_tests', cnor_sleep_tests_exe)
 
 cnor_stack_tests_exe = executable('cnor_stack_tests',
     'tests/src/cnor/stack.c',
-    dependencies: [cnor_stack_task_dep],
+    dependencies: [cnor_test_dep, cnor_stack_task_dep],
 )
+test('cnor_stack_tests', cnor_stack_tests_exe)
 
 cnor_preempt_tests_exe = executable('cnor_preempt_tests',
     'tests/src/cnor/preempt.c',
-    dependencies: [cnor_preempt_dep],
+    dependencies: [cnor_test_dep, cnor_preempt_dep],
 )
+test('cnor_preempt_tests', cnor_preempt_tests_exe)
 
 cnor_quantum_tests_exe = executable('cnor_quantum_tests',
     'tests/src/cnor/quantum.c',
-    dependencies: [cnor_quantum_dep],
+    dependencies: [cnor_test_dep, cnor_quantum_dep],
 )
+test('cnor_quantum_tests', cnor_quantum_tests_exe)
 
 cnor_timer_tests_exe = executable('cnor_timer_tests',
     'tests/src/cnor/timer.c',
-    dependencies: [cnor_timer_dep],
+    dependencies: [cnor_test_dep, cnor_timer_dep],
 )
-
-test('service.invalid', cnor_service_tests_exe, args: ['invalid'])
-test('service.tree', cnor_service_tests_exe, args: ['tree'])
-test('service.dependencies', cnor_service_tests_exe, args: ['dependencies'])
-test('service.capacity', cnor_service_tests_exe, args: ['capacity'])
-test('service.version', cnor_service_tests_exe, args: ['version'])
-test('service.leases', cnor_service_tests_exe, args: ['leases'])
-test('service.copied', cnor_service_tests_exe, args: ['copied'])
-test('service.independent', cnor_service_tests_exe, args: ['independent'])
-test('user_service.grant', cnor_user_service_tests_exe, args: ['grant'])
-test('user_service.stale', cnor_user_service_tests_exe, args: ['stale'])
-test('user_service.isolation', cnor_user_service_tests_exe, args: ['isolation'])
-test('user_service.capacity', cnor_user_service_tests_exe, args: ['capacity'])
-test('user_service.terminal', cnor_user_service_tests_exe, args: ['terminal'])
-test('user_service.invalid', cnor_user_service_tests_exe, args: ['invalid'])
-test('user_service.exhaustion', cnor_user_service_tests_exe, args: ['exhaustion'])
-test('user_service.wait', cnor_user_service_tests_exe, args: ['wait'])
-test('contracts.headless', cnor_contract_tests_exe, args: ['headless'])
-test('contracts.boot_invalid', cnor_contract_tests_exe, args: ['boot_invalid'])
-test('contracts.framebuffer', cnor_contract_tests_exe, args: ['framebuffer'])
-test('contracts.order', cnor_contract_tests_exe, args: ['order'])
-test('contracts.missing', cnor_contract_tests_exe, args: ['missing'])
-test('contracts.cycle', cnor_contract_tests_exe, args: ['cycle'])
-test('contracts.duplicate', cnor_contract_tests_exe, args: ['duplicate'])
-test('contracts.failure', cnor_contract_tests_exe, args: ['failure'])
-test('contracts.capacity', cnor_contract_tests_exe, args: ['capacity'])
-test('irq.order', cnor_irq_tests_exe, args: ['order'])
-test('irq.unbound', cnor_irq_tests_exe, args: ['unbound'])
-test('irq.invalid', cnor_irq_tests_exe, args: ['invalid'])
-test('irq.duplicate', cnor_irq_tests_exe, args: ['duplicate'])
-test('irq.unbind', cnor_irq_tests_exe, args: ['unbind'])
-test('irq.independent', cnor_irq_tests_exe, args: ['independent'])
-test('physical.map', cnor_physical_tests_exe, args: ['map'])
-test('physical.alignment', cnor_physical_tests_exe, args: ['alignment'])
-test('physical.reservation', cnor_physical_tests_exe, args: ['reservation'])
-test('physical.exhaustion', cnor_physical_tests_exe, args: ['exhaustion'])
-test('physical.release', cnor_physical_tests_exe, args: ['release'])
-test('physical.capacity', cnor_physical_tests_exe, args: ['capacity'])
-test('physical.invalid', cnor_physical_tests_exe, args: ['invalid'])
-test('physical.high', cnor_physical_tests_exe, args: ['high'])
-test('physical.empty', cnor_physical_tests_exe, args: ['empty'])
-test('physical.holes', cnor_physical_tests_exe, args: ['holes'])
-test('virtual.invalid', cnor_virtual_tests_exe, args: ['invalid'])
-test('virtual.alignment', cnor_virtual_tests_exe, args: ['alignment'])
-test('virtual.mapping', cnor_virtual_tests_exe, args: ['mapping'])
-test('virtual.duplicate', cnor_virtual_tests_exe, args: ['duplicate'])
-test('virtual.unmap', cnor_virtual_tests_exe, args: ['unmap'])
-test('virtual.offset', cnor_virtual_tests_exe, args: ['offset'])
-test('virtual.failure', cnor_virtual_tests_exe, args: ['failure'])
-test('virtual.wide', cnor_virtual_tests_exe, args: ['wide'])
-test('virtual.user', cnor_virtual_tests_exe, args: ['user'])
-test('space.selection', cnor_space_tests_exe)
-test('syscall.invalid', cnor_syscall_tests_exe, args: ['invalid'])
-test('syscall.dispatch', cnor_syscall_tests_exe, args: ['dispatch'])
-test('syscall.unknown', cnor_syscall_tests_exe, args: ['unknown'])
-test('syscall.nested', cnor_syscall_tests_exe, args: ['nested'])
-test('syscall.bad_result', cnor_syscall_tests_exe, args: ['bad_result'])
-test('process.exit', cnor_process_tests_exe, args: ['exit'])
-test('process.fault', cnor_process_tests_exe, args: ['fault'])
-test('process.invalid_mapping', cnor_process_tests_exe, args: ['invalid_mapping'])
-test('process.entry_failure', cnor_process_tests_exe, args: ['entry_failure'])
-test('process.yield', cnor_process_tests_exe, args: ['yield'])
-test('process.block', cnor_process_tests_exe, args: ['block'])
-test('process.task', cnor_process_tests_exe, args: ['task'])
-test('process.preempt', cnor_process_tests_exe, args: ['preempt'])
-test('ipc.invalid', cnor_ipc_tests_exe, args: ['invalid'])
-test('ipc.empty', cnor_ipc_tests_exe, args: ['empty'])
-test('ipc.ownership', cnor_ipc_tests_exe, args: ['ownership'])
-test('ipc.wrap', cnor_ipc_tests_exe, args: ['wrap'])
-test('console.invalid', cnor_console_tests_exe, args: ['invalid'])
-test('console.empty', cnor_console_tests_exe, args: ['empty'])
-test('console.order', cnor_console_tests_exe, args: ['order'])
-test('console.wrap', cnor_console_tests_exe, args: ['wrap'])
-test('console.overflow', cnor_console_tests_exe, args: ['overflow'])
-test('console.lose', cnor_console_tests_exe, args: ['lose'])
-test('console.reader', cnor_console_tests_exe, args: ['reader'])
-test('channel.early', cnor_channel_tests_exe, args: ['early'])
-test('channel.blocked', cnor_channel_tests_exe, args: ['blocked'])
-test('channel.stale', cnor_channel_tests_exe, args: ['stale'])
-test('channel.denied', cnor_channel_tests_exe, args: ['denied'])
-test('channel.close_waiting', cnor_channel_tests_exe, args: ['close_waiting'])
-test('channel.close_queued', cnor_channel_tests_exe, args: ['close_queued'])
-test('exception.resume', cnor_exception_tests_exe, args: ['resume'])
-test('exception.stop', cnor_exception_tests_exe, args: ['stop'])
-test('exception.invalid', cnor_exception_tests_exe, args: ['invalid'])
-test('exception.nested', cnor_exception_tests_exe, args: ['nested'])
-test('exception.invalid_action', cnor_exception_tests_exe, args: ['invalid_action'])
-test('exception.breakpoint', cnor_exception_tests_exe, args: ['breakpoint'])
-test('exception.unknown_access', cnor_exception_tests_exe, args: ['unknown_access'])
-test('exception.recovery', cnor_exception_tests_exe, args: ['recovery'])
-test('scheduler.order', cnor_scheduler_tests_exe, args: ['order'])
-test('scheduler.empty', cnor_scheduler_tests_exe, args: ['empty'])
-test('scheduler.capacity', cnor_scheduler_tests_exe, args: ['capacity'])
-test('scheduler.duplicate', cnor_scheduler_tests_exe, args: ['duplicate'])
-test('scheduler.failure', cnor_scheduler_tests_exe, args: ['failure'])
-test('scheduler.busy', cnor_scheduler_tests_exe, args: ['busy'])
-test('scheduler.single', cnor_scheduler_tests_exe, args: ['single'])
-test('scheduler.cancel_ready', cnor_scheduler_tests_exe, args: ['cancel_ready'])
-test('scheduler.remove_order', cnor_scheduler_tests_exe, args: ['remove_order'])
-test('wait.token', cnor_wait_tests_exe, args: ['token'])
-test('wait.early', cnor_wait_tests_exe, args: ['early'])
-test('wait.blocked', cnor_wait_tests_exe, args: ['blocked'])
-test('wait.peer', cnor_wait_tests_exe, args: ['peer'])
-test('wait.multiple', cnor_wait_tests_exe, args: ['multiple'])
-test('wait.race', cnor_wait_tests_exe, args: ['race'])
-test('wait.invalid', cnor_wait_tests_exe, args: ['invalid'])
-test('wait.mismatch', cnor_wait_tests_exe, args: ['mismatch'])
-test('wait.cancel_waiter', cnor_wait_tests_exe, args: ['cancel_waiter'])
-test('deadline.exact', cnor_deadline_tests_exe, args: ['exact'])
-test('deadline.order', cnor_deadline_tests_exe, args: ['order'])
-test('deadline.tie', cnor_deadline_tests_exe, args: ['tie'])
-test('deadline.cancel', cnor_deadline_tests_exe, args: ['cancel'])
-test('deadline.capacity', cnor_deadline_tests_exe, args: ['capacity'])
-test('deadline.overflow', cnor_deadline_tests_exe, args: ['overflow'])
-test('deadline.reentrant', cnor_deadline_tests_exe, args: ['reentrant'])
-test('deadline.invalid', cnor_deadline_tests_exe, args: ['invalid'])
-test('sleep.early', cnor_sleep_tests_exe, args: ['early'])
-test('sleep.waiting', cnor_sleep_tests_exe, args: ['waiting'])
-test('sleep.reuse', cnor_sleep_tests_exe, args: ['reuse'])
-test('sleep.invalid', cnor_sleep_tests_exe, args: ['invalid'])
-test('sleep.cancel_waiting', cnor_sleep_tests_exe, args: ['cancel_waiting'])
-test('sleep.cancel_early', cnor_sleep_tests_exe, args: ['cancel_early'])
-test('sleep.cancel_retry', cnor_sleep_tests_exe, args: ['cancel_retry'])
-test('stack.complete', cnor_stack_tests_exe, args: ['complete'])
-test('stack.failure', cnor_stack_tests_exe, args: ['failure'])
-test('stack.invalid', cnor_stack_tests_exe, args: ['invalid'])
-test('stack.inactive', cnor_stack_tests_exe, args: ['inactive'])
-test('preempt.complete', cnor_preempt_tests_exe, args: ['complete'])
-test('preempt.invalid', cnor_preempt_tests_exe, args: ['invalid'])
-test('preempt.idle', cnor_preempt_tests_exe, args: ['idle'])
-test('preempt.mask_violation', cnor_preempt_tests_exe, args: ['mask_violation'])
-test('quantum.invalid', cnor_quantum_tests_exe, args: ['invalid'])
-test('quantum.budget', cnor_quantum_tests_exe, args: ['budget'])
-test('quantum.reset', cnor_quantum_tests_exe, args: ['reset'])
-test('quantum.single', cnor_quantum_tests_exe, args: ['single'])
-test('quantum.saturation', cnor_quantum_tests_exe, args: ['saturation'])
-test('timer.events', cnor_timer_tests_exe, args: ['events'])
-test('timer.inactive', cnor_timer_tests_exe, args: ['inactive'])
-test('timer.invalid', cnor_timer_tests_exe, args: ['invalid'])
-test('timer.busy', cnor_timer_tests_exe, args: ['busy'])
-test('timer.failure', cnor_timer_tests_exe, args: ['failure'])
+test('cnor_timer_tests', cnor_timer_tests_exe)
 
 subdir('tests/src/cnor/elf32')
 
 cnor_pixel_tests_exe = executable('cnor_pixel_tests',
     'tests/src/cnor/pixel.c',
-    dependencies: [cnor_pixel_dep],
+    dependencies: [cnor_test_dep, cnor_pixel_dep],
 )
-test('pixel.size', cnor_pixel_tests_exe)
-test('user_console.invalid', cnor_user_console_tests_exe, args: ['invalid'])
-test('user_console.rights', cnor_user_console_tests_exe, args: ['rights'])
-test('user_console.read', cnor_user_console_tests_exe, args: ['read'])
-test('user_console.empty', cnor_user_console_tests_exe, args: ['empty'])
-test('user_console.lost', cnor_user_console_tests_exe, args: ['lost'])
-test('user_console.write', cnor_user_console_tests_exe, args: ['write'])
-test('user_console.chunk', cnor_user_console_tests_exe, args: ['chunk'])
-test('user_console.bounds', cnor_user_console_tests_exe, args: ['bounds'])
-test('user_console.wait', cnor_user_console_tests_exe, args: ['wait'])
+test('cnor_pixel_tests', cnor_pixel_tests_exe)

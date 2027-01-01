@@ -21,6 +21,8 @@ foreach(i RANGE 1 275)
     string(APPEND contents "CNOR independently formatted FAT16 volume.\n")
 endforeach()
 file(WRITE "${payload}" "${contents}")
+# What the probe reads (image.c).
+set(probe_environment "CNOR_TEST_IMAGE=${image}" "CNOR_TEST_PAYLOAD=${payload}" "CNOR_TEST_VARIANT=${FAT_VARIANT}")
 # mkfs.fat -C expects the size in KiB.
 execute_process(COMMAND "${MKFS}" -F "${FAT_VARIANT}" ${cluster} -C "${image}" "${size}" RESULT_VARIABLE result)
 if(NOT result STREQUAL "0")
@@ -41,12 +43,13 @@ execute_process(COMMAND "${MCOPY}" -i "${image}" "${payload}" "${directory}/Long
 if(NOT result STREQUAL "0")
     message(FATAL_ERROR "mcopy failed: ${result}")
 endif()
-execute_process(COMMAND "${PROBE}" "${image}" "${payload}" "${FAT_VARIANT}" RESULT_VARIABLE result)
+execute_process(COMMAND "${CMAKE_COMMAND}" -E env ${probe_environment} "${PROBE}" RESULT_VARIABLE result)
 if(NOT result STREQUAL "0")
     message(FATAL_ERROR "CNOR FAT16 image test failed: ${result}")
 endif()
 # The exact same filesystem can also be presented over a larger logical block size.
-execute_process(COMMAND "${PROBE}" "${image}" "${payload}" "${FAT_VARIANT}" large-block RESULT_VARIABLE result)
+execute_process(COMMAND "${CMAKE_COMMAND}" -E env ${probe_environment}
+    CNOR_TEST_BLOCK=large-block "${PROBE}" RESULT_VARIABLE result)
 if(NOT result STREQUAL "0")
     message(FATAL_ERROR "CNOR FAT16 image test with large logical blocks failed: ${result}")
 endif()
@@ -74,7 +77,8 @@ foreach(block sector large-block)
     set(modified "${OUTPUT_DIR}/modified-${block}.img")
     set(extracted "${OUTPUT_DIR}/extracted-${block}.txt")
     file(REMOVE "${modified}" "${extracted}")
-    execute_process(COMMAND "${PROBE}" "${image}" "${payload}" "${FAT_VARIANT}" "${block}" "${modified}"
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E env ${probe_environment}
+        "CNOR_TEST_BLOCK=${block}" "CNOR_TEST_OUTPUT=${modified}" "${PROBE}"
         RESULT_VARIABLE result)
     if(NOT result STREQUAL "0")
         message(FATAL_ERROR "CNOR overwrite/remount failed: ${result}")

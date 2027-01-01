@@ -5,27 +5,13 @@
 #include "cnor/module/resolver.h"
 #include "cnor/module/image/signed/format.h"
 #include "cnor/service.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Report failed case assertion.
- * @param[in] x Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(x)                                                                               \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(x))                                                                              \
-            {                                                                                      \
-                fprintf(stderr, "%d: %s\n", __LINE__, #x);                                         \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Test trace capacity.
  */
@@ -299,21 +285,19 @@ verify(void *context, uint32_t algorithm, uint32_t key, const uint8_t *message, 
 
 /**
  * @brief Exercise one resolver regression.
- * @param[in] argc Argument count.
- * @param[in] argv Test case.
- * @return Zero for successful assertions.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
-    const char *test = argv[1];
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_memory_range_t memory = {4096, 65536, CNOR_MEMORY_AVAILABLE};
     cnor_boot_info_t boot = {CNOR_BOOT_VERSION, &memory, 1, NULL};
     cnor_module_runtime_t runtime;
     const cnor_service_t *services[4];
-    CHECK(cnor_module_runtime_init(&runtime, services, !strcmp(test, "runtime_capacity") ? 2 : 4,
-                                   &boot));
+    lh_test_require(test,
+                    cnor_module_runtime_init(&runtime, services,
+                                             !strcmp(selected, "runtime_capacity") ? 2 : 4, &boot));
     trace_t trace = {{0}, 0};
     fixture_t a = {1, &trace, false, false, 0, 0};
     fixture_t b = {2, &trace, false, false, 0, 0};
@@ -336,7 +320,7 @@ main(int argc, char **argv)
     cnor_module_image_backend_t backend_b = {40, 4, stage, release, &b};
     cnor_module_image_backend_t backend_c = {40, 4, stage, release, &c};
     uint8_t scratch[IMAGE_MAX];
-    lh_bool_t signed_case = !strncmp(test, "signed_", 7);
+    lh_bool_t signed_case = !strncmp(selected, "signed_", 7);
     if (signed_case)
     {
         specs[0].requires_count = 1;
@@ -362,89 +346,90 @@ main(int argc, char **argv)
     cnor_module_bindings_t provider = {NULL, 0, NULL, &export, 1};
     cnor_module_import_t import = {1, "test.value", 1};
     cnor_module_bindings_t consumer = {&import, 1, &imported, NULL, 0};
-    if (!strcmp(test, "cycle"))
+    if (!strcmp(selected, "cycle"))
     {
         b_dep = 3;
         expected = CNOR_DEPENDENCY;
     }
-    else if (!strcmp(test, "missing"))
+    else if (!strcmp(selected, "missing"))
     {
         b_dep = 9;
         specs[0].requires_count = 1;
         mc.requires_count = 1;
         expected = CNOR_DEPENDENCY;
     }
-    else if (!strcmp(test, "capacity"))
+    else if (!strcmp(selected, "capacity"))
     {
         capacity = 2;
         expected = CNOR_CAPACITY;
     }
-    else if (!strcmp(test, "runtime_capacity"))
+    else if (!strcmp(selected, "runtime_capacity"))
     {
         expected = CNOR_CAPACITY;
     }
-    else if (!strcmp(test, "duplicate"))
+    else if (!strcmp(selected, "duplicate"))
     {
         specs[2].id = 2;
         expected = CNOR_DUPLICATE;
     }
-    else if (!strcmp(test, "import") || !strcmp(test, "version"))
+    else if (!strcmp(selected, "import") || !strcmp(selected, "version"))
     {
         specs[2].bindings = &provider;
         specs[1].bindings = &consumer;
-        if (!strcmp(test, "version"))
+        if (!strcmp(selected, "version"))
         {
             import.version = 2;
             expected = CNOR_DEPENDENCY;
         }
     }
-    else if (!strcmp(test, "root_busy"))
+    else if (!strcmp(selected, "root_busy"))
     {
-        CHECK(cnor_module_runtime_start(&runtime, &existing, &ma) == CNOR_OK);
+        lh_test_require(test, cnor_module_runtime_start(&runtime, &existing, &ma) == CNOR_OK);
         root = 1;
         expected = CNOR_BUSY;
     }
-    else if (!strcmp(test, "borrowed_version"))
+    else if (!strcmp(selected, "borrowed_version"))
     {
-        CHECK(cnor_module_runtime_start_bound(&runtime, &existing, &ma, &provider) == CNOR_OK);
+        lh_test_require(
+            test, cnor_module_runtime_start_bound(&runtime, &existing, &ma, &provider) == CNOR_OK);
         specs[1].bindings = &consumer;
         import.version = 2;
         expected = CNOR_DEPENDENCY;
     }
-    else if (!strcmp(test, "borrowed") || !strcmp(test, "borrowed_failure"))
+    else if (!strcmp(selected, "borrowed") || !strcmp(selected, "borrowed_failure"))
     {
-        CHECK(cnor_module_runtime_start(&runtime, &existing, &ma) == CNOR_OK);
-        if (!strcmp(test, "borrowed_failure"))
+        lh_test_require(test, cnor_module_runtime_start(&runtime, &existing, &ma) == CNOR_OK);
+        if (!strcmp(selected, "borrowed_failure"))
         {
             c.fail_start = true;
             expected = CNOR_START_FAILED;
         }
     }
-    else if (!strcmp(test, "start_failure"))
+    else if (!strcmp(selected, "start_failure"))
     {
         c.fail_start = true;
         expected = CNOR_START_FAILED;
     }
-    else if (!strcmp(test, "signed_missing_source"))
+    else if (!strcmp(selected, "signed_missing_source"))
     {
         expected = CNOR_INVALID;
     }
-    else if (!strcmp(test, "signed_tamper"))
+    else if (!strcmp(selected, "signed_tamper"))
     {
         source.b[source.b_size - 1u] = 0;
         expected = CNOR_AUTH_FAILED;
     }
-    else if (!strcmp(test, "signed_key"))
+    else if (!strcmp(selected, "signed_key"))
     {
         specs[0].key = 8;
         expected = CNOR_AUTH_FAILED;
     }
-    else if (!strcmp(test, "signed_graph"))
+    else if (!strcmp(selected, "signed_graph"))
     {
         source.b_size = image(source.b, 3, 1);
         expected = CNOR_AUTH_FAILED;
     }
-    else if (!strcmp(test, "signed_rollback_retry"))
+    else if (!strcmp(selected, "signed_rollback_retry"))
     {
         c.fail_start = true;
         c.fail_release = true;
@@ -452,93 +437,136 @@ main(int argc, char **argv)
     }
     cnor_status_t result = cnor_module_resolver_load(
         &resolver, &runtime, slots, capacity, specs, 3, root,
-        signed_case && strcmp(test, "signed_missing_source") ? &reader : NULL,
+        signed_case && strcmp(selected, "signed_missing_source") ? &reader : NULL,
         signed_case ? scratch : NULL, signed_case ? sizeof(scratch) : 0,
         signed_case ? &verifier : NULL);
-    CHECK(result == expected);
-    if (!strcmp(test, "root_busy") || !strcmp(test, "borrowed_version"))
+    lh_test_require(test, result == expected);
+    if (!strcmp(selected, "root_busy") || !strcmp(selected, "borrowed_version"))
     {
-        CHECK(trace.count == 1 && runtime.registry.count == 1 && !resolver.self &&
-              !runtime.registry.leases && !source.reads);
-        CHECK(cnor_module_runtime_stop(&existing) == CNOR_OK);
-        return 0;
+        lh_test_require(test, trace.count == 1 && runtime.registry.count == 1 && !resolver.self &&
+                                  !runtime.registry.leases && !source.reads);
+        lh_test_require(test, cnor_module_runtime_stop(&existing) == CNOR_OK);
+        return;
     }
     if (expected == CNOR_DEPENDENCY || expected == CNOR_DUPLICATE || expected == CNOR_CAPACITY ||
         expected == CNOR_INVALID)
     {
-        CHECK(!trace.count && !source.reads && !runtime.registry.count && !resolver.self);
-        return 0;
+        lh_test_require(test,
+                        !trace.count && !source.reads && !runtime.registry.count && !resolver.self);
+        return;
     }
     if (expected == CNOR_RELEASE_FAILED)
     {
-        CHECK(resolver.self == &resolver && runtime.registry.count == 2 && c.stages == 1);
+        lh_test_require(test,
+                        resolver.self == &resolver && runtime.registry.count == 2 && c.stages == 1);
         c.fail_release = false;
-        CHECK(cnor_module_resolver_unload(&resolver) == CNOR_OK);
-        CHECK(!runtime.registry.count && !runtime.registry.leases && trace.count == 4);
-        return 0;
+        lh_test_require(test, cnor_module_resolver_unload(&resolver) == CNOR_OK);
+        lh_test_require(test,
+                        !runtime.registry.count && !runtime.registry.leases && trace.count == 4);
+        return;
     }
     if (expected != CNOR_OK)
     {
-        CHECK(!resolver.self); /* Root never completed activation. */
-        CHECK(trace.count == (existing.owner ? 3u : 4u));
-        CHECK(trace.events[0] == 1 && trace.events[1] == 2 && trace.events[2] == -2);
+        lh_test_require(test, !resolver.self); /* Root never completed activation. */
+        lh_test_require(test, trace.count == (existing.owner ? 3u : 4u));
+        lh_test_require(test,
+                        trace.events[0] == 1 && trace.events[1] == 2 && trace.events[2] == -2);
         if (existing.owner)
         {
-            CHECK(runtime.registry.count == 1 && cnor_module_runtime_stop(&existing) == CNOR_OK);
+            lh_test_require(test, runtime.registry.count == 1 &&
+                                      cnor_module_runtime_stop(&existing) == CNOR_OK);
         }
         else
         {
-            CHECK(!runtime.registry.count && trace.events[3] == -1);
+            lh_test_require(test, !runtime.registry.count && trace.events[3] == -1);
         }
-        CHECK(!runtime.registry.leases);
-        return 0;
+        lh_test_require(test, !runtime.registry.leases);
+        return;
     }
-    CHECK(trace.count == 3 && trace.events[0] == 1 && trace.events[1] == 2 && trace.events[2] == 3);
-    CHECK(runtime.registry.count == 3 && resolver.self == &resolver);
-    if (!strcmp(test, "import"))
+    lh_test_require(test, trace.count == 3 && trace.events[0] == 1 && trace.events[1] == 2 &&
+                              trace.events[2] == 3);
+    lh_test_require(test, runtime.registry.count == 3 && resolver.self == &resolver);
+    if (!strcmp(selected, "import"))
     {
-        CHECK(imported == &exported_value);
+        lh_test_require(test, imported == &exported_value);
     }
     if (signed_case)
     {
-        CHECK(source.reads == 2 && b.stages == 1 && c.stages == 1);
+        lh_test_require(test, source.reads == 2 && b.stages == 1 && c.stages == 1);
     }
     cnor_module_resolver_t copied = resolver;
-    CHECK(cnor_module_resolver_unload(&copied) == CNOR_INVALID);
-    if (!strcmp(test, "lease_retry"))
+    lh_test_require(test, cnor_module_resolver_unload(&copied) == CNOR_INVALID);
+    if (!strcmp(selected, "lease_retry"))
     {
         cnor_service_lease_t external = {0};
-        CHECK(cnor_module_runtime_acquire(&runtime, 3, &external));
-        CHECK(cnor_module_resolver_unload(&resolver) == CNOR_BUSY && trace.count == 3);
-        CHECK(cnor_service_release(&external));
+        lh_test_require(test, cnor_module_runtime_acquire(&runtime, 3, &external));
+        lh_test_require(test,
+                        cnor_module_resolver_unload(&resolver) == CNOR_BUSY && trace.count == 3);
+        lh_test_require(test, cnor_service_release(&external));
     }
-    if (!strcmp(test, "signed_release_retry"))
+    if (!strcmp(selected, "signed_release_retry"))
     {
         c.fail_release = true;
-        CHECK(cnor_module_resolver_unload(&resolver) == CNOR_RELEASE_FAILED);
-        CHECK(trace.count == 4 && trace.events[3] == -3 && runtime.registry.count == 2);
+        lh_test_require(test, cnor_module_resolver_unload(&resolver) == CNOR_RELEASE_FAILED);
+        lh_test_require(test,
+                        trace.count == 4 && trace.events[3] == -3 && runtime.registry.count == 2);
         c.fail_release = false;
     }
     if (existing.owner)
     {
-        CHECK(cnor_module_runtime_stop(&existing) == CNOR_BUSY);
+        lh_test_require(test, cnor_module_runtime_stop(&existing) == CNOR_BUSY);
     }
-    CHECK(cnor_module_resolver_unload(&resolver) == CNOR_OK);
-    CHECK(!resolver.self && !imported && trace.events[3] == -3 && trace.events[4] == -2);
+    lh_test_require(test, cnor_module_resolver_unload(&resolver) == CNOR_OK);
+    lh_test_require(test,
+                    !resolver.self && !imported && trace.events[3] == -3 && trace.events[4] == -2);
     if (existing.owner)
     {
-        CHECK(trace.count == 5 && runtime.registry.count == 1);
-        CHECK(cnor_module_runtime_stop(&existing) == CNOR_OK);
+        lh_test_require(test, trace.count == 5 && runtime.registry.count == 1);
+        lh_test_require(test, cnor_module_runtime_stop(&existing) == CNOR_OK);
     }
-    CHECK(trace.count == 6 && trace.events[5] == -1 && !runtime.registry.count &&
-          !runtime.registry.leases);
-    CHECK(cnor_module_resolver_unload(&resolver) == CNOR_OK);
-    if (!strcmp(test, "reuse"))
+    lh_test_require(test, trace.count == 6 && trace.events[5] == -1 && !runtime.registry.count &&
+                              !runtime.registry.leases);
+    lh_test_require(test, cnor_module_resolver_unload(&resolver) == CNOR_OK);
+    if (!strcmp(selected, "reuse"))
     {
-        CHECK(cnor_module_resolver_load(&resolver, &runtime, slots, 3, specs, 3, 3, &reader,
-                                        scratch, sizeof(scratch), &verifier) == CNOR_OK);
-        CHECK(cnor_module_resolver_unload(&resolver) == CNOR_OK);
-        CHECK(trace.count == 12 && !runtime.registry.count && !runtime.registry.leases);
+        lh_test_require(test, cnor_module_resolver_load(&resolver, &runtime, slots, 3, specs, 3, 3,
+                                                        &reader, scratch, sizeof(scratch),
+                                                        &verifier) == CNOR_OK);
+        lh_test_require(test, cnor_module_resolver_unload(&resolver) == CNOR_OK);
+        lh_test_require(test,
+                        trace.count == 12 && !runtime.registry.count && !runtime.registry.leases);
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("module_resolver", "order", run_case),
+    lh_test_entry_initializer("module_resolver", "cycle", run_case),
+    lh_test_entry_initializer("module_resolver", "missing", run_case),
+    lh_test_entry_initializer("module_resolver", "capacity", run_case),
+    lh_test_entry_initializer("module_resolver", "runtime_capacity", run_case),
+    lh_test_entry_initializer("module_resolver", "duplicate", run_case),
+    lh_test_entry_initializer("module_resolver", "import", run_case),
+    lh_test_entry_initializer("module_resolver", "version", run_case),
+    lh_test_entry_initializer("module_resolver", "borrowed", run_case),
+    lh_test_entry_initializer("module_resolver", "borrowed_failure", run_case),
+    lh_test_entry_initializer("module_resolver", "borrowed_version", run_case),
+    lh_test_entry_initializer("module_resolver", "root_busy", run_case),
+    lh_test_entry_initializer("module_resolver", "start_failure", run_case),
+    lh_test_entry_initializer("module_resolver", "lease_retry", run_case),
+    lh_test_entry_initializer("module_resolver", "reuse", run_case),
+    lh_test_entry_initializer("module_resolver", "signed_chain", run_case),
+    lh_test_entry_initializer("module_resolver", "signed_key", run_case),
+    lh_test_entry_initializer("module_resolver", "signed_graph", run_case),
+    lh_test_entry_initializer("module_resolver", "signed_tamper", run_case),
+    lh_test_entry_initializer("module_resolver", "signed_missing_source", run_case),
+    lh_test_entry_initializer("module_resolver", "signed_release_retry", run_case),
+    lh_test_entry_initializer("module_resolver", "signed_rollback_retry", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

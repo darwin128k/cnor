@@ -6,26 +6,11 @@
 #include "cnor/event.h"
 #include "cnor/scheduler.h"
 #include "cnor/time/deadline.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdbool.h>
-
-/**
- * @brief Fail the current test if a condition is false.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Simulate a stackless task waiting for an armed sleep.
@@ -51,93 +36,111 @@ resume(void *context)
 
 /**
  * @brief Execute the selected sleep test.
- * @param[in] argc Argument count.
- * @param[in] argv Test-name argument.
- * @return Zero for success, nonzero otherwise.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_sleep_t sleep;
     cnor_deadline_queue_t queue;
     cnor_deadline_slot_t deadline_slots[1];
     cnor_scheduler_t scheduler;
     cnor_task_slot_t task_slots[1];
-    CHECK(argc == 2);
-    CHECK(cnor_deadline_init(&queue, deadline_slots, 1, 0));
-    CHECK(cnor_scheduler_init(&scheduler, task_slots, 1));
-    CHECK(cnor_sleep_init(&sleep, &queue, &scheduler));
-    if (!strcmp(argv[1], "early"))
+    lh_test_require(test, cnor_deadline_init(&queue, deadline_slots, 1, 0));
+    lh_test_require(test, cnor_scheduler_init(&scheduler, task_slots, 1));
+    lh_test_require(test, cnor_sleep_init(&sleep, &queue, &scheduler));
+    if (!strcmp(selected, "early"))
     {
-        CHECK(cnor_sleep_arm(&sleep, 2));
-        CHECK(cnor_deadline_advance(&queue, 2) && sleep.event.pending);
-        CHECK(!cnor_sleep_finish(&sleep));
-        CHECK(cnor_scheduler_add(&scheduler, resume, &sleep));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(task_slots[0].status == CNOR_TASK_COMPLETE && !sleep.outstanding);
+        lh_test_require(test, cnor_sleep_arm(&sleep, 2));
+        lh_test_require(test, cnor_deadline_advance(&queue, 2) && sleep.event.pending);
+        lh_test_require(test, !cnor_sleep_finish(&sleep));
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &sleep));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, task_slots[0].status == CNOR_TASK_COMPLETE && !sleep.outstanding);
     }
-    else if (!strcmp(argv[1], "waiting"))
+    else if (!strcmp(selected, "waiting"))
     {
-        CHECK(cnor_sleep_arm(&sleep, 3));
-        CHECK(cnor_scheduler_add(&scheduler, resume, &sleep));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_deadline_advance(&queue, 2));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING);
-        CHECK(cnor_deadline_advance(&queue, 1));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(task_slots[0].status == CNOR_TASK_COMPLETE && sleep.fired == 3);
+        lh_test_require(test, cnor_sleep_arm(&sleep, 3));
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &sleep));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, cnor_deadline_advance(&queue, 2));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING);
+        lh_test_require(test, cnor_deadline_advance(&queue, 1));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, task_slots[0].status == CNOR_TASK_COMPLETE && sleep.fired == 3);
     }
-    else if (!strcmp(argv[1], "reuse"))
+    else if (!strcmp(selected, "reuse"))
     {
-        CHECK(cnor_sleep_arm(&sleep, 1) && !cnor_sleep_arm(&sleep, 1));
-        CHECK(cnor_deadline_advance(&queue, 1));
-        CHECK(!cnor_sleep_arm(&sleep, 1) && !cnor_sleep_finish(&sleep));
-        CHECK(cnor_scheduler_add(&scheduler, resume, &sleep));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_sleep_arm(&sleep, 2) && sleep.started == 1);
-        CHECK(cnor_deadline_advance(&queue, 2) && sleep.fired == 3);
+        lh_test_require(test, cnor_sleep_arm(&sleep, 1) && !cnor_sleep_arm(&sleep, 1));
+        lh_test_require(test, cnor_deadline_advance(&queue, 1));
+        lh_test_require(test, !cnor_sleep_arm(&sleep, 1) && !cnor_sleep_finish(&sleep));
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &sleep));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, cnor_sleep_arm(&sleep, 2) && sleep.started == 1);
+        lh_test_require(test, cnor_deadline_advance(&queue, 2) && sleep.fired == 3);
     }
-    else if (!strcmp(argv[1], "cancel_waiting"))
+    else if (!strcmp(selected, "cancel_waiting"))
     {
-        CHECK(cnor_sleep_arm(&sleep, 3));
-        CHECK(cnor_scheduler_add(&scheduler, resume, &sleep));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(!cnor_sleep_cancel(&sleep) && sleep.armed);
-        CHECK(cnor_scheduler_cancel(&scheduler, resume, &sleep));
-        CHECK(cnor_scheduler_remove(&scheduler, resume, &sleep));
-        CHECK(cnor_sleep_cancel(&sleep) && !deadline_slots[0].handler);
-        CHECK(cnor_deadline_advance(&queue, 3) && !sleep.event.pending && !sleep.delivered);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
-        CHECK(cnor_sleep_arm(&sleep, 1));
-        CHECK(cnor_sleep_cancel(&sleep) && cnor_sleep_cancel(&sleep));
+        lh_test_require(test, cnor_sleep_arm(&sleep, 3));
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &sleep));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, !cnor_sleep_cancel(&sleep) && sleep.armed);
+        lh_test_require(test, cnor_scheduler_cancel(&scheduler, resume, &sleep));
+        lh_test_require(test, cnor_scheduler_remove(&scheduler, resume, &sleep));
+        lh_test_require(test, cnor_sleep_cancel(&sleep) && !deadline_slots[0].handler);
+        lh_test_require(test, cnor_deadline_advance(&queue, 3) && !sleep.event.pending &&
+                                  !sleep.delivered);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
+        lh_test_require(test, cnor_sleep_arm(&sleep, 1));
+        lh_test_require(test, cnor_sleep_cancel(&sleep) && cnor_sleep_cancel(&sleep));
     }
-    else if (!strcmp(argv[1], "cancel_early"))
+    else if (!strcmp(selected, "cancel_early"))
     {
-        CHECK(cnor_sleep_arm(&sleep, 1));
-        CHECK(cnor_deadline_advance(&queue, 1) && sleep.event.pending);
-        CHECK(cnor_sleep_cancel(&sleep) && !sleep.event.pending && !sleep.outstanding);
-        CHECK(cnor_sleep_arm(&sleep, 2));
-        CHECK(cnor_deadline_advance(&queue, 1) && !sleep.event.pending);
-        CHECK(cnor_deadline_advance(&queue, 1) && sleep.event.pending);
+        lh_test_require(test, cnor_sleep_arm(&sleep, 1));
+        lh_test_require(test, cnor_deadline_advance(&queue, 1) && sleep.event.pending);
+        lh_test_require(test,
+                        cnor_sleep_cancel(&sleep) && !sleep.event.pending && !sleep.outstanding);
+        lh_test_require(test, cnor_sleep_arm(&sleep, 2));
+        lh_test_require(test, cnor_deadline_advance(&queue, 1) && !sleep.event.pending);
+        lh_test_require(test, cnor_deadline_advance(&queue, 1) && sleep.event.pending);
     }
-    else if (!strcmp(argv[1], "cancel_retry"))
+    else if (!strcmp(selected, "cancel_retry"))
     {
-        CHECK(cnor_sleep_arm(&sleep, 2));
+        lh_test_require(test, cnor_sleep_arm(&sleep, 2));
         queue.dispatching = true;
-        CHECK(!cnor_sleep_cancel(&sleep) && sleep.armed && deadline_slots[0].handler);
+        lh_test_require(test,
+                        !cnor_sleep_cancel(&sleep) && sleep.armed && deadline_slots[0].handler);
         queue.dispatching = false;
-        CHECK(cnor_sleep_cancel(&sleep) && !deadline_slots[0].handler);
-        CHECK(cnor_deadline_advance(&queue, 2) && !sleep.event.pending);
+        lh_test_require(test, cnor_sleep_cancel(&sleep) && !deadline_slots[0].handler);
+        lh_test_require(test, cnor_deadline_advance(&queue, 2) && !sleep.event.pending);
     }
-    else if (!strcmp(argv[1], "invalid"))
+    else if (!strcmp(selected, "invalid"))
     {
-        CHECK(!cnor_sleep_init(NULL, &queue, &scheduler));
-        CHECK(!cnor_sleep_arm(&sleep, 0));
-        CHECK(!cnor_sleep_finish(&sleep));
+        lh_test_require(test, !cnor_sleep_init(NULL, &queue, &scheduler));
+        lh_test_require(test, !cnor_sleep_arm(&sleep, 0));
+        lh_test_require(test, !cnor_sleep_finish(&sleep));
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("sleep", "early", run_case),
+    lh_test_entry_initializer("sleep", "waiting", run_case),
+    lh_test_entry_initializer("sleep", "reuse", run_case),
+    lh_test_entry_initializer("sleep", "invalid", run_case),
+    lh_test_entry_initializer("sleep", "cancel_waiting", run_case),
+    lh_test_entry_initializer("sleep", "cancel_early", run_case),
+    lh_test_entry_initializer("sleep", "cancel_retry", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

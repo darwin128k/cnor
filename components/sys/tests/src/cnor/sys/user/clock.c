@@ -5,27 +5,13 @@
 #include "cnor/sys/user/clock.h"
 #include "cnor/sys/user/clock/abi.h"
 #include "cnor/sys/user/datetime/abi.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Fail at the assertion site.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Size of one simulated page in bytes.
  */
@@ -157,18 +143,17 @@ read_clock(void *context, lh_datetime_t *now)
 
 /**
  * @brief Run the selected case.
- * @param[in] argc Argument count.
- * @param[in] argv Name of the case.
- * @return Zero on success, one on a failed check, two for an unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
-    const char *name = argv[1];
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
+    memset(bytes, 0, sizeof(bytes));
+    readings = 0;
     cnor_virtual_backend_t backend = {map, unmap, lookup, NULL};
     cnor_virtual_t space;
-    CHECK(cnor_virtual_init(&space, CNOR_TEST_PAGE, &backend));
+    lh_test_require(test, cnor_virtual_init(&space, CNOR_TEST_PAGE, &backend));
     cnor_process_page_t owned[] = {
         {0x1000, 0x9000, true}, {0x2000, 0xa000, true}, {0x3000, 0xb000, true}};
     cnor_process_pages_t pages = {0};
@@ -181,57 +166,78 @@ main(int argc, char **argv)
     cnor_fs_clock_t clock = {read_clock, &running};
     cnor_sys_user_clock_t binding;
     cnor_syscall_request_t request = {CNOR_SYS_USER_CLOCK_NOW, CNOR_TEST_DATA + 0xffcu, 0};
-    CHECK(cnor_sys_user_clock_init(&binding, &clock, &access));
-    if (!strcmp(name, "now"))
+    lh_test_require(test, cnor_sys_user_clock_init(&binding, &clock, &access));
+    if (!strcmp(selected, "now"))
     {
         /* The record lies across two pages of the process. */
         static const uint8_t packed[] = {0xea, 0x07, 3, 4, 5, 6, 8, 0};
         memset(bytes, 0x5a, sizeof(bytes));
         cnor_syscall_result_t result = cnor_sys_user_clock_call(&binding, &request);
-        CHECK(result.status == CNOR_SYSCALL_OK && result.action == CNOR_SYSCALL_RETURN);
-        CHECK(!result.value && !memcmp(bytes + 0xffcu, packed, sizeof(packed)));
-        CHECK(bytes[0xffbu] == 0x5a && bytes[0x1004u] == 0x5a && readings == 1u);
+        lh_test_require(test,
+                        result.status == CNOR_SYSCALL_OK && result.action == CNOR_SYSCALL_RETURN);
+        lh_test_require(test, !result.value && !memcmp(bytes + 0xffcu, packed, sizeof(packed)));
+        lh_test_require(test, bytes[0xffbu] == 0x5a && bytes[0x1004u] == 0x5a && readings == 1u);
     }
-    else if (!strcmp(name, "refuse"))
+    else if (!strcmp(selected, "refuse"))
     {
         static const uint32_t wrong[] = {0, CNOR_TEST_RO, CNOR_TEST_RO - 7u, CNOR_TEST_FOREIGN,
                                          UINT32_MAX};
         for (size_t i = 0; i < sizeof(wrong) / sizeof(wrong[0]); ++i)
         {
             request.first = wrong[i];
-            CHECK(cnor_sys_user_clock_call(&binding, &request).status == CNOR_SYSCALL_DENIED);
+            lh_test_require(test, cnor_sys_user_clock_call(&binding, &request).status ==
+                                      CNOR_SYSCALL_DENIED);
         }
         request.first = CNOR_TEST_DATA;
         request.second = 1u;
-        CHECK(cnor_sys_user_clock_call(&binding, &request).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test,
+                        cnor_sys_user_clock_call(&binding, &request).status == CNOR_SYSCALL_DENIED);
         request.second = 0;
-        CHECK(!readings);
+        lh_test_require(test, !readings);
         running = false;
-        CHECK(cnor_sys_user_clock_call(&binding, &request).status == CNOR_SYSCALL_UNAVAILABLE);
+        lh_test_require(test, cnor_sys_user_clock_call(&binding, &request).status ==
+                                  CNOR_SYSCALL_UNAVAILABLE);
         /* Without a clock the process has no permission for it. */
-        CHECK(cnor_sys_user_clock_init(&binding, NULL, &access));
-        CHECK(cnor_sys_user_clock_call(&binding, &request).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, cnor_sys_user_clock_init(&binding, NULL, &access));
+        lh_test_require(test,
+                        cnor_sys_user_clock_call(&binding, &request).status == CNOR_SYSCALL_DENIED);
         for (size_t i = 0; i < sizeof(bytes); ++i)
         {
-            CHECK(!bytes[i]);
+            lh_test_require(test, !bytes[i]);
         }
     }
-    else if (!strcmp(name, "invalid"))
+    else if (!strcmp(selected, "invalid"))
     {
         cnor_fs_clock_t empty = {NULL, NULL};
         cnor_user_memory_access_t blind = {&pages, NULL, NULL, NULL};
-        CHECK(!cnor_sys_user_clock_init(NULL, &clock, &access));
-        CHECK(!cnor_sys_user_clock_init(&binding, &empty, &access));
-        CHECK(!cnor_sys_user_clock_init(&binding, &clock, NULL));
-        CHECK(!cnor_sys_user_clock_init(&binding, &clock, &blind));
+        lh_test_require(test, !cnor_sys_user_clock_init(NULL, &clock, &access));
+        lh_test_require(test, !cnor_sys_user_clock_init(&binding, &empty, &access));
+        lh_test_require(test, !cnor_sys_user_clock_init(&binding, &clock, NULL));
+        lh_test_require(test, !cnor_sys_user_clock_init(&binding, &clock, &blind));
         request.number = CNOR_SYS_USER_CLOCK_NOW + 1u;
-        CHECK(cnor_sys_user_clock_call(&binding, &request).status == CNOR_SYSCALL_UNSUPPORTED);
-        CHECK(cnor_sys_user_clock_call(&binding, NULL).status == CNOR_SYSCALL_DENIED);
-        CHECK(cnor_sys_user_clock_call(NULL, &request).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, cnor_sys_user_clock_call(&binding, &request).status ==
+                                  CNOR_SYSCALL_UNSUPPORTED);
+        lh_test_require(test,
+                        cnor_sys_user_clock_call(&binding, NULL).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test,
+                        cnor_sys_user_clock_call(NULL, &request).status == CNOR_SYSCALL_DENIED);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("sys.user_clock", "now", run_case),
+    lh_test_entry_initializer("sys.user_clock", "refuse", run_case),
+    lh_test_entry_initializer("sys.user_clock", "invalid", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

@@ -11,9 +11,9 @@ Read before changing the project. These are design constraints, not just style.
 - LH is the original C11 library, pinned as the `libs/lh` submodule. Never
   edit it from CNOR: change LH in its own repository, then move the pinned
   commit. LH knows nothing about CNOR. `cnor_require_lh` builds it without its
-  operating-system layer, tests and optional web, script and compression
-  parts. Every consumer links `lh_core`, the foundation of LH, and
-  nothing else of it.
+  operating-system layer, its own tests and optional web, script and
+  compression parts. Every consumer links `lh_core`, the foundation of LH, and
+  nothing else of it. Only test programs also link `lh_test`.
 - Use an LH mechanism where one exists, directly and without a CNOR wrapper.
   A missing general mechanism is added to LH by its own rules, not to CNOR.
   CNOR owns only what belongs to its domain: UTF-16 in `fs` and framebuffer
@@ -139,8 +139,15 @@ Read before changing the project. These are design constraints, not just style.
 
 - Preserve decisions in numbered Markdown documents under `docs/decisions/`. Explain
   what changed, why, boundaries, and measured or tested results.
-- Use plain C11 hosted test programs and CTest; do not require C++ or
-  external unit-test frameworks.
+- Write tests in plain C11 on `lh_test`, the test library of LH, and run them
+  with CTest; do not require C++ or external unit-test frameworks. A missing
+  check is added to `lh_test`, not to CNOR.
+- A test program defines `cnor_test_list` (`cnor/test/list.h`) and is declared
+  with `cnor_add_tests`. The names of its cases stand only in that list; CMake
+  asks the built program for them. Use `lh_test_check_*` where both values help
+  to understand a failure and `lh_test_require` where the case cannot go on.
+- CTest runs each case in its own process, Meson all cases of a program in one.
+  A case must therefore set every static variable it relies on.
 - Every independent mechanism should have focused tests. Test build and
   compositions too; do not describe host tests as hardware boot tests.
 - Work in small reviewable commits in the agreed branch. No AI attribution.

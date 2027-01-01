@@ -7,27 +7,13 @@
 #include "cnor/console/input.h"
 #include "cnor/event.h"
 #include "cnor/scheduler.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Fail at the assertion site.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Size of one simulated page in bytes.
  */
@@ -281,18 +267,15 @@ resume(void *context)
 
 /**
  * @brief Run the selected case.
- * @param[in] argc Argument count.
- * @param[in] argv Name of the case.
- * @return Zero on success, one on a failed check, two for an unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
-    const char *name = argv[1];
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_virtual_backend_t backend = {map, unmap, lookup, NULL};
     cnor_virtual_t space;
-    CHECK(cnor_virtual_init(&space, CNOR_TEST_PAGE, &backend));
+    lh_test_require(test, cnor_virtual_init(&space, CNOR_TEST_PAGE, &backend));
     cnor_process_page_t owned[] = {
         {0x1000, 0x9000, true}, {0x2000, 0xa000, true}, {0x3000, 0xb000, true}};
     cnor_process_pages_t pages = {0};
@@ -307,145 +290,177 @@ main(int argc, char **argv)
     cnor_event_t readable;
     cnor_scheduler_t scheduler;
     cnor_task_slot_t slots[1];
-    CHECK(cnor_console_input_init(&input, queue, sizeof(queue)) && cnor_event_init(&readable));
-    CHECK(cnor_scheduler_init(&scheduler, slots, 1));
+    lh_test_require(test, cnor_console_input_init(&input, queue, sizeof(queue)) &&
+                              cnor_event_init(&readable));
+    lh_test_require(test, cnor_scheduler_init(&scheduler, slots, 1));
     const cnor_console_reader_t reader = {read_input, &input};
     const cnor_console_writer_t writer = {print, &output};
     cnor_user_console_t console = {&reader, &readable, &scheduler, &writer, &access};
-    CHECK(cnor_user_console_valid(&console));
-    if (!strcmp(name, "invalid"))
+    lh_test_require(test, cnor_user_console_valid(&console));
+    if (!strcmp(selected, "invalid"))
     {
         cnor_user_console_t bad = console;
-        CHECK(!cnor_user_console_valid(NULL));
+        lh_test_require(test, !cnor_user_console_valid(NULL));
         bad.access = NULL;
-        CHECK(!cnor_user_console_valid(&bad));
+        lh_test_require(test, !cnor_user_console_valid(&bad));
         bad = console;
         bad.readable = NULL;
-        CHECK(!cnor_user_console_valid(&bad));
+        lh_test_require(test, !cnor_user_console_valid(&bad));
         bad = console;
         bad.scheduler = NULL;
-        CHECK(!cnor_user_console_valid(&bad));
+        lh_test_require(test, !cnor_user_console_valid(&bad));
         cnor_user_memory_access_t half = {&pages, read_user, NULL, NULL};
         bad = console;
         bad.access = &half;
-        CHECK(!cnor_user_console_valid(&bad));
+        lh_test_require(test, !cnor_user_console_valid(&bad));
         /* Printing alone needs no way to write into the process. */
         bad.reader = NULL;
-        CHECK(cnor_user_console_valid(&bad));
+        lh_test_require(test, cnor_user_console_valid(&bad));
         half.read = NULL;
-        CHECK(!cnor_user_console_valid(&bad));
-        CHECK(cnor_user_console_call(&console, NULL).status == CNOR_SYSCALL_DENIED);
-        CHECK(cnor_user_console_call(NULL, NULL).status == CNOR_SYSCALL_DENIED);
-        CHECK(call(&console, CNOR_USER_CONSOLE_WRITE + 1u, 0, 0).status ==
-              CNOR_SYSCALL_UNSUPPORTED);
+        lh_test_require(test, !cnor_user_console_valid(&bad));
+        lh_test_require(test, cnor_user_console_call(&console, NULL).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, cnor_user_console_call(NULL, NULL).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, call(&console, CNOR_USER_CONSOLE_WRITE + 1u, 0, 0).status ==
+                                  CNOR_SYSCALL_UNSUPPORTED);
     }
-    else if (!strcmp(name, "rights"))
+    else if (!strcmp(selected, "rights"))
     {
-        CHECK(cnor_console_input_push(&input, 'a'));
+        lh_test_require(test, cnor_console_input_push(&input, 'a'));
         console.reader = NULL;
-        CHECK(cnor_user_console_valid(&console));
-        CHECK(call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_DATA, 1).status ==
-              CNOR_SYSCALL_DENIED);
-        CHECK(call(&console, CNOR_USER_CONSOLE_WAIT, 0, 0).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, cnor_user_console_valid(&console));
+        lh_test_require(test, call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_DATA, 1).status ==
+                                  CNOR_SYSCALL_DENIED);
+        lh_test_require(test,
+                        call(&console, CNOR_USER_CONSOLE_WAIT, 0, 0).status == CNOR_SYSCALL_DENIED);
         console.reader = &reader;
         console.writer = NULL;
-        CHECK(cnor_user_console_valid(&console));
-        CHECK(call(&console, CNOR_USER_CONSOLE_WRITE, CNOR_TEST_DATA, 1).status ==
-              CNOR_SYSCALL_DENIED);
-        CHECK(!output.size && cnor_console_input_ready(&input));
+        lh_test_require(test, cnor_user_console_valid(&console));
+        lh_test_require(test, call(&console, CNOR_USER_CONSOLE_WRITE, CNOR_TEST_DATA, 1).status ==
+                                  CNOR_SYSCALL_DENIED);
+        lh_test_require(test, !output.size && cnor_console_input_ready(&input));
     }
-    else if (!strcmp(name, "read"))
+    else if (!strcmp(selected, "read"))
     {
-        CHECK(cnor_console_input_push(&input, 'o') && cnor_console_input_push(&input, 'k'));
+        lh_test_require(test, cnor_console_input_push(&input, 'o') &&
+                                  cnor_console_input_push(&input, 'k'));
         /* The buffer crosses a page boundary. */
         uint32_t address = CNOR_TEST_DATA + CNOR_TEST_PAGE - 1u;
         cnor_syscall_result_t result = call(&console, CNOR_USER_CONSOLE_READ, address, 8);
-        CHECK(result.status == CNOR_SYSCALL_OK && result.value == 2);
-        CHECK(result.action == CNOR_SYSCALL_RETURN);
-        CHECK(!memcmp(bytes + address - CNOR_TEST_DATA, "ok", 3));
+        lh_test_require(test, result.status == CNOR_SYSCALL_OK && result.value == 2);
+        lh_test_require(test, result.action == CNOR_SYSCALL_RETURN);
+        lh_test_require(test, !memcmp(bytes + address - CNOR_TEST_DATA, "ok", 3));
     }
-    else if (!strcmp(name, "empty"))
+    else if (!strcmp(selected, "empty"))
     {
-        CHECK(call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_DATA, 8).status ==
-              CNOR_SYSCALL_UNAVAILABLE);
-        CHECK(call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_DATA, 0).status ==
-              CNOR_SYSCALL_DENIED);
-        CHECK(call(&console, CNOR_USER_CONSOLE_WRITE, CNOR_TEST_DATA, 0).status ==
-              CNOR_SYSCALL_DENIED);
+        lh_test_require(test, call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_DATA, 8).status ==
+                                  CNOR_SYSCALL_UNAVAILABLE);
+        lh_test_require(test, call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_DATA, 0).status ==
+                                  CNOR_SYSCALL_DENIED);
+        lh_test_require(test, call(&console, CNOR_USER_CONSOLE_WRITE, CNOR_TEST_DATA, 0).status ==
+                                  CNOR_SYSCALL_DENIED);
     }
-    else if (!strcmp(name, "lost"))
+    else if (!strcmp(selected, "lost"))
     {
-        CHECK(cnor_console_input_push(&input, 'a') && cnor_console_input_lose(&input));
-        CHECK(call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_DATA, 8).value == 1);
+        lh_test_require(test,
+                        cnor_console_input_push(&input, 'a') && cnor_console_input_lose(&input));
+        lh_test_require(test, call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_DATA, 8).value == 1);
         cnor_syscall_result_t result = call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_DATA, 8);
-        CHECK(result.status == CNOR_SYSCALL_OK && !result.value);
-        CHECK(call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_DATA, 8).status ==
-              CNOR_SYSCALL_UNAVAILABLE);
+        lh_test_require(test, result.status == CNOR_SYSCALL_OK && !result.value);
+        lh_test_require(test, call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_DATA, 8).status ==
+                                  CNOR_SYSCALL_UNAVAILABLE);
     }
-    else if (!strcmp(name, "write"))
+    else if (!strcmp(selected, "write"))
     {
         memcpy(bytes + CNOR_TEST_RO - CNOR_TEST_DATA, "text", 4);
         /* Constant text of a program lies in a read-only page. */
         cnor_syscall_result_t result = call(&console, CNOR_USER_CONSOLE_WRITE, CNOR_TEST_RO, 4);
-        CHECK(result.status == CNOR_SYSCALL_OK && result.value == 4);
-        CHECK(output.size == 4 && !memcmp(output.data, "text", 4));
+        lh_test_require(test, result.status == CNOR_SYSCALL_OK && result.value == 4);
+        lh_test_require(test, output.size == 4 && !memcmp(output.data, "text", 4));
         output.broken = true;
-        CHECK(call(&console, CNOR_USER_CONSOLE_WRITE, CNOR_TEST_RO, 4).status ==
-              CNOR_SYSCALL_DENIED);
+        lh_test_require(test, call(&console, CNOR_USER_CONSOLE_WRITE, CNOR_TEST_RO, 4).status ==
+                                  CNOR_SYSCALL_DENIED);
     }
-    else if (!strcmp(name, "chunk"))
+    else if (!strcmp(selected, "chunk"))
     {
         for (unsigned i = 0; i < CNOR_USER_CONSOLE_CHUNK + 1u; ++i)
         {
-            CHECK(cnor_console_input_push(&input, 'x'));
+            lh_test_require(test, cnor_console_input_push(&input, 'x'));
         }
-        CHECK(call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_DATA, 1000).value ==
-              CNOR_USER_CONSOLE_CHUNK);
-        CHECK(call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_DATA, 1000).value == 1);
-        CHECK(call(&console, CNOR_USER_CONSOLE_WRITE, CNOR_TEST_DATA, 1000).value ==
-              CNOR_USER_CONSOLE_CHUNK);
-        CHECK(output.size == CNOR_USER_CONSOLE_CHUNK);
+        lh_test_require(test, call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_DATA, 1000).value ==
+                                  CNOR_USER_CONSOLE_CHUNK);
+        lh_test_require(test,
+                        call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_DATA, 1000).value == 1);
+        lh_test_require(test, call(&console, CNOR_USER_CONSOLE_WRITE, CNOR_TEST_DATA, 1000).value ==
+                                  CNOR_USER_CONSOLE_CHUNK);
+        lh_test_require(test, output.size == CNOR_USER_CONSOLE_CHUNK);
     }
-    else if (!strcmp(name, "bounds"))
+    else if (!strcmp(selected, "bounds"))
     {
         const uint32_t closed[] = {0, CNOR_TEST_RO, CNOR_TEST_FOREIGN, UINT32_MAX,
                                    CNOR_TEST_RO - 1u};
-        CHECK(cnor_console_input_push(&input, 'a'));
+        lh_test_require(test, cnor_console_input_push(&input, 'a'));
         for (size_t i = 0; i < sizeof(closed) / sizeof(closed[0]); ++i)
         {
-            CHECK(call(&console, CNOR_USER_CONSOLE_READ, closed[i], 2).status ==
-                  CNOR_SYSCALL_DENIED);
+            lh_test_require(test, call(&console, CNOR_USER_CONSOLE_READ, closed[i], 2).status ==
+                                      CNOR_SYSCALL_DENIED);
         }
         /* No refused read has taken the byte. */
-        CHECK(call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_RO - 1u, 1).value == 1);
-        CHECK(call(&console, CNOR_USER_CONSOLE_WRITE, CNOR_TEST_FOREIGN, 1).status ==
-              CNOR_SYSCALL_DENIED);
-        CHECK(call(&console, CNOR_USER_CONSOLE_WRITE, CNOR_TEST_FOREIGN - 1u, 2).status ==
-              CNOR_SYSCALL_DENIED);
-        CHECK(!output.size);
+        lh_test_require(test,
+                        call(&console, CNOR_USER_CONSOLE_READ, CNOR_TEST_RO - 1u, 1).value == 1);
+        lh_test_require(test,
+                        call(&console, CNOR_USER_CONSOLE_WRITE, CNOR_TEST_FOREIGN, 1).status ==
+                            CNOR_SYSCALL_DENIED);
+        lh_test_require(test,
+                        call(&console, CNOR_USER_CONSOLE_WRITE, CNOR_TEST_FOREIGN - 1u, 2).status ==
+                            CNOR_SYSCALL_DENIED);
+        lh_test_require(test, !output.size);
     }
-    else if (!strcmp(name, "wait"))
+    else if (!strcmp(selected, "wait"))
     {
         cnor_test_task_t task = {&console, 0, 0};
-        CHECK(call(&console, CNOR_USER_CONSOLE_WAIT, 1, 0).status == CNOR_SYSCALL_DENIED);
-        CHECK(call(&console, CNOR_USER_CONSOLE_WAIT, 0, 1).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test,
+                        call(&console, CNOR_USER_CONSOLE_WAIT, 1, 0).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test,
+                        call(&console, CNOR_USER_CONSOLE_WAIT, 0, 1).status == CNOR_SYSCALL_DENIED);
         /* Nobody runs, so nobody can wait. */
-        CHECK(call(&console, CNOR_USER_CONSOLE_WAIT, 0, 0).status == CNOR_SYSCALL_DENIED);
-        CHECK(cnor_scheduler_add(&scheduler, resume, &task));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING);
+        lh_test_require(test,
+                        call(&console, CNOR_USER_CONSOLE_WAIT, 0, 0).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &task));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING);
         /* A notification without a byte sends the process back to sleep. */
-        CHECK(cnor_scheduler_signal(&scheduler, &readable));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING && !task.received);
-        CHECK(cnor_console_input_push(&input, 'a') && cnor_scheduler_signal(&scheduler, &readable));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
-        CHECK(task.received == 1 && task.intervals == 3 && bytes[0] == 'a');
+        lh_test_require(test, cnor_scheduler_signal(&scheduler, &readable));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING &&
+                                  !task.received);
+        lh_test_require(test, cnor_console_input_push(&input, 'a') &&
+                                  cnor_scheduler_signal(&scheduler, &readable));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
+        lh_test_require(test, task.received == 1 && task.intervals == 3 && bytes[0] == 'a');
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("user_console", "invalid", run_case),
+    lh_test_entry_initializer("user_console", "rights", run_case),
+    lh_test_entry_initializer("user_console", "read", run_case),
+    lh_test_entry_initializer("user_console", "empty", run_case),
+    lh_test_entry_initializer("user_console", "lost", run_case),
+    lh_test_entry_initializer("user_console", "write", run_case),
+    lh_test_entry_initializer("user_console", "chunk", run_case),
+    lh_test_entry_initializer("user_console", "bounds", run_case),
+    lh_test_entry_initializer("user_console", "wait", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

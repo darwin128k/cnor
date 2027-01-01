@@ -4,27 +4,13 @@
  */
 #include "adapters/hardware/x86/ata/ata.h"
 #include "adapters/hardware/x86/port.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Report a failed assertion.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Number of simulated sectors.
  */
@@ -231,16 +217,15 @@ cnor_x86_port_write16(lh_u16_t port, lh_u16_t value)
 
 /**
  * @brief Exercise one case.
- * @param[in] argc Argument count.
- * @param[in] argv Case name.
- * @return Zero for success.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
+    memset(&channel, 0, sizeof(channel));
     cnor_x86_ata_t disk = {0};
     static uint8_t in[1024], out[1024];
-    CHECK(argc == 2);
     disk.base = BASE;
     disk.control = CONTROL;
     channel.status = 0x40u;
@@ -251,65 +236,80 @@ main(int argc, char **argv)
     {
         out[i] = (uint8_t)(i * 7u);
     }
-    if (!strcmp(argv[1], "transfer"))
+    if (!strcmp(selected, "transfer"))
     {
-        CHECK(cnor_x86_ata_init(&disk) && channel.quiet);
-        CHECK(disk.block.geometry.bytes == 512u && disk.block.geometry.count == SECTORS);
-        CHECK(cnor_fs_block_write(&disk.block, SECTORS - 2u, 2, out, sizeof(out)));
-        CHECK(channel.cached[SECTORS - 2u][1] == (out[2] | out[3] << 8u));
-        CHECK(!channel.stored[SECTORS - 2u][1]);
-        CHECK(cnor_fs_block_flush(&disk.block));
-        CHECK(!memcmp(channel.stored, channel.cached, sizeof(channel.stored)));
-        CHECK(cnor_fs_block_read(&disk.block, SECTORS - 2u, 2, in, sizeof(in)));
-        CHECK(!memcmp(in, out, sizeof(in)) && !channel.cached[0][1]);
-        CHECK(!cnor_fs_block_read(&disk.block, SECTORS, 1, in, sizeof(in)));
+        lh_test_require(test, cnor_x86_ata_init(&disk) && channel.quiet);
+        lh_test_require(test,
+                        disk.block.geometry.bytes == 512u && disk.block.geometry.count == SECTORS);
+        lh_test_require(test, cnor_fs_block_write(&disk.block, SECTORS - 2u, 2, out, sizeof(out)));
+        lh_test_require(test, channel.cached[SECTORS - 2u][1] == (out[2] | out[3] << 8u));
+        lh_test_require(test, !channel.stored[SECTORS - 2u][1]);
+        lh_test_require(test, cnor_fs_block_flush(&disk.block));
+        lh_test_require(test, !memcmp(channel.stored, channel.cached, sizeof(channel.stored)));
+        lh_test_require(test, cnor_fs_block_read(&disk.block, SECTORS - 2u, 2, in, sizeof(in)));
+        lh_test_require(test, !memcmp(in, out, sizeof(in)) && !channel.cached[0][1]);
+        lh_test_require(test, !cnor_fs_block_read(&disk.block, SECTORS, 1, in, sizeof(in)));
     }
-    else if (!strcmp(argv[1], "large"))
+    else if (!strcmp(selected, "large"))
     {
         channel.identity[61] = 0x0fffu;
-        CHECK(cnor_x86_ata_init(&disk));
-        CHECK(disk.block.geometry.count == (0x0fff0000u | SECTORS));
-        CHECK(!cnor_fs_block_read(&disk.block, 0x0abcdef1u, 1, in, sizeof(in)));
-        CHECK(channel.registers[3] == 0xf1u && channel.registers[4] == 0xdeu &&
-              channel.registers[5] == 0xbcu && channel.registers[6] == 0xeau);
+        lh_test_require(test, cnor_x86_ata_init(&disk));
+        lh_test_require(test, disk.block.geometry.count == (0x0fff0000u | SECTORS));
+        lh_test_require(test, !cnor_fs_block_read(&disk.block, 0x0abcdef1u, 1, in, sizeof(in)));
+        lh_test_require(test, channel.registers[3] == 0xf1u && channel.registers[4] == 0xdeu &&
+                                  channel.registers[5] == 0xbcu && channel.registers[6] == 0xeau);
     }
-    else if (!strcmp(argv[1], "absent"))
+    else if (!strcmp(selected, "absent"))
     {
-        CHECK(!cnor_x86_ata_init(NULL));
+        lh_test_require(test, !cnor_x86_ata_init(NULL));
         channel.status = 0xffu;
-        CHECK(!cnor_x86_ata_init(&disk));
+        lh_test_require(test, !cnor_x86_ata_init(&disk));
         channel.status = 0;
-        CHECK(!cnor_x86_ata_init(&disk));
+        lh_test_require(test, !cnor_x86_ata_init(&disk));
         channel.status = 0x40u;
         channel.failing = 0xecu;
-        CHECK(!cnor_x86_ata_init(&disk));
+        lh_test_require(test, !cnor_x86_ata_init(&disk));
         channel.failing = 0;
         channel.identity[49] = 0;
-        CHECK(!cnor_x86_ata_init(&disk));
+        lh_test_require(test, !cnor_x86_ata_init(&disk));
         channel.identity[49] = 0x0200u;
         channel.identity[60] = 0;
-        CHECK(!cnor_x86_ata_init(&disk));
+        lh_test_require(test, !cnor_x86_ata_init(&disk));
         channel.identity[60] = SECTORS;
         channel.identity[106] = 0x5000u;
-        CHECK(!cnor_x86_ata_init(&disk));
+        lh_test_require(test, !cnor_x86_ata_init(&disk));
         channel.identity[106] = 0x4000u;
-        CHECK(cnor_x86_ata_init(&disk));
+        lh_test_require(test, cnor_x86_ata_init(&disk));
     }
     else
     {
-        CHECK(!strcmp(argv[1], "failure"));
-        CHECK(cnor_x86_ata_init(&disk));
+        lh_test_require(test, !strcmp(selected, "failure"));
+        lh_test_require(test, cnor_x86_ata_init(&disk));
         channel.failing = 0x20u;
-        CHECK(!cnor_fs_block_read(&disk.block, 0, 1, in, sizeof(in)));
+        lh_test_require(test, !cnor_fs_block_read(&disk.block, 0, 1, in, sizeof(in)));
         channel.failing = 0x30u;
-        CHECK(cnor_fs_block_read(&disk.block, 0, 1, in, sizeof(in)));
-        CHECK(!cnor_fs_block_write(&disk.block, 0, 1, out, sizeof(out)));
+        lh_test_require(test, cnor_fs_block_read(&disk.block, 0, 1, in, sizeof(in)));
+        lh_test_require(test, !cnor_fs_block_write(&disk.block, 0, 1, out, sizeof(out)));
         channel.failing = 0xe7u;
-        CHECK(cnor_fs_block_write(&disk.block, 0, 1, out, sizeof(out)));
-        CHECK(!cnor_fs_block_flush(&disk.block));
+        lh_test_require(test, cnor_fs_block_write(&disk.block, 0, 1, out, sizeof(out)));
+        lh_test_require(test, !cnor_fs_block_flush(&disk.block));
         channel.busy = UINT32_MAX;
-        CHECK(!cnor_fs_block_read(&disk.block, 0, 1, in, sizeof(in)));
+        lh_test_require(test, !cnor_fs_block_read(&disk.block, 0, 1, in, sizeof(in)));
     }
-    CHECK(!channel.violations);
-    return 0;
+    lh_test_require(test, !channel.violations);
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("ata", "transfer", run_case),
+    lh_test_entry_initializer("ata", "large", run_case),
+    lh_test_entry_initializer("ata", "absent", run_case),
+    lh_test_entry_initializer("ata", "failure", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

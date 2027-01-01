@@ -5,27 +5,13 @@
 #include "cnor/fs/mbr.h"
 #include "cnor/fs/mbr/format.h"
 #include "cnor/fs/ramdisk.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Return test failure at the assertion site.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Test media byte storage, independent of logical sector size.
  */
@@ -64,69 +50,89 @@ entry(unsigned index, uint8_t type, uint32_t first, uint32_t count)
 
 /**
  * @brief Run selected MBR checks.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for successful assertions.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     entry(0, 0x0c, 2, 20);
     entry(1, 0x83, 22, 10);
     media[510] = 0x55;
     media[511] = 0xaa;
     cnor_fs_ramdisk_t disk;
-    uint32_t bytes = !strcmp(argv[1], "large") ? 4096u : 512u;
-    CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), bytes, false));
+    uint32_t bytes = !strcmp(selected, "large") ? 4096u : 512u;
+    lh_test_require(test, cnor_fs_ramdisk_init(&disk, media, sizeof(media), bytes, false));
     cnor_fs_mbr_partition_t partition = {99, 99, 99};
     uint8_t scratch[4096];
-    if (!strcmp(argv[1], "valid") || !strcmp(argv[1], "large"))
+    if (!strcmp(selected, "valid") || !strcmp(selected, "large"))
     {
-        CHECK(cnor_fs_mbr_read(&disk.block, 0, &partition, scratch, sizeof(scratch)));
-        CHECK(partition.type == 0x0c && partition.base == 2u * bytes &&
-              partition.length == 20u * bytes);
-        CHECK(cnor_fs_mbr_read(&disk.block, 1, &partition, scratch, sizeof(scratch)));
-        CHECK(partition.type == 0x83 && partition.base == 22u * bytes);
-        CHECK(!cnor_fs_mbr_read(&disk.block, 2, &partition, scratch, sizeof(scratch)));
-        CHECK(partition.type == 0x83);
-        return 0;
+        lh_test_require(test,
+                        cnor_fs_mbr_read(&disk.block, 0, &partition, scratch, sizeof(scratch)));
+        lh_test_require(test, partition.type == 0x0c && partition.base == 2u * bytes &&
+                                  partition.length == 20u * bytes);
+        lh_test_require(test,
+                        cnor_fs_mbr_read(&disk.block, 1, &partition, scratch, sizeof(scratch)));
+        lh_test_require(test, partition.type == 0x83 && partition.base == 22u * bytes);
+        lh_test_require(test,
+                        !cnor_fs_mbr_read(&disk.block, 2, &partition, scratch, sizeof(scratch)));
+        lh_test_require(test, partition.type == 0x83);
+        return;
     }
-    if (!strcmp(argv[1], "signature"))
+    if (!strcmp(selected, "signature"))
     {
         media[511] = 0;
     }
-    else if (!strcmp(argv[1], "overlap"))
+    else if (!strcmp(selected, "overlap"))
     {
         entry(1, 0x83, 21, 10);
     }
-    else if (!strcmp(argv[1], "bounds"))
+    else if (!strcmp(selected, "bounds"))
     {
         entry(1, 0x83, UINT32_MAX, UINT32_MAX);
     }
-    else if (!strcmp(argv[1], "empty"))
+    else if (!strcmp(selected, "empty"))
     {
         entry(1, 0, 10, 4);
     }
-    else if (!strcmp(argv[1], "container"))
+    else if (!strcmp(selected, "container"))
     {
         entry(0, 0xee, 2, 20);
     }
-    else if (!strcmp(argv[1], "bootflag"))
+    else if (!strcmp(selected, "bootflag"))
     {
         media[446] = 1;
     }
-    else if (!strcmp(argv[1], "scratch"))
+    else if (!strcmp(selected, "scratch"))
     {
-        CHECK(!cnor_fs_mbr_read(&disk.block, 0, &partition, scratch, 511));
-        CHECK(partition.base == 99);
-        return 0;
+        lh_test_require(test, !cnor_fs_mbr_read(&disk.block, 0, &partition, scratch, 511));
+        lh_test_require(test, partition.base == 99);
+        return;
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    CHECK(!cnor_fs_mbr_read(&disk.block, 0, &partition, scratch, sizeof(scratch)));
-    CHECK(partition.type == 99 && partition.base == 99 && partition.length == 99);
-    return 0;
+    lh_test_require(test, !cnor_fs_mbr_read(&disk.block, 0, &partition, scratch, sizeof(scratch)));
+    lh_test_require(test, partition.type == 99 && partition.base == 99 && partition.length == 99);
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("fs.mbr", "valid", run_case),
+    lh_test_entry_initializer("fs.mbr", "large", run_case),
+    lh_test_entry_initializer("fs.mbr", "signature", run_case),
+    lh_test_entry_initializer("fs.mbr", "overlap", run_case),
+    lh_test_entry_initializer("fs.mbr", "bounds", run_case),
+    lh_test_entry_initializer("fs.mbr", "empty", run_case),
+    lh_test_entry_initializer("fs.mbr", "container", run_case),
+    lh_test_entry_initializer("fs.mbr", "bootflag", run_case),
+    lh_test_entry_initializer("fs.mbr", "scratch", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

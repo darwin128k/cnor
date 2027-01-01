@@ -11,27 +11,14 @@
 #include "cnor/fs/fat/write.h"
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/vfs.h"
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Report a failed assertion.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Fixture sector and cluster size.
  */
@@ -478,188 +465,213 @@ resize(uint32_t size)
 }
 
 /**
- * @brief Create files and see them under the given names after a restart.
- * @return Zero for success.
+ * @brief Make and mount the empty volume of the FAT variant that the suite of a test names.
+ * @param[in] test Running test.
+ * @return true if the volume is mounted.
  */
-static int
-test_create(void)
+static lh_bool_t
+prepare(const lh_test_t *test)
 {
+    writes = fail_first = fail_last = 0;
+    fixture(!strcmp(lh_test_entry_get_suite(lh_test_get_entry(test)), "fs.fat32"));
+    return remount();
+}
+
+/**
+ * @brief Create files and see them under the given names after a restart.
+ * @param[in,out] test Running test.
+ */
+static void
+test_create(lh_test_t *test)
+{
+    lh_test_require(test, prepare(test));
     cnor_fs_entry_t entry;
     cnor_fs_metadata_t metadata;
-    CHECK(cnor_fs_vfs_create(&vfs, "/disk/notes.txt"));
-    CHECK(cnor_fs_vfs_create(&vfs, "/disk/UPPER"));
-    CHECK(cnor_fs_vfs_create(&vfs, "/disk/Sub/half.BIN"));
+    lh_test_require(test, cnor_fs_vfs_create(&vfs, "/disk/notes.txt"));
+    lh_test_require(test, cnor_fs_vfs_create(&vfs, "/disk/UPPER"));
+    lh_test_require(test, cnor_fs_vfs_create(&vfs, "/disk/Sub/half.BIN"));
     memcpy(saved, media, sizeof(media));
-    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/notes.txt"));
-    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/NOTES.TXT"));
-    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/file.bin"));
-    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/sub"));
-    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/what?.txt"));
-    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/final dot."));
-    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/missing/file"));
-    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/file.bin/file"));
-    CHECK(!cnor_fs_vfs_create(&vfs, "/disk"));
-    CHECK(!cnor_fs_vfs_create(&vfs, "/other/file"));
-    CHECK(!cnor_fs_vfs_create(&vfs, NULL));
-    CHECK(!memcmp(saved, media, sizeof(media)));
-    CHECK(remount());
-    CHECK(cnor_fs_vfs_readdir(&vfs, "/disk", 2, &entry) && !strcmp(entry.name, "notes.txt"));
-    CHECK(entry.metadata.kind == CNOR_FS_KIND_FILE && !entry.metadata.size);
-    CHECK(cnor_fs_vfs_readdir(&vfs, "/disk", 3, &entry) && !strcmp(entry.name, "UPPER"));
-    CHECK(!cnor_fs_vfs_readdir(&vfs, "/disk", 4, &entry));
-    CHECK(cnor_fs_vfs_readdir(&vfs, "/disk/sub", 0, &entry) && !strcmp(entry.name, "half.BIN"));
-    CHECK(cnor_fs_vfs_stat(&vfs, "/disk/SUB/HALF.bin", &metadata) && !metadata.size);
-    CHECK(consistent() && matches("/disk/file.bin", LENGTH, LENGTH));
-    return 0;
+    lh_test_require(test, !cnor_fs_vfs_create(&vfs, "/disk/notes.txt"));
+    lh_test_require(test, !cnor_fs_vfs_create(&vfs, "/disk/NOTES.TXT"));
+    lh_test_require(test, !cnor_fs_vfs_create(&vfs, "/disk/file.bin"));
+    lh_test_require(test, !cnor_fs_vfs_create(&vfs, "/disk/sub"));
+    lh_test_require(test, !cnor_fs_vfs_create(&vfs, "/disk/what?.txt"));
+    lh_test_require(test, !cnor_fs_vfs_create(&vfs, "/disk/final dot."));
+    lh_test_require(test, !cnor_fs_vfs_create(&vfs, "/disk/missing/file"));
+    lh_test_require(test, !cnor_fs_vfs_create(&vfs, "/disk/file.bin/file"));
+    lh_test_require(test, !cnor_fs_vfs_create(&vfs, "/disk"));
+    lh_test_require(test, !cnor_fs_vfs_create(&vfs, "/other/file"));
+    lh_test_require(test, !cnor_fs_vfs_create(&vfs, NULL));
+    lh_test_require(test, !memcmp(saved, media, sizeof(media)));
+    lh_test_require(test, remount());
+    lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/disk", 2, &entry) &&
+                              !strcmp(entry.name, "notes.txt"));
+    lh_test_require(test, entry.metadata.kind == CNOR_FS_KIND_FILE && !entry.metadata.size);
+    lh_test_require(test,
+                    cnor_fs_vfs_readdir(&vfs, "/disk", 3, &entry) && !strcmp(entry.name, "UPPER"));
+    lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/disk", 4, &entry));
+    lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/disk/sub", 0, &entry) &&
+                              !strcmp(entry.name, "half.BIN"));
+    lh_test_require(test,
+                    cnor_fs_vfs_stat(&vfs, "/disk/SUB/HALF.bin", &metadata) && !metadata.size);
+    lh_test_require(test, consistent() && matches("/disk/file.bin", LENGTH, LENGTH));
 }
 
 /**
  * @brief Extend a file within its cluster and beyond, and fill a new one.
- * @return Zero for success.
+ * @param[in,out] test Running test.
  */
-static int
-test_grow(void)
+static void
+test_grow(lh_test_t *test)
 {
+    lh_test_require(test, prepare(test));
     cnor_fs_vfs_file_t file = {0};
     uint8_t data[64];
     size_t actual;
     uint32_t available = free_clusters();
-    CHECK(resize(LENGTH + 100u) && matches("/disk/file.bin", LENGTH + 100u, LENGTH));
-    CHECK(free_clusters() == available);
-    CHECK(resize(SECTOR * 5u + 1u) && matches("/disk/file.bin", SECTOR * 5u + 1u, LENGTH));
-    CHECK(free_clusters() == available - 4u && consistent());
-    CHECK(!layout.wide || get32(media + layout.fat + 7u * 4u) >> 28u == 0xau);
-    CHECK(cnor_fs_vfs_create(&vfs, "/disk/new"));
-    CHECK(cnor_fs_vfs_open(&vfs, "/disk/new", CNOR_FS_READ_WRITE, &file));
+    lh_test_require(test,
+                    resize(LENGTH + 100u) && matches("/disk/file.bin", LENGTH + 100u, LENGTH));
+    lh_test_require(test, free_clusters() == available);
+    lh_test_require(test, resize(SECTOR * 5u + 1u) &&
+                              matches("/disk/file.bin", SECTOR * 5u + 1u, LENGTH));
+    lh_test_require(test, free_clusters() == available - 4u && consistent());
+    lh_test_require(test, !layout.wide || get32(media + layout.fat + 7u * 4u) >> 28u == 0xau);
+    lh_test_require(test, cnor_fs_vfs_create(&vfs, "/disk/new"));
+    lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/new", CNOR_FS_READ_WRITE, &file));
     memset(data, CONTENT, sizeof(data));
-    CHECK(!cnor_fs_vfs_write(&file, data, sizeof(data), &actual));
-    CHECK(cnor_fs_vfs_resize(&file, SECTOR + sizeof(data)));
-    CHECK(cnor_fs_vfs_write(&file, data, sizeof(data), &actual) && actual == sizeof(data));
-    CHECK(cnor_fs_vfs_close(&file) && consistent());
-    CHECK(remount());
-    CHECK(matches("/disk/new", SECTOR + sizeof(data), sizeof(data)));
-    CHECK(matches("/disk/file.bin", SECTOR * 5u + 1u, LENGTH));
-    return 0;
+    lh_test_require(test, !cnor_fs_vfs_write(&file, data, sizeof(data), &actual));
+    lh_test_require(test, cnor_fs_vfs_resize(&file, SECTOR + sizeof(data)));
+    lh_test_require(test, cnor_fs_vfs_write(&file, data, sizeof(data), &actual) &&
+                              actual == sizeof(data));
+    lh_test_require(test, cnor_fs_vfs_close(&file) && consistent());
+    lh_test_require(test, remount());
+    lh_test_require(test, matches("/disk/new", SECTOR + sizeof(data), sizeof(data)));
+    lh_test_require(test, matches("/disk/file.bin", SECTOR * 5u + 1u, LENGTH));
 }
 
 /**
  * @brief Shorten a file, empty it and prove that its old bytes do not return.
- * @return Zero for success.
+ * @param[in,out] test Running test.
  */
-static int
-test_shrink(void)
+static void
+test_shrink(lh_test_t *test)
 {
+    lh_test_require(test, prepare(test));
     uint32_t available = free_clusters();
-    CHECK(resize(600u) && matches("/disk/file.bin", 600u, 600u));
-    CHECK(free_clusters() == available);
-    CHECK(resize(SECTOR) && matches("/disk/file.bin", SECTOR, SECTOR));
-    CHECK(free_clusters() == available + 1u && consistent());
-    CHECK(resize(10u) && resize(LENGTH) && matches("/disk/file.bin", LENGTH, 10u));
-    CHECK(resize(0u) && matches("/disk/file.bin", 0u, 0u));
-    CHECK(free_clusters() == available + 2u && consistent());
-    CHECK(!get16(media + layout.root + 26) && !get16(media + layout.root + 20));
-    CHECK(remount() && resize(LENGTH) && matches("/disk/file.bin", LENGTH, 0u));
-    CHECK(free_clusters() == available && consistent());
-    return 0;
+    lh_test_require(test, resize(600u) && matches("/disk/file.bin", 600u, 600u));
+    lh_test_require(test, free_clusters() == available);
+    lh_test_require(test, resize(SECTOR) && matches("/disk/file.bin", SECTOR, SECTOR));
+    lh_test_require(test, free_clusters() == available + 1u && consistent());
+    lh_test_require(test, resize(10u) && resize(LENGTH) && matches("/disk/file.bin", LENGTH, 10u));
+    lh_test_require(test, resize(0u) && matches("/disk/file.bin", 0u, 0u));
+    lh_test_require(test, free_clusters() == available + 2u && consistent());
+    lh_test_require(test, !get16(media + layout.root + 26) && !get16(media + layout.root + 20));
+    lh_test_require(test, remount() && resize(LENGTH) && matches("/disk/file.bin", LENGTH, 0u));
+    lh_test_require(test, free_clusters() == available && consistent());
 }
 
 /**
  * @brief Refuse lengths without a permitted, exclusive and valid file.
- * @return Zero for success.
+ * @param[in,out] test Running test.
  */
-static int
-test_refuse(void)
+static void
+test_refuse(lh_test_t *test)
 {
+    lh_test_require(test, prepare(test));
     cnor_fs_vfs_file_t file = {0}, other = {0};
     cnor_fs_fat_t plain = volume;
-    CHECK(cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ_WRITE, &file));
-    CHECK(cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &other));
+    lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ_WRITE, &file));
+    lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &other));
     memcpy(saved, media, sizeof(media));
-    CHECK(!cnor_fs_vfs_resize(&file, 1u) && !cnor_fs_vfs_resize(&other, 1u));
-    CHECK(!volume.fs.resize(&volume, other.cookie, 1u) && !volume.fs.resize(&volume, 0u, 1u));
-    CHECK(cnor_fs_vfs_close(&other) && !cnor_fs_vfs_resize(&other, 1u));
-    CHECK(!cnor_fs_vfs_resize(&file, (lh_u64_t)UINT32_MAX + 1u));
-    CHECK(!cnor_fs_vfs_resize(&file, UINT32_MAX));
-    CHECK(cnor_fs_vfs_resize(&file, LENGTH));
-    CHECK(!memcmp(saved, media, sizeof(media)));
+    lh_test_require(test, !cnor_fs_vfs_resize(&file, 1u) && !cnor_fs_vfs_resize(&other, 1u));
+    lh_test_require(test, !volume.fs.resize(&volume, other.cookie, 1u) &&
+                              !volume.fs.resize(&volume, 0u, 1u));
+    lh_test_require(test, cnor_fs_vfs_close(&other) && !cnor_fs_vfs_resize(&other, 1u));
+    lh_test_require(test, !cnor_fs_vfs_resize(&file, (lh_u64_t)UINT32_MAX + 1u));
+    lh_test_require(test, !cnor_fs_vfs_resize(&file, UINT32_MAX));
+    lh_test_require(test, cnor_fs_vfs_resize(&file, LENGTH));
+    lh_test_require(test, !memcmp(saved, media, sizeof(media)));
     fat_put(6, 7);
     memcpy(saved, media, sizeof(media));
-    CHECK(!cnor_fs_vfs_resize(&file, 1u) && !cnor_fs_vfs_resize(&file, SECTOR * 3u));
-    CHECK(!memcmp(saved, media, sizeof(media)));
-    CHECK(cnor_fs_vfs_close(&file));
+    lh_test_require(test,
+                    !cnor_fs_vfs_resize(&file, 1u) && !cnor_fs_vfs_resize(&file, SECTOR * 3u));
+    lh_test_require(test, !memcmp(saved, media, sizeof(media)));
+    lh_test_require(test, cnor_fs_vfs_close(&file));
     plain.fs.write = NULL;
-    CHECK(!cnor_fs_fat_resize_enable(&plain) && !cnor_fs_fat_create_enable(&plain));
-    CHECK(!cnor_fs_fat_remove_enable(&plain) && !cnor_fs_fat_mkdir_enable(&plain));
-    CHECK(!cnor_fs_fat_remove_enable(NULL) && !cnor_fs_fat_mkdir_enable(NULL));
-    CHECK(!cnor_fs_fat_resize_enable(NULL) && !cnor_fs_fat_create_enable(NULL));
+    lh_test_require(test, !cnor_fs_fat_resize_enable(&plain) && !cnor_fs_fat_create_enable(&plain));
+    lh_test_require(test, !cnor_fs_fat_remove_enable(&plain) && !cnor_fs_fat_mkdir_enable(&plain));
+    lh_test_require(test, !cnor_fs_fat_remove_enable(NULL) && !cnor_fs_fat_mkdir_enable(NULL));
+    lh_test_require(test, !cnor_fs_fat_resize_enable(NULL) && !cnor_fs_fat_create_enable(NULL));
     volume.fs.create = NULL;
     volume.fs.resize = NULL;
     volume.fs.remove = NULL;
     volume.fs.mkdir = NULL;
     volume.fs.rename = NULL;
-    CHECK(!cnor_fs_vfs_remove(&vfs, "/disk/file.bin") && !cnor_fs_vfs_mkdir(&vfs, "/disk/new"));
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/new"));
-    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/new"));
-    CHECK(cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &file) == false);
-    return 0;
+    lh_test_require(test, !cnor_fs_vfs_remove(&vfs, "/disk/file.bin") &&
+                              !cnor_fs_vfs_mkdir(&vfs, "/disk/new"));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/new"));
+    lh_test_require(test, !cnor_fs_vfs_create(&vfs, "/disk/new"));
+    lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &file) == false);
 }
 
 /**
  * @brief Fill a directory, reuse a deleted record and meet garbage behind the end.
- * @return Zero for success.
+ * @param[in,out] test Running test.
  */
-static int
-test_directory(void)
+static void
+test_directory(lh_test_t *test)
 {
+    lh_test_require(test, prepare(test));
     char path[] = "/disk/f0";
     cnor_fs_entry_t entry;
     uint8_t *root = media + layout.root;
     /* Another system may leave old records behind the end mark. */
     record(root + 3u * 32u, "OLD        ", 0x20, 0, 0);
     root[4u * 32u] = 0xe5;
-    CHECK(cnor_fs_vfs_create(&vfs, "/disk/first"));
-    CHECK(!root[3u * 32u] && !cnor_fs_vfs_readdir(&vfs, "/disk", 3, &entry));
+    lh_test_require(test, cnor_fs_vfs_create(&vfs, "/disk/first"));
+    lh_test_require(test, !root[3u * 32u] && !cnor_fs_vfs_readdir(&vfs, "/disk", 3, &entry));
     for (unsigned i = 3; i < RECORDS; ++i)
     {
         path[7] = (char)('a' + i);
-        CHECK(cnor_fs_vfs_create(&vfs, path));
+        lh_test_require(test, cnor_fs_vfs_create(&vfs, path));
     }
     root[5u * 32u] = 0xe5;
-    CHECK(cnor_fs_vfs_create(&vfs, "/disk/again") && !memcmp(root + 5u * 32u, "AGAIN", 5));
+    lh_test_require(test, cnor_fs_vfs_create(&vfs, "/disk/again") &&
+                              !memcmp(root + 5u * 32u, "AGAIN", 5));
     uint32_t available = free_clusters();
     if (!layout.wide)
     {
         memcpy(saved, media, sizeof(media));
-        CHECK(!cnor_fs_vfs_create(&vfs, "/disk/more"));
-        CHECK(!memcmp(saved, media, sizeof(media)));
+        lh_test_require(test, !cnor_fs_vfs_create(&vfs, "/disk/more"));
+        lh_test_require(test, !memcmp(saved, media, sizeof(media)));
         for (unsigned i = 0; i < RECORDS - 2u; ++i)
         {
             char below[] = "/disk/sub/f0";
             below[11] = (char)('a' + i);
-            CHECK(cnor_fs_vfs_create(&vfs, below));
+            lh_test_require(test, cnor_fs_vfs_create(&vfs, below));
         }
-        CHECK(free_clusters() == available);
-        CHECK(cnor_fs_vfs_create(&vfs, "/disk/sub/more"));
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/disk/sub", RECORDS - 2u, &entry));
+        lh_test_require(test, free_clusters() == available);
+        lh_test_require(test, cnor_fs_vfs_create(&vfs, "/disk/sub/more"));
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/disk/sub", RECORDS - 2u, &entry));
     }
     else
     {
-        CHECK(cnor_fs_vfs_create(&vfs, "/disk/more"));
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/disk", RECORDS, &entry));
+        lh_test_require(test, cnor_fs_vfs_create(&vfs, "/disk/more"));
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/disk", RECORDS, &entry));
     }
-    CHECK(!strcmp(entry.name, "more"));
-    CHECK(free_clusters() == available - 1u && consistent());
-    CHECK(remount() && matches("/disk/file.bin", LENGTH, LENGTH));
-    return 0;
+    lh_test_require(test, !strcmp(entry.name, "more"));
+    lh_test_require(test, free_clusters() == available - 1u && consistent());
+    lh_test_require(test, remount() && matches("/disk/file.bin", LENGTH, LENGTH));
 }
 
 /**
  * @brief Remove files, long names and directories, and keep what must stay.
- * @return Zero for success.
+ * @param[in,out] test Running test.
  */
-static int
-test_remove(void)
+static void
+test_remove(lh_test_t *test)
 {
+    lh_test_require(test, prepare(test));
     cnor_fs_vfs_file_t file = {0};
     cnor_fs_entry_t entry;
     cnor_fs_metadata_t metadata;
@@ -672,64 +684,77 @@ test_remove(void)
     long_name(below + 3u * 32u, "LONGNA~1TXT", "long name of it.t");
     record(below + 5u * 32u, "LONGNA~1TXT", 0x20, 0, 0);
     record(below + 6u * 32u, "AFTER      ", 0x20, 0, 0);
-    CHECK(cnor_fs_vfs_stat(&vfs, "/disk/sub/long name of it.t", &metadata));
+    lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/disk/sub/long name of it.t", &metadata));
     memcpy(saved, media, sizeof(media));
-    CHECK(!cnor_fs_vfs_remove(&vfs, "/disk/locked.bin"));
-    CHECK(!cnor_fs_vfs_remove(&vfs, "/disk/sub"));
-    CHECK(!cnor_fs_vfs_remove(&vfs, "/disk/missing") && !cnor_fs_vfs_remove(&vfs, "/disk"));
-    CHECK(!cnor_fs_vfs_remove(&vfs, "/disk/file.bin/x") && !cnor_fs_vfs_remove(&vfs, NULL));
-    CHECK(cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &file));
-    CHECK(!cnor_fs_vfs_remove(&vfs, "/disk/file.bin") && cnor_fs_vfs_close(&file));
-    CHECK(!memcmp(saved, media, sizeof(media)));
-    CHECK(cnor_fs_vfs_remove(&vfs, "/disk/sub/long name of it.t"));
-    CHECK(below[3u * 32u] == 0xe5 && below[4u * 32u] == 0xe5 && below[5u * 32u] == 0xe5);
-    CHECK(below[2u * 32u] == 'K' && below[6u * 32u] == 'A');
-    CHECK(!cnor_fs_vfs_remove(&vfs, "/disk/sub"));
-    CHECK(cnor_fs_vfs_remove(&vfs, "/disk/sub/keep") &&
-          cnor_fs_vfs_remove(&vfs, "/disk/sub/after"));
-    CHECK(cnor_fs_vfs_remove(&vfs, "/disk/sub") && free_clusters() == available + 1u);
-    CHECK(cnor_fs_vfs_remove(&vfs, "/disk/file.bin") && free_clusters() == available + 3u);
-    CHECK(remount() && consistent());
-    CHECK(cnor_fs_vfs_readdir(&vfs, "/disk", 0, &entry) && !strcmp(entry.name, "LOCKED.BIN"));
-    CHECK(!cnor_fs_vfs_readdir(&vfs, "/disk", 1, &entry));
-    return 0;
+    lh_test_require(test, !cnor_fs_vfs_remove(&vfs, "/disk/locked.bin"));
+    lh_test_require(test, !cnor_fs_vfs_remove(&vfs, "/disk/sub"));
+    lh_test_require(test, !cnor_fs_vfs_remove(&vfs, "/disk/missing") &&
+                              !cnor_fs_vfs_remove(&vfs, "/disk"));
+    lh_test_require(test, !cnor_fs_vfs_remove(&vfs, "/disk/file.bin/x") &&
+                              !cnor_fs_vfs_remove(&vfs, NULL));
+    lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &file));
+    lh_test_require(test, !cnor_fs_vfs_remove(&vfs, "/disk/file.bin") && cnor_fs_vfs_close(&file));
+    lh_test_require(test, !memcmp(saved, media, sizeof(media)));
+    lh_test_require(test, cnor_fs_vfs_remove(&vfs, "/disk/sub/long name of it.t"));
+    lh_test_require(test,
+                    below[3u * 32u] == 0xe5 && below[4u * 32u] == 0xe5 && below[5u * 32u] == 0xe5);
+    lh_test_require(test, below[2u * 32u] == 'K' && below[6u * 32u] == 'A');
+    lh_test_require(test, !cnor_fs_vfs_remove(&vfs, "/disk/sub"));
+    lh_test_require(test, cnor_fs_vfs_remove(&vfs, "/disk/sub/keep") &&
+                              cnor_fs_vfs_remove(&vfs, "/disk/sub/after"));
+    lh_test_require(test,
+                    cnor_fs_vfs_remove(&vfs, "/disk/sub") && free_clusters() == available + 1u);
+    lh_test_require(test, cnor_fs_vfs_remove(&vfs, "/disk/file.bin") &&
+                              free_clusters() == available + 3u);
+    lh_test_require(test, remount() && consistent());
+    lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/disk", 0, &entry) &&
+                              !strcmp(entry.name, "LOCKED.BIN"));
+    lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/disk", 1, &entry));
 }
 
 /**
  * @brief Create nested directories, use them and remove them again.
- * @return Zero for success.
+ * @param[in,out] test Running test.
  */
-static int
-test_mkdir(void)
+static void
+test_mkdir(lh_test_t *test)
 {
+    lh_test_require(test, prepare(test));
     cnor_fs_entry_t entry;
     cnor_fs_metadata_t metadata;
     uint32_t available = free_clusters();
-    CHECK(cnor_fs_vfs_mkdir(&vfs, "/disk/box") && cnor_fs_vfs_mkdir(&vfs, "/disk/box/inner"));
-    CHECK(!cnor_fs_vfs_mkdir(&vfs, "/disk/box") && !cnor_fs_vfs_mkdir(&vfs, "/disk/file.bin"));
-    CHECK(!cnor_fs_vfs_mkdir(&vfs, "/disk/none/x") && !cnor_fs_vfs_mkdir(&vfs, "/disk/a:b"));
-    CHECK(!cnor_fs_vfs_mkdir(&vfs, "/disk") && !cnor_fs_vfs_mkdir(&vfs, NULL));
-    CHECK(free_clusters() == available - 2u && consistent());
-    CHECK(cnor_fs_vfs_create(&vfs, "/disk/box/inner/file"));
-    CHECK(remount());
-    CHECK(cnor_fs_vfs_stat(&vfs, "/disk/box/inner", &metadata) &&
-          metadata.kind == CNOR_FS_KIND_DIRECTORY);
-    CHECK(cnor_fs_vfs_readdir(&vfs, "/disk/box", 0, &entry) && !strcmp(entry.name, "inner"));
-    CHECK(!cnor_fs_vfs_readdir(&vfs, "/disk/box", 1, &entry));
-    CHECK(cnor_fs_vfs_readdir(&vfs, "/disk/box/inner", 0, &entry) && !strcmp(entry.name, "file"));
+    lh_test_require(test, cnor_fs_vfs_mkdir(&vfs, "/disk/box") &&
+                              cnor_fs_vfs_mkdir(&vfs, "/disk/box/inner"));
+    lh_test_require(test, !cnor_fs_vfs_mkdir(&vfs, "/disk/box") &&
+                              !cnor_fs_vfs_mkdir(&vfs, "/disk/file.bin"));
+    lh_test_require(test, !cnor_fs_vfs_mkdir(&vfs, "/disk/none/x") &&
+                              !cnor_fs_vfs_mkdir(&vfs, "/disk/a:b"));
+    lh_test_require(test, !cnor_fs_vfs_mkdir(&vfs, "/disk") && !cnor_fs_vfs_mkdir(&vfs, NULL));
+    lh_test_require(test, free_clusters() == available - 2u && consistent());
+    lh_test_require(test, cnor_fs_vfs_create(&vfs, "/disk/box/inner/file"));
+    lh_test_require(test, remount());
+    lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/disk/box/inner", &metadata) &&
+                              metadata.kind == CNOR_FS_KIND_DIRECTORY);
+    lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/disk/box", 0, &entry) &&
+                              !strcmp(entry.name, "inner"));
+    lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/disk/box", 1, &entry));
+    lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/disk/box/inner", 0, &entry) &&
+                              !strcmp(entry.name, "file"));
     /* Follow the links: a record of the root names box, box names itself, the root and inner. */
     const uint8_t *box = media + layout.root + 2u * 32u;
     uint32_t outer = get16(box + 26);
     const uint8_t *links = media + layout.data + (outer - 2u) * SECTOR;
-    CHECK(links[0] == '.' && links[1] == ' ' && links[11] == 0x10 && get16(links + 26) == outer);
-    CHECK(links[32] == '.' && links[33] == '.' && !get16(links + 32 + 26));
+    lh_test_require(test, links[0] == '.' && links[1] == ' ' && links[11] == 0x10 &&
+                              get16(links + 26) == outer);
+    lh_test_require(test, links[32] == '.' && links[33] == '.' && !get16(links + 32 + 26));
     links = media + layout.data + (get16(links + 64 + 26) - 2u) * SECTOR;
-    CHECK(links[33] == '.' && get16(links + 32 + 26) == outer);
-    CHECK(!cnor_fs_vfs_remove(&vfs, "/disk/box") && !cnor_fs_vfs_remove(&vfs, "/disk/box/inner"));
-    CHECK(cnor_fs_vfs_remove(&vfs, "/disk/box/inner/file"));
-    CHECK(cnor_fs_vfs_remove(&vfs, "/disk/box/inner") && cnor_fs_vfs_remove(&vfs, "/disk/box"));
-    CHECK(free_clusters() == available && consistent());
-    return 0;
+    lh_test_require(test, links[33] == '.' && get16(links + 32 + 26) == outer);
+    lh_test_require(test, !cnor_fs_vfs_remove(&vfs, "/disk/box") &&
+                              !cnor_fs_vfs_remove(&vfs, "/disk/box/inner"));
+    lh_test_require(test, cnor_fs_vfs_remove(&vfs, "/disk/box/inner/file"));
+    lh_test_require(test, cnor_fs_vfs_remove(&vfs, "/disk/box/inner") &&
+                              cnor_fs_vfs_remove(&vfs, "/disk/box"));
+    lh_test_require(test, free_clusters() == available && consistent());
 }
 
 /**
@@ -746,11 +771,12 @@ exists(const char *path)
 
 /**
  * @brief Rename and move files and directories, and refuse what would damage the tree.
- * @return Zero for success.
+ * @param[in,out] test Running test.
  */
-static int
-test_rename(void)
+static void
+test_rename(lh_test_t *test)
 {
+    lh_test_require(test, prepare(test));
     cnor_fs_vfs_file_t file = {0};
     cnor_fs_entry_t entry;
     uint8_t *root = media + layout.root;
@@ -760,58 +786,67 @@ test_rename(void)
     long_name(below + 2u * 32u, "LONGNA~1TXT", "long name of it.t");
     record(below + 4u * 32u, "LONGNA~1TXT", 0x20, 0, 0);
     put16(root + 22, 0x1234u);
-    CHECK(cnor_fs_vfs_mkdir(&vfs, "/disk/box") && cnor_fs_vfs_mkdir(&vfs, "/disk/sub/in"));
+    lh_test_require(test, cnor_fs_vfs_mkdir(&vfs, "/disk/box") &&
+                              cnor_fs_vfs_mkdir(&vfs, "/disk/sub/in"));
     memcpy(saved, media, sizeof(media));
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/missing", "/disk/new"));
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/locked.bin", "/disk/new"));
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/sub"));
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/FILE.BIN"));
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/a|b"));
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/none/new"));
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/other/new"));
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk"));
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk", "/disk/new"));
-    CHECK(!cnor_fs_vfs_rename(&vfs, NULL, "/disk/new"));
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", NULL));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk/missing", "/disk/new"));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk/locked.bin", "/disk/new"));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/sub"));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/FILE.BIN"));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/a|b"));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/none/new"));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/other/new"));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk"));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk", "/disk/new"));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, NULL, "/disk/new"));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk/file.bin", NULL));
     /* A directory must not disappear into itself, whatever the case of its name. */
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/sub", "/disk/sub/new"));
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/sub", "/disk/SUB/in/new"));
-    CHECK(cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &file));
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/new") && cnor_fs_vfs_close(&file));
-    CHECK(!memcmp(saved, media, sizeof(media)));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk/sub", "/disk/sub/new"));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk/sub", "/disk/SUB/in/new"));
+    lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &file));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/new") &&
+                              cnor_fs_vfs_close(&file));
+    lh_test_require(test, !memcmp(saved, media, sizeof(media)));
     /* In place: the record keeps its position, its time and its clusters. */
-    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/new.txt"));
-    CHECK(!memcmp(root, "NEW     TXT", 11) && root[12] == 0x18 && get16(root + 22) == 0x1234u);
-    CHECK(!exists("/disk/file.bin") && matches("/disk/new.txt", LENGTH, LENGTH));
+    lh_test_require(test, cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/new.txt"));
+    lh_test_require(test, !memcmp(root, "NEW     TXT", 11) && root[12] == 0x18 &&
+                              get16(root + 22) == 0x1234u);
+    lh_test_require(test, !exists("/disk/file.bin") && matches("/disk/new.txt", LENGTH, LENGTH));
     /* A move, also of an open tree and of a file with a long name. */
-    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/new.txt", "/disk/sub/in/deep"));
-    CHECK(root[0] == 0xe5 && !exists("/disk/new.txt"));
-    CHECK(cnor_fs_vfs_open(&vfs, "/disk/sub/in/deep", CNOR_FS_READ, &file));
-    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/sub", "/disk/box/sub") && cnor_fs_vfs_close(&file));
-    CHECK(matches("/disk/box/sub/in/deep", LENGTH, LENGTH) && !exists("/disk/sub"));
+    lh_test_require(test, cnor_fs_vfs_rename(&vfs, "/disk/new.txt", "/disk/sub/in/deep"));
+    lh_test_require(test, root[0] == 0xe5 && !exists("/disk/new.txt"));
+    lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/sub/in/deep", CNOR_FS_READ, &file));
+    lh_test_require(test, cnor_fs_vfs_rename(&vfs, "/disk/sub", "/disk/box/sub") &&
+                              cnor_fs_vfs_close(&file));
+    lh_test_require(test, matches("/disk/box/sub/in/deep", LENGTH, LENGTH) && !exists("/disk/sub"));
     const uint8_t *box = root + 3u * 32u;
-    CHECK(!memcmp(box, "BOX", 3) && below[32] == '.' && get16(below + 32 + 26) == get16(box + 26));
-    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/box/sub/long name of it.t", "/disk/box/sub/short"));
-    CHECK(below[2u * 32u] == 0xe5 && below[3u * 32u] == 0xe5 && below[4u * 32u] == 'S');
-    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/box/sub", "/disk/top"));
-    CHECK(!get16(below + 32 + 26) && matches("/disk/top/in/deep", LENGTH, LENGTH));
-    CHECK(!cnor_fs_vfs_readdir(&vfs, "/disk/box", 0, &entry));
-    CHECK(remount() && matches("/disk/top/in/deep", LENGTH, LENGTH) && exists("/disk/top/short"));
-    CHECK(free_clusters() == available - 2u && consistent());
+    lh_test_require(test, !memcmp(box, "BOX", 3) && below[32] == '.' &&
+                              get16(below + 32 + 26) == get16(box + 26));
+    lh_test_require(
+        test, cnor_fs_vfs_rename(&vfs, "/disk/box/sub/long name of it.t", "/disk/box/sub/short"));
+    lh_test_require(test,
+                    below[2u * 32u] == 0xe5 && below[3u * 32u] == 0xe5 && below[4u * 32u] == 'S');
+    lh_test_require(test, cnor_fs_vfs_rename(&vfs, "/disk/box/sub", "/disk/top"));
+    lh_test_require(test, !get16(below + 32 + 26) && matches("/disk/top/in/deep", LENGTH, LENGTH));
+    lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/disk/box", 0, &entry));
+    lh_test_require(test, remount() && matches("/disk/top/in/deep", LENGTH, LENGTH) &&
+                              exists("/disk/top/short"));
+    lh_test_require(test, free_clusters() == available - 2u && consistent());
     /* A parent link that is none must not be overwritten. */
     below[33] = 'x';
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/top", "/disk/box/top"));
-    CHECK(exists("/disk/top") && !exists("/disk/box/top"));
-    return 0;
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk/top", "/disk/box/top"));
+    lh_test_require(test, exists("/disk/top") && !exists("/disk/box/top"));
 }
 
 /**
  * @brief Fail single writes and stop all writes at every point of a rename.
- * @return Zero for success.
+ * @param[in,out] test Running test.
  */
-static int
-test_rename_failure(void)
+static void
+test_rename_failure(lh_test_t *test)
 {
+    lh_test_require(test, prepare(test));
+
     /**
      * @brief Old and new name, and where the contents of the fixture file are then.
      */
@@ -847,47 +882,48 @@ test_rename_failure(void)
             {
                 media[layout.root] = 0xe5;
             }
-            CHECK(remount() && cnor_fs_vfs_mkdir(&vfs, "/disk/box"));
+            lh_test_require(test, remount() && cnor_fs_vfs_mkdir(&vfs, "/disk/box"));
             uint32_t available = free_clusters();
             writes = 0;
             fail_first = at;
             fail_last = stop ? UINT32_MAX : at;
             bool ok = cnor_fs_vfs_rename(&vfs, moves[kind].from, moves[kind].to);
             unsigned reached = writes;
-            CHECK(remount());
+            lh_test_require(test, remount());
             bool before = exists(moves[kind].before);
             bool after = exists(moves[kind].after);
             /* Never without a name, and with two of them only if nothing could be undone. */
-            CHECK(before || after);
-            CHECK(stop || before != after);
-            CHECK(!ok || (after && !before));
-            CHECK(!before || matches(moves[kind].before, LENGTH, LENGTH));
-            CHECK(!after || matches(moves[kind].after, LENGTH, LENGTH));
-            CHECK(free_clusters() == available && consistent());
+            lh_test_require(test, before || after);
+            lh_test_require(test, stop || before != after);
+            lh_test_require(test, !ok || (after && !before));
+            lh_test_require(test, !before || matches(moves[kind].before, LENGTH, LENGTH));
+            lh_test_require(test, !after || matches(moves[kind].after, LENGTH, LENGTH));
+            lh_test_require(test, free_clusters() == available && consistent());
             /* The directory box has taken the free first record of the root. */
             if (kind == 2u && before != after)
             {
                 uint32_t parent = get16(below + 32 + 26);
-                CHECK(after ? parent == get16(media + layout.root + 26) : !parent || stop);
+                lh_test_require(test, after ? parent == get16(media + layout.root + 26)
+                                            : !parent || stop);
             }
             if (reached < at)
             {
-                CHECK(ok);
+                lh_test_require(test, ok);
                 break;
             }
-            CHECK(!ok);
+            lh_test_require(test, !ok);
         }
     }
-    return 0;
 }
 
 /**
  * @brief Create, list, number and remove long names of every kind.
- * @return Zero for success.
+ * @param[in,out] test Running test.
  */
-static int
-test_long(void)
+static void
+test_long(lh_test_t *test)
 {
+    lh_test_require(test, prepare(test));
     static const char *const names[] = {"Mixed.txt", "My long notes.txt", "my LONG list.txt",
                                         "\xd0\x9f\xd0\xbb\xd0\xb0\xd0\xbd \xe2\x82\xac.txt"};
     char path[300] = "/disk/sub/";
@@ -901,71 +937,74 @@ test_long(void)
     for (unsigned i = 0; i < 4u; ++i)
     {
         strcpy(path + 10, names[i]);
-        CHECK(cnor_fs_vfs_create(&vfs, path) && !cnor_fs_vfs_create(&vfs, path));
-        CHECK(!cnor_fs_vfs_mkdir(&vfs, path));
+        lh_test_require(test, cnor_fs_vfs_create(&vfs, path) && !cnor_fs_vfs_create(&vfs, path));
+        lh_test_require(test, !cnor_fs_vfs_mkdir(&vfs, path));
     }
-    CHECK(remount());
+    lh_test_require(test, remount());
     for (unsigned i = 0; i < 4u; ++i)
     {
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/disk/sub", i, &entry) && !strcmp(entry.name, names[i]));
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/disk/sub", i, &entry) &&
+                                  !strcmp(entry.name, names[i]));
     }
-    CHECK(!cnor_fs_vfs_readdir(&vfs, "/disk/sub", 4, &entry));
-    CHECK(!memcmp(below + 3u * 32u, "MIXED   TXT", 11) && !below[3u * 32u + 12]);
-    CHECK(!memcmp(below + 6u * 32u, "MYLONG~1TXT", 11));
-    CHECK(!memcmp(below + 9u * 32u, "MYLONG~2TXT", 11));
-    CHECK(!memcmp(below + 11u * 32u, "_____~1 TXT", 11) && !below[12u * 32u]);
-    CHECK(exists("/disk/sub/MY LONG NOTES.TXT") && exists("/disk/sub/mylong~1.txt"));
-    CHECK(!cnor_fs_vfs_create(&vfs, "/disk/sub/mylong~1.txt"));
-    CHECK(cnor_fs_vfs_remove(&vfs, "/disk/sub/Mixed.txt"));
-    CHECK(below[2u * 32u] == 0xe5 && below[3u * 32u] == 0xe5);
-    CHECK(cnor_fs_vfs_create(&vfs, "/disk/sub/needs more than two.txt"));
-    CHECK(below[2u * 32u] == 0xe5 && !memcmp(below + 14u * 32u, "NEEDSM~1TXT", 11));
+    lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/disk/sub", 4, &entry));
+    lh_test_require(test, !memcmp(below + 3u * 32u, "MIXED   TXT", 11) && !below[3u * 32u + 12]);
+    lh_test_require(test, !memcmp(below + 6u * 32u, "MYLONG~1TXT", 11));
+    lh_test_require(test, !memcmp(below + 9u * 32u, "MYLONG~2TXT", 11));
+    lh_test_require(test, !memcmp(below + 11u * 32u, "_____~1 TXT", 11) && !below[12u * 32u]);
+    lh_test_require(test,
+                    exists("/disk/sub/MY LONG NOTES.TXT") && exists("/disk/sub/mylong~1.txt"));
+    lh_test_require(test, !cnor_fs_vfs_create(&vfs, "/disk/sub/mylong~1.txt"));
+    lh_test_require(test, cnor_fs_vfs_remove(&vfs, "/disk/sub/Mixed.txt"));
+    lh_test_require(test, below[2u * 32u] == 0xe5 && below[3u * 32u] == 0xe5);
+    lh_test_require(test, cnor_fs_vfs_create(&vfs, "/disk/sub/needs more than two.txt"));
+    lh_test_require(test, below[2u * 32u] == 0xe5 && !memcmp(below + 14u * 32u, "NEEDSM~1TXT", 11));
     /* One record is left in the cluster, so this name continues in the next one. */
     uint32_t available = free_clusters();
-    CHECK(cnor_fs_vfs_mkdir(&vfs, "/disk/sub/Across two clusters") && consistent());
-    CHECK(free_clusters() == available - 2u && below[15u * 32u] == 0x42u);
-    CHECK(cnor_fs_vfs_create(&vfs, "/disk/sub/Across two clusters/file"));
+    lh_test_require(test, cnor_fs_vfs_mkdir(&vfs, "/disk/sub/Across two clusters") && consistent());
+    lh_test_require(test, free_clusters() == available - 2u && below[15u * 32u] == 0x42u);
+    lh_test_require(test, cnor_fs_vfs_create(&vfs, "/disk/sub/Across two clusters/file"));
     /* More equal beginnings than one pass over the directory can number. */
     for (unsigned i = 3; i <= 40u; ++i)
     {
         snprintf(path, sizeof(path), "/disk/sub/My long file number %u.txt", i);
-        CHECK(cnor_fs_vfs_create(&vfs, path));
+        lh_test_require(test, cnor_fs_vfs_create(&vfs, path));
     }
-    CHECK(exists("/disk/sub/mylong~9.txt") && exists("/disk/sub/mylon~40.txt"));
-    CHECK(!exists("/disk/sub/mylon~41.txt"));
-    CHECK(cnor_fs_vfs_remove(&vfs, "/disk/sub/My long file number 20.txt"));
-    CHECK(!exists("/disk/sub/mylon~20.txt"));
-    CHECK(cnor_fs_vfs_create(&vfs, "/disk/sub/My long gap.txt") &&
-          exists("/disk/sub/mylon~20.txt"));
+    lh_test_require(test, exists("/disk/sub/mylong~9.txt") && exists("/disk/sub/mylon~40.txt"));
+    lh_test_require(test, !exists("/disk/sub/mylon~41.txt"));
+    lh_test_require(test, cnor_fs_vfs_remove(&vfs, "/disk/sub/My long file number 20.txt"));
+    lh_test_require(test, !exists("/disk/sub/mylon~20.txt"));
+    lh_test_require(test, cnor_fs_vfs_create(&vfs, "/disk/sub/My long gap.txt") &&
+                              exists("/disk/sub/mylon~20.txt"));
     memset(path + 10, 'n', 256);
     path[10 + 256] = 0;
-    CHECK(!cnor_fs_vfs_create(&vfs, path));
+    lh_test_require(test, !cnor_fs_vfs_create(&vfs, path));
     path[10 + 255] = 0;
-    CHECK(cnor_fs_vfs_create(&vfs, path) && exists(path));
+    lh_test_require(test, cnor_fs_vfs_create(&vfs, path) && exists(path));
     /* Renaming only the case is refused; everything else works in both directions. */
-    CHECK(!cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/File.bin"));
-    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/The same file.bin"));
-    CHECK(matches("/disk/the same file.bin", LENGTH, LENGTH) && !exists("/disk/file.bin"));
-    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/The same file.bin", "/disk/Another file.bin"));
-    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/Another file.bin", "/disk/file.bin"));
-    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/sub", "/disk/Long directory name"));
-    CHECK(remount() && matches("/disk/file.bin", LENGTH, LENGTH) && consistent());
-    CHECK(exists("/disk/long directory name/across two clusters/file"));
+    lh_test_require(test, !cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/File.bin"));
+    lh_test_require(test, cnor_fs_vfs_rename(&vfs, "/disk/file.bin", "/disk/The same file.bin"));
+    lh_test_require(test, matches("/disk/the same file.bin", LENGTH, LENGTH) &&
+                              !exists("/disk/file.bin"));
+    lh_test_require(test,
+                    cnor_fs_vfs_rename(&vfs, "/disk/The same file.bin", "/disk/Another file.bin"));
+    lh_test_require(test, cnor_fs_vfs_rename(&vfs, "/disk/Another file.bin", "/disk/file.bin"));
+    lh_test_require(test, cnor_fs_vfs_rename(&vfs, "/disk/sub", "/disk/Long directory name"));
+    lh_test_require(test, remount() && matches("/disk/file.bin", LENGTH, LENGTH) && consistent());
+    lh_test_require(test, exists("/disk/long directory name/across two clusters/file"));
     if (!layout.wide)
     {
         /* The fixed root has sixteen records, and a long name must not take a part of it. */
         for (unsigned i = 0; cnor_fs_vfs_readdir(&vfs, "/disk", i, &entry); ++i)
         {
-            CHECK(i < RECORDS);
+            lh_test_require(test, i < RECORDS);
         }
         memcpy(saved, media, sizeof(media));
         memset(path, 'r', sizeof(path));
         memcpy(path, "/disk/", 6);
         path[6 + 15u * 13u] = 0;
-        CHECK(!cnor_fs_vfs_create(&vfs, path) && !cnor_fs_vfs_mkdir(&vfs, path));
-        CHECK(consistent() && !memcmp(saved, media, layout.data));
+        lh_test_require(test, !cnor_fs_vfs_create(&vfs, path) && !cnor_fs_vfs_mkdir(&vfs, path));
+        lh_test_require(test, consistent() && !memcmp(saved, media, layout.data));
     }
-    return 0;
 }
 
 /**
@@ -1008,11 +1047,12 @@ change_long(unsigned kind)
 
 /**
  * @brief Fail single writes and stop all writes while a long name is stored.
- * @return Zero for success.
+ * @param[in,out] test Running test.
  */
-static int
-test_long_failure(void)
+static void
+test_long_failure(lh_test_t *test)
 {
+    lh_test_require(test, prepare(test));
     /* The last one leaves the end mark in the middle, the others need a new cluster. */
     static const unsigned used[] = {16u, 15u, 14u, 3u};
     uint8_t *below = media + layout.data + 2u * SECTOR;
@@ -1033,49 +1073,50 @@ test_long_failure(void)
             {
                 below[count * 32u] = 0;
             }
-            CHECK(remount());
+            lh_test_require(test, remount());
             writes = 0;
             fail_first = at;
             fail_last = stop ? UINT32_MAX : at;
             bool ok = change_long(kind);
             unsigned reached = writes;
-            CHECK(remount());
+            lh_test_require(test, remount());
             const char *path = kind == 2u ? "/disk/A new long name" : "/disk/sub/A new long name";
             bool after = exists(path);
-            CHECK(lists_only("/disk", "|FILE.BIN|SUB|A new long name|"));
-            CHECK(lists_only("/disk/sub", "|A new long name|KEEPC|KEEPD|KEEPE|KEEPF|KEEPG|KEEPH|"
-                                          "KEEPI|KEEPJ|KEEPK|KEEPL|KEEPM|KEEPN|KEEPO|KEEPP|"));
+            lh_test_require(test, lists_only("/disk", "|FILE.BIN|SUB|A new long name|"));
+            lh_test_require(test, lists_only("/disk/sub",
+                                             "|A new long name|KEEPC|KEEPD|KEEPE|KEEPF|KEEPG|KEEPH|"
+                                             "KEEPI|KEEPJ|KEEPK|KEEPL|KEEPM|KEEPN|KEEPO|KEEPP|"));
             /* A stop between both tables makes the directory unreadable until it is repaired. */
             bool torn = memcmp(media + layout.fat, media + layout.fat + layout.fat_bytes,
                                layout.fat_bytes) != 0;
-            CHECK(exists("/disk/sub/keepc") || (stop && torn));
-            CHECK(!ok || after);
-            CHECK(stop || ok == after || kind >= 2u);
+            lh_test_require(test, exists("/disk/sub/keepc") || (stop && torn));
+            lh_test_require(test, !ok || after);
+            lh_test_require(test, stop || ok == after || kind >= 2u);
             if (kind >= 2u)
             {
                 bool before = exists("/disk/file.bin");
-                CHECK((before || after) && (stop || before != after));
-                CHECK(!before || matches("/disk/file.bin", LENGTH, LENGTH));
-                CHECK(!after || matches(path, LENGTH, LENGTH));
+                lh_test_require(test, (before || after) && (stop || before != after));
+                lh_test_require(test, !before || matches("/disk/file.bin", LENGTH, LENGTH));
+                lh_test_require(test, !after || matches(path, LENGTH, LENGTH));
             }
             if (reached < at)
             {
-                CHECK(ok && consistent());
+                lh_test_require(test, ok && consistent());
                 break;
             }
-            CHECK(!ok || layout.wide);
+            lh_test_require(test, !ok || layout.wide);
         }
     }
-    return 0;
 }
 
 /**
  * @brief Use the very last cluster and give everything back when one is missing.
- * @return Zero for success.
+ * @param[in,out] test Running test.
  */
-static int
-test_space(void)
+static void
+test_space(lh_test_t *test)
 {
+    lh_test_require(test, prepare(test));
     /* Leave exactly three free clusters: one before the file and two at the end. */
     for (uint32_t i = 0; i < layout.clusters - 2u; ++i)
     {
@@ -1088,31 +1129,34 @@ test_space(void)
     {
         put32(media + SECTOR + 488, free_clusters());
     }
-    CHECK(free_clusters() == 3u);
+    lh_test_require(test, free_clusters() == 3u);
     memcpy(saved, media, layout.data);
-    CHECK(!resize(SECTOR * 5u + 1u));
-    CHECK(!memcmp(saved, media, layout.data));
-    CHECK(matches("/disk/file.bin", LENGTH, LENGTH));
-    CHECK(resize(SECTOR * 5u) && !free_clusters() && consistent());
-    CHECK(matches("/disk/file.bin", SECTOR * 5u, LENGTH));
-    CHECK(!resize(SECTOR * 5u + 1u) && matches("/disk/file.bin", SECTOR * 5u, LENGTH));
-    CHECK(!cnor_fs_vfs_mkdir(&vfs, "/disk/box") && !free_clusters() && consistent());
-    CHECK(resize(LENGTH) && !memcmp(saved, media, layout.data));
+    lh_test_require(test, !resize(SECTOR * 5u + 1u));
+    lh_test_require(test, !memcmp(saved, media, layout.data));
+    lh_test_require(test, matches("/disk/file.bin", LENGTH, LENGTH));
+    lh_test_require(test, resize(SECTOR * 5u) && !free_clusters() && consistent());
+    lh_test_require(test, matches("/disk/file.bin", SECTOR * 5u, LENGTH));
+    lh_test_require(test,
+                    !resize(SECTOR * 5u + 1u) && matches("/disk/file.bin", SECTOR * 5u, LENGTH));
+    lh_test_require(test,
+                    !cnor_fs_vfs_mkdir(&vfs, "/disk/box") && !free_clusters() && consistent());
+    lh_test_require(test, resize(LENGTH) && !memcmp(saved, media, layout.data));
     /* Fourteen files fill the directory; one more name there would need a second cluster. */
     char path[] = "/disk/sub/a";
     for (unsigned i = 0; i < 14u; ++i)
     {
         path[sizeof(path) - 2u] = (char)('a' + i);
-        CHECK(cnor_fs_vfs_create(&vfs, path));
+        lh_test_require(test, cnor_fs_vfs_create(&vfs, path));
     }
-    CHECK(free_clusters() == 3u && resize(SECTOR * 4u) && free_clusters() == 1u);
+    lh_test_require(test, free_clusters() == 3u && resize(SECTOR * 4u) && free_clusters() == 1u);
     memcpy(saved, media, layout.data);
-    CHECK(!cnor_fs_vfs_mkdir(&vfs, "/disk/sub/box"));
-    CHECK(!memcmp(saved, media, layout.data) && consistent());
-    CHECK(cnor_fs_vfs_mkdir(&vfs, "/disk/box") && !free_clusters() && consistent());
-    CHECK(cnor_fs_vfs_remove(&vfs, "/disk/box") && resize(LENGTH) && free_clusters() == 3u);
-    CHECK(cnor_fs_vfs_mkdir(&vfs, "/disk/sub/box") && free_clusters() == 1u && consistent());
-    return 0;
+    lh_test_require(test, !cnor_fs_vfs_mkdir(&vfs, "/disk/sub/box"));
+    lh_test_require(test, !memcmp(saved, media, layout.data) && consistent());
+    lh_test_require(test, cnor_fs_vfs_mkdir(&vfs, "/disk/box") && !free_clusters() && consistent());
+    lh_test_require(test, cnor_fs_vfs_remove(&vfs, "/disk/box") && resize(LENGTH) &&
+                              free_clusters() == 3u);
+    lh_test_require(test, cnor_fs_vfs_mkdir(&vfs, "/disk/sub/box") && free_clusters() == 1u &&
+                              consistent());
 }
 
 /**
@@ -1133,33 +1177,35 @@ change(unsigned kind)
 
 /**
  * @brief Fail every single write once and require a complete rollback or completion.
- * @return Zero for success.
+ * @param[in,out] test Running test.
  */
-static int
-test_failure(void)
+static void
+test_failure(lh_test_t *test)
 {
+    lh_test_require(test, prepare(test));
     for (unsigned kind = 0; kind < 5u; ++kind)
     {
         fixture(layout.wide);
-        CHECK(remount());
+        lh_test_require(test, remount());
         writes = 0;
-        CHECK(change(kind));
+        lh_test_require(test, change(kind));
         unsigned total = writes;
-        CHECK(total);
+        lh_test_require(test, total);
         for (unsigned i = 1; i <= total; ++i)
         {
             fixture(layout.wide);
             uint32_t available = free_clusters();
-            CHECK(remount());
+            lh_test_require(test, remount());
             writes = 0;
             fail_first = fail_last = i;
             bool ok = change(kind);
             /* Only the free-cluster count is advice and may fail silently. */
-            CHECK(!ok || layout.wide);
-            CHECK(remount());
+            lh_test_require(test, !ok || layout.wide);
+            lh_test_require(test, remount());
             if (kind == 4u)
             {
-                CHECK(ok || matches("/disk/file.bin", LENGTH, LENGTH) || !exists("/disk/file.bin"));
+                lh_test_require(test, ok || matches("/disk/file.bin", LENGTH, LENGTH) ||
+                                          !exists("/disk/file.bin"));
                 continue;
             }
             if (kind == 1u && !ok)
@@ -1168,67 +1214,68 @@ test_failure(void)
                 cnor_fs_vfs_file_t file = {0};
                 if (cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &file))
                 {
-                    CHECK(cnor_fs_vfs_close(&file));
-                    CHECK(matches("/disk/file.bin", LENGTH, LENGTH) ||
-                          matches("/disk/file.bin", 100u, 100u));
+                    lh_test_require(test, cnor_fs_vfs_close(&file));
+                    lh_test_require(test, matches("/disk/file.bin", LENGTH, LENGTH) ||
+                                              matches("/disk/file.bin", 100u, 100u));
                 }
                 continue;
             }
             if (kind != 1u)
             {
-                CHECK(matches("/disk/file.bin", ok && !kind ? SECTOR * 4u : LENGTH, LENGTH));
+                lh_test_require(
+                    test, matches("/disk/file.bin", ok && !kind ? SECTOR * 4u : LENGTH, LENGTH));
             }
-            CHECK(ok || free_clusters() == available);
+            lh_test_require(test, ok || free_clusters() == available);
         }
     }
-    return 0;
 }
 
 /**
  * @brief Stop writing at every point, as after a power failure, and look for foreign data.
- * @return Zero for success.
+ * @param[in,out] test Running test.
  */
-static int
-test_interruption(void)
+static void
+test_interruption(lh_test_t *test)
 {
+    lh_test_require(test, prepare(test));
     for (unsigned kind = 0; kind < 5u; ++kind)
     {
         for (unsigned i = 1;; ++i)
         {
             fixture(layout.wide);
-            CHECK(remount());
+            lh_test_require(test, remount());
             writes = 0;
             fail_first = i;
             fail_last = UINT32_MAX;
             bool ok = change(kind);
             unsigned reached = writes;
-            CHECK(remount());
+            lh_test_require(test, remount());
             cnor_fs_vfs_file_t file = {0};
             if (cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &file))
             {
-                CHECK(cnor_fs_vfs_close(&file));
-                CHECK(matches("/disk/file.bin", LENGTH, LENGTH) ||
-                      matches("/disk/file.bin", SECTOR * 4u, LENGTH) ||
-                      matches("/disk/file.bin", 100u, 100u));
+                lh_test_require(test, cnor_fs_vfs_close(&file));
+                lh_test_require(test, matches("/disk/file.bin", LENGTH, LENGTH) ||
+                                          matches("/disk/file.bin", SECTOR * 4u, LENGTH) ||
+                                          matches("/disk/file.bin", 100u, 100u));
             }
             else
             {
-                CHECK(kind == 4u ? !exists("/disk/file.bin") : !ok && kind != 2u && kind != 3u);
+                lh_test_require(test, kind == 4u ? !exists("/disk/file.bin")
+                                                 : !ok && kind != 2u && kind != 3u);
             }
             if (reached < i)
             {
-                CHECK(ok);
+                lh_test_require(test, ok);
                 break;
             }
         }
     }
-    return 0;
 }
 
 /**
  * @brief Time of the simulated clock.
  */
-static lh_datetime_t wall = {{2026, 3, 4}, {5, 6, 9}};
+static lh_datetime_t wall;
 
 /**
  * @brief Answer with the simulated time.
@@ -1265,11 +1312,12 @@ dated(const uint8_t *entry, uint32_t created, uint8_t fraction, uint32_t written
 
 /**
  * @brief Date creation, writing and length changes, and keep dates otherwise.
- * @return Zero for success.
+ * @param[in,out] test Running test.
  */
-static int
-test_stamp(void)
+static void
+test_stamp(lh_test_t *test)
 {
+    lh_test_require(test, prepare(test));
     /* Written by hand: 4 March 2026 05:06:08 and 31 December 2107 23:59:58. */
     const uint32_t first = 0x5c6428c4u, last = 0xff9fbf7du;
     bool running = true;
@@ -1284,52 +1332,61 @@ test_stamp(void)
     unsigned before;
     cnor_fs_metadata_t metadata;
     cnor_fs_entry_t entry;
+    wall = (lh_datetime_t){{2026, 3, 4}, {5, 6, 9}};
     plain.fs.write = NULL;
-    CHECK(!cnor_fs_fat_stamp_enable(NULL, &clock) && !cnor_fs_fat_stamp_enable(&plain, &clock));
-    CHECK(!cnor_fs_fat_stamp_enable(&volume, NULL) && !cnor_fs_fat_stamp_enable(&volume, &empty));
-    CHECK(cnor_fs_fat_stamp_enable(&volume, &clock));
+    lh_test_require(test, !cnor_fs_fat_stamp_enable(NULL, &clock) &&
+                              !cnor_fs_fat_stamp_enable(&plain, &clock));
+    lh_test_require(test, !cnor_fs_fat_stamp_enable(&volume, NULL) &&
+                              !cnor_fs_fat_stamp_enable(&volume, &empty));
+    lh_test_require(test, cnor_fs_fat_stamp_enable(&volume, &clock));
 
-    CHECK(cnor_fs_vfs_create(&vfs, "/disk/new") && dated(created, first, 100u, first));
-    CHECK(cnor_fs_vfs_mkdir(&vfs, "/disk/dir") && dated(created + 32, first, 100u, first));
+    lh_test_require(test,
+                    cnor_fs_vfs_create(&vfs, "/disk/new") && dated(created, first, 100u, first));
+    lh_test_require(test, cnor_fs_vfs_mkdir(&vfs, "/disk/dir") &&
+                              dated(created + 32, first, 100u, first));
     const uint8_t *links = media + layout.data + (get16(created + 32 + 26) - 2u) * SECTOR;
-    CHECK(links[0] == '.' && dated(links, first, 100u, first));
-    CHECK(links[33] == '.' && dated(links + 32, first, 100u, first));
+    lh_test_require(test, links[0] == '.' && dated(links, first, 100u, first));
+    lh_test_require(test, links[33] == '.' && dated(links + 32, first, 100u, first));
 
     /* A new length dates the file at once and a write when the file is closed. */
     wall = (lh_datetime_t){{2107, 12, 31}, {23, 59, 59}};
-    CHECK(cnor_fs_vfs_open(&vfs, "/disk/new", CNOR_FS_READ_WRITE, &file));
-    CHECK(cnor_fs_vfs_resize(&file, 10u) && dated(created, first, 100u, last));
+    lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/new", CNOR_FS_READ_WRITE, &file));
+    lh_test_require(test, cnor_fs_vfs_resize(&file, 10u) && dated(created, first, 100u, last));
     wall = (lh_datetime_t){{2026, 3, 4}, {5, 6, 8}};
-    CHECK(cnor_fs_vfs_write(&file, &byte, 1, &actual) && dated(created, first, 100u, last));
-    CHECK(cnor_fs_vfs_close(&file) && dated(created, first, 100u, first));
-    CHECK(get32(created + 28) == 10u && consistent());
+    lh_test_require(test, cnor_fs_vfs_write(&file, &byte, 1, &actual) &&
+                              dated(created, first, 100u, last));
+    lh_test_require(test, cnor_fs_vfs_close(&file) && dated(created, first, 100u, first));
+    lh_test_require(test, get32(created + 28) == 10u && consistent());
 
     /* The stored time comes back, in units of two seconds. */
     wall.time.second = 8u;
-    CHECK(cnor_fs_vfs_stat(&vfs, "/disk/new", &metadata) && metadata.size == 10u);
-    CHECK(lh_datetime_equals(&metadata.written, &wall));
-    CHECK(cnor_fs_vfs_readdir(&vfs, "/disk", 3, &entry) && !strcmp(entry.name, "dir"));
-    CHECK(lh_datetime_equals(&entry.metadata.written, &wall));
-    CHECK(cnor_fs_vfs_stat(&vfs, "/disk", &metadata) && !metadata.written.date.month);
+    lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/disk/new", &metadata) && metadata.size == 10u);
+    lh_test_require(test, lh_datetime_equals(&metadata.written, &wall));
+    lh_test_require(test,
+                    cnor_fs_vfs_readdir(&vfs, "/disk", 3, &entry) && !strcmp(entry.name, "dir"));
+    lh_test_require(test, lh_datetime_equals(&entry.metadata.written, &wall));
+    lh_test_require(test,
+                    cnor_fs_vfs_stat(&vfs, "/disk", &metadata) && !metadata.written.date.month);
 
     /* Reading and renaming date nothing. */
     wall = (lh_datetime_t){{2107, 12, 31}, {23, 59, 59}};
     before = writes;
-    CHECK(cnor_fs_vfs_open(&vfs, "/disk/new", CNOR_FS_READ_WRITE, &file));
-    CHECK(cnor_fs_vfs_read(&file, &byte, 1, &actual) && cnor_fs_vfs_close(&file));
-    CHECK(cnor_fs_vfs_open(&vfs, "/disk/new", CNOR_FS_READ, &other) && cnor_fs_vfs_close(&other));
-    CHECK(writes == before);
-    CHECK(cnor_fs_vfs_rename(&vfs, "/disk/new", "/disk/named") &&
-          dated(created, first, 100u, first));
+    lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/new", CNOR_FS_READ_WRITE, &file));
+    lh_test_require(test, cnor_fs_vfs_read(&file, &byte, 1, &actual) && cnor_fs_vfs_close(&file));
+    lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/new", CNOR_FS_READ, &other) &&
+                              cnor_fs_vfs_close(&other));
+    lh_test_require(test, writes == before);
+    lh_test_require(test, cnor_fs_vfs_rename(&vfs, "/disk/new", "/disk/named") &&
+                              dated(created, first, 100u, first));
 
     /* A time that cannot be stored does not keep a file open. */
-    CHECK(cnor_fs_vfs_open(&vfs, "/disk/named", CNOR_FS_WRITE, &file));
-    CHECK(cnor_fs_vfs_write(&file, &byte, 1, &actual));
+    lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/named", CNOR_FS_WRITE, &file));
+    lh_test_require(test, cnor_fs_vfs_write(&file, &byte, 1, &actual));
     fail_first = writes + 1u;
     fail_last = UINT32_MAX;
-    CHECK(cnor_fs_vfs_close(&file) && dated(created, first, 100u, first));
+    lh_test_require(test, cnor_fs_vfs_close(&file) && dated(created, first, 100u, first));
     fail_first = 0;
-    CHECK(!volume.fs.close(&volume, 1u));
+    lh_test_require(test, !volume.fs.close(&volume, 1u));
 
     /* A clock without a usable answer leaves old dates and gives new files the first one. */
     for (unsigned i = 0; i < 6u; ++i)
@@ -1340,15 +1397,15 @@ test_stamp(void)
         char path[] = "/disk/w0";
         wall = wrong[i];
         path[7] = (char)('0' + i);
-        CHECK(cnor_fs_vfs_create(&vfs, path) &&
-              dated(created + (2u + i) * 32u, 0x210000u, 0, 0x210000u));
+        lh_test_require(test, cnor_fs_vfs_create(&vfs, path) &&
+                                  dated(created + (2u + i) * 32u, 0x210000u, 0, 0x210000u));
     }
     running = false;
     before = writes;
-    CHECK(cnor_fs_vfs_open(&vfs, "/disk/named", CNOR_FS_WRITE, &file));
-    CHECK(cnor_fs_vfs_write(&file, &byte, 1, &actual) && writes == before + 1u);
-    CHECK(cnor_fs_vfs_close(&file) && writes == before + 1u);
-    CHECK(dated(created, first, 100u, first));
+    lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/named", CNOR_FS_WRITE, &file));
+    lh_test_require(test, cnor_fs_vfs_write(&file, &byte, 1, &actual) && writes == before + 1u);
+    lh_test_require(test, cnor_fs_vfs_close(&file) && writes == before + 1u);
+    lh_test_require(test, dated(created, first, 100u, first));
 
     /* Another system may have stored anything; only complete times are reported. */
     static const uint32_t broken[] = {0u,          0x5c040000u, 0x5da40000u, 0x5c600000u,
@@ -1356,14 +1413,13 @@ test_stamp(void)
     for (size_t i = 0; i < sizeof(broken) / sizeof(broken[0]); ++i)
     {
         put32(media + layout.root + 2u * 32u + 22, broken[i]);
-        CHECK(cnor_fs_vfs_stat(&vfs, "/disk/named", &metadata));
-        CHECK(!metadata.written.date.year && !metadata.written.date.month);
+        lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/disk/named", &metadata));
+        lh_test_require(test, !metadata.written.date.year && !metadata.written.date.month);
     }
     put32(media + layout.root + 2u * 32u + 22, last);
-    CHECK(cnor_fs_vfs_stat(&vfs, "/disk/named", &metadata));
+    lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/disk/named", &metadata));
     wall = (lh_datetime_t){{2107, 12, 31}, {23, 59, 58}};
-    CHECK(lh_datetime_equals(&metadata.written, &wall));
-    return 0;
+    lh_test_require(test, lh_datetime_equals(&metadata.written, &wall));
 }
 
 /**
@@ -1392,11 +1448,12 @@ read_blocks(void *context, lh_u64_t first, size_t count, uint8_t *data)
 
 /**
  * @brief Write and read a long file in small pieces without repeated walks along its chain.
- * @return Zero for success.
+ * @param[in,out] test Running test.
  */
-static int
-test_sequential(void)
+static void
+test_sequential(lh_test_t *test)
 {
+    lh_test_require(test, prepare(test));
     cnor_fs_vfs_file_t file = {0}, other = {0};
     uint8_t data[128], seen[128];
     size_t actual;
@@ -1404,100 +1461,97 @@ test_sequential(void)
     original_read = disk.block.read;
     disk.block.read = read_blocks;
     /* The new clusters interleave with a second file, so the chain is not in order. */
-    CHECK(cnor_fs_vfs_create(&vfs, "/disk/a") && cnor_fs_vfs_create(&vfs, "/disk/b"));
-    CHECK(cnor_fs_vfs_open(&vfs, "/disk/a", CNOR_FS_READ_WRITE, &file));
-    CHECK(cnor_fs_vfs_open(&vfs, "/disk/b", CNOR_FS_WRITE, &other));
+    lh_test_require(test,
+                    cnor_fs_vfs_create(&vfs, "/disk/a") && cnor_fs_vfs_create(&vfs, "/disk/b"));
+    lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/a", CNOR_FS_READ_WRITE, &file));
+    lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/b", CNOR_FS_WRITE, &other));
     for (uint32_t i = 1u; i <= 100u; ++i)
     {
-        CHECK(cnor_fs_vfs_resize(&file, i * SECTOR) && cnor_fs_vfs_resize(&other, i * SECTOR));
+        lh_test_require(test, cnor_fs_vfs_resize(&file, i * SECTOR) &&
+                                  cnor_fs_vfs_resize(&other, i * SECTOR));
     }
-    CHECK(cnor_fs_vfs_close(&other));
+    lh_test_require(test, cnor_fs_vfs_close(&other));
     reads = 0;
     for (unsigned i = 0; i < pieces; ++i)
     {
         memset(data, (int)(i % 251u), sizeof(data));
-        CHECK(cnor_fs_vfs_write(&file, data, sizeof(data), &actual) && actual == sizeof(data));
+        lh_test_require(test, cnor_fs_vfs_write(&file, data, sizeof(data), &actual) &&
+                                  actual == sizeof(data));
     }
     /* One walk of 100 clusters in two tables, one step per cluster, one block per piece. */
-    CHECK(reads <= 200u + 200u + pieces);
-    CHECK(cnor_fs_vfs_seek(&file, 0));
+    lh_test_require(test, reads <= 200u + 200u + pieces);
+    lh_test_require(test, cnor_fs_vfs_seek(&file, 0));
     reads = 0;
     for (unsigned i = 0; i < pieces; ++i)
     {
         memset(data, (int)(i % 251u), sizeof(data));
-        CHECK(cnor_fs_vfs_read(&file, seen, sizeof(seen), &actual) && actual == sizeof(seen));
-        CHECK(!memcmp(seen, data, sizeof(data)));
+        lh_test_require(test, cnor_fs_vfs_read(&file, seen, sizeof(seen), &actual) &&
+                                  actual == sizeof(seen));
+        lh_test_require(test, !memcmp(seen, data, sizeof(data)));
     }
-    CHECK(reads <= 200u + pieces);
+    lh_test_require(test, reads <= 200u + pieces);
     /* Jumps in both directions. */
     for (unsigned i = 0; i < pieces; ++i)
     {
         unsigned piece = i * 149u % pieces;
-        CHECK(cnor_fs_vfs_seek(&file, piece * sizeof(seen)));
-        CHECK(cnor_fs_vfs_read(&file, seen, sizeof(seen), &actual) && seen[0] == piece % 251u);
+        lh_test_require(test, cnor_fs_vfs_seek(&file, piece * sizeof(seen)));
+        lh_test_require(test, cnor_fs_vfs_read(&file, seen, sizeof(seen), &actual) &&
+                                  seen[0] == piece % 251u);
     }
     /* The remembered cluster now belongs to another file. */
-    CHECK(cnor_fs_vfs_seek(&file, 99u * SECTOR));
-    CHECK(cnor_fs_vfs_read(&file, seen, sizeof(seen), &actual) && actual == sizeof(seen));
-    CHECK(cnor_fs_vfs_resize(&file, 10u * SECTOR));
-    CHECK(cnor_fs_vfs_open(&vfs, "/disk/b", CNOR_FS_WRITE, &other));
-    CHECK(cnor_fs_vfs_resize(&other, 200u * SECTOR) && cnor_fs_vfs_close(&other));
-    CHECK(cnor_fs_vfs_resize(&file, 100u * SECTOR) && cnor_fs_vfs_seek(&file, 99u * SECTOR));
+    lh_test_require(test, cnor_fs_vfs_seek(&file, 99u * SECTOR));
+    lh_test_require(test,
+                    cnor_fs_vfs_read(&file, seen, sizeof(seen), &actual) && actual == sizeof(seen));
+    lh_test_require(test, cnor_fs_vfs_resize(&file, 10u * SECTOR));
+    lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/b", CNOR_FS_WRITE, &other));
+    lh_test_require(test, cnor_fs_vfs_resize(&other, 200u * SECTOR) && cnor_fs_vfs_close(&other));
+    lh_test_require(test, cnor_fs_vfs_resize(&file, 100u * SECTOR) &&
+                              cnor_fs_vfs_seek(&file, 99u * SECTOR));
     memset(data, 0xee, sizeof(data));
-    CHECK(cnor_fs_vfs_write(&file, data, sizeof(data), &actual));
-    CHECK(cnor_fs_vfs_close(&file) && matches("/disk/b", 200u * SECTOR, 0) && consistent());
-    return 0;
+    lh_test_require(test, cnor_fs_vfs_write(&file, data, sizeof(data), &actual));
+    lh_test_require(test, cnor_fs_vfs_close(&file) && matches("/disk/b", 200u * SECTOR, 0) &&
+                              consistent());
 }
 
 /**
- * @brief Exercise a requested case on one FAT variant.
- * @param[in] argc Argument count.
- * @param[in] argv Variant and case.
- * @return Zero for success.
+ * @brief Cases of this program.
  */
-int
-main(int argc, char **argv)
-{
-    /**
-     * @brief One named case.
-     */
-    static const struct
-    {
-        /**
-         * @brief Name on the command line.
-         */
-        const char *name;
-        /**
-         * @brief Test function.
-         */
-        int (*run)(void);
-    } cases[] = {{"create", test_create},
-                 {"grow", test_grow},
-                 {"shrink", test_shrink},
-                 {"refuse", test_refuse},
-                 {"directory", test_directory},
-                 {"remove", test_remove},
-                 {"mkdir", test_mkdir},
-                 {"rename", test_rename},
-                 {"rename_failure", test_rename_failure},
-                 {"long", test_long},
-                 {"long_failure", test_long_failure},
-                 {"stamp", test_stamp},
-                 {"sequential", test_sequential},
-                 {"space", test_space},
-                 {"failure", test_failure},
-                 {"interruption", test_interruption}};
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("fs.fat16", "grow_create", test_create),
+    lh_test_entry_initializer("fs.fat16", "grow_grow", test_grow),
+    lh_test_entry_initializer("fs.fat16", "grow_shrink", test_shrink),
+    lh_test_entry_initializer("fs.fat16", "grow_refuse", test_refuse),
+    lh_test_entry_initializer("fs.fat16", "grow_directory", test_directory),
+    lh_test_entry_initializer("fs.fat16", "grow_remove", test_remove),
+    lh_test_entry_initializer("fs.fat16", "grow_mkdir", test_mkdir),
+    lh_test_entry_initializer("fs.fat16", "grow_rename", test_rename),
+    lh_test_entry_initializer("fs.fat16", "grow_rename_failure", test_rename_failure),
+    lh_test_entry_initializer("fs.fat16", "grow_long", test_long),
+    lh_test_entry_initializer("fs.fat16", "grow_long_failure", test_long_failure),
+    lh_test_entry_initializer("fs.fat16", "grow_stamp", test_stamp),
+    lh_test_entry_initializer("fs.fat16", "grow_sequential", test_sequential),
+    lh_test_entry_initializer("fs.fat16", "grow_space", test_space),
+    lh_test_entry_initializer("fs.fat16", "grow_failure", test_failure),
+    lh_test_entry_initializer("fs.fat16", "grow_interruption", test_interruption),
+    lh_test_entry_initializer("fs.fat32", "grow_create", test_create),
+    lh_test_entry_initializer("fs.fat32", "grow_grow", test_grow),
+    lh_test_entry_initializer("fs.fat32", "grow_shrink", test_shrink),
+    lh_test_entry_initializer("fs.fat32", "grow_refuse", test_refuse),
+    lh_test_entry_initializer("fs.fat32", "grow_directory", test_directory),
+    lh_test_entry_initializer("fs.fat32", "grow_remove", test_remove),
+    lh_test_entry_initializer("fs.fat32", "grow_mkdir", test_mkdir),
+    lh_test_entry_initializer("fs.fat32", "grow_rename", test_rename),
+    lh_test_entry_initializer("fs.fat32", "grow_rename_failure", test_rename_failure),
+    lh_test_entry_initializer("fs.fat32", "grow_long", test_long),
+    lh_test_entry_initializer("fs.fat32", "grow_long_failure", test_long_failure),
+    lh_test_entry_initializer("fs.fat32", "grow_stamp", test_stamp),
+    lh_test_entry_initializer("fs.fat32", "grow_sequential", test_sequential),
+    lh_test_entry_initializer("fs.fat32", "grow_space", test_space),
+    lh_test_entry_initializer("fs.fat32", "grow_failure", test_failure),
+    lh_test_entry_initializer("fs.fat32", "grow_interruption", test_interruption),
+};
 
-    CHECK(argc == 3);
-    fixture(!strcmp(argv[1], "32"));
-    CHECK(remount());
-    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
-    {
-        if (!strcmp(argv[2], cases[i].name))
-        {
-            return cases[i].run();
-        }
-    }
-    CHECK(!"known case");
-    return 1;
-}
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

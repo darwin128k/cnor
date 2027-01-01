@@ -3,27 +3,12 @@
  * @brief Hosted verification of shared preemption policy and mask transitions.
  */
 #include "cnor/task/preempt.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
-
-/**
- * @brief Fail the current test if a condition is false.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Fake normal IRQ enable flag for a single hosted CPU.
@@ -129,13 +114,12 @@ entry(void *context, const cnor_task_control_t *control)
 
 /**
  * @brief Execute the selected preemption policy test.
- * @param[in] argc Argument count.
- * @param[in] argv Name of the selected test.
- * @return Zero for success, nonzero otherwise.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_irq_mask_backend_t mask = {enable, disable, is_enabled};
     cnor_stack_backend_t backend = {prepare, switch_context};
     cnor_preempt_session_t session;
@@ -144,39 +128,54 @@ main(int argc, char **argv)
     cnor_test_preempt_context_t host = {0};
     uint8_t stack[32];
     lh_bool_t ran = false;
-    CHECK(argc == 2);
-    CHECK(cnor_preempt_init(&session, &mask, 2));
-    CHECK(cnor_preempt_task_init(&task, &session, &backend, &native, &host, stack, sizeof(stack),
-                                 entry, &ran));
-    if (!strcmp(argv[1], "complete"))
+    lh_test_require(test, cnor_preempt_init(&session, &mask, 2));
+    lh_test_require(test, cnor_preempt_task_init(&task, &session, &backend, &native, &host, stack,
+                                                 sizeof(stack), entry, &ran));
+    if (!strcmp(selected, "complete"))
     {
-        CHECK(cnor_preempt_resume(&task) == CNOR_TASK_FINISHED);
-        CHECK(ran && !enabled && !session.current && task.started);
-        CHECK(cnor_preempt_resume(&task) == CNOR_TASK_ERROR);
+        lh_test_require(test, cnor_preempt_resume(&task) == CNOR_TASK_FINISHED);
+        lh_test_require(test, ran && !enabled && !session.current && task.started);
+        lh_test_require(test, cnor_preempt_resume(&task) == CNOR_TASK_ERROR);
     }
-    else if (!strcmp(argv[1], "invalid"))
+    else if (!strcmp(selected, "invalid"))
     {
-        CHECK(!cnor_preempt_init(&session, NULL, 2));
-        CHECK(!cnor_preempt_init(&session, &mask, 0));
-        CHECK(cnor_preempt_resume(NULL) == CNOR_TASK_ERROR);
+        lh_test_require(test, !cnor_preempt_init(&session, NULL, 2));
+        lh_test_require(test, !cnor_preempt_init(&session, &mask, 0));
+        lh_test_require(test, cnor_preempt_resume(NULL) == CNOR_TASK_ERROR);
         enable();
-        CHECK(cnor_preempt_resume(&task) == CNOR_TASK_ERROR && !ran);
+        lh_test_require(test, cnor_preempt_resume(&task) == CNOR_TASK_ERROR && !ran);
     }
-    else if (!strcmp(argv[1], "idle"))
+    else if (!strcmp(selected, "idle"))
     {
         cnor_preempt_tick(&session);
-        CHECK(session.quantum.remaining == 2 && !session.failed && !task.preemptions);
+        lh_test_require(test,
+                        session.quantum.remaining == 2 && !session.failed && !task.preemptions);
     }
-    else if (!strcmp(argv[1], "mask_violation"))
+    else if (!strcmp(selected, "mask_violation"))
     {
         session.current = &task;
         enable();
         cnor_preempt_tick(&session);
-        CHECK(session.failed && !task.preemptions && session.quantum.remaining == 2);
+        lh_test_require(test,
+                        session.failed && !task.preemptions && session.quantum.remaining == 2);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("preempt", "complete", run_case),
+    lh_test_entry_initializer("preempt", "invalid", run_case),
+    lh_test_entry_initializer("preempt", "idle", run_case),
+    lh_test_entry_initializer("preempt", "mask_violation", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

@@ -6,123 +6,136 @@
 #include <stddef.h>
 #include "cnor/elf32.h"
 #include "fixture.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 
 /**
- * @brief Return failure at the assertion site.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
-
-/**
  * @brief Execute the selected ELF parser test.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for success, one for assertion failure, two for unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     uint8_t bytes[CNOR_TEST_ELF_BYTES];
     cnor_test_elf_fixture(bytes);
     cnor_elf32_t elf;
     uint8_t *text = bytes + CNOR_ELF32_HEADER_BYTES;
     uint8_t *data = text + CNOR_ELF32_PROGRAM_BYTES;
-    if (!strcmp(argv[1], "valid"))
+    if (!strcmp(selected, "valid"))
     {
         cnor_elf32_segment_t segment;
-        CHECK(cnor_elf32_open(&elf, bytes, sizeof(bytes), CNOR_ELF32_MACHINE_X86));
-        CHECK(elf.entry == CNOR_TEST_ELF_CODE && elf.count == 2);
-        CHECK(cnor_elf32_segment(&elf, 0, &segment) && segment.executable && !segment.writable);
-        CHECK(cnor_elf32_segment(&elf, 1, &segment) && !segment.executable && segment.writable &&
-              segment.memory_bytes == 4104 && segment.file_bytes == 4);
-        CHECK(!cnor_elf32_segment(&elf, 2, &segment));
-        CHECK(!cnor_elf32_segment(NULL, 0, &segment));
-        return 0;
+        lh_test_require(test, cnor_elf32_open(&elf, bytes, sizeof(bytes), CNOR_ELF32_MACHINE_X86));
+        lh_test_require(test, elf.entry == CNOR_TEST_ELF_CODE && elf.count == 2);
+        lh_test_require(test, cnor_elf32_segment(&elf, 0, &segment) && segment.executable &&
+                                  !segment.writable);
+        lh_test_require(test, cnor_elf32_segment(&elf, 1, &segment) && !segment.executable &&
+                                  segment.writable && segment.memory_bytes == 4104 &&
+                                  segment.file_bytes == 4);
+        lh_test_require(test, !cnor_elf32_segment(&elf, 2, &segment));
+        lh_test_require(test, !cnor_elf32_segment(NULL, 0, &segment));
+        return;
     }
-    else if (!strcmp(argv[1], "truncated"))
+    else if (!strcmp(selected, "truncated"))
     {
-        CHECK(!cnor_elf32_open(&elf, bytes, 51, CNOR_ELF32_MACHINE_X86));
-        CHECK(!cnor_elf32_open(&elf, bytes, CNOR_ELF32_HEADER_BYTES + 32, CNOR_ELF32_MACHINE_X86));
-        CHECK(!cnor_elf32_open(&elf, bytes, CNOR_TEST_ELF_DATA_OFFSET + 3, CNOR_ELF32_MACHINE_X86));
-        return 0;
+        lh_test_require(test, !cnor_elf32_open(&elf, bytes, 51, CNOR_ELF32_MACHINE_X86));
+        lh_test_require(test, !cnor_elf32_open(&elf, bytes, CNOR_ELF32_HEADER_BYTES + 32,
+                                               CNOR_ELF32_MACHINE_X86));
+        lh_test_require(test, !cnor_elf32_open(&elf, bytes, CNOR_TEST_ELF_DATA_OFFSET + 3,
+                                               CNOR_ELF32_MACHINE_X86));
+        return;
     }
-    else if (!strcmp(argv[1], "machine"))
+    else if (!strcmp(selected, "machine"))
     {
-        CHECK(!cnor_elf32_open(&elf, bytes, sizeof(bytes), CNOR_ELF32_MACHINE_ARM));
-        return 0;
+        lh_test_require(test, !cnor_elf32_open(&elf, bytes, sizeof(bytes), CNOR_ELF32_MACHINE_ARM));
+        return;
     }
-    else if (!strcmp(argv[1], "magic"))
+    else if (!strcmp(selected, "magic"))
     {
         bytes[0] = 0;
     }
-    else if (!strcmp(argv[1], "encoding"))
+    else if (!strcmp(selected, "encoding"))
     {
         bytes[CNOR_ELF32_DATA_OFFSET] = 2;
     }
-    else if (!strcmp(argv[1], "class"))
+    else if (!strcmp(selected, "class"))
     {
         bytes[CNOR_ELF32_CLASS_OFFSET] = 2;
     }
-    else if (!strcmp(argv[1], "table"))
+    else if (!strcmp(selected, "table"))
     {
         cnor_test_elf_write32(bytes + CNOR_ELF32_PROGRAM_OFFSET, UINT32_MAX);
     }
-    else if (!strcmp(argv[1], "count"))
+    else if (!strcmp(selected, "count"))
     {
         cnor_test_elf_write16(bytes + CNOR_ELF32_PROGRAM_COUNT_OFFSET, UINT16_MAX);
     }
-    else if (!strcmp(argv[1], "sizes"))
+    else if (!strcmp(selected, "sizes"))
     {
         cnor_test_elf_write32(data + CNOR_ELF32_P_MEMSZ, 3);
     }
-    else if (!strcmp(argv[1], "overflow"))
+    else if (!strcmp(selected, "overflow"))
     {
         cnor_test_elf_write32(data + CNOR_ELF32_P_VADDR, 0xfffff000);
     }
-    else if (!strcmp(argv[1], "writable_exec"))
+    else if (!strcmp(selected, "writable_exec"))
     {
         cnor_test_elf_write32(text + CNOR_ELF32_P_FLAGS, 7);
     }
-    else if (!strcmp(argv[1], "alignment"))
+    else if (!strcmp(selected, "alignment"))
     {
         cnor_test_elf_write32(data + CNOR_ELF32_P_ALIGN, 3);
     }
-    else if (!strcmp(argv[1], "congruence"))
+    else if (!strcmp(selected, "congruence"))
     {
         cnor_test_elf_write32(data + CNOR_ELF32_P_VADDR, CNOR_TEST_ELF_DATA + 4);
     }
-    else if (!strcmp(argv[1], "entry"))
+    else if (!strcmp(selected, "entry"))
     {
         cnor_test_elf_write32(bytes + CNOR_ELF32_ENTRY_OFFSET, CNOR_TEST_ELF_CODE + 4);
     }
-    else if (!strcmp(argv[1], "overlap"))
+    else if (!strcmp(selected, "overlap"))
     {
         cnor_test_elf_write32(data + CNOR_ELF32_P_VADDR, CNOR_TEST_ELF_CODE);
     }
-    else if (!strcmp(argv[1], "unsupported"))
+    else if (!strcmp(selected, "unsupported"))
     {
         cnor_test_elf_write32(data + CNOR_ELF32_P_TYPE, 2);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
     elf.entry = 123;
-    CHECK(!cnor_elf32_open(&elf, bytes, sizeof(bytes), CNOR_ELF32_MACHINE_X86));
-    CHECK(elf.entry == 123);
-    return 0;
+    lh_test_require(test, !cnor_elf32_open(&elf, bytes, sizeof(bytes), CNOR_ELF32_MACHINE_X86));
+    lh_test_require(test, elf.entry == 123);
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("elf32", "valid", run_case),
+    lh_test_entry_initializer("elf32", "truncated", run_case),
+    lh_test_entry_initializer("elf32", "machine", run_case),
+    lh_test_entry_initializer("elf32", "magic", run_case),
+    lh_test_entry_initializer("elf32", "encoding", run_case),
+    lh_test_entry_initializer("elf32", "class", run_case),
+    lh_test_entry_initializer("elf32", "table", run_case),
+    lh_test_entry_initializer("elf32", "count", run_case),
+    lh_test_entry_initializer("elf32", "sizes", run_case),
+    lh_test_entry_initializer("elf32", "overflow", run_case),
+    lh_test_entry_initializer("elf32", "writable_exec", run_case),
+    lh_test_entry_initializer("elf32", "alignment", run_case),
+    lh_test_entry_initializer("elf32", "congruence", run_case),
+    lh_test_entry_initializer("elf32", "entry", run_case),
+    lh_test_entry_initializer("elf32", "overlap", run_case),
+    lh_test_entry_initializer("elf32", "unsupported", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

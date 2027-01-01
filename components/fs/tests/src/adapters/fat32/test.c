@@ -8,27 +8,13 @@
 #include "cnor/fs/fat/name.h"
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/vfs.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Return test failure at the assertion site.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Test sector and cluster size.
  */
@@ -270,108 +256,107 @@ fixture(void)
 
 /**
  * @brief Run selected FAT32 and VFAT tests.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for successful assertions.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
-    if (!strcmp(argv[1], "unicode_boundary"))
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
+    if (!strcmp(selected, "unicode_boundary"))
     {
         cnor_fs_fat_name_t name;
         char component[260];
         memset(component, 'a', 253);
         memcpy(component + 253, "\xf0\x9f\x98\x80/1", 7);
         const char *path = component;
-        CHECK(cnor_fs_fat_name_parse(&path, &name));
-        CHECK(name.count == 255 && name.units[253] == 0xd83d && name.units[254] == 0xde00);
-        CHECK(!strcmp(path, "1") && !name.short_valid);
+        lh_test_require(test, cnor_fs_fat_name_parse(&path, &name));
+        lh_test_require(test, name.count == 255 && name.units[253] == 0xd83d &&
+                                  name.units[254] == 0xde00);
+        lh_test_require(test, !strcmp(path, "1") && !name.short_valid);
 
         memset(component, 'a', 254);
         memcpy(component + 254, "\xf0\x9f\x98\x80", 5);
         path = component;
-        CHECK(!cnor_fs_fat_name_parse(&path, &name) && path == component);
+        lh_test_require(test, !cnor_fs_fat_name_parse(&path, &name) && path == component);
         path = "\xf0\x9f/next";
         const char *original = path;
-        CHECK(!cnor_fs_fat_name_parse(&path, &name) && path == original);
+        lh_test_require(test, !cnor_fs_fat_name_parse(&path, &name) && path == original);
         path = "\xef\xbf\xbf";
-        CHECK(!cnor_fs_fat_name_parse(&path, &name));
-        return 0;
+        lh_test_require(test, !cnor_fs_fat_name_parse(&path, &name));
+        return;
     }
     fixture();
     cnor_fs_ramdisk_t disk;
-    CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), TEST_SECTOR, false));
+    lh_test_require(test, cnor_fs_ramdisk_init(&disk, media, sizeof(media), TEST_SECTOR, false));
     cnor_fs_fat32_t volume;
     cnor_fs_fat32_slot_t slots[3];
     uint8_t scratch[TEST_SECTOR], data[800];
-    if (!strcmp(argv[1], "geometry"))
+    if (!strcmp(selected, "geometry"))
     {
-        CHECK(!cnor_fs_fat16_init(&volume, &disk.block, 0, sizeof(media), slots, 3, scratch,
-                                  sizeof(scratch)));
-        CHECK(!cnor_fs_fat32_init(&volume, &disk.block, 0, sizeof(media) - 1, slots, 3, scratch,
-                                  sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_fat16_init(&volume, &disk.block, 0, sizeof(media), slots, 3,
+                                                  scratch, sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_fat32_init(&volume, &disk.block, 0, sizeof(media) - 1, slots,
+                                                  3, scratch, sizeof(scratch)));
         put32(media + 44, 1);
-        CHECK(!cnor_fs_fat32_init(&volume, &disk.block, 0, sizeof(media), slots, 3, scratch,
-                                  sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_fat32_init(&volume, &disk.block, 0, sizeof(media), slots, 3,
+                                                  scratch, sizeof(scratch)));
         put32(media + 44, 2);
         put16(media + 42, 1);
-        CHECK(!cnor_fs_fat32_init(&volume, &disk.block, 0, sizeof(media), slots, 3, scratch,
-                                  sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_fat32_init(&volume, &disk.block, 0, sizeof(media), slots, 3,
+                                                  scratch, sizeof(scratch)));
         put16(media + 42, 0);
         put16(media + 40, 0x0082);
-        CHECK(!cnor_fs_fat32_init(&volume, &disk.block, 0, sizeof(media), slots, 3, scratch,
-                                  sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_fat32_init(&volume, &disk.block, 0, sizeof(media), slots, 3,
+                                                  scratch, sizeof(scratch)));
         put16(media + 40, 0);
         put32(media + 36, 1);
-        CHECK(!cnor_fs_fat32_init(&volume, &disk.block, 0, sizeof(media), slots, 3, scratch,
-                                  sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_fat32_init(&volume, &disk.block, 0, sizeof(media), slots, 3,
+                                                  scratch, sizeof(scratch)));
         put32(media + 36, TEST_FAT_SECTORS);
         put32(media + 32, TEST_DATA_SECTOR + 65524u);
-        CHECK(!cnor_fs_fat32_init(&volume, &disk.block, 0, sizeof(media), slots, 3, scratch,
-                                  sizeof(scratch)));
-        return 0;
+        lh_test_require(test, !cnor_fs_fat32_init(&volume, &disk.block, 0, sizeof(media), slots, 3,
+                                                  scratch, sizeof(scratch)));
+        return;
     }
-    if (!strcmp(argv[1], "active"))
+    if (!strcmp(selected, "active"))
     {
         put16(media + 40, 0x81);
         fat_copy(0, 7, 0x0ffffff7u);
     }
-    else if (!strcmp(argv[1], "reserved_bits"))
+    else if (!strcmp(selected, "reserved_bits"))
     {
         fat_copy(0, 7, TEST_HIGH_FILE | 0xa0000000u);
         fat_copy(1, 7, TEST_HIGH_FILE | 0x50000000u);
     }
-    else if (!strcmp(argv[1], "mirror"))
+    else if (!strcmp(selected, "mirror"))
     {
         fat_copy(1, 7, 0x0fffffffu);
     }
-    else if (!strcmp(argv[1], "cycle"))
+    else if (!strcmp(selected, "cycle"))
     {
         fat_entry(TEST_HIGH_ROOT, 2);
     }
-    else if (!strcmp(argv[1], "bad_chain"))
+    else if (!strcmp(selected, "bad_chain"))
     {
         fat_entry(7, 0x0ffffff7u);
     }
-    else if (!strcmp(argv[1], "bad_checksum"))
+    else if (!strcmp(selected, "bad_checksum"))
     {
         root_entry(16)[13] ^= 1u;
     }
-    else if (!strcmp(argv[1], "bad_ordinal"))
+    else if (!strcmp(selected, "bad_ordinal"))
     {
         root_entry(16)[0] = 1;
     }
-    else if (!strcmp(argv[1], "bad_padding"))
+    else if (!strcmp(selected, "bad_padding"))
     {
         put16(root_entry(15) + 30, 'X');
     }
-    else if (!strcmp(argv[1], "bad_type"))
+    else if (!strcmp(selected, "bad_type"))
     {
         root_entry(17)[12] = 1;
     }
-    else if (!strcmp(argv[1], "duplicate"))
+    else if (!strcmp(selected, "duplicate"))
     {
         const uint16_t name[] = {'L', 'o', 'n', 'g', ' ', 'n', 'a', 'm', 'e', ' ',
                                  'a', 'c', 'r', 'o', 's', 's', ' ', 'c', 'l', 'u',
@@ -381,12 +366,12 @@ main(int argc, char **argv)
         long_entry(root_entry(24), name, sizeof(name) / sizeof(*name), 1, 3, "OTHER~1 TXT");
         short_entry(root_entry(25), "OTHER~1 TXT", 0x20, 0, 0);
     }
-    if (!strcmp(argv[1], "lfn_limit") || !strcmp(argv[1], "lfn_exact"))
+    if (!strcmp(selected, "lfn_limit") || !strcmp(selected, "lfn_exact"))
     {
         memset(cluster_data(2), 0, TEST_SECTOR);
         memset(cluster_data(TEST_HIGH_ROOT), 0, TEST_SECTOR);
         uint16_t name[255];
-        size_t length = !strcmp(argv[1], "lfn_limit") ? 255u : 13u;
+        size_t length = !strcmp(selected, "lfn_limit") ? 255u : 13u;
         unsigned total = (unsigned)((length + 12u) / 13u);
         for (size_t i = 0; i < length; ++i)
         {
@@ -398,99 +383,141 @@ main(int argc, char **argv)
         }
         short_entry(root_entry(total), "MAXNAM~1TXT", 0x20, 9, 3);
     }
-    CHECK(cnor_fs_fat32_init(&volume, &disk.block, 0, sizeof(media), slots, 3, scratch,
-                             sizeof(scratch)));
+    lh_test_require(test, cnor_fs_fat32_init(&volume, &disk.block, 0, sizeof(media), slots, 3,
+                                             scratch, sizeof(scratch)));
     cnor_fs_vfs_t vfs;
     cnor_fs_vfs_mount_t mount = {0}, *mounts[1];
     cnor_fs_vfs_file_t file = {0};
-    CHECK(cnor_fs_vfs_init(&vfs, mounts, 1) && cnor_fs_vfs_mount(&vfs, &mount, "fat", &volume.fs));
+    lh_test_require(test, cnor_fs_vfs_init(&vfs, mounts, 1) &&
+                              cnor_fs_vfs_mount(&vfs, &mount, "fat", &volume.fs));
     const char *long_path = "/fat/long NAME across CLUSTER.txt";
     const char *alias_path = "/fat/LONGNA~1.TXT";
     size_t actual;
-    if (!strcmp(argv[1], "fragment") || !strcmp(argv[1], "active") ||
-        !strcmp(argv[1], "reserved_bits"))
+    if (!strcmp(selected, "fragment") || !strcmp(selected, "active") ||
+        !strcmp(selected, "reserved_bits"))
     {
-        CHECK(cnor_fs_vfs_open(&vfs, long_path, CNOR_FS_READ, &file));
-        CHECK(cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 700);
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, long_path, CNOR_FS_READ, &file));
+        lh_test_require(test,
+                        cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 700);
         for (size_t i = 0; i < actual; ++i)
         {
-            CHECK(data[i] == (i < TEST_SECTOR ? 0x31 : 0x72));
+            lh_test_require(test, data[i] == (i < TEST_SECTOR ? 0x31 : 0x72));
         }
-        CHECK(cnor_fs_vfs_close(&file));
-        CHECK(cnor_fs_vfs_open(&vfs, alias_path, CNOR_FS_READ, &file) && cnor_fs_vfs_close(&file));
+        lh_test_require(test, cnor_fs_vfs_close(&file));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, alias_path, CNOR_FS_READ, &file) &&
+                                  cnor_fs_vfs_close(&file));
     }
-    else if (!strcmp(argv[1], "high_start"))
+    else if (!strcmp(selected, "high_start"))
     {
-        CHECK(cnor_fs_vfs_open(&vfs, "/fat/high.txt", CNOR_FS_READ, &file));
-        CHECK(cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 3 &&
-              !memcmp(data, "xyz", 3));
-        CHECK(cnor_fs_vfs_close(&file));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/fat/high.txt", CNOR_FS_READ, &file));
+        lh_test_require(test, cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 3 &&
+                                  !memcmp(data, "xyz", 3));
+        lh_test_require(test, cnor_fs_vfs_close(&file));
     }
-    else if (!strcmp(argv[1], "lfn_limit") || !strcmp(argv[1], "lfn_exact"))
+    else if (!strcmp(selected, "lfn_limit") || !strcmp(selected, "lfn_exact"))
     {
         char path[5 + 256 + 1];
         memcpy(path, "/fat/", 5);
-        size_t length = !strcmp(argv[1], "lfn_limit") ? 255u : 13u;
+        size_t length = !strcmp(selected, "lfn_limit") ? 255u : 13u;
         memset(path + 5, 'A', length);
         path[5 + length] = 0;
-        CHECK(cnor_fs_vfs_open(&vfs, path, CNOR_FS_READ, &file));
-        CHECK(cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 3 &&
-              !memcmp(data, "abc", 3));
-        CHECK(cnor_fs_vfs_close(&file));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, path, CNOR_FS_READ, &file));
+        lh_test_require(test, cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 3 &&
+                                  !memcmp(data, "abc", 3));
+        lh_test_require(test, cnor_fs_vfs_close(&file));
         path[5 + length] = 'A';
         path[6 + length] = 0;
-        CHECK(!cnor_fs_vfs_open(&vfs, path, CNOR_FS_READ, &file));
+        lh_test_require(test, !cnor_fs_vfs_open(&vfs, path, CNOR_FS_READ, &file));
     }
-    else if (!strcmp(argv[1], "unicode"))
+    else if (!strcmp(selected, "unicode"))
     {
-        CHECK(cnor_fs_vfs_open(
-            &vfs, "/fat/long folder/\xd0\xa2\xd0\xb5\xd1\x81\xd1\x82 \xf0\x9f\x98\x80.TXT",
-            CNOR_FS_READ, &file));
-        CHECK(cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 3 &&
-              !memcmp(data, "abc", 3));
-        CHECK(cnor_fs_vfs_close(&file));
-        CHECK(cnor_fs_vfs_open(&vfs, "/fat/LONGFO~1/TEST~1.TXT", CNOR_FS_READ, &file) &&
-              cnor_fs_vfs_close(&file));
-        CHECK(!cnor_fs_vfs_open(&vfs, "/fat/long folder/\xc0\xaf", CNOR_FS_READ, &file));
-        CHECK(!cnor_fs_vfs_open(&vfs, "/fat/long folder/\xed\xa0\x80", CNOR_FS_READ, &file));
-        CHECK(!cnor_fs_vfs_open(&vfs, "/fat/long folder/\xf0", CNOR_FS_READ, &file));
+        lh_test_require(
+            test,
+            cnor_fs_vfs_open(
+                &vfs, "/fat/long folder/\xd0\xa2\xd0\xb5\xd1\x81\xd1\x82 \xf0\x9f\x98\x80.TXT",
+                CNOR_FS_READ, &file));
+        lh_test_require(test, cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 3 &&
+                                  !memcmp(data, "abc", 3));
+        lh_test_require(test, cnor_fs_vfs_close(&file));
+        lh_test_require(test,
+                        cnor_fs_vfs_open(&vfs, "/fat/LONGFO~1/TEST~1.TXT", CNOR_FS_READ, &file) &&
+                            cnor_fs_vfs_close(&file));
+        lh_test_require(test,
+                        !cnor_fs_vfs_open(&vfs, "/fat/long folder/\xc0\xaf", CNOR_FS_READ, &file));
+        lh_test_require(
+            test, !cnor_fs_vfs_open(&vfs, "/fat/long folder/\xed\xa0\x80", CNOR_FS_READ, &file));
+        lh_test_require(test,
+                        !cnor_fs_vfs_open(&vfs, "/fat/long folder/\xf0", CNOR_FS_READ, &file));
     }
-    else if (!strcmp(argv[1], "listing"))
+    else if (!strcmp(selected, "listing"))
     {
         cnor_fs_metadata_t metadata;
         cnor_fs_entry_t entry;
-        CHECK(cnor_fs_vfs_stat(&vfs, "/fat", &metadata) &&
-              metadata.kind == CNOR_FS_KIND_DIRECTORY && metadata.size == 0);
-        CHECK(cnor_fs_vfs_stat(&vfs, "/fat/Long Folder", &metadata) &&
-              metadata.kind == CNOR_FS_KIND_DIRECTORY);
-        CHECK(cnor_fs_vfs_stat(&vfs, "/fat/high.txt", &metadata) &&
-              metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 3);
-        CHECK(!cnor_fs_vfs_stat(&vfs, "/fat/missing.txt", &metadata));
+        lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/fat", &metadata) &&
+                                  metadata.kind == CNOR_FS_KIND_DIRECTORY && metadata.size == 0);
+        lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/fat/Long Folder", &metadata) &&
+                                  metadata.kind == CNOR_FS_KIND_DIRECTORY);
+        lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/fat/high.txt", &metadata) &&
+                                  metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 3);
+        lh_test_require(test, !cnor_fs_vfs_stat(&vfs, "/fat/missing.txt", &metadata));
         lh_bool_t got = cnor_fs_vfs_readdir(&vfs, "/fat", 0, &entry);
-        CHECK(got && !strcmp(entry.name, "Long name across cluster.txt") && entry.length == 28 &&
-              entry.metadata.kind == CNOR_FS_KIND_FILE && entry.metadata.size == 700);
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/fat", 1, &entry) && !strcmp(entry.name, "Long Folder") &&
-              entry.length == 11 && entry.metadata.kind == CNOR_FS_KIND_DIRECTORY);
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/fat", 2, &entry) && !strcmp(entry.name, "EMPTY.TXT") &&
-              entry.metadata.kind == CNOR_FS_KIND_FILE && entry.metadata.size == 0);
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/fat", 3, &entry) && !strcmp(entry.name, "HIGH.TXT") &&
-              entry.metadata.kind == CNOR_FS_KIND_FILE && entry.metadata.size == 3);
-        CHECK(!cnor_fs_vfs_readdir(&vfs, "/fat", 4, &entry));
+        lh_test_require(test, got && !strcmp(entry.name, "Long name across cluster.txt") &&
+                                  entry.length == 28 && entry.metadata.kind == CNOR_FS_KIND_FILE &&
+                                  entry.metadata.size == 700);
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/fat", 1, &entry) &&
+                                  !strcmp(entry.name, "Long Folder") && entry.length == 11 &&
+                                  entry.metadata.kind == CNOR_FS_KIND_DIRECTORY);
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/fat", 2, &entry) &&
+                                  !strcmp(entry.name, "EMPTY.TXT") &&
+                                  entry.metadata.kind == CNOR_FS_KIND_FILE &&
+                                  entry.metadata.size == 0);
+        lh_test_require(
+            test, cnor_fs_vfs_readdir(&vfs, "/fat", 3, &entry) && !strcmp(entry.name, "HIGH.TXT") &&
+                      entry.metadata.kind == CNOR_FS_KIND_FILE && entry.metadata.size == 3);
+        lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/fat", 4, &entry));
         const char *unicode = "\xd0\xa2\xd0\xb5\xd1\x81\xd1\x82 \xf0\x9f\x98\x80.txt";
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/fat/Long Folder", 0, &entry) &&
-              !strcmp(entry.name, unicode) && entry.length == 17 &&
-              entry.metadata.kind == CNOR_FS_KIND_FILE);
-        CHECK(!cnor_fs_vfs_readdir(&vfs, "/fat/Long Folder", 1, &entry));
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/fat/Long Folder", 0, &entry) &&
+                                  !strcmp(entry.name, unicode) && entry.length == 17 &&
+                                  entry.metadata.kind == CNOR_FS_KIND_FILE);
+        lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/fat/Long Folder", 1, &entry));
     }
     else
     {
-        CHECK(!cnor_fs_vfs_open(&vfs, long_path, CNOR_FS_READ, &file));
-        if (!strncmp(argv[1], "bad_", 4) && strcmp(argv[1], "bad_chain"))
+        lh_test_require(test, !cnor_fs_vfs_open(&vfs, long_path, CNOR_FS_READ, &file));
+        if (!strncmp(selected, "bad_", 4) && strcmp(selected, "bad_chain"))
         {
-            CHECK(cnor_fs_vfs_open(&vfs, alias_path, CNOR_FS_READ, &file) &&
-                  cnor_fs_vfs_close(&file));
+            lh_test_require(test, cnor_fs_vfs_open(&vfs, alias_path, CNOR_FS_READ, &file) &&
+                                      cnor_fs_vfs_close(&file));
         }
     }
-    CHECK(cnor_fs_vfs_unmount(&mount));
-    return 0;
+    lh_test_require(test, cnor_fs_vfs_unmount(&mount));
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("fs.fat32", "geometry", run_case),
+    lh_test_entry_initializer("fs.fat32", "fragment", run_case),
+    lh_test_entry_initializer("fs.fat32", "active", run_case),
+    lh_test_entry_initializer("fs.fat32", "reserved_bits", run_case),
+    lh_test_entry_initializer("fs.fat32", "mirror", run_case),
+    lh_test_entry_initializer("fs.fat32", "cycle", run_case),
+    lh_test_entry_initializer("fs.fat32", "bad_chain", run_case),
+    lh_test_entry_initializer("fs.fat32", "bad_checksum", run_case),
+    lh_test_entry_initializer("fs.fat32", "bad_ordinal", run_case),
+    lh_test_entry_initializer("fs.fat32", "bad_padding", run_case),
+    lh_test_entry_initializer("fs.fat32", "bad_type", run_case),
+    lh_test_entry_initializer("fs.fat32", "duplicate", run_case),
+    lh_test_entry_initializer("fs.fat32", "unicode", run_case),
+    lh_test_entry_initializer("fs.fat32", "unicode_boundary", run_case),
+    lh_test_entry_initializer("fs.fat32", "high_start", run_case),
+    lh_test_entry_initializer("fs.fat32", "lfn_limit", run_case),
+    lh_test_entry_initializer("fs.fat32", "lfn_exact", run_case),
+    lh_test_entry_initializer("fs.fat32", "listing", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

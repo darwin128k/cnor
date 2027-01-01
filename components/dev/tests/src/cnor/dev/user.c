@@ -7,27 +7,12 @@
 #include "cnor/dev/user/abi.h"
 #include "cnor/dev/display.h"
 #include "cnor/dev/input/source.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
-
-/**
- * @brief Return a failing test result at the assertion site.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Mock page mapping and operation observations.
@@ -183,20 +168,18 @@ poll(void *context, cnor_dev_input_event_t *event)
 
 /**
  * @brief Run selected security and operation tests.
- * @param[in] argc Argument count.
- * @param[in] argv Selected test.
- * @return Zero on success, one on failure, two for unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_test_user_memory_t memory = {0};
     memory.second = true;
     memory.user = true;
     cnor_virtual_backend_t backend = {map, unmap, lookup, &memory};
     cnor_virtual_t space;
-    CHECK(cnor_virtual_init(&space, 4096, &backend));
+    lh_test_require(test, cnor_virtual_init(&space, 4096, &backend));
     cnor_process_page_t owned[] = {{0x1000, 0x5000, true}, {0x2000, 0x6000, true}};
     cnor_process_pages_t pages = {0};
     pages.space = &space;
@@ -213,59 +196,86 @@ main(int argc, char **argv)
     cnor_dev_user_display_t binding = {&pages, read, &memory, scratch, sizeof(scratch)};
     cnor_dev_display_t display = {{8, 8, CNOR_PIXEL_RGB565}, present, &memory};
     cnor_dev_input_source_t source = {poll, &memory};
-    if (!strcmp(argv[1], "cross_page"))
+    if (!strcmp(selected, "cross_page"))
     {
-        CHECK(cnor_user_memory_read(&pages, read, &memory, 0x1ff8, copied, sizeof(copied)));
-        CHECK(memory.reads == 1 && copied[16] == 0x1f);
+        lh_test_require(
+            test, cnor_user_memory_read(&pages, read, &memory, 0x1ff8, copied, sizeof(copied)));
+        lh_test_require(test, memory.reads == 1 && copied[16] == 0x1f);
         memory.second = false;
-        CHECK(!cnor_user_memory_read(&pages, read, &memory, 0x1ff8, copied, sizeof(copied)));
-        CHECK(memory.reads == 1);
+        lh_test_require(
+            test, !cnor_user_memory_read(&pages, read, &memory, 0x1ff8, copied, sizeof(copied)));
+        lh_test_require(test, memory.reads == 1);
     }
-    else if (!strcmp(argv[1], "foreign"))
+    else if (!strcmp(selected, "foreign"))
     {
         memory.foreign = true;
-        CHECK(!cnor_user_memory_read(&pages, read, &memory, 0x1010, copied, sizeof(copied)));
+        lh_test_require(
+            test, !cnor_user_memory_read(&pages, read, &memory, 0x1010, copied, sizeof(copied)));
         memory.foreign = false;
         memory.user = false;
-        CHECK(!cnor_user_memory_read(&pages, read, &memory, 0x1010, copied, sizeof(copied)));
-        CHECK(!memory.reads);
+        lh_test_require(
+            test, !cnor_user_memory_read(&pages, read, &memory, 0x1010, copied, sizeof(copied)));
+        lh_test_require(test, !memory.reads);
     }
-    else if (!strcmp(argv[1], "bounds"))
+    else if (!strcmp(selected, "bounds"))
     {
-        CHECK(!cnor_user_memory_read(&pages, read, &memory, UINT32_MAX - 4, copied, 20));
-        CHECK(!cnor_user_memory_read(&pages, read, &memory, 0x1000, copied, 0));
-        CHECK(!memory.reads);
+        lh_test_require(test,
+                        !cnor_user_memory_read(&pages, read, &memory, UINT32_MAX - 4, copied, 20));
+        lh_test_require(test, !cnor_user_memory_read(&pages, read, &memory, 0x1000, copied, 0));
+        lh_test_require(test, !memory.reads);
     }
-    else if (!strcmp(argv[1], "fill"))
+    else if (!strcmp(selected, "fill"))
     {
-        CHECK(cnor_dev_user_fill(&binding, &display, 0x1ff8).status == CNOR_SYSCALL_OK);
-        CHECK(memory.reads == 1 && memory.presents == 1);
+        lh_test_require(test,
+                        cnor_dev_user_fill(&binding, &display, 0x1ff8).status == CNOR_SYSCALL_OK);
+        lh_test_require(test, memory.reads == 1 && memory.presents == 1);
         memory.bytes[8] = 9;
-        CHECK(cnor_dev_user_fill(&binding, &display, 0x1000).status == CNOR_SYSCALL_DENIED);
-        CHECK(memory.presents == 1);
+        lh_test_require(test, cnor_dev_user_fill(&binding, &display, 0x1000).status ==
+                                  CNOR_SYSCALL_DENIED);
+        lh_test_require(test, memory.presents == 1);
         memory.bytes[8] = 3;
-        CHECK(cnor_dev_user_fill(&binding, &display, 0x1000).status == CNOR_SYSCALL_DENIED);
-        CHECK(memory.presents == 1);
+        lh_test_require(test, cnor_dev_user_fill(&binding, &display, 0x1000).status ==
+                                  CNOR_SYSCALL_DENIED);
+        lh_test_require(test, memory.presents == 1);
         memory.bytes[8] = 2;
         memory.bytes[18] = 1;
-        CHECK(cnor_dev_user_fill(&binding, &display, 0x1000).status == CNOR_SYSCALL_DENIED);
-        CHECK(memory.presents == 1);
+        lh_test_require(test, cnor_dev_user_fill(&binding, &display, 0x1000).status ==
+                                  CNOR_SYSCALL_DENIED);
+        lh_test_require(test, memory.presents == 1);
     }
-    else if (!strcmp(argv[1], "input"))
+    else if (!strcmp(selected, "input"))
     {
         memory.input = CNOR_DEV_INPUT_EVENT;
-        CHECK(cnor_dev_user_input(NULL, &source, 1).status == CNOR_SYSCALL_DENIED);
-        CHECK(cnor_dev_user_input(NULL, &source, 0).value ==
-              ((CNOR_DEV_INPUT_ACTION_PRESS << CNOR_DEV_USER_INPUT_ACTION_SHIFT) |
-               CNOR_DEV_INPUT_KEY_UP));
+        lh_test_require(test, cnor_dev_user_input(NULL, &source, 1).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test,
+                        cnor_dev_user_input(NULL, &source, 0).value ==
+                            ((CNOR_DEV_INPUT_ACTION_PRESS << CNOR_DEV_USER_INPUT_ACTION_SHIFT) |
+                             CNOR_DEV_INPUT_KEY_UP));
         memory.input = CNOR_DEV_INPUT_EMPTY;
-        CHECK(cnor_dev_user_input(NULL, &source, 0).status == CNOR_SYSCALL_UNAVAILABLE);
+        lh_test_require(test,
+                        cnor_dev_user_input(NULL, &source, 0).status == CNOR_SYSCALL_UNAVAILABLE);
         memory.input = CNOR_DEV_INPUT_LOST;
-        CHECK(cnor_dev_user_input(NULL, &source, 0).value == CNOR_DEV_USER_INPUT_LOST);
+        lh_test_require(test,
+                        cnor_dev_user_input(NULL, &source, 0).value == CNOR_DEV_USER_INPUT_LOST);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("dev.user", "cross_page", run_case),
+    lh_test_entry_initializer("dev.user", "foreign", run_case),
+    lh_test_entry_initializer("dev.user", "bounds", run_case),
+    lh_test_entry_initializer("dev.user", "fill", run_case),
+    lh_test_entry_initializer("dev.user", "input", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

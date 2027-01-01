@@ -3,27 +3,12 @@
  * @brief Hosted keypad normalization and queue boundary tests.
  */
 #include "adapters/hardware/db2010/keypad/matrix.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
-
-/**
- * @brief Return a failing test result with the failed expression.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Check one expected normalized transition.
@@ -42,19 +27,17 @@ next(cnor_dev_input_t *queue, cnor_dev_input_key_t key, cnor_dev_input_action_t 
 
 /**
  * @brief Execute a selected keypad test without a hardware dependency.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for success, one for assertion failure, two for unknown test.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_dev_input_t queue;
     cnor_dev_input_event_t slots[CNOR_DB2010_KEYPAD_EVENT_CAPACITY], event;
     uint8_t previous[] = {31, 31, 31, 31, 31}, rows[] = {31, 31, 31, 31, 31};
-    CHECK(argc == 2);
-    CHECK(cnor_dev_input_init(&queue, slots, sizeof(slots) / sizeof(slots[0])));
-    if (!strcmp(argv[1], "mapping"))
+    lh_test_require(test, cnor_dev_input_init(&queue, slots, sizeof(slots) / sizeof(slots[0])));
+    if (!strcmp(selected, "mapping"))
     {
         const cnor_dev_input_key_t expected[][5] = {
             {CNOR_DEV_INPUT_KEY_3, CNOR_DEV_INPUT_KEY_6, CNOR_DEV_INPUT_KEY_9,
@@ -75,75 +58,95 @@ main(int argc, char **argv)
                 cnor_db2010_keypad_update(&queue, previous, rows, 31);
                 if (expected[r][c] != CNOR_DEV_INPUT_KEY_UNKNOWN)
                 {
-                    CHECK(next(&queue, expected[r][c], CNOR_DEV_INPUT_ACTION_PRESS));
+                    lh_test_require(test,
+                                    next(&queue, expected[r][c], CNOR_DEV_INPUT_ACTION_PRESS));
                 }
-                CHECK(cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
+                lh_test_require(test, cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
                 rows[r] = 31;
                 cnor_db2010_keypad_update(&queue, previous, rows, 31);
                 if (expected[r][c] != CNOR_DEV_INPUT_KEY_UNKNOWN)
                 {
-                    CHECK(next(&queue, expected[r][c], CNOR_DEV_INPUT_ACTION_RELEASE));
+                    lh_test_require(test,
+                                    next(&queue, expected[r][c], CNOR_DEV_INPUT_ACTION_RELEASE));
                 }
-                CHECK(cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
+                lh_test_require(test, cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
             }
         }
     }
-    else if (!strcmp(argv[1], "held"))
+    else if (!strcmp(selected, "held"))
     {
         rows[4] = 29;
         cnor_db2010_keypad_update(&queue, previous, rows, 31);
-        CHECK(next(&queue, CNOR_DEV_INPUT_KEY_UP, CNOR_DEV_INPUT_ACTION_PRESS));
+        lh_test_require(test, next(&queue, CNOR_DEV_INPUT_KEY_UP, CNOR_DEV_INPUT_ACTION_PRESS));
         cnor_db2010_keypad_update(&queue, previous, rows, 31);
-        CHECK(cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
+        lh_test_require(test, cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
     }
-    else if (!strcmp(argv[1], "multiple"))
+    else if (!strcmp(selected, "multiple"))
     {
         rows[1] = 29;
         rows[4] = 7;
         cnor_db2010_keypad_update(&queue, previous, rows, 31);
-        CHECK(next(&queue, CNOR_DEV_INPUT_KEY_SOFT_RIGHT, CNOR_DEV_INPUT_ACTION_PRESS));
-        CHECK(next(&queue, CNOR_DEV_INPUT_KEY_ENTER, CNOR_DEV_INPUT_ACTION_PRESS));
-        CHECK(next(&queue, CNOR_DEV_INPUT_KEY_RIGHT, CNOR_DEV_INPUT_ACTION_PRESS));
+        lh_test_require(test,
+                        next(&queue, CNOR_DEV_INPUT_KEY_SOFT_RIGHT, CNOR_DEV_INPUT_ACTION_PRESS));
+        lh_test_require(test, next(&queue, CNOR_DEV_INPUT_KEY_ENTER, CNOR_DEV_INPUT_ACTION_PRESS));
+        lh_test_require(test, next(&queue, CNOR_DEV_INPUT_KEY_RIGHT, CNOR_DEV_INPUT_ACTION_PRESS));
         rows[4] = 15;
         cnor_db2010_keypad_update(&queue, previous, rows, 31);
-        CHECK(next(&queue, CNOR_DEV_INPUT_KEY_ENTER, CNOR_DEV_INPUT_ACTION_RELEASE));
-        CHECK(cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
+        lh_test_require(test,
+                        next(&queue, CNOR_DEV_INPUT_KEY_ENTER, CNOR_DEV_INPUT_ACTION_RELEASE));
+        lh_test_require(test, cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
     }
-    else if (!strcmp(argv[1], "power"))
+    else if (!strcmp(selected, "power"))
     {
         rows[0] = 30;
         cnor_db2010_keypad_update(&queue, previous, rows, 31);
-        CHECK(next(&queue, CNOR_DEV_INPUT_KEY_3, CNOR_DEV_INPUT_ACTION_PRESS));
+        lh_test_require(test, next(&queue, CNOR_DEV_INPUT_KEY_3, CNOR_DEV_INPUT_ACTION_PRESS));
         memset(rows, 30, sizeof(rows));
         cnor_db2010_keypad_update(&queue, previous, rows, 30);
-        CHECK(cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
+        lh_test_require(test, cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
         memset(rows, 31, sizeof(rows));
         cnor_db2010_keypad_update(&queue, previous, rows, 31);
-        CHECK(next(&queue, CNOR_DEV_INPUT_KEY_3, CNOR_DEV_INPUT_ACTION_RELEASE));
-        CHECK(cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
+        lh_test_require(test, next(&queue, CNOR_DEV_INPUT_KEY_3, CNOR_DEV_INPUT_ACTION_RELEASE));
+        lh_test_require(test, cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
     }
-    else if (!strcmp(argv[1], "unsupported"))
+    else if (!strcmp(selected, "unsupported"))
     {
         rows[0] = 15;
         rows[1] = 7;
         rows[2] = 15;
         rows[3] = 15;
         cnor_db2010_keypad_update(&queue, previous, rows, 31);
-        CHECK(cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
+        lh_test_require(test, cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
     }
-    else if (!strcmp(argv[1], "loss"))
+    else if (!strcmp(selected, "loss"))
     {
-        CHECK(cnor_dev_input_init(&queue, slots, 1));
+        lh_test_require(test, cnor_dev_input_init(&queue, slots, 1));
         rows[4] = 29;
         rows[1] = 29;
         cnor_db2010_keypad_update(&queue, previous, rows, 31);
-        CHECK(cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_LOST);
+        lh_test_require(test, cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_LOST);
         cnor_db2010_keypad_update(&queue, previous, rows, 31);
-        CHECK(cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
+        lh_test_require(test, cnor_dev_input_poll(&queue, &event) == CNOR_DEV_INPUT_EMPTY);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("keypad", "mapping", run_case),
+    lh_test_entry_initializer("keypad", "held", run_case),
+    lh_test_entry_initializer("keypad", "multiple", run_case),
+    lh_test_entry_initializer("keypad", "power", run_case),
+    lh_test_entry_initializer("keypad", "unsupported", run_case),
+    lh_test_entry_initializer("keypad", "loss", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

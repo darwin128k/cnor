@@ -3,33 +3,18 @@
  * @brief Real RFC 8032 interoperability and trusted key policy tests.
  */
 #include "adapters/crypto/ed25519/ed25519.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 
 /**
- * @brief Fail the current test if a condition is false.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
-
-/**
  * @brief Verify the published RFC 8032 section 7.1 Test 2 signature.
- * @return Zero for successful assertions.
+ * @param[in,out] test Running test.
  */
-int
-main(void)
+static void
+run_case(lh_test_t *test)
 {
     cnor_ed25519_key_t key = {7, {0x3d, 0x40, 0x17, 0xc3, 0xe8, 0x43, 0x89, 0x5a, 0x92, 0xb7, 0x0a,
                                   0xa7, 0x4d, 0x1b, 0x7e, 0xbc, 0x9c, 0x98, 0x2c, 0xcf, 0x2e, 0xc4,
@@ -44,29 +29,41 @@ main(void)
     cnor_ed25519_trust_t trust;
     cnor_module_verifier_t verifier;
     cnor_ed25519_key_t duplicate[] = {key, key};
-    CHECK(!cnor_ed25519_init(&verifier, &trust, duplicate, 2));
+    lh_test_require(test, !cnor_ed25519_init(&verifier, &trust, duplicate, 2));
     cnor_ed25519_key_t zero = {8, {0}};
-    CHECK(!cnor_ed25519_init(&verifier, &trust, &zero, 1));
-    CHECK(cnor_ed25519_init(&verifier, &trust, &key, 1));
-    CHECK(verifier.verify(verifier.context, CNOR_MODULE_SIGNED_ED25519, 7, &message, 1, signature,
-                          sizeof(signature)));
-    CHECK(!verifier.verify(verifier.context, CNOR_MODULE_SIGNED_ED25519, 8, &message, 1, signature,
-                           sizeof(signature)));
-    CHECK(!verifier.verify(verifier.context, 99, 7, &message, 1, signature, sizeof(signature)));
-    CHECK(!verifier.verify(verifier.context, CNOR_MODULE_SIGNED_ED25519, 7, &message, 1, signature,
-                           sizeof(signature) - 1u));
+    lh_test_require(test, !cnor_ed25519_init(&verifier, &trust, &zero, 1));
+    lh_test_require(test, cnor_ed25519_init(&verifier, &trust, &key, 1));
+    lh_test_require(test, verifier.verify(verifier.context, CNOR_MODULE_SIGNED_ED25519, 7, &message,
+                                          1, signature, sizeof(signature)));
+    lh_test_require(test, !verifier.verify(verifier.context, CNOR_MODULE_SIGNED_ED25519, 8,
+                                           &message, 1, signature, sizeof(signature)));
+    lh_test_require(
+        test, !verifier.verify(verifier.context, 99, 7, &message, 1, signature, sizeof(signature)));
+    lh_test_require(test, !verifier.verify(verifier.context, CNOR_MODULE_SIGNED_ED25519, 7,
+                                           &message, 1, signature, sizeof(signature) - 1u));
     message ^= 1u;
-    CHECK(!verifier.verify(verifier.context, CNOR_MODULE_SIGNED_ED25519, 7, &message, 1, signature,
-                           sizeof(signature)));
+    lh_test_require(test, !verifier.verify(verifier.context, CNOR_MODULE_SIGNED_ED25519, 7,
+                                           &message, 1, signature, sizeof(signature)));
     message ^= 1u;
     signature[0] ^= 1u;
-    CHECK(!verifier.verify(verifier.context, CNOR_MODULE_SIGNED_ED25519, 7, &message, 1, signature,
-                           sizeof(signature)));
+    lh_test_require(test, !verifier.verify(verifier.context, CNOR_MODULE_SIGNED_ED25519, 7,
+                                           &message, 1, signature, sizeof(signature)));
     signature[0] ^= 1u;
     cnor_ed25519_key_t other = key;
     other.bytes[0] ^= 1u;
-    CHECK(cnor_ed25519_init(&verifier, &trust, &other, 1));
-    CHECK(!verifier.verify(verifier.context, CNOR_MODULE_SIGNED_ED25519, 7, &message, 1, signature,
-                           sizeof(signature)));
-    return 0;
+    lh_test_require(test, cnor_ed25519_init(&verifier, &trust, &other, 1));
+    lh_test_require(test, !verifier.verify(verifier.context, CNOR_MODULE_SIGNED_ED25519, 7,
+                                           &message, 1, signature, sizeof(signature)));
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("ed25519", "rfc8032", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

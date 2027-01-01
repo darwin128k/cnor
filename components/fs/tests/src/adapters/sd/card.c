@@ -3,27 +3,13 @@
  * @brief Verify SD card identification, addressing and failure reports on a simulated card.
  */
 #include "cnor/fs/sd/card.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Report a failed assertion.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Number of stored blocks of the simulated card; the capacity may be larger.
  */
@@ -260,18 +246,16 @@ accelerate(void *context)
 
 /**
  * @brief Exercise one case.
- * @param[in] argc Argument count.
- * @param[in] argv Case name.
- * @return Zero for success.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     static struct card card;
     cnor_fs_sd_transport_t bus = {command, receive, send, accelerate, &card};
     cnor_fs_sd_card_t disk;
     static uint8_t in[1024], out[1024];
-    CHECK(argc == 2);
     /* 64 MiB: 4096 units of 32 blocks with a block length exponent of 9. */
     card.csd[1] = 9u << 16u | (4095u >> 2u);
     card.csd[2] = (4095u & 3u) << 30u | 3u << 15u;
@@ -281,66 +265,86 @@ main(int argc, char **argv)
     card.starting = 3u;
     card.storing = 5u;
     memset(out, 0x5a, sizeof(out));
-    if (!strcmp(argv[1], "standard") || !strcmp(argv[1], "old"))
+    if (!strcmp(selected, "standard") || !strcmp(selected, "old"))
     {
-        card.modern = strcmp(argv[1], "old") != 0;
-        CHECK(cnor_fs_sd_card_init(&disk, &bus));
-        CHECK(disk.block.geometry.bytes == 512u && disk.block.geometry.count == 131072u);
-        CHECK(cnor_fs_block_write(&disk.block, 3, 2, out, sizeof(out)));
-        CHECK(!card.busy && !memcmp(card.data[3], out, sizeof(out)) && !card.data[5][0]);
-        CHECK(cnor_fs_block_read(&disk.block, 4, 1, in, sizeof(in)) && !memcmp(in, out, 512));
-        CHECK(cnor_fs_block_flush(&disk.block));
+        card.modern = strcmp(selected, "old") != 0;
+        lh_test_require(test, cnor_fs_sd_card_init(&disk, &bus));
+        lh_test_require(test,
+                        disk.block.geometry.bytes == 512u && disk.block.geometry.count == 131072u);
+        lh_test_require(test, cnor_fs_block_write(&disk.block, 3, 2, out, sizeof(out)));
+        lh_test_require(test,
+                        !card.busy && !memcmp(card.data[3], out, sizeof(out)) && !card.data[5][0]);
+        lh_test_require(test, cnor_fs_block_read(&disk.block, 4, 1, in, sizeof(in)) &&
+                                  !memcmp(in, out, 512));
+        lh_test_require(test, cnor_fs_block_flush(&disk.block));
     }
-    else if (!strcmp(argv[1], "high"))
+    else if (!strcmp(selected, "high"))
     {
         card.blocks = true;
         card.csd[0] = 1u << 30u;
         card.csd[1] = 1u;
         card.csd[2] = 0x0002u << 16u;
-        CHECK(cnor_fs_sd_card_init(&disk, &bus));
-        CHECK(disk.block.geometry.count == 0x10003ull * 1024u);
-        CHECK(cnor_fs_block_write(&disk.block, 7, 1, out, sizeof(out)));
-        CHECK(!memcmp(card.data[7], out, 512));
+        lh_test_require(test, cnor_fs_sd_card_init(&disk, &bus));
+        lh_test_require(test, disk.block.geometry.count == 0x10003ull * 1024u);
+        lh_test_require(test, cnor_fs_block_write(&disk.block, 7, 1, out, sizeof(out)));
+        lh_test_require(test, !memcmp(card.data[7], out, 512));
     }
-    else if (!strcmp(argv[1], "absent"))
+    else if (!strcmp(selected, "absent"))
     {
         static const unsigned commands[] = {0, 55, 41, 2, 3, 9, 7, 13, 16};
         for (size_t i = 0; i < sizeof(commands) / sizeof(commands[0]); ++i)
         {
             card.silent = commands[i];
-            CHECK(!cnor_fs_sd_card_init(&disk, &bus));
+            lh_test_require(test, !cnor_fs_sd_card_init(&disk, &bus));
         }
         card.silent = 255u;
         card.echo = 0x1abu;
-        CHECK(!cnor_fs_sd_card_init(&disk, &bus));
+        lh_test_require(test, !cnor_fs_sd_card_init(&disk, &bus));
         card.echo = 0x1aau;
         card.starting = UINT32_MAX;
-        CHECK(!cnor_fs_sd_card_init(&disk, &bus));
+        lh_test_require(test, !cnor_fs_sd_card_init(&disk, &bus));
         card.starting = 0;
         card.csd[0] = 2u << 30u;
-        CHECK(!cnor_fs_sd_card_init(&disk, &bus));
+        lh_test_require(test, !cnor_fs_sd_card_init(&disk, &bus));
         card.csd[0] = 0;
         card.csd[1] = 8u << 16u;
-        CHECK(!cnor_fs_sd_card_init(&disk, &bus));
+        lh_test_require(test, !cnor_fs_sd_card_init(&disk, &bus));
         bus.send = NULL;
-        CHECK(!cnor_fs_sd_card_init(&disk, &bus) && !cnor_fs_sd_card_init(&disk, NULL));
+        lh_test_require(test,
+                        !cnor_fs_sd_card_init(&disk, &bus) && !cnor_fs_sd_card_init(&disk, NULL));
     }
     else
     {
-        CHECK(!strcmp(argv[1], "failure"));
-        CHECK(cnor_fs_sd_card_init(&disk, &bus));
+        lh_test_require(test, !strcmp(selected, "failure"));
+        lh_test_require(test, cnor_fs_sd_card_init(&disk, &bus));
         card.error = 1u << 21u;
-        CHECK(!cnor_fs_block_read(&disk.block, 0, 1, in, sizeof(in)));
+        lh_test_require(test, !cnor_fs_block_read(&disk.block, 0, 1, in, sizeof(in)));
         card.error = 1u << 26u;
-        CHECK(!cnor_fs_block_write(&disk.block, 0, 1, out, sizeof(out)));
+        lh_test_require(test, !cnor_fs_block_write(&disk.block, 0, 1, out, sizeof(out)));
         card.busy = 0;
         card.error = 1u << 19u;
-        CHECK(!cnor_fs_block_flush(&disk.block) && cnor_fs_block_flush(&disk.block));
+        lh_test_require(test,
+                        !cnor_fs_block_flush(&disk.block) && cnor_fs_block_flush(&disk.block));
         card.storing = UINT32_MAX;
-        CHECK(!cnor_fs_block_write(&disk.block, 0, 1, out, sizeof(out)));
+        lh_test_require(test, !cnor_fs_block_write(&disk.block, 0, 1, out, sizeof(out)));
         card.busy = 0;
         card.silent = 17u;
-        CHECK(!cnor_fs_block_read(&disk.block, 0, 1, in, sizeof(in)));
+        lh_test_require(test, !cnor_fs_block_read(&disk.block, 0, 1, in, sizeof(in)));
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("fs.sd", "standard", run_case),
+    lh_test_entry_initializer("fs.sd", "old", run_case),
+    lh_test_entry_initializer("fs.sd", "high", run_case),
+    lh_test_entry_initializer("fs.sd", "absent", run_case),
+    lh_test_entry_initializer("fs.sd", "failure", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

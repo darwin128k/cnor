@@ -10,27 +10,12 @@
 #include "cnor/scheduler.h"
 #include "cnor/event.h"
 #include "fixture.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
-
-/**
- * @brief Return failure at the assertion site.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Test physical and virtual page size in bytes.
@@ -436,14 +421,12 @@ early_eof(void *context, uint32_t file, lh_u64_t offset, uint8_t *data, size_t s
 
 /**
  * @brief Run selected loader or reclamation test.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for success, one for failed checks, two for unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_test_memory_t memory;
     memset(&memory, 0, sizeof(memory));
     memset(memory.frames, 0xa5, sizeof(memory.frames));
@@ -464,11 +447,11 @@ main(int argc, char **argv)
     cnor_process_load_config_t config = {
         CNOR_ELF32_MACHINE_X86, 1,       CNOR_TEST_ELF_CODE, 0x40100000, CNOR_TEST_STACK,
         CNOR_TEST_PAGE,         &native, &continuation,      &memory};
-    CHECK(cnor_physical_init(&physical, frame_slots, CNOR_TEST_FRAMES, &arena));
-    CHECK(cnor_virtual_init(&space, CNOR_TEST_PAGE, &backend));
-    CHECK(
-        cnor_process_pages_init(&pages, &physical, &space, slots, CNOR_TEST_FRAMES, fill, &memory));
-    if (!strncmp(argv[1], "file_", 5))
+    lh_test_require(test, cnor_physical_init(&physical, frame_slots, CNOR_TEST_FRAMES, &arena));
+    lh_test_require(test, cnor_virtual_init(&space, CNOR_TEST_PAGE, &backend));
+    lh_test_require(test, cnor_process_pages_init(&pages, &physical, &space, slots,
+                                                  CNOR_TEST_FRAMES, fill, &memory));
+    if (!strncmp(selected, "file_", 5))
     {
         uint8_t media[CNOR_TEST_PAGE * 3u], scratch[512], executable[CNOR_TEST_ELF_BYTES];
         cnor_fs_ramdisk_t disk;
@@ -478,117 +461,126 @@ main(int argc, char **argv)
         cnor_fs_vfs_mount_t mount = {0};
         cnor_fs_vfs_mount_t *mounts[1];
         cnor_fs_vfs_file_t file = {0};
-        CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), sizeof(scratch), true));
-        CHECK(cnor_fs_extent_init(&volume, &disk.block, &extent, 1, scratch, sizeof(scratch)));
+        lh_test_require(test,
+                        cnor_fs_ramdisk_init(&disk, media, sizeof(media), sizeof(scratch), true));
+        lh_test_require(
+            test, cnor_fs_extent_init(&volume, &disk.block, &extent, 1, scratch, sizeof(scratch)));
         cnor_fs_t provider = volume.fs;
-        if (!strcmp(argv[1], "file_short"))
+        if (!strcmp(selected, "file_short"))
         {
             provider.read = short_read;
         }
-        else if (!strcmp(argv[1], "file_eof"))
+        else if (!strcmp(selected, "file_eof"))
         {
             provider.read = early_eof;
         }
-        else if (!strcmp(argv[1], "file_bad"))
+        else if (!strcmp(selected, "file_bad"))
         {
             bytes[0] = 0;
         }
-        CHECK(cnor_fs_vfs_init(&vfs, mounts, 1) &&
-              cnor_fs_vfs_mount(&vfs, &mount, "ram", &provider));
-        CHECK(cnor_fs_vfs_open(&vfs, "/ram/probe.elf", CNOR_FS_WRITE, &file));
+        lh_test_require(test, cnor_fs_vfs_init(&vfs, mounts, 1) &&
+                                  cnor_fs_vfs_mount(&vfs, &mount, "ram", &provider));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ram/probe.elf", CNOR_FS_WRITE, &file));
         size_t actual;
-        CHECK(cnor_fs_vfs_write(&file, bytes, sizeof(bytes), &actual) && actual == sizeof(bytes));
-        CHECK(cnor_fs_vfs_close(&file));
-        CHECK(cnor_fs_vfs_open(&vfs, "/ram/probe.elf", CNOR_FS_READ, &file));
-        size_t capacity = sizeof(executable) - (!strcmp(argv[1], "file_capacity") ? 1u : 0u);
-        lh_bool_t success = !strcmp(argv[1], "file_success") || !strcmp(argv[1], "file_short");
-        CHECK(cnor_sys_process_load_elf_file(&pages, &file, executable, capacity, &config,
-                                             &image) == success);
+        lh_test_require(test, cnor_fs_vfs_write(&file, bytes, sizeof(bytes), &actual) &&
+                                  actual == sizeof(bytes));
+        lh_test_require(test, cnor_fs_vfs_close(&file));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ram/probe.elf", CNOR_FS_READ, &file));
+        size_t capacity = sizeof(executable) - (!strcmp(selected, "file_capacity") ? 1u : 0u);
+        lh_bool_t success = !strcmp(selected, "file_success") || !strcmp(selected, "file_short");
+        lh_test_require(test, cnor_sys_process_load_elf_file(&pages, &file, executable, capacity,
+                                                             &config, &image) == success);
         if (success)
         {
-            CHECK(pages.count == 4 && image.entry == CNOR_TEST_ELF_CODE);
-            CHECK(cnor_process_pages_release(&pages));
+            lh_test_require(test, pages.count == 4 && image.entry == CNOR_TEST_ELF_CODE);
+            lh_test_require(test, cnor_process_pages_release(&pages));
         }
         else
         {
-            CHECK(!pages.count && !memory.fills);
+            lh_test_require(test, !pages.count && !memory.fills);
         }
-        CHECK(cnor_fs_vfs_close(&file) && cnor_fs_vfs_unmount(&mount));
-        return 0;
+        lh_test_require(test, cnor_fs_vfs_close(&file) && cnor_fs_vfs_unmount(&mount));
+        return;
     }
-    else if (!strcmp(argv[1], "capacity"))
+    else if (!strcmp(selected, "capacity"))
     {
-        CHECK(cnor_process_pages_init(&pages, &physical, &space, slots, 3, fill, &memory));
+        lh_test_require(
+            test, cnor_process_pages_init(&pages, &physical, &space, slots, 3, fill, &memory));
     }
-    else if (!strcmp(argv[1], "guard"))
+    else if (!strcmp(selected, "guard"))
     {
-        CHECK(cnor_virtual_map(&space, CNOR_TEST_STACK - CNOR_TEST_PAGE, CNOR_TEST_BASE, false));
+        lh_test_require(test, cnor_virtual_map(&space, CNOR_TEST_STACK - CNOR_TEST_PAGE,
+                                               CNOR_TEST_BASE, false));
     }
-    else if (!strcmp(argv[1], "fill_failure"))
+    else if (!strcmp(selected, "fill_failure"))
     {
         memory.fail_fill = 3;
     }
-    else if (!strcmp(argv[1], "map_failure") || !strcmp(argv[1], "rollback_retry"))
+    else if (!strcmp(selected, "map_failure") || !strcmp(selected, "rollback_retry"))
     {
         memory.fail_map = 3;
-        memory.fail_unmap = !strcmp(argv[1], "rollback_retry");
+        memory.fail_unmap = !strcmp(selected, "rollback_retry");
     }
-    else if (!strcmp(argv[1], "bad_file"))
+    else if (!strcmp(selected, "bad_file"))
     {
         bytes[0] = 0;
     }
-    else if (!strcmp(argv[1], "entry_alignment"))
+    else if (!strcmp(selected, "entry_alignment"))
     {
         cnor_test_elf_write32(bytes + CNOR_ELF32_ENTRY_OFFSET, CNOR_TEST_ELF_CODE + 1);
         config.entry_alignment = 4;
     }
-    else if (!strcmp(argv[1], "page_overlap"))
+    else if (!strcmp(selected, "page_overlap"))
     {
         uint8_t *data = bytes + CNOR_ELF32_HEADER_BYTES + CNOR_ELF32_PROGRAM_BYTES;
         cnor_test_elf_write32(data + CNOR_ELF32_P_VADDR, CNOR_TEST_ELF_CODE + 0x20);
         cnor_test_elf_write32(data + CNOR_ELF32_P_FILESZ, 0);
         cnor_test_elf_write32(data + CNOR_ELF32_P_OFFSET, CNOR_TEST_ELF_CODE_OFFSET + 0x20);
     }
-    else if (!strcmp(argv[1], "exhaustion"))
+    else if (!strcmp(selected, "exhaustion"))
     {
         for (size_t i = 0; i < CNOR_TEST_FRAMES - 2; ++i)
         {
             lh_u64_t frame;
-            CHECK(cnor_physical_allocate(&physical, &frame));
+            lh_test_require(test, cnor_physical_allocate(&physical, &frame));
         }
     }
-    else if (!strcmp(argv[1], "partial"))
+    else if (!strcmp(selected, "partial"))
     {
         uint8_t *text = bytes + CNOR_ELF32_HEADER_BYTES;
         cnor_test_elf_write32(text + CNOR_ELF32_P_VADDR, CNOR_TEST_ELF_CODE + 4);
         cnor_test_elf_write32(text + CNOR_ELF32_P_OFFSET, CNOR_TEST_ELF_CODE_OFFSET + 4);
         cnor_test_elf_write32(bytes + CNOR_ELF32_ENTRY_OFFSET, CNOR_TEST_ELF_CODE + 4);
         cnor_test_elf_write32(bytes + CNOR_TEST_ELF_CODE_OFFSET + 4, 0x11223344);
-        CHECK(cnor_process_load_elf32(&pages, bytes, sizeof(bytes), &config, &image));
-        CHECK(image.entry == CNOR_TEST_ELF_CODE + 4 && memory.frames[0][0] == 0 &&
-              memory.frames[0][3] == 0 && memory.frames[0][4] == 0x44 &&
-              memory.frames[0][7] == 0x11 && memory.frames[0][8] == 0);
-        CHECK(cnor_process_pages_release(&pages));
-        return 0;
+        lh_test_require(test,
+                        cnor_process_load_elf32(&pages, bytes, sizeof(bytes), &config, &image));
+        lh_test_require(test, image.entry == CNOR_TEST_ELF_CODE + 4 && memory.frames[0][0] == 0 &&
+                                  memory.frames[0][3] == 0 && memory.frames[0][4] == 0x44 &&
+                                  memory.frames[0][7] == 0x11 && memory.frames[0][8] == 0);
+        lh_test_require(test, cnor_process_pages_release(&pages));
+        return;
     }
-    else if (!strcmp(argv[1], "foreign_mapping"))
+    else if (!strcmp(selected, "foreign_mapping"))
     {
-        CHECK(cnor_process_load_elf32(&pages, bytes, sizeof(bytes), &config, &image));
-        CHECK(cnor_process_pages_owns(&pages, image.entry));
+        lh_test_require(test,
+                        cnor_process_load_elf32(&pages, bytes, sizeof(bytes), &config, &image));
+        lh_test_require(test, cnor_process_pages_owns(&pages, image.entry));
         cnor_test_mapping_t *entry = find(&memory, image.entry);
-        CHECK(entry);
+        lh_test_require(test, entry);
         lh_u64_t owned = entry->frame;
         entry->frame = CNOR_TEST_BASE + 7 * CNOR_TEST_PAGE;
-        CHECK(!cnor_process_pages_owns(&pages, image.entry));
-        CHECK(!cnor_process_pages_release(&pages) && pages.count == 1 && entry->present);
+        lh_test_require(test, !cnor_process_pages_owns(&pages, image.entry));
+        lh_test_require(test,
+                        !cnor_process_pages_release(&pages) && pages.count == 1 && entry->present);
         entry->frame = owned;
-        CHECK(cnor_process_pages_release(&pages) && !pages.count);
-        return 0;
+        lh_test_require(test, cnor_process_pages_release(&pages) && !pages.count);
+        return;
     }
-    else if (!strcmp(argv[1], "cancel_ready") || !strcmp(argv[1], "cancel_waiting") ||
-             !strcmp(argv[1], "cancel_detach_retry") || !strcmp(argv[1], "cancel_suspended"))
+    else if (!strcmp(selected, "cancel_ready") || !strcmp(selected, "cancel_waiting") ||
+             !strcmp(selected, "cancel_detach_retry") || !strcmp(selected, "cancel_suspended"))
     {
-        CHECK(cnor_process_load_elf32(&pages, bytes, sizeof(bytes), &config, &image));
+        lh_test_require(test,
+                        cnor_process_load_elf32(&pages, bytes, sizeof(bytes), &config, &image));
         cnor_space_t cpu;
         cnor_syscall_t calls;
         cnor_syscall_entry_t entry = {1, exit_call};
@@ -596,66 +588,74 @@ main(int argc, char **argv)
         cnor_task_slot_t slot;
         cnor_process_instance_t instance;
         cnor_process_instance_config_t run = {&cpu, &calls, enter, 0, reclaim, &memory, detach};
-        CHECK(cnor_space_init(&cpu, select_root) && cnor_syscall_init(&calls, &entry, 1));
-        CHECK(cnor_scheduler_init(&scheduler, &slot, 1) && cnor_event_init(&memory.event));
+        lh_test_require(test,
+                        cnor_space_init(&cpu, select_root) && cnor_syscall_init(&calls, &entry, 1));
+        lh_test_require(test, cnor_scheduler_init(&scheduler, &slot, 1) &&
+                                  cnor_event_init(&memory.event));
         memory.scheduler = &scheduler;
-        memory.suspend = !strcmp(argv[1], "cancel_suspended");
-        memory.block = !memory.suspend && strcmp(argv[1], "cancel_ready") != 0;
-        CHECK(cnor_process_instance_init(&instance, &pages, &image, &run));
-        CHECK(cnor_process_instance_register(&instance, &scheduler));
-        CHECK(!cnor_process_instance_register(&instance, &scheduler));
+        memory.suspend = !strcmp(selected, "cancel_suspended");
+        memory.block = !memory.suspend && strcmp(selected, "cancel_ready") != 0;
+        lh_test_require(test, cnor_process_instance_init(&instance, &pages, &image, &run));
+        lh_test_require(test, cnor_process_instance_register(&instance, &scheduler));
+        lh_test_require(test, !cnor_process_instance_register(&instance, &scheduler));
         if (memory.block || memory.suspend)
         {
-            CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-            CHECK(slot.status == (memory.block ? CNOR_TASK_WAITING : CNOR_TASK_READY) &&
-                  memory.intervals == 1);
-            CHECK(cnor_process_instance_session(&instance)->outcome ==
-                  (memory.block ? CNOR_PROCESS_BLOCKED : CNOR_PROCESS_SUSPENDED));
+            lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+            lh_test_require(test,
+                            slot.status == (memory.block ? CNOR_TASK_WAITING : CNOR_TASK_READY) &&
+                                memory.intervals == 1);
+            lh_test_require(test,
+                            cnor_process_instance_session(&instance)->outcome ==
+                                (memory.block ? CNOR_PROCESS_BLOCKED : CNOR_PROCESS_SUSPENDED));
         }
-        memory.fail_detach = !strcmp(argv[1], "cancel_detach_retry");
-        CHECK(cnor_process_instance_cancel(&instance) == !memory.fail_detach);
-        CHECK(!scheduler.count && !slot.resume && !slot.context && !slot.event);
-        CHECK(cnor_process_instance_session(&instance)->outcome == CNOR_PROCESS_CANCELLED &&
-              !active && memory.detaches == 1);
-        CHECK(cnor_scheduler_signal(&scheduler, &memory.event) && memory.event.pending);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
-        CHECK(cnor_process_instance_resume(&instance) == CNOR_TASK_ERROR);
+        memory.fail_detach = !strcmp(selected, "cancel_detach_retry");
+        lh_test_require(test, cnor_process_instance_cancel(&instance) == !memory.fail_detach);
+        lh_test_require(test, !scheduler.count && !slot.resume && !slot.context && !slot.event);
+        lh_test_require(test, cnor_process_instance_session(&instance)->outcome ==
+                                      CNOR_PROCESS_CANCELLED &&
+                                  !active && memory.detaches == 1);
+        lh_test_require(test,
+                        cnor_scheduler_signal(&scheduler, &memory.event) && memory.event.pending);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
+        lh_test_require(test, cnor_process_instance_resume(&instance) == CNOR_TASK_ERROR);
         if (memory.fail_detach)
         {
-            CHECK(pages.count == 4 && !memory.reclaims && !instance.reaped);
+            lh_test_require(test, pages.count == 4 && !memory.reclaims && !instance.reaped);
             memory.fail_detach = false;
-            CHECK(cnor_process_instance_reap(&instance) && memory.detaches == 2);
+            lh_test_require(test, cnor_process_instance_reap(&instance) && memory.detaches == 2);
         }
-        CHECK(instance.reaped && !pages.count && memory.reclaims == 1 &&
-              cnor_process_instance_cancel(&instance));
-        CHECK(memory.reclaims == 1 &&
-              memory.intervals == (memory.block || memory.suspend ? 1u : 0u));
-        return 0;
+        lh_test_require(test, instance.reaped && !pages.count && memory.reclaims == 1 &&
+                                  cnor_process_instance_cancel(&instance));
+        lh_test_require(test, memory.reclaims == 1 &&
+                                  memory.intervals == (memory.block || memory.suspend ? 1u : 0u));
+        return;
     }
-    else if (!strcmp(argv[1], "success") || !strcmp(argv[1], "exit") || !strcmp(argv[1], "fault") ||
-             !strcmp(argv[1], "reclaim_retry"))
+    else if (!strcmp(selected, "success") || !strcmp(selected, "exit") ||
+             !strcmp(selected, "fault") || !strcmp(selected, "reclaim_retry"))
     {
-        CHECK(cnor_process_load_elf32(&pages, bytes, sizeof(bytes), &config, &image));
-        CHECK(pages.count == 4 && image.entry == CNOR_TEST_ELF_CODE &&
-              image.stack == CNOR_TEST_STACK + CNOR_TEST_PAGE);
+        lh_test_require(test,
+                        cnor_process_load_elf32(&pages, bytes, sizeof(bytes), &config, &image));
+        lh_test_require(test, pages.count == 4 && image.entry == CNOR_TEST_ELF_CODE &&
+                                  image.stack == CNOR_TEST_STACK + CNOR_TEST_PAGE);
         cnor_virtual_mapping_t mapping;
-        CHECK(cnor_virtual_lookup(&space, CNOR_TEST_ELF_CODE, &mapping) && mapping.user &&
-              !mapping.writable);
-        CHECK(cnor_virtual_lookup(&space, CNOR_TEST_ELF_DATA, &mapping) && mapping.user &&
-              mapping.writable);
-        CHECK(!cnor_virtual_lookup(&space, CNOR_TEST_STACK - CNOR_TEST_PAGE, &mapping));
-        CHECK(memory.frames[0][0] == 0xcd && memory.frames[1][0] == 0x90);
+        lh_test_require(test, cnor_virtual_lookup(&space, CNOR_TEST_ELF_CODE, &mapping) &&
+                                  mapping.user && !mapping.writable);
+        lh_test_require(test, cnor_virtual_lookup(&space, CNOR_TEST_ELF_DATA, &mapping) &&
+                                  mapping.user && mapping.writable);
+        lh_test_require(test,
+                        !cnor_virtual_lookup(&space, CNOR_TEST_STACK - CNOR_TEST_PAGE, &mapping));
+        lh_test_require(test, memory.frames[0][0] == 0xcd && memory.frames[1][0] == 0x90);
         for (size_t i = 4; i < CNOR_TEST_PAGE; ++i)
         {
-            CHECK(memory.frames[0][i] == 0 && memory.frames[1][i] == 0);
+            lh_test_require(test, memory.frames[0][i] == 0 && memory.frames[1][i] == 0);
         }
         for (size_t i = 0; i < CNOR_TEST_PAGE; ++i)
         {
-            CHECK(memory.frames[2][i] == 0 && memory.frames[3][i] == 0);
+            lh_test_require(test, memory.frames[2][i] == 0 && memory.frames[3][i] == 0);
         }
-        if (!strcmp(argv[1], "success"))
+        if (!strcmp(selected, "success"))
         {
-            CHECK(cnor_process_pages_release(&pages));
+            lh_test_require(test, cnor_process_pages_release(&pages));
         }
         else
         {
@@ -664,63 +664,103 @@ main(int argc, char **argv)
             cnor_syscall_entry_t entry = {1, exit_call};
             cnor_process_instance_t instance;
             cnor_process_instance_config_t run = {&cpu, &calls, enter, 0, reclaim, &memory, NULL};
-            CHECK(cnor_space_init(&cpu, select_root) && cnor_syscall_init(&calls, &entry, 1));
-            CHECK(cnor_process_instance_init(&instance, &pages, &image, &run));
-            CHECK(!cnor_process_instance_reap(&instance));
-            memory.fault = !strcmp(argv[1], "fault");
-            memory.fail_reclaim = !strcmp(argv[1], "reclaim_retry");
-            CHECK(cnor_process_instance_resume(&instance) ==
-                  (memory.fail_reclaim ? CNOR_TASK_ERROR : CNOR_TASK_FINISHED));
+            lh_test_require(test, cnor_space_init(&cpu, select_root) &&
+                                      cnor_syscall_init(&calls, &entry, 1));
+            lh_test_require(test, cnor_process_instance_init(&instance, &pages, &image, &run));
+            lh_test_require(test, !cnor_process_instance_reap(&instance));
+            memory.fault = !strcmp(selected, "fault");
+            memory.fail_reclaim = !strcmp(selected, "reclaim_retry");
+            lh_test_require(test, cnor_process_instance_resume(&instance) ==
+                                      (memory.fail_reclaim ? CNOR_TASK_ERROR : CNOR_TASK_FINISHED));
             const cnor_process_session_t *session = cnor_process_instance_session(&instance);
-            CHECK(!active && !pages.count && memory.intervals == 1 && memory.reclaims == 1);
-            CHECK(session->outcome == (memory.fault ? CNOR_PROCESS_FAULTED : CNOR_PROCESS_EXITED));
+            lh_test_require(test, !active && !pages.count && memory.intervals == 1 &&
+                                      memory.reclaims == 1);
+            lh_test_require(test, session->outcome ==
+                                      (memory.fault ? CNOR_PROCESS_FAULTED : CNOR_PROCESS_EXITED));
             if (memory.fail_reclaim)
             {
                 memory.fail_reclaim = false;
-                CHECK(cnor_process_instance_reap(&instance) && memory.reclaims == 2);
+                lh_test_require(test,
+                                cnor_process_instance_reap(&instance) && memory.reclaims == 2);
             }
             size_t reclaims = memory.reclaims;
-            CHECK(cnor_process_instance_reap(&instance) && memory.reclaims == reclaims);
-            CHECK(cnor_process_instance_resume(&instance) == CNOR_TASK_ERROR);
-            CHECK(!cnor_process_instance_cancel(&instance));
+            lh_test_require(test,
+                            cnor_process_instance_reap(&instance) && memory.reclaims == reclaims);
+            lh_test_require(test, cnor_process_instance_resume(&instance) == CNOR_TASK_ERROR);
+            lh_test_require(test, !cnor_process_instance_cancel(&instance));
         }
-        CHECK(!pages.count);
+        lh_test_require(test, !pages.count);
         for (size_t i = 0; i < 4; ++i)
         {
             lh_u64_t frame;
-            CHECK(cnor_physical_allocate(&physical, &frame) &&
-                  frame == CNOR_TEST_BASE + i * CNOR_TEST_PAGE);
+            lh_test_require(test, cnor_physical_allocate(&physical, &frame) &&
+                                      frame == CNOR_TEST_BASE + i * CNOR_TEST_PAGE);
         }
-        return 0;
+        return;
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
     image.entry = 123;
-    CHECK(!cnor_process_load_elf32(&pages, bytes, sizeof(bytes), &config, &image));
-    CHECK(image.entry == 123);
-    if (!strcmp(argv[1], "rollback_retry"))
+    lh_test_require(test, !cnor_process_load_elf32(&pages, bytes, sizeof(bytes), &config, &image));
+    lh_test_require(test, image.entry == 123);
+    if (!strcmp(selected, "rollback_retry"))
     {
-        CHECK(pages.count == 2);
+        lh_test_require(test, pages.count == 2);
         lh_u64_t frame;
-        CHECK(cnor_physical_allocate(&physical, &frame) &&
-              frame == CNOR_TEST_BASE + 2 * CNOR_TEST_PAGE);
-        CHECK(cnor_physical_release(&physical, frame));
+        lh_test_require(test, cnor_physical_allocate(&physical, &frame) &&
+                                  frame == CNOR_TEST_BASE + 2 * CNOR_TEST_PAGE);
+        lh_test_require(test, cnor_physical_release(&physical, frame));
         memory.fail_unmap = false;
-        CHECK(cnor_process_pages_release(&pages));
+        lh_test_require(test, cnor_process_pages_release(&pages));
     }
-    CHECK(!pages.count);
-    if (strcmp(argv[1], "exhaustion"))
+    lh_test_require(test, !pages.count);
+    if (strcmp(selected, "exhaustion"))
     {
         lh_u64_t frame;
-        CHECK(cnor_physical_allocate(&physical, &frame) && frame == CNOR_TEST_BASE);
+        lh_test_require(test, cnor_physical_allocate(&physical, &frame) && frame == CNOR_TEST_BASE);
     }
     else
     {
         lh_u64_t frame;
-        CHECK(cnor_physical_allocate(&physical, &frame) &&
-              frame == CNOR_TEST_BASE + (CNOR_TEST_FRAMES - 2) * CNOR_TEST_PAGE);
+        lh_test_require(test,
+                        cnor_physical_allocate(&physical, &frame) &&
+                            frame == CNOR_TEST_BASE + (CNOR_TEST_FRAMES - 2) * CNOR_TEST_PAGE);
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("sys.process_load", "success", run_case),
+    lh_test_entry_initializer("sys.process_load", "capacity", run_case),
+    lh_test_entry_initializer("sys.process_load", "guard", run_case),
+    lh_test_entry_initializer("sys.process_load", "fill_failure", run_case),
+    lh_test_entry_initializer("sys.process_load", "map_failure", run_case),
+    lh_test_entry_initializer("sys.process_load", "rollback_retry", run_case),
+    lh_test_entry_initializer("sys.process_load", "bad_file", run_case),
+    lh_test_entry_initializer("sys.process_load", "entry_alignment", run_case),
+    lh_test_entry_initializer("sys.process_load", "page_overlap", run_case),
+    lh_test_entry_initializer("sys.process_load", "exhaustion", run_case),
+    lh_test_entry_initializer("sys.process_load", "partial", run_case),
+    lh_test_entry_initializer("sys.process_load", "foreign_mapping", run_case),
+    lh_test_entry_initializer("sys.process_load", "exit", run_case),
+    lh_test_entry_initializer("sys.process_load", "fault", run_case),
+    lh_test_entry_initializer("sys.process_load", "reclaim_retry", run_case),
+    lh_test_entry_initializer("sys.process_load", "cancel_ready", run_case),
+    lh_test_entry_initializer("sys.process_load", "cancel_waiting", run_case),
+    lh_test_entry_initializer("sys.process_load", "cancel_detach_retry", run_case),
+    lh_test_entry_initializer("sys.process_load", "cancel_suspended", run_case),
+    lh_test_entry_initializer("sys.process_load", "file_success", run_case),
+    lh_test_entry_initializer("sys.process_load", "file_short", run_case),
+    lh_test_entry_initializer("sys.process_load", "file_capacity", run_case),
+    lh_test_entry_initializer("sys.process_load", "file_eof", run_case),
+    lh_test_entry_initializer("sys.process_load", "file_bad", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

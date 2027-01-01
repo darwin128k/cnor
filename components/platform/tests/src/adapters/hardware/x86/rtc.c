@@ -4,27 +4,12 @@
  */
 #include "adapters/hardware/x86/port.h"
 #include "adapters/hardware/x86/rtc/rtc.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
-
-/**
- * @brief Report a failed assertion.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Simulated clock chip.
@@ -161,49 +146,47 @@ refused(void)
 
 /**
  * @brief Exercise one case.
- * @param[in] argc Argument count.
- * @param[in] argv Case name.
- * @return Zero for success.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
-    if (!strcmp(argv[1], "format"))
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
+    if (!strcmp(selected, "format"))
     {
         set(0x02u, 0x20u, 0x26u, 0x12u, 0x31u, 0x23u, 0x59u, 0x58u);
-        CHECK(shows(2026, 12, 31, 23, 59, 58));
+        lh_test_require(test, shows(2026, 12, 31, 23, 59, 58));
         set(0x06u, 21u, 7u, 12u, 31u, 23u, 59u, 58u);
-        CHECK(shows(2107, 12, 31, 23, 59, 58));
+        lh_test_require(test, shows(2107, 12, 31, 23, 59, 58));
         /* A clock face with twelve hours starts each half with twelve. */
         set(0x00u, 0x20u, 0x26u, 0x03u, 0x04u, 0x12u, 0x06u, 0x08u);
-        CHECK(shows(2026, 3, 4, 0, 6, 8));
+        lh_test_require(test, shows(2026, 3, 4, 0, 6, 8));
         chip.registers[4] = 0x92u;
-        CHECK(shows(2026, 3, 4, 12, 6, 8));
+        lh_test_require(test, shows(2026, 3, 4, 12, 6, 8));
         chip.registers[4] = 0x91u;
-        CHECK(shows(2026, 3, 4, 23, 6, 8));
+        lh_test_require(test, shows(2026, 3, 4, 23, 6, 8));
         chip.registers[4] = 0x11u;
-        CHECK(shows(2026, 3, 4, 11, 6, 8));
+        lh_test_require(test, shows(2026, 3, 4, 11, 6, 8));
         set(0x04u, 20u, 26u, 3u, 4u, 0x8bu, 6u, 8u);
-        CHECK(shows(2026, 3, 4, 23, 6, 8));
+        lh_test_require(test, shows(2026, 3, 4, 23, 6, 8));
         /* The century is a convention that a machine may ignore. */
         set(0x02u, 0xffu, 0x26u, 0x03u, 0x04u, 0x05u, 0x06u, 0x08u);
-        CHECK(shows(2026, 3, 4, 5, 6, 8));
+        lh_test_require(test, shows(2026, 3, 4, 5, 6, 8));
         chip.registers[0x32] = 0x19u;
-        CHECK(shows(2026, 3, 4, 5, 6, 8));
+        lh_test_require(test, shows(2026, 3, 4, 5, 6, 8));
         set(0x02u, 0x20u, 0x28u, 0x02u, 0x29u, 0x00u, 0x00u, 0x00u);
-        CHECK(shows(2028, 2, 29, 0, 0, 0));
+        lh_test_require(test, shows(2028, 2, 29, 0, 0, 0));
     }
-    else if (!strcmp(argv[1], "update"))
+    else if (!strcmp(selected, "update"))
     {
         set(0x02u, 0x20u, 0x26u, 0x12u, 0x31u, 0x23u, 0x59u, 0x59u);
         chip.updating = 1000u;
-        CHECK(shows(2026, 12, 31, 23, 59, 59) && !chip.updating);
+        lh_test_require(test, shows(2026, 12, 31, 23, 59, 59) && !chip.updating);
         for (unsigned i = 1u; i <= 2u; ++i)
         {
             set(0x02u, 0x20u, 0x26u, 0x12u, 0x31u, 0x23u, 0x59u, 0x59u);
             chip.countdown = i;
-            CHECK(shows(2027, 1, 1, 0, 0, 0) && !chip.countdown);
+            lh_test_require(test, shows(2027, 1, 1, 0, 0, 0) && !chip.countdown);
         }
     }
     else
@@ -221,31 +204,44 @@ main(int argc, char **argv)
         } wrong[] = {{0, 0x60}, {0, 0x0a}, {2, 0x60}, {4, 0x24}, {4, 0xa0}, {7, 0x00},
                      {7, 0x32}, {8, 0x00}, {8, 0x13}, {9, 0xa0}, {7, 0x3a}};
 
-        CHECK(!strcmp(argv[1], "failure"));
+        lh_test_require(test, !strcmp(selected, "failure"));
         for (size_t i = 0; i < sizeof(wrong) / sizeof(wrong[0]); ++i)
         {
             set(0x02u, 0x20u, 0x26u, 0x12u, 0x31u, 0x23u, 0x59u, 0x59u);
             chip.registers[wrong[i].index] = wrong[i].value;
-            CHECK(refused());
+            lh_test_require(test, refused());
         }
         set(0x00u, 0x20u, 0x26u, 0x12u, 0x31u, 0x00u, 0x59u, 0x59u);
-        CHECK(refused());
+        lh_test_require(test, refused());
         chip.registers[4] = 0x13u;
-        CHECK(refused());
+        lh_test_require(test, refused());
         set(0x02u, 0x20u, 0x26u, 0x02u, 0x29u, 0x23u, 0x59u, 0x59u);
-        CHECK(refused());
+        lh_test_require(test, refused());
         set(0x02u, 0x20u, 0x26u, 0x12u, 0x31u, 0x23u, 0x59u, 0x58u);
-        CHECK(!cnor_x86_rtc_now(NULL, NULL));
+        lh_test_require(test, !cnor_x86_rtc_now(NULL, NULL));
         chip.unstable = true;
-        CHECK(refused());
+        lh_test_require(test, refused());
         chip.unstable = false;
         chip.updating = UINT32_MAX;
-        CHECK(refused());
+        lh_test_require(test, refused());
         chip.updating = 0;
         chip.registers[0x0d] = 0;
-        CHECK(refused());
+        lh_test_require(test, refused());
         memset(chip.registers, 0xff, sizeof(chip.registers));
-        CHECK(refused());
+        lh_test_require(test, refused());
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("rtc", "format", run_case),
+    lh_test_entry_initializer("rtc", "update", run_case),
+    lh_test_entry_initializer("rtc", "failure", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

@@ -51,7 +51,7 @@ components/
 ```
 
 Each CNOR component owns its own `include/cnor/`, source and focused
-tests. CNOR links `lh_core`, the foundation of LH. Dependency edges are declared by CMake
+tests. CNOR links `lh_core`, the foundation of LH, and its test programs `lh_test`. Dependency edges are declared by CMake
 targets; filesystem and
 core have no dependency on each other. The file-backed system project
 integrates them only when requested. Native adapters remain at the platform
@@ -114,6 +114,19 @@ With GCC and Clang every CNOR part is compiled without standard include paths.
 Only the freestanding headers of the compiler itself, such as `limits.h`, stay
 visible, because LH needs them. Native builds apply the same rule to the optional
 Monocypher implementation.
+
+## Tests
+
+Tests are C programs on `lh_test`, the test library of LH. A program lists its cases,
+and CMake registers each of them with CTest. To look at one case, run the program:
+
+```sh
+build/components/fs/cnor_fs_fat_grow_tests --list
+build/components/fs/cnor_fs_fat_grow_tests --trace "fs.fat32.*"
+```
+
+A new test program needs the list in C (`cnor/test/list.h`) and one `cnor_add_tests`
+in the CMake file of its project. See [Decision 0125](docs/decisions/0125-lh-test.md).
 
 ## Development history
 

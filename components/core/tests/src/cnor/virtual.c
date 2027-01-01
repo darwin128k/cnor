@@ -3,27 +3,12 @@
  * @brief Hosted tests of the virtual mapping contract with a fake backend.
  */
 #include "cnor/memory/virtual.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
-
-/**
- * @brief Fail the current test if a condition is false.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Fake backend with one independently tracked page.
@@ -122,98 +107,118 @@ lookup(void *context, lh_u64_t virtual_base, cnor_virtual_mapping_t *mapping)
 
 /**
  * @brief Execute the selected fake-backend test.
- * @param[in] argc Argument count.
- * @param[in] argv Name of the selected test.
- * @return Zero for success, nonzero for failed or unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_test_virtual_t state = {0, {0, false, false}, false, false, 0};
     cnor_virtual_backend_t backend = {map, unmap, lookup, &state};
     cnor_virtual_t space;
     cnor_virtual_mapping_t mapping = {0, false, false};
-    CHECK(argc == 2);
-    CHECK(cnor_virtual_init(&space, 4096, &backend));
-    if (!strcmp(argv[1], "invalid"))
+    lh_test_require(test, cnor_virtual_init(&space, 4096, &backend));
+    if (!strcmp(selected, "invalid"))
     {
-        CHECK(!cnor_virtual_init(NULL, 4096, &backend));
-        CHECK(!cnor_virtual_init(&space, 0, &backend));
-        CHECK(!cnor_virtual_init(&space, 3, &backend));
-        CHECK(!cnor_virtual_init(&space, 4096, NULL));
+        lh_test_require(test, !cnor_virtual_init(NULL, 4096, &backend));
+        lh_test_require(test, !cnor_virtual_init(&space, 0, &backend));
+        lh_test_require(test, !cnor_virtual_init(&space, 3, &backend));
+        lh_test_require(test, !cnor_virtual_init(&space, 4096, NULL));
         backend.lookup = NULL;
-        CHECK(!cnor_virtual_init(&space, 4096, &backend));
+        lh_test_require(test, !cnor_virtual_init(&space, 4096, &backend));
     }
-    else if (!strcmp(argv[1], "alignment"))
+    else if (!strcmp(selected, "alignment"))
     {
-        CHECK(!cnor_virtual_map(&space, 0x1001, 0x2000, true));
-        CHECK(!cnor_virtual_map(&space, 0x1000, 0x2001, true));
-        CHECK(!cnor_virtual_unmap(&space, 0x1001));
-        CHECK(!state.requests);
+        lh_test_require(test, !cnor_virtual_map(&space, 0x1001, 0x2000, true));
+        lh_test_require(test, !cnor_virtual_map(&space, 0x1000, 0x2001, true));
+        lh_test_require(test, !cnor_virtual_unmap(&space, 0x1001));
+        lh_test_require(test, !state.requests);
     }
-    else if (!strcmp(argv[1], "mapping"))
+    else if (!strcmp(selected, "mapping"))
     {
-        CHECK(cnor_virtual_map(&space, 0x1000, 0x2000, false));
-        CHECK(cnor_virtual_lookup(&space, 0x1000, &mapping));
-        CHECK(mapping.physical == 0x2000 && !mapping.writable && !mapping.user);
-        CHECK(!cnor_virtual_lookup(&space, 0x2000, &mapping));
+        lh_test_require(test, cnor_virtual_map(&space, 0x1000, 0x2000, false));
+        lh_test_require(test, cnor_virtual_lookup(&space, 0x1000, &mapping));
+        lh_test_require(test, mapping.physical == 0x2000 && !mapping.writable && !mapping.user);
+        lh_test_require(test, !cnor_virtual_lookup(&space, 0x2000, &mapping));
     }
-    else if (!strcmp(argv[1], "user"))
+    else if (!strcmp(selected, "user"))
     {
-        CHECK(!cnor_virtual_map_user(&space, 0x1001, 0x2000, true));
-        CHECK(!state.requests);
-        CHECK(cnor_virtual_map_user(&space, 0x1000, 0x2000, false));
-        CHECK(cnor_virtual_lookup(&space, 0x1000, &mapping));
-        CHECK(mapping.user && !mapping.writable);
-        CHECK(!cnor_virtual_map(&space, 0x1000, 0x2000, true));
-        CHECK(cnor_virtual_lookup(&space, 0x1000, &mapping) && mapping.user && !mapping.writable);
-        CHECK(cnor_virtual_unmap(&space, 0x1000));
-        CHECK(cnor_virtual_map(&space, 0x1000, 0x2000, true));
-        CHECK(cnor_virtual_lookup(&space, 0x1000, &mapping) && !mapping.user && mapping.writable);
+        lh_test_require(test, !cnor_virtual_map_user(&space, 0x1001, 0x2000, true));
+        lh_test_require(test, !state.requests);
+        lh_test_require(test, cnor_virtual_map_user(&space, 0x1000, 0x2000, false));
+        lh_test_require(test, cnor_virtual_lookup(&space, 0x1000, &mapping));
+        lh_test_require(test, mapping.user && !mapping.writable);
+        lh_test_require(test, !cnor_virtual_map(&space, 0x1000, 0x2000, true));
+        lh_test_require(test, cnor_virtual_lookup(&space, 0x1000, &mapping) && mapping.user &&
+                                  !mapping.writable);
+        lh_test_require(test, cnor_virtual_unmap(&space, 0x1000));
+        lh_test_require(test, cnor_virtual_map(&space, 0x1000, 0x2000, true));
+        lh_test_require(test, cnor_virtual_lookup(&space, 0x1000, &mapping) && !mapping.user &&
+                                  mapping.writable);
     }
-    else if (!strcmp(argv[1], "duplicate"))
+    else if (!strcmp(selected, "duplicate"))
     {
-        CHECK(cnor_virtual_map(&space, 0x1000, 0x2000, true));
-        CHECK(!cnor_virtual_map(&space, 0x1000, 0x3000, false));
-        CHECK(cnor_virtual_lookup(&space, 0x1000, &mapping));
-        CHECK(mapping.physical == 0x2000 && mapping.writable);
+        lh_test_require(test, cnor_virtual_map(&space, 0x1000, 0x2000, true));
+        lh_test_require(test, !cnor_virtual_map(&space, 0x1000, 0x3000, false));
+        lh_test_require(test, cnor_virtual_lookup(&space, 0x1000, &mapping));
+        lh_test_require(test, mapping.physical == 0x2000 && mapping.writable);
     }
-    else if (!strcmp(argv[1], "unmap"))
+    else if (!strcmp(selected, "unmap"))
     {
-        CHECK(!cnor_virtual_unmap(&space, 0x1000));
-        CHECK(cnor_virtual_map(&space, 0x1000, 0x2000, true));
-        CHECK(cnor_virtual_unmap(&space, 0x1000));
-        CHECK(!cnor_virtual_unmap(&space, 0x1000));
-        CHECK(!cnor_virtual_lookup(&space, 0x1000, &mapping));
-        CHECK(cnor_virtual_map(&space, 0x1000, 0x4000, false));
-        CHECK(cnor_virtual_lookup(&space, 0x1000, &mapping) && mapping.physical == 0x4000);
+        lh_test_require(test, !cnor_virtual_unmap(&space, 0x1000));
+        lh_test_require(test, cnor_virtual_map(&space, 0x1000, 0x2000, true));
+        lh_test_require(test, cnor_virtual_unmap(&space, 0x1000));
+        lh_test_require(test, !cnor_virtual_unmap(&space, 0x1000));
+        lh_test_require(test, !cnor_virtual_lookup(&space, 0x1000, &mapping));
+        lh_test_require(test, cnor_virtual_map(&space, 0x1000, 0x4000, false));
+        lh_test_require(test, cnor_virtual_lookup(&space, 0x1000, &mapping) &&
+                                  mapping.physical == 0x4000);
     }
-    else if (!strcmp(argv[1], "offset"))
+    else if (!strcmp(selected, "offset"))
     {
-        CHECK(cnor_virtual_map(&space, 0x1000, 0x2000, true));
-        CHECK(cnor_virtual_lookup(&space, 0x1fff, &mapping));
-        CHECK(mapping.physical == 0x2fff && mapping.writable);
+        lh_test_require(test, cnor_virtual_map(&space, 0x1000, 0x2000, true));
+        lh_test_require(test, cnor_virtual_lookup(&space, 0x1fff, &mapping));
+        lh_test_require(test, mapping.physical == 0x2fff && mapping.writable);
     }
-    else if (!strcmp(argv[1], "failure"))
+    else if (!strcmp(selected, "failure"))
     {
         state.fail = true;
-        CHECK(!cnor_virtual_map(&space, 0x1000, 0x2000, true));
-        CHECK(!cnor_virtual_lookup(&space, 0x1000, &mapping) && !mapping.physical);
+        lh_test_require(test, !cnor_virtual_map(&space, 0x1000, 0x2000, true));
+        lh_test_require(test, !cnor_virtual_lookup(&space, 0x1000, &mapping) && !mapping.physical);
         state.fail = false;
-        CHECK(cnor_virtual_map(&space, 0x1000, 0x2000, true));
+        lh_test_require(test, cnor_virtual_map(&space, 0x1000, 0x2000, true));
         state.mapping.physical = 0x2001;
-        CHECK(!cnor_virtual_lookup(&space, 0x1000, &mapping) && !mapping.physical);
+        lh_test_require(test, !cnor_virtual_lookup(&space, 0x1000, &mapping) && !mapping.physical);
     }
-    else if (!strcmp(argv[1], "wide"))
+    else if (!strcmp(selected, "wide"))
     {
         lh_u64_t base = UINT64_MAX - 0xfff;
-        CHECK(cnor_virtual_map(&space, base, base, true));
-        CHECK(cnor_virtual_lookup(&space, UINT64_MAX, &mapping));
-        CHECK(mapping.physical == UINT64_MAX);
+        lh_test_require(test, cnor_virtual_map(&space, base, base, true));
+        lh_test_require(test, cnor_virtual_lookup(&space, UINT64_MAX, &mapping));
+        lh_test_require(test, mapping.physical == UINT64_MAX);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("virtual", "invalid", run_case),
+    lh_test_entry_initializer("virtual", "alignment", run_case),
+    lh_test_entry_initializer("virtual", "mapping", run_case),
+    lh_test_entry_initializer("virtual", "duplicate", run_case),
+    lh_test_entry_initializer("virtual", "unmap", run_case),
+    lh_test_entry_initializer("virtual", "offset", run_case),
+    lh_test_entry_initializer("virtual", "failure", run_case),
+    lh_test_entry_initializer("virtual", "wide", run_case),
+    lh_test_entry_initializer("virtual", "user", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

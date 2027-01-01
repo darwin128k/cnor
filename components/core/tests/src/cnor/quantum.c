@@ -3,80 +3,78 @@
  * @brief Hosted time-slice accounting tests.
  */
 #include "cnor/scheduler/quantum.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 
 /**
- * @brief Fail the current test if a condition is false.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
-
-/**
  * @brief Execute the selected time-slice test.
- * @param[in] argc Argument count.
- * @param[in] argv Name of the selected test.
- * @return Zero for success, nonzero for failed or unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_quantum_t quantum;
-    CHECK(argc == 2);
-    CHECK(cnor_quantum_init(&quantum, 3));
-    if (!strcmp(argv[1], "invalid"))
+    lh_test_require(test, cnor_quantum_init(&quantum, 3));
+    if (!strcmp(selected, "invalid"))
     {
-        CHECK(!cnor_quantum_init(&quantum, 0));
-        CHECK(!cnor_quantum_init(NULL, 3));
-        CHECK(!cnor_quantum_tick(NULL));
+        lh_test_require(test, !cnor_quantum_init(&quantum, 0));
+        lh_test_require(test, !cnor_quantum_init(NULL, 3));
+        lh_test_require(test, !cnor_quantum_tick(NULL));
     }
-    else if (!strcmp(argv[1], "budget"))
+    else if (!strcmp(selected, "budget"))
     {
-        CHECK(!cnor_quantum_tick(&quantum));
-        CHECK(!cnor_quantum_tick(&quantum));
-        CHECK(cnor_quantum_tick(&quantum));
-        CHECK(quantum.remaining == 0);
+        lh_test_require(test, !cnor_quantum_tick(&quantum));
+        lh_test_require(test, !cnor_quantum_tick(&quantum));
+        lh_test_require(test, cnor_quantum_tick(&quantum));
+        lh_test_require(test, quantum.remaining == 0);
     }
-    else if (!strcmp(argv[1], "reset"))
+    else if (!strcmp(selected, "reset"))
     {
-        CHECK(!cnor_quantum_tick(&quantum));
+        lh_test_require(test, !cnor_quantum_tick(&quantum));
         cnor_quantum_reset(&quantum);
-        CHECK(quantum.remaining == 3);
-        CHECK(!cnor_quantum_tick(&quantum));
-        CHECK(!cnor_quantum_tick(&quantum));
-        CHECK(cnor_quantum_tick(&quantum));
+        lh_test_require(test, quantum.remaining == 3);
+        lh_test_require(test, !cnor_quantum_tick(&quantum));
+        lh_test_require(test, !cnor_quantum_tick(&quantum));
+        lh_test_require(test, cnor_quantum_tick(&quantum));
     }
-    else if (!strcmp(argv[1], "single"))
+    else if (!strcmp(selected, "single"))
     {
-        CHECK(cnor_quantum_init(&quantum, 1));
-        CHECK(cnor_quantum_tick(&quantum));
-        CHECK(!cnor_quantum_tick(&quantum));
+        lh_test_require(test, cnor_quantum_init(&quantum, 1));
+        lh_test_require(test, cnor_quantum_tick(&quantum));
+        lh_test_require(test, !cnor_quantum_tick(&quantum));
         cnor_quantum_reset(&quantum);
-        CHECK(cnor_quantum_tick(&quantum));
+        lh_test_require(test, cnor_quantum_tick(&quantum));
     }
-    else if (!strcmp(argv[1], "saturation"))
+    else if (!strcmp(selected, "saturation"))
     {
-        CHECK(cnor_quantum_init(&quantum, 1));
-        CHECK(cnor_quantum_tick(&quantum));
+        lh_test_require(test, cnor_quantum_init(&quantum, 1));
+        lh_test_require(test, cnor_quantum_tick(&quantum));
         for (unsigned i = 0; i < 10; ++i)
         {
-            CHECK(!cnor_quantum_tick(&quantum) && quantum.remaining == 0);
+            lh_test_require(test, !cnor_quantum_tick(&quantum) && quantum.remaining == 0);
         }
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("quantum", "invalid", run_case),
+    lh_test_entry_initializer("quantum", "budget", run_case),
+    lh_test_entry_initializer("quantum", "reset", run_case),
+    lh_test_entry_initializer("quantum", "single", run_case),
+    lh_test_entry_initializer("quantum", "saturation", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

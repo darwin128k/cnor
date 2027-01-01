@@ -4,27 +4,13 @@
  */
 #include "adapters/hardware/arm/pl181/pl181.h"
 #include "adapters/hardware/mmio.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Report a failed assertion.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Base of the simulated registers.
  */
@@ -151,49 +137,49 @@ cnor_mmio_write32(lh_uaddr_t address, lh_u32_t value)
 
 /**
  * @brief Exercise one case.
- * @param[in] argc Argument count.
- * @param[in] argv Case name.
- * @return Zero for success.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_pl181_t host = {0};
     uint32_t words[4] = {0};
     static uint8_t data[512];
-    CHECK(argc == 2);
-    CHECK(!cnor_pl181_init(NULL) && !cnor_pl181_init(&host));
+    lh_test_require(test, !cnor_pl181_init(NULL) && !cnor_pl181_init(&host));
     host.base = BASE;
-    CHECK(cnor_pl181_init(&host));
+    lh_test_require(test, cnor_pl181_init(&host));
     const cnor_fs_sd_transport_t *bus = &host.transport;
-    CHECK((chip.registers[0] & 3u) == 3u && chip.registers[1] == 0x1ffu);
+    lh_test_require(test, (chip.registers[0] & 3u) == 3u && chip.registers[1] == 0x1ffu);
     for (unsigned i = 0; i < 4u; ++i)
     {
         chip.registers[0x14 / 4 + i] = 0x1000u + i;
     }
-    if (!strcmp(argv[1], "command"))
+    if (!strcmp(selected, "command"))
     {
         chip.outcome = 0x080u;
-        CHECK(bus->command(bus->context, 0, 0, CNOR_FS_SD_RESPONSE_NONE, NULL));
-        CHECK(chip.registers[3] == 0x400u);
+        lh_test_require(test, bus->command(bus->context, 0, 0, CNOR_FS_SD_RESPONSE_NONE, NULL));
+        lh_test_require(test, chip.registers[3] == 0x400u);
         chip.outcome = 0x040u;
-        CHECK(bus->command(bus->context, 13, 0xabcd0000u, CNOR_FS_SD_RESPONSE_SHORT, words));
-        CHECK(chip.registers[3] == (0x440u | 13u) && chip.registers[2] == 0xabcd0000u);
-        CHECK(words[0] == 0x1000u && !words[1]);
-        CHECK(bus->command(bus->context, 9, 0, CNOR_FS_SD_RESPONSE_LONG, words));
-        CHECK(chip.registers[3] == (0x4c0u | 9u) && words[3] == 0x1003u);
+        lh_test_require(
+            test, bus->command(bus->context, 13, 0xabcd0000u, CNOR_FS_SD_RESPONSE_SHORT, words));
+        lh_test_require(test,
+                        chip.registers[3] == (0x440u | 13u) && chip.registers[2] == 0xabcd0000u);
+        lh_test_require(test, words[0] == 0x1000u && !words[1]);
+        lh_test_require(test, bus->command(bus->context, 9, 0, CNOR_FS_SD_RESPONSE_LONG, words));
+        lh_test_require(test, chip.registers[3] == (0x4c0u | 9u) && words[3] == 0x1003u);
         chip.outcome = 0x001u;
-        CHECK(!bus->command(bus->context, 13, 0, CNOR_FS_SD_RESPONSE_SHORT, words));
-        CHECK(bus->command(bus->context, 41, 0, CNOR_FS_SD_RESPONSE_OPEN, words));
+        lh_test_require(test, !bus->command(bus->context, 13, 0, CNOR_FS_SD_RESPONSE_SHORT, words));
+        lh_test_require(test, bus->command(bus->context, 41, 0, CNOR_FS_SD_RESPONSE_OPEN, words));
         chip.outcome = 0x004u;
-        CHECK(!bus->command(bus->context, 13, 0, CNOR_FS_SD_RESPONSE_SHORT, words));
-        CHECK(!bus->command(bus->context, 41, 0, CNOR_FS_SD_RESPONSE_OPEN, words));
+        lh_test_require(test, !bus->command(bus->context, 13, 0, CNOR_FS_SD_RESPONSE_SHORT, words));
+        lh_test_require(test, !bus->command(bus->context, 41, 0, CNOR_FS_SD_RESPONSE_OPEN, words));
         chip.outcome = 0;
-        CHECK(!bus->command(bus->context, 13, 0, CNOR_FS_SD_RESPONSE_SHORT, words));
+        lh_test_require(test, !bus->command(bus->context, 13, 0, CNOR_FS_SD_RESPONSE_SHORT, words));
         bus->accelerate(bus->context);
-        CHECK(chip.registers[1] == 0x102u);
+        lh_test_require(test, chip.registers[1] == 0x102u);
     }
-    else if (!strcmp(argv[1], "transfer"))
+    else if (!strcmp(selected, "transfer"))
     {
         chip.outcome = 0x040u;
         chip.ending = 0x500u;
@@ -201,27 +187,46 @@ main(int argc, char **argv)
         {
             chip.block[i] = 0x01020304u * (i % 50u);
         }
-        CHECK(bus->receive(bus->context, 17, 7, data, words) && words[0] == 0x1000u);
-        CHECK(data[4] == 4u && data[7] == 1u && data[8] == 8u && !chip.registers[0x2c / 4]);
+        lh_test_require(test,
+                        bus->receive(bus->context, 17, 7, data, words) && words[0] == 0x1000u);
+        lh_test_require(test, data[4] == 4u && data[7] == 1u && data[8] == 8u &&
+                                  !chip.registers[0x2c / 4]);
         memset(data, 0x6d, sizeof(data));
         data[508] = 1u;
-        CHECK(bus->send(bus->context, 24, 7, data, words) && !chip.registers[0x2c / 4]);
-        CHECK(chip.block[0] == 0x6d6d6d6du && chip.block[127] == 0x6d6d6d01u);
+        lh_test_require(test,
+                        bus->send(bus->context, 24, 7, data, words) && !chip.registers[0x2c / 4]);
+        lh_test_require(test, chip.block[0] == 0x6d6d6d6du && chip.block[127] == 0x6d6d6d01u);
     }
     else
     {
-        CHECK(!strcmp(argv[1], "failure"));
+        lh_test_require(test, !strcmp(selected, "failure"));
         chip.outcome = 0x004u;
-        CHECK(!bus->receive(bus->context, 17, 0, data, words) && !chip.registers[0x2c / 4]);
-        CHECK(!bus->send(bus->context, 24, 0, data, words));
+        lh_test_require(test, !bus->receive(bus->context, 17, 0, data, words) &&
+                                  !chip.registers[0x2c / 4]);
+        lh_test_require(test, !bus->send(bus->context, 24, 0, data, words));
         chip.started = false;
         chip.outcome = 0x040u;
         chip.ending = 0x002u;
-        CHECK(!bus->receive(bus->context, 17, 0, data, words) && !chip.registers[0x2c / 4]);
-        CHECK(!bus->send(bus->context, 24, 0, data, words) && !chip.registers[0x2c / 4]);
+        lh_test_require(test, !bus->receive(bus->context, 17, 0, data, words) &&
+                                  !chip.registers[0x2c / 4]);
+        lh_test_require(test,
+                        !bus->send(bus->context, 24, 0, data, words) && !chip.registers[0x2c / 4]);
         chip.ending = 0;
-        CHECK(!bus->receive(bus->context, 17, 0, data, words));
+        lh_test_require(test, !bus->receive(bus->context, 17, 0, data, words));
     }
-    CHECK(!chip.violations);
-    return 0;
+    lh_test_require(test, !chip.violations);
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("pl181", "command", run_case),
+    lh_test_entry_initializer("pl181", "transfer", run_case),
+    lh_test_entry_initializer("pl181", "failure", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

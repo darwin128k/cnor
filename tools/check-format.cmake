@@ -17,7 +17,7 @@ endif()
 get_filename_component(root "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(sources)
 set(assembly_sources)
-foreach(part components/core components/fs components/dev components/runtime components/sys components/platform)
+foreach(part components/core components/fs components/dev components/runtime components/sys components/platform .)
     foreach(dir include src tests adapters targets)
         file(GLOB_RECURSE part_sources LIST_DIRECTORIES false
             "${root}/${part}/${dir}/*.c" "${root}/${part}/${dir}/*.h")

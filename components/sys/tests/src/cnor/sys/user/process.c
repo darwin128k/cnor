@@ -11,27 +11,13 @@
 #include "cnor/process/instance.h"
 #include "cnor/scheduler.h"
 #include "cnor/syscall.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Fail at the assertion site.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Test page size in bytes.
  */
@@ -681,15 +667,20 @@ loop(void)
 
 /**
  * @brief Run one selected test.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for success, one for a failed check, two for an unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
-    const char *name = argv[1];
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
+    memset(programs, 0, sizeof(programs));
+    memset(&cpu, 0, sizeof(cpu));
+    memset(&physical, 0, sizeof(physical));
+    memset(&scheduler, 0, sizeof(scheduler));
+    memset(&launch, 0, sizeof(launch));
+    memset(&calls, 0, sizeof(calls));
+    active = NULL;
+    fail_start = fail_unmap = false;
     static const cnor_test_policy_t child = {CNOR_TEST_ROLE_EXIT, NULL, 0};
     static const cnor_test_policy_t faulty = {CNOR_TEST_ROLE_FAULT, NULL, 0};
     static const cnor_test_policy_t sleeper = {CNOR_TEST_ROLE_SLEEP, NULL, 0};
@@ -722,28 +713,34 @@ main(int argc, char **argv)
     cnor_task_slot_t tasks[CNOR_TEST_SLOTS];
     cnor_sys_process_launch_job_t jobs[CNOR_TEST_SLOTS];
     cnor_test_program_t *self = &programs[CNOR_TEST_SLOTS];
-    CHECK(cnor_physical_init(&physical, frames, CNOR_TEST_FRAMES, &arena));
-    CHECK(cnor_space_init(&cpu, select_root) && cnor_syscall_init(&calls, entries, 6));
-    CHECK(cnor_scheduler_init(&scheduler, tasks, CNOR_TEST_SLOTS));
-    CHECK(!cnor_sys_process_launch_init(&launch, &scheduler, jobs, 0, start, NULL));
-    CHECK(!cnor_sys_process_launch_init(&launch, &scheduler, jobs, CNOR_TEST_SLOTS, NULL, NULL));
-    CHECK(cnor_sys_process_launch_init(&launch, &scheduler, jobs, CNOR_TEST_SLOTS, start, NULL));
-    CHECK(prepare(self, &caller, NULL));
+    lh_test_require(test, cnor_physical_init(&physical, frames, CNOR_TEST_FRAMES, &arena));
+    lh_test_require(test,
+                    cnor_space_init(&cpu, select_root) && cnor_syscall_init(&calls, entries, 6));
+    lh_test_require(test, cnor_scheduler_init(&scheduler, tasks, CNOR_TEST_SLOTS));
+    lh_test_require(test, !cnor_sys_process_launch_init(&launch, &scheduler, jobs, 0, start, NULL));
+    lh_test_require(test, !cnor_sys_process_launch_init(&launch, &scheduler, jobs, CNOR_TEST_SLOTS,
+                                                        NULL, NULL));
+    lh_test_require(test, cnor_sys_process_launch_init(&launch, &scheduler, jobs, CNOR_TEST_SLOTS,
+                                                       start, NULL));
+    lh_test_require(test, prepare(self, &caller, NULL));
 
-    if (!strcmp(name, "run"))
+    if (!strcmp(selected, "run"))
     {
         uint32_t token = run("/bin/child");
-        CHECK(token && state(token) == CNOR_SYS_USER_PROCESS_LIVE);
-        CHECK(!scheduler.count && !programs[0].starts);
-        CHECK(cnor_sys_process_launch_serve(&launch) && scheduler.count == 1);
-        CHECK(programs[0].starts == 1 && state(token) == CNOR_SYS_USER_PROCESS_LIVE);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_sys_process_launch_serve(&launch) && !scheduler.count);
-        CHECK(state(token) == CNOR_SYS_USER_PROCESS_EXITED && !programs[0].pages.count);
+        lh_test_require(test, token && state(token) == CNOR_SYS_USER_PROCESS_LIVE);
+        lh_test_require(test, !scheduler.count && !programs[0].starts);
+        lh_test_require(test, cnor_sys_process_launch_serve(&launch) && scheduler.count == 1);
+        lh_test_require(test,
+                        programs[0].starts == 1 && state(token) == CNOR_SYS_USER_PROCESS_LIVE);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, cnor_sys_process_launch_serve(&launch) && !scheduler.count);
+        lh_test_require(test,
+                        state(token) == CNOR_SYS_USER_PROCESS_EXITED && !programs[0].pages.count);
         cnor_syscall_result_t result = call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0);
-        CHECK(result.status == CNOR_SYSCALL_OK && result.value == CNOR_TEST_CODE_CHILD);
+        lh_test_require(test,
+                        result.status == CNOR_SYSCALL_OK && result.value == CNOR_TEST_CODE_CHILD);
     }
-    else if (!strcmp(name, "argument"))
+    else if (!strcmp(selected, "argument"))
     {
         enum
         {
@@ -754,219 +751,275 @@ main(int argc, char **argv)
         strcpy(self->text + offset, "one two");
         cnor_syscall_result_t result =
             call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, CNOR_TEST_CODE + offset);
-        CHECK(result.status == CNOR_SYSCALL_OK);
+        lh_test_require(test, result.status == CNOR_SYSCALL_OK);
         /* The child sees the text of the request, whatever the parent does afterwards. */
         strcpy(self->text + offset, "changed");
-        CHECK(cnor_sys_process_launch_serve(&launch));
+        lh_test_require(test, cnor_sys_process_launch_serve(&launch));
         cnor_syscall_request_t request = {CNOR_SYS_USER_PROCESS_ARGUMENT, CNOR_TEST_STACK, 8};
         result = cnor_sys_user_process_call(&programs[0].table, &request);
-        CHECK(result.status == CNOR_SYSCALL_OK && result.value == 7);
-        CHECK(!strcmp(programs[0].text, "one two"));
+        lh_test_require(test, result.status == CNOR_SYSCALL_OK && result.value == 7);
+        lh_test_require(test, !strcmp(programs[0].text, "one two"));
         request.second = 7;
-        CHECK(cnor_sys_user_process_call(&programs[0].table, &request).status ==
-              CNOR_SYSCALL_DENIED);
+        lh_test_require(test, cnor_sys_user_process_call(&programs[0].table, &request).status ==
+                                  CNOR_SYSCALL_DENIED);
         request = (cnor_syscall_request_t){CNOR_SYS_USER_PROCESS_ARGUMENT, CNOR_TEST_CODE, 8};
-        CHECK(cnor_sys_user_process_call(&programs[0].table, &request).status ==
-              CNOR_SYSCALL_DENIED);
+        lh_test_require(test, cnor_sys_user_process_call(&programs[0].table, &request).status ==
+                                  CNOR_SYSCALL_DENIED);
         /* A process without an argument has an empty one. */
         result = call(CNOR_SYS_USER_PROCESS_ARGUMENT, CNOR_TEST_STACK, 1);
-        CHECK(result.status == CNOR_SYSCALL_OK && !result.value && !self->text[0]);
+        lh_test_require(test, result.status == CNOR_SYSCALL_OK && !result.value && !self->text[0]);
         /* Longest text that fits, then one byte more. */
         strcpy(self->text, "/bin/child");
         memset(self->text + offset, 'x', CNOR_SYS_USER_PROCESS_ARGUMENT_BYTES);
         self->text[offset + CNOR_SYS_USER_PROCESS_ARGUMENT_BYTES] = '\0';
-        CHECK(call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, CNOR_TEST_CODE + offset).status ==
-              CNOR_SYSCALL_DENIED);
-        CHECK(!cnor_sys_process_launch_request(&launch, self, "/bin/child", self->text + offset,
-                                               &child));
-        CHECK(call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, CNOR_TEST_CODE + offset + 1).status ==
-              CNOR_SYSCALL_OK);
+        lh_test_require(
+            test, call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, CNOR_TEST_CODE + offset).status ==
+                      CNOR_SYSCALL_DENIED);
+        lh_test_require(test, !cnor_sys_process_launch_request(&launch, self, "/bin/child",
+                                                               self->text + offset, &child));
+        lh_test_require(
+            test,
+            call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, CNOR_TEST_CODE + offset + 1).status ==
+                CNOR_SYSCALL_OK);
     }
-    else if (!strcmp(name, "rights"))
+    else if (!strcmp(selected, "rights"))
     {
         cnor_sys_user_process_t table;
         const cnor_sys_user_process_grant_t twice[] = {{"/bin/a", NULL}, {"/bin/a", NULL}};
         const cnor_sys_user_process_grant_t relative[] = {{"bin/a", NULL}};
         const cnor_sys_user_process_grant_t dotted[] = {{"/bin/../a", NULL}};
-        CHECK(!cnor_sys_user_process_init(&table, &launch, twice, 2, NULL, &self->access));
-        CHECK(!cnor_sys_user_process_init(&table, &launch, relative, 1, NULL, &self->access));
-        CHECK(!cnor_sys_user_process_init(&table, &launch, dotted, 1, NULL, &self->access));
-        CHECK(!cnor_sys_user_process_init(&table, &launch, NULL, 1, NULL, &self->access));
-        CHECK(!run("/bin/other") && !run("/bin/chil") && !run("/bin/child/") && !run(""));
+        lh_test_require(
+            test, !cnor_sys_user_process_init(&table, &launch, twice, 2, NULL, &self->access));
+        lh_test_require(
+            test, !cnor_sys_user_process_init(&table, &launch, relative, 1, NULL, &self->access));
+        lh_test_require(
+            test, !cnor_sys_user_process_init(&table, &launch, dotted, 1, NULL, &self->access));
+        lh_test_require(test,
+                        !cnor_sys_user_process_init(&table, &launch, NULL, 1, NULL, &self->access));
+        lh_test_require(test,
+                        !run("/bin/other") && !run("/bin/chil") && !run("/bin/child/") && !run(""));
         strcpy(self->text, "/bin/child");
-        CHECK(call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, 1).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, 1).status ==
+                                  CNOR_SYSCALL_DENIED);
         cnor_user_memory_access_t blind = {&self->pages, read_user, NULL, self};
-        CHECK(!cnor_sys_user_process_init(&table, &launch, grants, 1, NULL, &blind));
-        CHECK(call(CNOR_SYS_USER_PROCESS_RUN, 0, 0).status == CNOR_SYSCALL_DENIED);
-        CHECK(call(CNOR_SYS_USER_PROCESS_RUN, UINT32_MAX, 0).status == CNOR_SYSCALL_DENIED);
-        CHECK(call(CNOR_SYS_USER_PROCESS_ARGUMENT + 1u, 0, 0).status == CNOR_SYSCALL_UNSUPPORTED);
+        lh_test_require(test,
+                        !cnor_sys_user_process_init(&table, &launch, grants, 1, NULL, &blind));
+        lh_test_require(test, call(CNOR_SYS_USER_PROCESS_RUN, 0, 0).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, call(CNOR_SYS_USER_PROCESS_RUN, UINT32_MAX, 0).status ==
+                                  CNOR_SYSCALL_DENIED);
+        lh_test_require(test, call(CNOR_SYS_USER_PROCESS_ARGUMENT + 1u, 0, 0).status ==
+                                  CNOR_SYSCALL_UNSUPPORTED);
         memset(self->text, 'x', sizeof(self->text));
-        CHECK(call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, 0).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, 0).status ==
+                                  CNOR_SYSCALL_DENIED);
         /* A path may end with the last byte before memory of somebody else. */
-        CHECK(cnor_sys_user_process_close_all(&self->table) &&
-              prepare(&programs[0], &caller, NULL));
+        lh_test_require(test, cnor_sys_user_process_close_all(&self->table) &&
+                                  prepare(&programs[0], &caller, NULL));
         memcpy(programs[0].text + CNOR_TEST_PAGE - sizeof("/bin/child"), "/bin/child",
                sizeof("/bin/child"));
         cnor_syscall_request_t request = {
             CNOR_SYS_USER_PROCESS_RUN,
             CNOR_TEST_CODE + CNOR_TEST_PAGE - (uint32_t)sizeof("/bin/child"), 0};
-        CHECK(cnor_sys_user_process_call(&programs[0].table, &request).status == CNOR_SYSCALL_OK);
-        CHECK(cnor_sys_user_process_close_all(&programs[0].table));
-        CHECK(cnor_process_pages_release(&programs[0].pages));
-        CHECK(call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, 0).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, cnor_sys_user_process_call(&programs[0].table, &request).status ==
+                                  CNOR_SYSCALL_OK);
+        lh_test_require(test, cnor_sys_user_process_close_all(&programs[0].table));
+        lh_test_require(test, cnor_process_pages_release(&programs[0].pages));
+        lh_test_require(test, call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, 0).status ==
+                                  CNOR_SYSCALL_DENIED);
     }
-    else if (!strcmp(name, "token"))
+    else if (!strcmp(selected, "token"))
     {
         cnor_sys_user_process_t other;
-        CHECK(cnor_sys_user_process_init(&other, &launch, NULL, 0, NULL, &self->access));
+        lh_test_require(test,
+                        cnor_sys_user_process_init(&other, &launch, NULL, 0, NULL, &self->access));
         uint32_t token = run("/bin/child");
-        CHECK(token && loop() == CNOR_SCHEDULER_IDLE);
+        lh_test_require(test, token && loop() == CNOR_SCHEDULER_IDLE);
         for (uint32_t number = CNOR_SYS_USER_PROCESS_WAIT; number <= CNOR_SYS_USER_PROCESS_COLLECT;
              ++number)
         {
             cnor_syscall_request_t request = {number, token, 0};
-            CHECK(cnor_sys_user_process_call(&other, &request).status == CNOR_SYSCALL_DENIED);
-            CHECK(call(number, 0, 0).status == CNOR_SYSCALL_DENIED);
-            CHECK(call(number, token, 1).status == CNOR_SYSCALL_DENIED);
+            lh_test_require(test, cnor_sys_user_process_call(&other, &request).status ==
+                                      CNOR_SYSCALL_DENIED);
+            lh_test_require(test, call(number, 0, 0).status == CNOR_SYSCALL_DENIED);
+            lh_test_require(test, call(number, token, 1).status == CNOR_SYSCALL_DENIED);
         }
-        CHECK(call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0).status == CNOR_SYSCALL_OK);
-        CHECK(call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0).status == CNOR_SYSCALL_DENIED);
-        CHECK(run("/bin/child") > token);
-        CHECK(call(CNOR_SYS_USER_PROCESS_STATUS, token, 0).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test,
+                        call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0).status == CNOR_SYSCALL_OK);
+        lh_test_require(test, call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0).status ==
+                                  CNOR_SYSCALL_DENIED);
+        lh_test_require(test, run("/bin/child") > token);
+        lh_test_require(test,
+                        call(CNOR_SYS_USER_PROCESS_STATUS, token, 0).status == CNOR_SYSCALL_DENIED);
     }
-    else if (!strcmp(name, "wait") || !strcmp(name, "blocked") || !strcmp(name, "busy"))
+    else if (!strcmp(selected, "wait") || !strcmp(selected, "blocked") || !strcmp(selected, "busy"))
     {
-        uint32_t token = run(!strcmp(name, "wait")      ? "/bin/late"
-                             : !strcmp(name, "blocked") ? "/bin/block"
-                                                        : "/bin/serve");
-        CHECK(token && loop() == CNOR_SCHEDULER_IDLE);
-        CHECK(state(token) == CNOR_SYS_USER_PROCESS_EXITED);
-        CHECK(call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0).value == CNOR_TEST_CODE_PARENT);
-        CHECK(programs[1].starts == (strcmp(name, "busy") ? 1u : 0u));
+        uint32_t token = run(!strcmp(selected, "wait")      ? "/bin/late"
+                             : !strcmp(selected, "blocked") ? "/bin/block"
+                                                            : "/bin/serve");
+        lh_test_require(test, token && loop() == CNOR_SCHEDULER_IDLE);
+        lh_test_require(test, state(token) == CNOR_SYS_USER_PROCESS_EXITED);
+        lh_test_require(test, call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0).value ==
+                                  CNOR_TEST_CODE_PARENT);
+        lh_test_require(test, programs[1].starts == (strcmp(selected, "busy") ? 1u : 0u));
     }
-    else if (!strcmp(name, "fault"))
+    else if (!strcmp(selected, "fault"))
     {
         uint32_t token = run("/bin/fault");
-        CHECK(token && loop() == CNOR_SCHEDULER_IDLE);
-        CHECK(state(token) == CNOR_SYS_USER_PROCESS_FAULTED);
+        lh_test_require(test, token && loop() == CNOR_SCHEDULER_IDLE);
+        lh_test_require(test, state(token) == CNOR_SYS_USER_PROCESS_FAULTED);
         cnor_syscall_result_t result = call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0);
-        CHECK(result.status == CNOR_SYSCALL_OK && !result.value);
+        lh_test_require(test, result.status == CNOR_SYSCALL_OK && !result.value);
     }
-    else if (!strcmp(name, "failed"))
+    else if (!strcmp(selected, "failed"))
     {
         /* The same slot must work again after a failed creation. */
         fail_start = true;
         uint32_t token = run("/bin/child");
-        CHECK(token && cnor_sys_process_launch_serve(&launch) && !scheduler.count);
-        CHECK(state(token) == CNOR_SYS_USER_PROCESS_FAILED);
-        CHECK(call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0).status == CNOR_SYSCALL_OK);
+        lh_test_require(test, token && cnor_sys_process_launch_serve(&launch) && !scheduler.count);
+        lh_test_require(test, state(token) == CNOR_SYS_USER_PROCESS_FAILED);
+        lh_test_require(test,
+                        call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0).status == CNOR_SYSCALL_OK);
         fail_start = false;
         token = run("/bin/child");
-        CHECK(token && loop() == CNOR_SCHEDULER_IDLE && programs[0].starts == 1);
-        CHECK(state(token) == CNOR_SYS_USER_PROCESS_EXITED);
+        lh_test_require(test, token && loop() == CNOR_SCHEDULER_IDLE && programs[0].starts == 1);
+        lh_test_require(test, state(token) == CNOR_SYS_USER_PROCESS_EXITED);
     }
-    else if (!strcmp(name, "cancelled"))
+    else if (!strcmp(selected, "cancelled"))
     {
         uint32_t token = run("/bin/sleep");
-        CHECK(token && cnor_sys_process_launch_serve(&launch));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_process_instance_cancel(&programs[0].instance));
-        CHECK(cnor_sys_process_launch_serve(&launch));
-        CHECK(state(token) == CNOR_SYS_USER_PROCESS_CANCELLED);
+        lh_test_require(test, token && cnor_sys_process_launch_serve(&launch));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, cnor_process_instance_cancel(&programs[0].instance));
+        lh_test_require(test, cnor_sys_process_launch_serve(&launch));
+        lh_test_require(test, state(token) == CNOR_SYS_USER_PROCESS_CANCELLED);
     }
-    else if (!strcmp(name, "full"))
+    else if (!strcmp(selected, "full"))
     {
         uint32_t first = run("/bin/sleep");
-        CHECK(first && run("/bin/child") && run("/bin/child"));
-        CHECK(call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, 0).status ==
-              CNOR_SYSCALL_UNAVAILABLE);
-        CHECK(call(CNOR_SYS_USER_PROCESS_COLLECT, first, 0).status == CNOR_SYSCALL_UNAVAILABLE);
-        CHECK(cnor_sys_process_launch_serve(&launch));
-        CHECK(call(CNOR_SYS_USER_PROCESS_COLLECT, first, 0).status == CNOR_SYSCALL_UNAVAILABLE);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS &&
-              cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_sys_process_launch_serve(&launch) && !run("/bin/child"));
-        CHECK(state(first + 1u) == CNOR_SYS_USER_PROCESS_EXITED);
-        CHECK(call(CNOR_SYS_USER_PROCESS_COLLECT, first + 1u, 0).status == CNOR_SYSCALL_OK);
-        CHECK(run("/bin/child") == first + 3u);
+        lh_test_require(test, first && run("/bin/child") && run("/bin/child"));
+        lh_test_require(test, call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, 0).status ==
+                                  CNOR_SYSCALL_UNAVAILABLE);
+        lh_test_require(test, call(CNOR_SYS_USER_PROCESS_COLLECT, first, 0).status ==
+                                  CNOR_SYSCALL_UNAVAILABLE);
+        lh_test_require(test, cnor_sys_process_launch_serve(&launch));
+        lh_test_require(test, call(CNOR_SYS_USER_PROCESS_COLLECT, first, 0).status ==
+                                  CNOR_SYSCALL_UNAVAILABLE);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS &&
+                                  cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, cnor_sys_process_launch_serve(&launch) && !run("/bin/child"));
+        lh_test_require(test, state(first + 1u) == CNOR_SYS_USER_PROCESS_EXITED);
+        lh_test_require(test, call(CNOR_SYS_USER_PROCESS_COLLECT, first + 1u, 0).status ==
+                                  CNOR_SYSCALL_OK);
+        lh_test_require(test, run("/bin/child") == first + 3u);
     }
-    else if (!strcmp(name, "orphan"))
+    else if (!strcmp(selected, "orphan"))
     {
         uint32_t token = run("/bin/leave");
-        CHECK(token && loop() == CNOR_SCHEDULER_IDLE);
-        CHECK(state(token) == CNOR_SYS_USER_PROCESS_EXITED);
-        CHECK(call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0).value == CNOR_TEST_CODE_PARENT);
+        lh_test_require(test, token && loop() == CNOR_SCHEDULER_IDLE);
+        lh_test_require(test, state(token) == CNOR_SYS_USER_PROCESS_EXITED);
+        lh_test_require(test, call(CNOR_SYS_USER_PROCESS_COLLECT, token, 0).value ==
+                                  CNOR_TEST_CODE_PARENT);
         /* The sleeping child is cancelled, the second request was never carried out. */
-        CHECK(programs[1].starts == 1 && !programs[2].starts && !scheduler.count);
-        CHECK(cnor_process_instance_session(&programs[1].instance)->outcome ==
-              CNOR_PROCESS_CANCELLED);
-        CHECK(jobs[1].status == CNOR_SYS_PROCESS_LAUNCH_FREE &&
-              jobs[2].status == CNOR_SYS_PROCESS_LAUNCH_FREE);
+        lh_test_require(test, programs[1].starts == 1 && !programs[2].starts && !scheduler.count);
+        lh_test_require(test, cnor_process_instance_session(&programs[1].instance)->outcome ==
+                                  CNOR_PROCESS_CANCELLED);
+        lh_test_require(test, jobs[1].status == CNOR_SYS_PROCESS_LAUNCH_FREE &&
+                                  jobs[2].status == CNOR_SYS_PROCESS_LAUNCH_FREE);
     }
-    else if (!strcmp(name, "nested"))
+    else if (!strcmp(selected, "nested"))
     {
         uint32_t token = run("/bin/outer");
-        CHECK(token);
+        lh_test_require(test, token);
         for (size_t i = 0; i < CNOR_TEST_SLOTS * 2u; ++i)
         {
-            CHECK(cnor_sys_process_launch_serve(&launch));
-            CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+            lh_test_require(test, cnor_sys_process_launch_serve(&launch));
+            lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
         }
-        CHECK(scheduler.count == CNOR_TEST_SLOTS);
-        CHECK(cnor_process_instance_session(&programs[0].instance)->outcome ==
-              CNOR_PROCESS_BLOCKED);
-        CHECK(cnor_process_instance_session(&programs[1].instance)->outcome ==
-              CNOR_PROCESS_BLOCKED);
+        lh_test_require(test, scheduler.count == CNOR_TEST_SLOTS);
+        lh_test_require(test, cnor_process_instance_session(&programs[0].instance)->outcome ==
+                                  CNOR_PROCESS_BLOCKED);
+        lh_test_require(test, cnor_process_instance_session(&programs[1].instance)->outcome ==
+                                  CNOR_PROCESS_BLOCKED);
         /* One call takes down the whole chain below a process that was given up. */
-        CHECK(cnor_sys_user_process_close_all(&self->table));
-        CHECK(cnor_sys_process_launch_serve(&launch) && !scheduler.count);
+        lh_test_require(test, cnor_sys_user_process_close_all(&self->table));
+        lh_test_require(test, cnor_sys_process_launch_serve(&launch) && !scheduler.count);
         for (size_t i = 0; i < CNOR_TEST_SLOTS; ++i)
         {
-            CHECK(jobs[i].status == CNOR_SYS_PROCESS_LAUNCH_FREE && !programs[i].pages.count);
+            lh_test_require(test, jobs[i].status == CNOR_SYS_PROCESS_LAUNCH_FREE &&
+                                      !programs[i].pages.count);
         }
     }
-    else if (!strcmp(name, "reap_retry") || !strcmp(name, "orphan_retry"))
+    else if (!strcmp(selected, "reap_retry") || !strcmp(selected, "orphan_retry"))
     {
-        bool given_up = !strcmp(name, "orphan_retry");
+        bool given_up = !strcmp(selected, "orphan_retry");
         uint32_t token = run(given_up ? "/bin/sleep" : "/bin/child");
-        CHECK(token && cnor_sys_process_launch_serve(&launch));
+        lh_test_require(test, token && cnor_sys_process_launch_serve(&launch));
         fail_unmap = true;
-        CHECK(cnor_scheduler_step(&scheduler) ==
-              (given_up ? CNOR_SCHEDULER_PROGRESS : CNOR_SCHEDULER_FAILURE));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) ==
+                                  (given_up ? CNOR_SCHEDULER_PROGRESS : CNOR_SCHEDULER_FAILURE));
         if (given_up)
         {
-            CHECK(cnor_sys_user_process_close_all(&self->table));
+            lh_test_require(test, cnor_sys_user_process_close_all(&self->table));
         }
-        CHECK(!cnor_sys_process_launch_serve(&launch) && !cnor_sys_process_launch_serve(&launch));
-        CHECK(jobs[0].status == CNOR_SYS_PROCESS_LAUNCH_LIVE && programs[0].pages.count);
+        lh_test_require(test, !cnor_sys_process_launch_serve(&launch) &&
+                                  !cnor_sys_process_launch_serve(&launch));
+        lh_test_require(test,
+                        jobs[0].status == CNOR_SYS_PROCESS_LAUNCH_LIVE && programs[0].pages.count);
         fail_unmap = false;
-        CHECK(cnor_sys_process_launch_serve(&launch) && !programs[0].pages.count);
-        CHECK(jobs[0].status ==
-              (given_up ? CNOR_SYS_PROCESS_LAUNCH_FREE : CNOR_SYS_PROCESS_LAUNCH_EXITED));
-        CHECK(jobs[0].code == (given_up ? 0 : CNOR_TEST_CODE_CHILD));
+        lh_test_require(test, cnor_sys_process_launch_serve(&launch) && !programs[0].pages.count);
+        lh_test_require(test, jobs[0].status == (given_up ? CNOR_SYS_PROCESS_LAUNCH_FREE
+                                                          : CNOR_SYS_PROCESS_LAUNCH_EXITED));
+        lh_test_require(test, jobs[0].code == (given_up ? 0 : CNOR_TEST_CODE_CHILD));
     }
-    else if (!strcmp(name, "exhaustion"))
+    else if (!strcmp(selected, "exhaustion"))
     {
         launch.next = UINT32_MAX;
-        CHECK(run("/bin/child") == UINT32_MAX && !run("/bin/child"));
-        CHECK(loop() == CNOR_SCHEDULER_IDLE);
-        CHECK(call(CNOR_SYS_USER_PROCESS_COLLECT, UINT32_MAX, 0).value == CNOR_TEST_CODE_CHILD);
-        CHECK(call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, 0).status ==
-              CNOR_SYSCALL_UNAVAILABLE);
+        lh_test_require(test, run("/bin/child") == UINT32_MAX && !run("/bin/child"));
+        lh_test_require(test, loop() == CNOR_SCHEDULER_IDLE);
+        lh_test_require(test, call(CNOR_SYS_USER_PROCESS_COLLECT, UINT32_MAX, 0).value ==
+                                  CNOR_TEST_CODE_CHILD);
+        lh_test_require(test, call(CNOR_SYS_USER_PROCESS_RUN, CNOR_TEST_CODE, 0).status ==
+                                  CNOR_SYSCALL_UNAVAILABLE);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
 
     /* Whatever happened, giving up the caller must return every frame. */
-    CHECK(cnor_sys_user_process_close_all(&self->table));
-    CHECK(cnor_sys_process_launch_serve(&launch) && !scheduler.count && !active);
-    CHECK(cnor_process_pages_release(&self->pages));
+    lh_test_require(test, cnor_sys_user_process_close_all(&self->table));
+    lh_test_require(test, cnor_sys_process_launch_serve(&launch) && !scheduler.count && !active);
+    lh_test_require(test, cnor_process_pages_release(&self->pages));
     for (size_t i = 0; i < CNOR_TEST_FRAMES; ++i)
     {
         lh_u64_t frame;
-        CHECK(cnor_physical_allocate(&physical, &frame));
+        lh_test_require(test, cnor_physical_allocate(&physical, &frame));
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("sys.user_process", "run", run_case),
+    lh_test_entry_initializer("sys.user_process", "argument", run_case),
+    lh_test_entry_initializer("sys.user_process", "rights", run_case),
+    lh_test_entry_initializer("sys.user_process", "token", run_case),
+    lh_test_entry_initializer("sys.user_process", "wait", run_case),
+    lh_test_entry_initializer("sys.user_process", "blocked", run_case),
+    lh_test_entry_initializer("sys.user_process", "busy", run_case),
+    lh_test_entry_initializer("sys.user_process", "fault", run_case),
+    lh_test_entry_initializer("sys.user_process", "failed", run_case),
+    lh_test_entry_initializer("sys.user_process", "cancelled", run_case),
+    lh_test_entry_initializer("sys.user_process", "full", run_case),
+    lh_test_entry_initializer("sys.user_process", "orphan", run_case),
+    lh_test_entry_initializer("sys.user_process", "nested", run_case),
+    lh_test_entry_initializer("sys.user_process", "reap_retry", run_case),
+    lh_test_entry_initializer("sys.user_process", "orphan_retry", run_case),
+    lh_test_entry_initializer("sys.user_process", "exhaustion", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

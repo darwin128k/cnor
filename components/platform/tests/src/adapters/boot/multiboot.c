@@ -4,26 +4,11 @@
  */
 #include "adapters/boot/multiboot/memory.h"
 #include "adapters/boot/multiboot/layout.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
-
-/**
- * @brief Test assertion.
- * @param[in] condition Expression which must be true.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Full size of a minimum record.
@@ -65,56 +50,77 @@ record(uint8_t *data, lh_u64_t base, lh_u64_t length, uint32_t kind)
 
 /**
  * @brief Select and run a test.
- * @param[in] argc Argument count.
- * @param[in] argv Test name argument.
- * @return Zero on success, nonzero if a check fails or the test is unknown.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     uint8_t bytes[TEST_RECORD_SIZE * 2u];
     cnor_memory_range_t ranges[2];
     size_t count = 0;
-    CHECK(argc == 2);
     record(bytes, 4096, 4096, CNOR_MULTIBOOT_MEMORY_AVAILABLE);
     record(bytes + TEST_RECORD_SIZE, 0, 4096, 2);
-    if (!strcmp(argv[1], "sorted"))
+    if (!strcmp(selected, "sorted"))
     {
-        CHECK(cnor_multiboot_memory_decode(bytes, sizeof(bytes), ranges, 2, &count));
-        CHECK(count == 2 && ranges[0].base == 0 && ranges[0].kind == CNOR_MEMORY_RESERVED);
-        CHECK(ranges[1].base == 4096 && ranges[1].kind == CNOR_MEMORY_AVAILABLE);
+        lh_test_require(test,
+                        cnor_multiboot_memory_decode(bytes, sizeof(bytes), ranges, 2, &count));
+        lh_test_require(test, count == 2 && ranges[0].base == 0 &&
+                                  ranges[0].kind == CNOR_MEMORY_RESERVED);
+        lh_test_require(test, ranges[1].base == 4096 && ranges[1].kind == CNOR_MEMORY_AVAILABLE);
     }
-    else if (!strcmp(argv[1], "truncated"))
+    else if (!strcmp(selected, "truncated"))
     {
-        CHECK(!cnor_multiboot_memory_decode(bytes, sizeof(bytes) - 1, ranges, 2, &count));
-        CHECK(count == 0);
+        lh_test_require(test,
+                        !cnor_multiboot_memory_decode(bytes, sizeof(bytes) - 1, ranges, 2, &count));
+        lh_test_require(test, count == 0);
     }
-    else if (!strcmp(argv[1], "capacity"))
+    else if (!strcmp(selected, "capacity"))
     {
-        CHECK(!cnor_multiboot_memory_decode(bytes, sizeof(bytes), ranges, 1, &count));
-        CHECK(count == 0);
+        lh_test_require(test,
+                        !cnor_multiboot_memory_decode(bytes, sizeof(bytes), ranges, 1, &count));
+        lh_test_require(test, count == 0);
     }
-    else if (!strcmp(argv[1], "overlap"))
+    else if (!strcmp(selected, "overlap"))
     {
         record(bytes + TEST_RECORD_SIZE, 0, 8192, 2);
-        CHECK(!cnor_multiboot_memory_decode(bytes, sizeof(bytes), ranges, 2, &count));
-        CHECK(count == 0);
+        lh_test_require(test,
+                        !cnor_multiboot_memory_decode(bytes, sizeof(bytes), ranges, 2, &count));
+        lh_test_require(test, count == 0);
     }
-    else if (!strcmp(argv[1], "wide"))
+    else if (!strcmp(selected, "wide"))
     {
         record(bytes, UINT64_C(0x100000000), 4096, CNOR_MULTIBOOT_MEMORY_AVAILABLE);
-        CHECK(cnor_multiboot_memory_decode(bytes, TEST_RECORD_SIZE, ranges, 2, &count));
-        CHECK(count == 1 && ranges[0].base == UINT64_C(0x100000000));
+        lh_test_require(test,
+                        cnor_multiboot_memory_decode(bytes, TEST_RECORD_SIZE, ranges, 2, &count));
+        lh_test_require(test, count == 1 && ranges[0].base == UINT64_C(0x100000000));
     }
-    else if (!strcmp(argv[1], "short"))
+    else if (!strcmp(selected, "short"))
     {
         write_fixture(bytes, CNOR_MULTIBOOT_ENTRY_PAYLOAD_MIN - 1, sizeof(uint32_t));
-        CHECK(!cnor_multiboot_memory_decode(bytes, sizeof(bytes), ranges, 2, &count));
-        CHECK(count == 0);
+        lh_test_require(test,
+                        !cnor_multiboot_memory_decode(bytes, sizeof(bytes), ranges, 2, &count));
+        lh_test_require(test, count == 0);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("multiboot", "sorted", run_case),
+    lh_test_entry_initializer("multiboot", "truncated", run_case),
+    lh_test_entry_initializer("multiboot", "capacity", run_case),
+    lh_test_entry_initializer("multiboot", "overlap", run_case),
+    lh_test_entry_initializer("multiboot", "wide", run_case),
+    lh_test_entry_initializer("multiboot", "short", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

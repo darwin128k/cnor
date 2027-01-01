@@ -3,82 +3,80 @@
  * @brief Hosted executable mapping extent and alignment tests.
  */
 #include "cnor/dev/xip.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 
 /**
- * @brief Fail the current test if an assertion fails.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
-
-/**
  * @brief Execute one mapping contract test.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for success, one for assertion failure, two for unknown test.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_dev_xip_t map = {0x34000000u, 32, 4};
     lh_uaddr_t result = 0xa5;
-    CHECK(argc == 2);
-    if (!strcmp(argv[1], "valid"))
+    if (!strcmp(selected, "valid"))
     {
-        CHECK(cnor_dev_xip_locate(&map, 28, 4, &result) && result == 0x3400001cu);
+        lh_test_require(test, cnor_dev_xip_locate(&map, 28, 4, &result) && result == 0x3400001cu);
         map.base = 0;
-        CHECK(cnor_dev_xip_locate(&map, 0, 4, &result) && result == 0);
+        lh_test_require(test, cnor_dev_xip_locate(&map, 0, 4, &result) && result == 0);
     }
-    else if (!strcmp(argv[1], "bounds"))
+    else if (!strcmp(selected, "bounds"))
     {
-        CHECK(!cnor_dev_xip_locate(&map, 32, 1, &result));
-        CHECK(!cnor_dev_xip_locate(&map, 4, 0, &result));
-        CHECK(!cnor_dev_xip_locate(&map, 28, 5, &result));
-        CHECK(!cnor_dev_xip_locate(&map, 0, SIZE_MAX, &result));
-        CHECK(result == 0xa5);
+        lh_test_require(test, !cnor_dev_xip_locate(&map, 32, 1, &result));
+        lh_test_require(test, !cnor_dev_xip_locate(&map, 4, 0, &result));
+        lh_test_require(test, !cnor_dev_xip_locate(&map, 28, 5, &result));
+        lh_test_require(test, !cnor_dev_xip_locate(&map, 0, SIZE_MAX, &result));
+        lh_test_require(test, result == 0xa5);
     }
-    else if (!strcmp(argv[1], "alignment"))
+    else if (!strcmp(selected, "alignment"))
     {
-        CHECK(!cnor_dev_xip_locate(&map, 2, 4, &result));
+        lh_test_require(test, !cnor_dev_xip_locate(&map, 2, 4, &result));
         map.alignment = 3;
-        CHECK(!cnor_dev_xip_locate(&map, 0, 4, &result));
+        lh_test_require(test, !cnor_dev_xip_locate(&map, 0, 4, &result));
         map.alignment = 0;
-        CHECK(!cnor_dev_xip_locate(&map, 0, 4, &result));
-        CHECK(result == 0xa5);
+        lh_test_require(test, !cnor_dev_xip_locate(&map, 0, 4, &result));
+        lh_test_require(test, result == 0xa5);
     }
-    else if (!strcmp(argv[1], "overflow"))
+    else if (!strcmp(selected, "overflow"))
     {
         map.base = UINTPTR_MAX - 3;
         map.length = 5;
-        CHECK(!cnor_dev_xip_locate(&map, 0, 1, &result));
+        lh_test_require(test, !cnor_dev_xip_locate(&map, 0, 1, &result));
         map.length = 4;
-        CHECK(cnor_dev_xip_locate(&map, 0, 4, &result));
-        CHECK(result == UINTPTR_MAX - 3);
+        lh_test_require(test, cnor_dev_xip_locate(&map, 0, 4, &result));
+        lh_test_require(test, result == UINTPTR_MAX - 3);
     }
-    else if (!strcmp(argv[1], "invalid"))
+    else if (!strcmp(selected, "invalid"))
     {
-        CHECK(!cnor_dev_xip_locate(NULL, 0, 1, &result));
-        CHECK(!cnor_dev_xip_locate(&map, 0, 1, NULL));
+        lh_test_require(test, !cnor_dev_xip_locate(NULL, 0, 1, &result));
+        lh_test_require(test, !cnor_dev_xip_locate(&map, 0, 1, NULL));
         map.length = 0;
-        CHECK(!cnor_dev_xip_locate(&map, 0, 1, &result));
-        CHECK(result == 0xa5);
+        lh_test_require(test, !cnor_dev_xip_locate(&map, 0, 1, &result));
+        lh_test_require(test, result == 0xa5);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("dev.xip", "valid", run_case),
+    lh_test_entry_initializer("dev.xip", "bounds", run_case),
+    lh_test_entry_initializer("dev.xip", "alignment", run_case),
+    lh_test_entry_initializer("dev.xip", "overflow", run_case),
+    lh_test_entry_initializer("dev.xip", "invalid", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

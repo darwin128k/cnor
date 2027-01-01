@@ -47,115 +47,73 @@ target_link_libraries(cnor_core INTERFACE cnor_kernel)
 add_subdirectory(tests/src/cnor/elf32)
 
 if(CNOR_PROJECT_TESTS)
-    add_executable(cnor_pixel_tests tests/src/cnor/pixel.c)
-    target_link_libraries(cnor_pixel_tests PRIVATE cnor_pixel)
-    add_test(NAME pixel.size COMMAND cnor_pixel_tests)
-    add_executable(cnor_service_tests tests/src/cnor/service.c)
-    target_link_libraries(cnor_service_tests PRIVATE cnor_service)
-    foreach(case invalid tree dependencies capacity version leases copied independent)
-        add_test(NAME service.${case} COMMAND cnor_service_tests ${case})
-    endforeach()
-    add_executable(cnor_user_service_tests tests/src/cnor/user/service.c)
-    target_link_libraries(cnor_user_service_tests PRIVATE cnor_user_service)
-    foreach(case grant stale isolation capacity terminal invalid exhaustion wait)
-        add_test(NAME user_service.${case} COMMAND cnor_user_service_tests ${case})
-    endforeach()
-    add_executable(cnor_user_console_tests tests/src/cnor/user/console.c)
-    target_link_libraries(cnor_user_console_tests PRIVATE cnor_user_console cnor_console_input)
-    foreach(case invalid rights read empty lost write chunk bounds wait)
-        add_test(NAME user_console.${case} COMMAND cnor_user_console_tests ${case})
-    endforeach()
-    add_executable(cnor_contract_tests tests/src/cnor/contracts.c)
-    target_link_libraries(cnor_contract_tests PRIVATE cnor_core)
-    foreach(case headless boot_invalid framebuffer order missing cycle duplicate failure capacity)
-        add_test(NAME contracts.${case} COMMAND cnor_contract_tests ${case})
-    endforeach()
-    add_executable(cnor_irq_tests tests/src/cnor/irq.c)
-    target_link_libraries(cnor_irq_tests PRIVATE cnor_irq)
-    foreach(case order unbound invalid duplicate unbind independent)
-        add_test(NAME irq.${case} COMMAND cnor_irq_tests ${case})
-    endforeach()
-    add_executable(cnor_physical_tests tests/src/cnor/physical.c)
-    target_link_libraries(cnor_physical_tests PRIVATE cnor_memory_physical)
-    foreach(case map alignment reservation exhaustion release capacity invalid high empty holes)
-        add_test(NAME physical.${case} COMMAND cnor_physical_tests ${case})
-    endforeach()
-    add_executable(cnor_virtual_tests tests/src/cnor/virtual.c)
-    target_link_libraries(cnor_virtual_tests PRIVATE cnor_memory_virtual)
-    foreach(case invalid alignment mapping duplicate unmap offset failure wide user)
-        add_test(NAME virtual.${case} COMMAND cnor_virtual_tests ${case})
-    endforeach()
-    add_executable(cnor_space_tests tests/src/cnor/space.c)
-    target_link_libraries(cnor_space_tests PRIVATE cnor_memory_space)
-    add_test(NAME space.selection COMMAND cnor_space_tests)
-    add_executable(cnor_syscall_tests tests/src/cnor/syscall.c)
-    target_link_libraries(cnor_syscall_tests PRIVATE cnor_syscall)
-    foreach(case invalid dispatch unknown nested bad_result)
-        add_test(NAME syscall.${case} COMMAND cnor_syscall_tests ${case})
-    endforeach()
-    add_executable(cnor_process_tests tests/src/cnor/process.c)
-    target_link_libraries(cnor_process_tests PRIVATE cnor_process_preempt)
-    foreach(case exit fault invalid_mapping entry_failure yield block task preempt)
-        add_test(NAME process.${case} COMMAND cnor_process_tests ${case})
-    endforeach()
-    add_executable(cnor_ipc_tests tests/src/cnor/ipc.c)
-    target_link_libraries(cnor_ipc_tests PRIVATE cnor_ipc)
-    foreach(case invalid empty ownership wrap)
-        add_test(NAME ipc.${case} COMMAND cnor_ipc_tests ${case})
-    endforeach()
-    add_executable(cnor_console_tests tests/src/cnor/console.c)
-    target_link_libraries(cnor_console_tests PRIVATE cnor_console_input)
-    foreach(case invalid empty order wrap overflow lose reader)
-        add_test(NAME console.${case} COMMAND cnor_console_tests ${case})
-    endforeach()
-    add_executable(cnor_channel_tests tests/src/cnor/channel.c)
-    target_link_libraries(cnor_channel_tests PRIVATE cnor_ipc_channel)
-    foreach(case early blocked stale denied close_waiting close_queued)
-        add_test(NAME channel.${case} COMMAND cnor_channel_tests ${case})
-    endforeach()
-    add_executable(cnor_exception_tests tests/src/cnor/exception.c)
-    target_link_libraries(cnor_exception_tests PRIVATE cnor_exception)
-    foreach(case resume stop invalid nested invalid_action breakpoint unknown_access recovery)
-        add_test(NAME exception.${case} COMMAND cnor_exception_tests ${case})
-    endforeach()
-    add_executable(cnor_scheduler_tests tests/src/cnor/scheduler.c)
-    target_link_libraries(cnor_scheduler_tests PRIVATE cnor_scheduler)
-    foreach(case order empty capacity duplicate failure busy single cancel_ready remove_order)
-        add_test(NAME scheduler.${case} COMMAND cnor_scheduler_tests ${case})
-    endforeach()
-    add_executable(cnor_wait_tests tests/src/cnor/wait.c)
-    target_link_libraries(cnor_wait_tests PRIVATE cnor_scheduler)
-    foreach(case token early blocked peer multiple race invalid mismatch cancel_waiter)
-        add_test(NAME wait.${case} COMMAND cnor_wait_tests ${case})
-    endforeach()
-    add_executable(cnor_deadline_tests tests/src/cnor/deadline.c)
-    target_link_libraries(cnor_deadline_tests PRIVATE cnor_deadline)
-    foreach(case exact order tie cancel capacity overflow reentrant invalid)
-        add_test(NAME deadline.${case} COMMAND cnor_deadline_tests ${case})
-    endforeach()
-    add_executable(cnor_sleep_tests tests/src/cnor/sleep.c)
-    target_link_libraries(cnor_sleep_tests PRIVATE cnor_sleep)
-    foreach(case early waiting reuse invalid cancel_waiting cancel_early cancel_retry)
-        add_test(NAME sleep.${case} COMMAND cnor_sleep_tests ${case})
-    endforeach()
-    add_executable(cnor_stack_tests tests/src/cnor/stack.c)
-    target_link_libraries(cnor_stack_tests PRIVATE cnor_stack_task)
-    foreach(case complete failure invalid inactive)
-        add_test(NAME stack.${case} COMMAND cnor_stack_tests ${case})
-    endforeach()
-    add_executable(cnor_preempt_tests tests/src/cnor/preempt.c)
-    target_link_libraries(cnor_preempt_tests PRIVATE cnor_preempt)
-    foreach(case complete invalid idle mask_violation)
-        add_test(NAME preempt.${case} COMMAND cnor_preempt_tests ${case})
-    endforeach()
-    add_executable(cnor_quantum_tests tests/src/cnor/quantum.c)
-    target_link_libraries(cnor_quantum_tests PRIVATE cnor_quantum)
-    foreach(case invalid budget reset single saturation)
-        add_test(NAME quantum.${case} COMMAND cnor_quantum_tests ${case})
-    endforeach()
-    add_executable(cnor_timer_tests tests/src/cnor/timer.c)
-    target_link_libraries(cnor_timer_tests PRIVATE cnor_timer)
-    foreach(case events inactive invalid busy failure)
-        add_test(NAME timer.${case} COMMAND cnor_timer_tests ${case})
-    endforeach()
+    cnor_add_tests(cnor_pixel_tests
+        SOURCES tests/src/cnor/pixel.c
+        LIBRARIES cnor_pixel)
+    cnor_add_tests(cnor_service_tests
+        SOURCES tests/src/cnor/service.c
+        LIBRARIES cnor_service)
+    cnor_add_tests(cnor_user_service_tests
+        SOURCES tests/src/cnor/user/service.c
+        LIBRARIES cnor_user_service)
+    cnor_add_tests(cnor_user_console_tests
+        SOURCES tests/src/cnor/user/console.c
+        LIBRARIES cnor_user_console cnor_console_input)
+    cnor_add_tests(cnor_contract_tests
+        SOURCES tests/src/cnor/contracts.c
+        LIBRARIES cnor_core)
+    cnor_add_tests(cnor_irq_tests
+        SOURCES tests/src/cnor/irq.c
+        LIBRARIES cnor_irq)
+    cnor_add_tests(cnor_physical_tests
+        SOURCES tests/src/cnor/physical.c
+        LIBRARIES cnor_memory_physical)
+    cnor_add_tests(cnor_virtual_tests
+        SOURCES tests/src/cnor/virtual.c
+        LIBRARIES cnor_memory_virtual)
+    cnor_add_tests(cnor_space_tests
+        SOURCES tests/src/cnor/space.c
+        LIBRARIES cnor_memory_space)
+    cnor_add_tests(cnor_syscall_tests
+        SOURCES tests/src/cnor/syscall.c
+        LIBRARIES cnor_syscall)
+    cnor_add_tests(cnor_process_tests
+        SOURCES tests/src/cnor/process.c
+        LIBRARIES cnor_process_preempt)
+    cnor_add_tests(cnor_ipc_tests
+        SOURCES tests/src/cnor/ipc.c
+        LIBRARIES cnor_ipc)
+    cnor_add_tests(cnor_console_tests
+        SOURCES tests/src/cnor/console.c
+        LIBRARIES cnor_console_input)
+    cnor_add_tests(cnor_channel_tests
+        SOURCES tests/src/cnor/channel.c
+        LIBRARIES cnor_ipc_channel)
+    cnor_add_tests(cnor_exception_tests
+        SOURCES tests/src/cnor/exception.c
+        LIBRARIES cnor_exception)
+    cnor_add_tests(cnor_scheduler_tests
+        SOURCES tests/src/cnor/scheduler.c
+        LIBRARIES cnor_scheduler)
+    cnor_add_tests(cnor_wait_tests
+        SOURCES tests/src/cnor/wait.c
+        LIBRARIES cnor_scheduler)
+    cnor_add_tests(cnor_deadline_tests
+        SOURCES tests/src/cnor/deadline.c
+        LIBRARIES cnor_deadline)
+    cnor_add_tests(cnor_sleep_tests
+        SOURCES tests/src/cnor/sleep.c
+        LIBRARIES cnor_sleep)
+    cnor_add_tests(cnor_stack_tests
+        SOURCES tests/src/cnor/stack.c
+        LIBRARIES cnor_stack_task)
+    cnor_add_tests(cnor_preempt_tests
+        SOURCES tests/src/cnor/preempt.c
+        LIBRARIES cnor_preempt)
+    cnor_add_tests(cnor_quantum_tests
+        SOURCES tests/src/cnor/quantum.c
+        LIBRARIES cnor_quantum)
+    cnor_add_tests(cnor_timer_tests
+        SOURCES tests/src/cnor/timer.c
+        LIBRARIES cnor_timer)
 endif()

@@ -3,27 +3,12 @@
  * @brief Hosted deadline order, bounds and callback tests.
  */
 #include "cnor/time/deadline.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
-
-/**
- * @brief Fail the current test if a condition is false.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Shared callback observations.
@@ -94,75 +79,94 @@ record(void *context, lh_u64_t now)
 
 /**
  * @brief Execute the selected deadline test.
- * @param[in] argc Argument count.
- * @param[in] argv Name of the selected case.
- * @return Zero for success, nonzero otherwise.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_deadline_queue_t queue;
     cnor_deadline_slot_t slots[2];
     cnor_test_deadline_t state = {&queue, 0, {0}, 0, false};
     cnor_test_alarm_t first = {&state, 1};
     cnor_test_alarm_t second = {&state, 2};
-    CHECK(argc == 2);
-    CHECK(cnor_deadline_init(&queue, slots, 2, 10));
-    if (!strcmp(argv[1], "exact"))
+    lh_test_require(test, cnor_deadline_init(&queue, slots, 2, 10));
+    if (!strcmp(selected, "exact"))
     {
-        CHECK(cnor_deadline_schedule(&queue, 3, record, &first));
-        CHECK(cnor_deadline_advance(&queue, 2) && !state.count);
-        CHECK(cnor_deadline_advance(&queue, 1) && state.count == 1 && state.now == 13);
-        CHECK(cnor_deadline_advance(&queue, 5) && state.count == 1);
+        lh_test_require(test, cnor_deadline_schedule(&queue, 3, record, &first));
+        lh_test_require(test, cnor_deadline_advance(&queue, 2) && !state.count);
+        lh_test_require(test,
+                        cnor_deadline_advance(&queue, 1) && state.count == 1 && state.now == 13);
+        lh_test_require(test, cnor_deadline_advance(&queue, 5) && state.count == 1);
     }
-    else if (!strcmp(argv[1], "order") || !strcmp(argv[1], "tie"))
+    else if (!strcmp(selected, "order") || !strcmp(selected, "tie"))
     {
-        lh_bool_t tie = !strcmp(argv[1], "tie");
-        CHECK(cnor_deadline_schedule(&queue, 5, record, &first));
-        CHECK(cnor_deadline_schedule(&queue, tie ? 5 : 2, record, &second));
-        CHECK(cnor_deadline_advance(&queue, 5) && state.count == 2);
-        CHECK(state.order[0] == (tie ? 1u : 2u) && state.order[1] == (tie ? 2u : 1u));
+        lh_bool_t tie = !strcmp(selected, "tie");
+        lh_test_require(test, cnor_deadline_schedule(&queue, 5, record, &first));
+        lh_test_require(test, cnor_deadline_schedule(&queue, tie ? 5 : 2, record, &second));
+        lh_test_require(test, cnor_deadline_advance(&queue, 5) && state.count == 2);
+        lh_test_require(test,
+                        state.order[0] == (tie ? 1u : 2u) && state.order[1] == (tie ? 2u : 1u));
     }
-    else if (!strcmp(argv[1], "cancel"))
+    else if (!strcmp(selected, "cancel"))
     {
-        CHECK(cnor_deadline_schedule(&queue, 2, record, &first));
-        CHECK(cnor_deadline_cancel(&queue, record, &first));
-        CHECK(!cnor_deadline_cancel(&queue, record, &first));
-        CHECK(cnor_deadline_advance(&queue, 2) && !state.count);
+        lh_test_require(test, cnor_deadline_schedule(&queue, 2, record, &first));
+        lh_test_require(test, cnor_deadline_cancel(&queue, record, &first));
+        lh_test_require(test, !cnor_deadline_cancel(&queue, record, &first));
+        lh_test_require(test, cnor_deadline_advance(&queue, 2) && !state.count);
     }
-    else if (!strcmp(argv[1], "capacity"))
+    else if (!strcmp(selected, "capacity"))
     {
-        CHECK(cnor_deadline_schedule(&queue, 1, record, &first));
-        CHECK(!cnor_deadline_schedule(&queue, 2, record, &first));
-        CHECK(cnor_deadline_schedule(&queue, 2, record, &second));
-        CHECK(!cnor_deadline_schedule(&queue, 1, record, NULL));
-        CHECK(cnor_deadline_cancel(&queue, record, &first));
-        CHECK(cnor_deadline_schedule(&queue, 1, record, &first));
+        lh_test_require(test, cnor_deadline_schedule(&queue, 1, record, &first));
+        lh_test_require(test, !cnor_deadline_schedule(&queue, 2, record, &first));
+        lh_test_require(test, cnor_deadline_schedule(&queue, 2, record, &second));
+        lh_test_require(test, !cnor_deadline_schedule(&queue, 1, record, NULL));
+        lh_test_require(test, cnor_deadline_cancel(&queue, record, &first));
+        lh_test_require(test, cnor_deadline_schedule(&queue, 1, record, &first));
     }
-    else if (!strcmp(argv[1], "overflow"))
+    else if (!strcmp(selected, "overflow"))
     {
-        CHECK(cnor_deadline_init(&queue, slots, 2, UINT64_MAX - 1u));
-        CHECK(!cnor_deadline_schedule(&queue, 2, record, &first));
-        CHECK(!cnor_deadline_advance(&queue, 2));
-        CHECK(cnor_deadline_schedule(&queue, 1, record, &first));
-        CHECK(cnor_deadline_advance(&queue, 1) && state.now == UINT64_MAX);
-        CHECK(!cnor_deadline_advance(&queue, 1));
+        lh_test_require(test, cnor_deadline_init(&queue, slots, 2, UINT64_MAX - 1u));
+        lh_test_require(test, !cnor_deadline_schedule(&queue, 2, record, &first));
+        lh_test_require(test, !cnor_deadline_advance(&queue, 2));
+        lh_test_require(test, cnor_deadline_schedule(&queue, 1, record, &first));
+        lh_test_require(test, cnor_deadline_advance(&queue, 1) && state.now == UINT64_MAX);
+        lh_test_require(test, !cnor_deadline_advance(&queue, 1));
     }
-    else if (!strcmp(argv[1], "reentrant"))
+    else if (!strcmp(selected, "reentrant"))
     {
-        CHECK(cnor_deadline_schedule(&queue, 1, record, &first));
-        CHECK(cnor_deadline_advance(&queue, 1) && state.rejected && !queue.dispatching);
+        lh_test_require(test, cnor_deadline_schedule(&queue, 1, record, &first));
+        lh_test_require(test,
+                        cnor_deadline_advance(&queue, 1) && state.rejected && !queue.dispatching);
     }
-    else if (!strcmp(argv[1], "invalid"))
+    else if (!strcmp(selected, "invalid"))
     {
-        CHECK(!cnor_deadline_init(&queue, slots, 0, 0));
-        CHECK(!cnor_deadline_schedule(&queue, 0, record, &first));
-        CHECK(!cnor_deadline_schedule(&queue, 1, NULL, NULL));
-        CHECK(!cnor_deadline_advance(&queue, 0));
+        lh_test_require(test, !cnor_deadline_init(&queue, slots, 0, 0));
+        lh_test_require(test, !cnor_deadline_schedule(&queue, 0, record, &first));
+        lh_test_require(test, !cnor_deadline_schedule(&queue, 1, NULL, NULL));
+        lh_test_require(test, !cnor_deadline_advance(&queue, 0));
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("deadline", "exact", run_case),
+    lh_test_entry_initializer("deadline", "order", run_case),
+    lh_test_entry_initializer("deadline", "tie", run_case),
+    lh_test_entry_initializer("deadline", "cancel", run_case),
+    lh_test_entry_initializer("deadline", "capacity", run_case),
+    lh_test_entry_initializer("deadline", "overflow", run_case),
+    lh_test_entry_initializer("deadline", "reentrant", run_case),
+    lh_test_entry_initializer("deadline", "invalid", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

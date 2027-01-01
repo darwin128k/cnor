@@ -30,6 +30,8 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     endif()
 endif()
 
+include("${CMAKE_CURRENT_LIST_DIR}/tests.cmake")
+
 function(cnor_part name)
     add_library(${name} STATIC ${ARGN})
     if(IS_DIRECTORY "${PROJECT_SOURCE_DIR}/include")
@@ -48,7 +50,7 @@ function(cnor_part name)
 endfunction()
 
 # Import the LH submodule for the selected target. CNOR links its foundation,
-# lh_core, so nothing else of LH is compiled.
+# lh_core, and hosted tests link lh_test, so nothing else of LH is compiled.
 function(cnor_require_lh)
     if(TARGET lh_core)
         return()
@@ -93,8 +95,11 @@ function(cnor_require_lh)
     add_subdirectory("${CNOR_LH_ROOT}" "${CMAKE_BINARY_DIR}/libs/lh" EXCLUDE_FROM_ALL)
     target_compile_options(lh_core PRIVATE ${flags})
     # CNOR's strict warnings apply to its own code, not to the submodule headers.
-    get_target_property(directories lh_core INTERFACE_INCLUDE_DIRECTORIES)
-    set_target_properties(lh_core PROPERTIES INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${directories}")
+    foreach(target lh_core lh_test)
+        get_target_property(directories ${target} INTERFACE_INCLUDE_DIRECTORIES)
+        set_target_properties(${target} PROPERTIES
+            INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${directories}")
+    endforeach()
 endfunction()
 
 # A standalone project imports only its declared sibling dependencies.

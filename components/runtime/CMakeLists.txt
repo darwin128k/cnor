@@ -17,33 +17,27 @@ if(CNOR_MONOCYPHER_SOURCE_DIR)
 endif()
 
 if(CNOR_PROJECT_TESTS)
-    add_executable(cnor_module_arena_tests tests/src/cnor/module/arena.c)
-    target_link_libraries(cnor_module_arena_tests PRIVATE cnor_module_arena)
-    foreach(case strength init_failure bounds seal_failure lifecycle release_retry)
-        add_test(NAME module_arena.${case} COMMAND cnor_module_arena_tests ${case})
-    endforeach()
-    add_executable(cnor_module_pool_tests tests/src/cnor/module/pool.c)
-    target_link_libraries(cnor_module_pool_tests PRIVATE cnor_module_arena_pool)
-    foreach(case invalid independent policy identity init_failure stage_failure release_retry)
-        add_test(NAME module_pool.${case} COMMAND cnor_module_pool_tests ${case})
-    endforeach()
+    cnor_add_tests(cnor_module_arena_tests
+        SOURCES tests/src/cnor/module/arena.c
+        LIBRARIES cnor_module_arena)
+    cnor_add_tests(cnor_module_pool_tests
+        SOURCES tests/src/cnor/module/pool.c
+        LIBRARIES cnor_module_arena_pool)
     option(CNOR_TEST_HOST_WX "Test real RW/NX and RX modes on Linux x86-64" OFF)
     if(CNOR_TEST_HOST_WX)
         if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$")
             message(FATAL_ERROR "The hosted W^X proof requires Linux x86-64")
         endif()
-        add_executable(cnor_module_wx_tests tests/src/cnor/module/wx.c)
-        target_link_libraries(cnor_module_wx_tests PRIVATE cnor_module_arena)
-        add_test(NAME module_arena.host_wx COMMAND cnor_module_wx_tests)
+        cnor_add_tests(cnor_module_wx_tests
+            SOURCES tests/src/cnor/module/wx.c
+            LIBRARIES cnor_module_arena)
     endif()
-    add_executable(cnor_module_resolver_tests tests/src/cnor/module/resolver.c)
-    target_link_libraries(cnor_module_resolver_tests PRIVATE cnor_module_resolver)
-    foreach(case order cycle missing capacity runtime_capacity duplicate import version borrowed borrowed_failure borrowed_version root_busy start_failure lease_retry reuse signed_chain signed_key signed_graph signed_tamper signed_missing_source signed_release_retry signed_rollback_retry)
-        add_test(NAME module_resolver.${case} COMMAND cnor_module_resolver_tests ${case})
-    endforeach()
+    cnor_add_tests(cnor_module_resolver_tests
+        SOURCES tests/src/cnor/module/resolver.c
+        LIBRARIES cnor_module_resolver)
     if(CNOR_MONOCYPHER_SOURCE_DIR)
-        add_executable(cnor_ed25519_tests tests/src/adapters/crypto/ed25519/test.c)
-        target_link_libraries(cnor_ed25519_tests PRIVATE cnor_module_ed25519)
-        add_test(NAME ed25519.rfc8032 COMMAND cnor_ed25519_tests)
+        cnor_add_tests(cnor_ed25519_tests
+            SOURCES tests/src/adapters/crypto/ed25519/test.c
+            LIBRARIES cnor_module_ed25519)
     endif()
 endif()

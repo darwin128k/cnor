@@ -10,6 +10,8 @@ foreach(part components/core components/fs components/dev components/runtime com
     endforeach()
 endforeach()
 
+string(APPEND CNOR_DOXYGEN_INPUT " \"${PROJECT_SOURCE_DIR}/tests\"")
+
 configure_file(Doxyfile.in Doxyfile @ONLY)
 add_custom_target(cnor_docs
     COMMAND "${DOXYGEN_EXECUTABLE}" "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile"

@@ -11,28 +11,14 @@
 #include "cnor/fs/ext2/superblock.h"
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/vfs.h"
-#include <stdio.h>
-#include <stdlib.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
+#include <stdio.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Return test failure at the assertion site.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Block size of the deterministic test filesystem.
  */
@@ -419,170 +405,37 @@ budget_read(void *context, lh_u64_t first, size_t count, uint8_t *data)
 }
 
 /**
- * @brief Probe an independently created image for internal consistency.
- * @param[in] path Path of the image file.
- * @return Zero for consistent content.
- */
-static int
-probe_image(const char *path)
-{
-    FILE *file = fopen(path, "rb");
-    if (!file)
-    {
-        fprintf(stderr, "cannot open %s\n", path);
-        return 1;
-    }
-    if (fseek(file, 0, SEEK_END))
-    {
-        fclose(file);
-        return 1;
-    }
-    long size = ftell(file);
-    if (size < 4096 || fseek(file, 0, SEEK_SET))
-    {
-        fclose(file);
-        return 1;
-    }
-    uint8_t *buffer = malloc((size_t)size);
-    if (!buffer)
-    {
-        fclose(file);
-        return 1;
-    }
-    size_t length = fread(buffer, 1, (size_t)size, file);
-    fclose(file);
-    if (length != (size_t)size)
-    {
-        free(buffer);
-        return 1;
-    }
-    cnor_fs_ramdisk_t disk;
-    if (!cnor_fs_ramdisk_init(&disk, buffer, length, 512, false))
-    {
-        free(buffer);
-        return 1;
-    }
-    cnor_fs_ext2_t volume;
-    cnor_fs_ext2_slot_t slots[4];
-    uint8_t scratch[512];
-    if (!cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch, sizeof(scratch)))
-    {
-        free(buffer);
-        return 1;
-    }
-    cnor_fs_vfs_t vfs;
-    cnor_fs_vfs_mount_t mount = {0}, *mounts[1];
-    cnor_fs_vfs_file_t open_file = {0};
-    if (!cnor_fs_vfs_init(&vfs, mounts, 1) || !cnor_fs_vfs_mount(&vfs, &mount, "ext2", &volume.fs))
-    {
-        free(buffer);
-        return 1;
-    }
-    cnor_fs_metadata_t metadata;
-    if (!cnor_fs_vfs_stat(&vfs, "/ext2", &metadata) || metadata.kind != CNOR_FS_KIND_DIRECTORY)
-    {
-        free(buffer);
-        return 1;
-    }
-    cnor_fs_entry_t entry;
-    size_t index = 0;
-    size_t files = 0;
-    while (cnor_fs_vfs_readdir(&vfs, "/ext2", index, &entry))
-    {
-        ++index;
-        char name[CNOR_FS_NAME_BYTES];
-        char full[CNOR_FS_NAME_BYTES + 16];
-        if (entry.length + 1u > sizeof(name))
-        {
-            free(buffer);
-            return 1;
-        }
-        memcpy(name, entry.name, entry.length);
-        printf("%04u-%02u-%02u %02u:%02u:%02u %.*s\n", (unsigned)entry.metadata.written.date.year,
-               (unsigned)entry.metadata.written.date.month,
-               (unsigned)entry.metadata.written.date.day,
-               (unsigned)entry.metadata.written.time.hour,
-               (unsigned)entry.metadata.written.time.minute,
-               (unsigned)entry.metadata.written.time.second, (int)entry.length, entry.name);
-        name[entry.length] = '\0';
-        snprintf(full, sizeof(full), "/ext2/%s", name);
-        if (!cnor_fs_vfs_stat(&vfs, full, &metadata))
-        {
-            free(buffer);
-            return 1;
-        }
-        if (metadata.kind == CNOR_FS_KIND_FILE)
-        {
-            ++files;
-            if (!cnor_fs_vfs_open(&vfs, full, CNOR_FS_READ, &open_file))
-            {
-                free(buffer);
-                return 1;
-            }
-            lh_u64_t size = 0;
-            uint8_t data[512];
-            size_t actual = 0;
-            if (!cnor_fs_vfs_size(&open_file, &size) ||
-                !cnor_fs_vfs_read(&open_file, data, sizeof(data), &actual))
-            {
-                free(buffer);
-                return 1;
-            }
-            if (!cnor_fs_vfs_close(&open_file))
-            {
-                free(buffer);
-                return 1;
-            }
-        }
-    }
-    if (!files || !index)
-    {
-        free(buffer);
-        return 1;
-    }
-    cnor_fs_vfs_unmount(&mount);
-    free(buffer);
-    return 0;
-}
-
-/**
  * @brief Run the selected ext2 test.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for successful assertions.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2 || argc == 3);
-    if (argc == 3)
-    {
-        CHECK(!strcmp(argv[1], "image"));
-        return probe_image(argv[2]);
-    }
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     fixture();
     cnor_fs_ramdisk_t disk;
-    CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), TEST_BLOCK, false));
+    lh_test_require(test, cnor_fs_ramdisk_init(&disk, media, sizeof(media), TEST_BLOCK, false));
     cnor_fs_ext2_t volume;
     cnor_fs_ext2_slot_t slots[4];
     uint8_t scratch[TEST_BLOCK], data[8192];
     lh_u64_t length = sizeof(media);
-    if (!strcmp(argv[1], "geometry"))
+    if (!strcmp(selected, "geometry"))
     {
-        CHECK(!cnor_fs_ext2_init(&volume, &disk.block, 0, length - 1u, slots, 4, scratch,
-                                 sizeof(scratch)));
-        CHECK(!cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 0, scratch,
-                                 sizeof(scratch)));
-        CHECK(
-            cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch, sizeof(scratch)));
-        CHECK(volume.super.block_bytes == TEST_BLOCK && volume.super.groups == 1 &&
-              volume.super.inode_bytes == TEST_INODE && volume.super.inodes_count == TEST_INODES);
-        return 0;
+        lh_test_require(test, !cnor_fs_ext2_init(&volume, &disk.block, 0, length - 1u, slots, 4,
+                                                 scratch, sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 0, scratch,
+                                                 sizeof(scratch)));
+        lh_test_require(test, cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch,
+                                                sizeof(scratch)));
+        lh_test_require(test, volume.super.block_bytes == TEST_BLOCK && volume.super.groups == 1 &&
+                                  volume.super.inode_bytes == TEST_INODE &&
+                                  volume.super.inodes_count == TEST_INODES);
+        return;
     }
-    if (!strcmp(argv[1], "rejects"))
+    if (!strcmp(selected, "rejects"))
     {
-        CHECK(
-            cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch, sizeof(scratch)));
+        lh_test_require(test, cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch,
+                                                sizeof(scratch)));
         uint8_t *super = media + CNOR_FS_EXT2_SUPER_OFFSET;
         uint32_t compat = 0x38u;
         uint32_t incompat = 0x02u;
@@ -650,62 +503,70 @@ main(int argc, char **argv)
             put16(super + CNOR_FS_EXT2_SUPER_INODE_SIZE, inode_size);
             put32(super + CNOR_FS_EXT2_SUPER_REVISION, revision);
             put32(super + CNOR_FS_EXT2_SUPER_BLOCKS_COUNT, blocks);
-            CHECK(!cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch,
-                                     sizeof(scratch)));
+            lh_test_require(test, !cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4,
+                                                     scratch, sizeof(scratch)));
         }
-        return 0;
+        return;
     }
-    if (!strcmp(argv[1], "args"))
+    if (!strcmp(selected, "args"))
     {
-        CHECK(!cnor_fs_ext2_init(NULL, &disk.block, 0, length, slots, 4, scratch, sizeof(scratch)));
-        CHECK(!cnor_fs_ext2_init(&volume, NULL, 0, length, slots, 4, scratch, sizeof(scratch)));
-        CHECK(
-            !cnor_fs_ext2_init(&volume, &disk.block, 0, length, NULL, 4, scratch, sizeof(scratch)));
-        CHECK(!cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 0, scratch,
-                                 sizeof(scratch)));
-        CHECK(!cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, NULL, sizeof(scratch)));
-        CHECK(!cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch, 1));
-        CHECK(!cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, (size_t)UINT32_MAX + 1u,
-                                 scratch, sizeof(scratch)));
-        CHECK(!cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots,
-                                 SIZE_MAX / sizeof(*slots) + 1u, scratch, sizeof(scratch)));
-        CHECK(!cnor_fs_ext2_init(&volume, &disk.block, UINT64_MAX, 1, slots, 4, scratch,
-                                 sizeof(scratch)));
-        CHECK(!cnor_fs_ext2_init(&volume, &disk.block, length, 1, slots, 4, scratch,
-                                 sizeof(scratch)));
-        CHECK(!cnor_fs_ext2_init(&volume, &disk.block, length - 1u, 2, slots, 4, scratch,
-                                 sizeof(scratch)));
-        CHECK(!cnor_fs_ext2_init(&volume, &disk.block, 0,
-                                 CNOR_FS_EXT2_SUPER_OFFSET + CNOR_FS_EXT2_SUPER_BYTES - 1u, slots,
-                                 4, scratch, sizeof(scratch)));
-        CHECK(
-            cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch, sizeof(scratch)));
-        return 0;
+        lh_test_require(test, !cnor_fs_ext2_init(NULL, &disk.block, 0, length, slots, 4, scratch,
+                                                 sizeof(scratch)));
+        lh_test_require(
+            test, !cnor_fs_ext2_init(&volume, NULL, 0, length, slots, 4, scratch, sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_ext2_init(&volume, &disk.block, 0, length, NULL, 4, scratch,
+                                                 sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 0, scratch,
+                                                 sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, NULL,
+                                                 sizeof(scratch)));
+        lh_test_require(test,
+                        !cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch, 1));
+        lh_test_require(test,
+                        !cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots,
+                                           (size_t)UINT32_MAX + 1u, scratch, sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots,
+                                                 SIZE_MAX / sizeof(*slots) + 1u, scratch,
+                                                 sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_ext2_init(&volume, &disk.block, UINT64_MAX, 1, slots, 4,
+                                                 scratch, sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_ext2_init(&volume, &disk.block, length, 1, slots, 4, scratch,
+                                                 sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_ext2_init(&volume, &disk.block, length - 1u, 2, slots, 4,
+                                                 scratch, sizeof(scratch)));
+        lh_test_require(
+            test, !cnor_fs_ext2_init(&volume, &disk.block, 0,
+                                     CNOR_FS_EXT2_SUPER_OFFSET + CNOR_FS_EXT2_SUPER_BYTES - 1u,
+                                     slots, 4, scratch, sizeof(scratch)));
+        lh_test_require(test, cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch,
+                                                sizeof(scratch)));
+        return;
     }
-    if (!strcmp(argv[1], "overflow"))
+    if (!strcmp(selected, "overflow"))
     {
         uint8_t *super = media + CNOR_FS_EXT2_SUPER_OFFSET;
         put32(super + CNOR_FS_EXT2_SUPER_INODES_COUNT, TEST_INODES + 1u);
-        CHECK(!cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch,
-                                 sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch,
+                                                 sizeof(scratch)));
         put32(super + CNOR_FS_EXT2_SUPER_INODES_COUNT, TEST_INODES);
         put32(super + CNOR_FS_EXT2_SUPER_INODES_PER_GROUP, 0xffffffffu);
-        CHECK(!cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch,
-                                 sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch,
+                                                 sizeof(scratch)));
         put32(super + CNOR_FS_EXT2_SUPER_INODES_PER_GROUP, TEST_INODES);
         put32(block(2) + 8, TEST_BLOCKS - 1u);
-        CHECK(!cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch,
-                                 sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch,
+                                                 sizeof(scratch)));
         put32(block(2) + 8, TEST_INODE_TABLE);
-        CHECK(
-            cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch, sizeof(scratch)));
+        lh_test_require(test, cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch,
+                                                sizeof(scratch)));
         cnor_fs_ext2_group_t descriptor;
-        CHECK(!cnor_fs_ext2_group_read(&volume.reader, &volume.super, 0xffffffffu, &descriptor));
-        CHECK(!cnor_fs_ext2_group_read(&volume.reader, &volume.super, volume.super.groups,
-                                       &descriptor));
-        return 0;
+        lh_test_require(test, !cnor_fs_ext2_group_read(&volume.reader, &volume.super, 0xffffffffu,
+                                                       &descriptor));
+        lh_test_require(test, !cnor_fs_ext2_group_read(&volume.reader, &volume.super,
+                                                       volume.super.groups, &descriptor));
+        return;
     }
-    if (!strcmp(argv[1], "failure"))
+    if (!strcmp(selected, "failure"))
     {
         cnor_fs_block_t failing = disk.block;
         failing.read = budget_read;
@@ -714,94 +575,102 @@ main(int argc, char **argv)
         cnor_fs_ext2_slot_t other_slots[2];
         uint8_t other_scratch[TEST_BLOCK];
         read_budget = 0;
-        CHECK(!cnor_fs_ext2_init(&other, &failing, 0, length, other_slots, 2, other_scratch,
-                                 sizeof(other_scratch)));
+        lh_test_require(test, !cnor_fs_ext2_init(&other, &failing, 0, length, other_slots, 2,
+                                                 other_scratch, sizeof(other_scratch)));
         read_budget = 1;
-        CHECK(!cnor_fs_ext2_init(&other, &failing, 0, length, other_slots, 2, other_scratch,
-                                 sizeof(other_scratch)));
+        lh_test_require(test, !cnor_fs_ext2_init(&other, &failing, 0, length, other_slots, 2,
+                                                 other_scratch, sizeof(other_scratch)));
         read_budget = UINT64_MAX;
-        CHECK(cnor_fs_ext2_init(&other, &failing, 0, length, other_slots, 2, other_scratch,
-                                sizeof(other_scratch)));
+        lh_test_require(test, cnor_fs_ext2_init(&other, &failing, 0, length, other_slots, 2,
+                                                other_scratch, sizeof(other_scratch)));
         cnor_fs_vfs_t other_vfs;
         cnor_fs_vfs_mount_t other_mount = {0}, *other_mounts[1];
         cnor_fs_vfs_file_t other_file = {0};
-        CHECK(cnor_fs_vfs_init(&other_vfs, other_mounts, 1));
-        CHECK(cnor_fs_vfs_mount(&other_vfs, &other_mount, "ext2", &other.fs));
+        lh_test_require(test, cnor_fs_vfs_init(&other_vfs, other_mounts, 1));
+        lh_test_require(test, cnor_fs_vfs_mount(&other_vfs, &other_mount, "ext2", &other.fs));
         cnor_fs_metadata_t other_metadata;
         cnor_fs_entry_t other_entry;
         size_t other_actual = 0;
         lh_u64_t other_bytes = 0;
         read_budget = 0;
-        CHECK(!cnor_fs_vfs_stat(&other_vfs, "/ext2/hello.txt", &other_metadata));
-        CHECK(!cnor_fs_vfs_readdir(&other_vfs, "/ext2", 0, &other_entry));
-        CHECK(!cnor_fs_vfs_open(&other_vfs, "/ext2/hello.txt", CNOR_FS_READ, &other_file));
+        lh_test_require(test, !cnor_fs_vfs_stat(&other_vfs, "/ext2/hello.txt", &other_metadata));
+        lh_test_require(test, !cnor_fs_vfs_readdir(&other_vfs, "/ext2", 0, &other_entry));
+        lh_test_require(
+            test, !cnor_fs_vfs_open(&other_vfs, "/ext2/hello.txt", CNOR_FS_READ, &other_file));
         read_budget = UINT64_MAX;
-        CHECK(cnor_fs_vfs_open(&other_vfs, "/ext2/hello.txt", CNOR_FS_READ, &other_file));
+        lh_test_require(test,
+                        cnor_fs_vfs_open(&other_vfs, "/ext2/hello.txt", CNOR_FS_READ, &other_file));
         read_budget = 0;
-        CHECK(!cnor_fs_vfs_read(&other_file, data, sizeof(data), &other_actual) && !other_actual);
-        CHECK(cnor_fs_vfs_size(&other_file, &other_bytes) && other_bytes == 15);
-        CHECK(cnor_fs_vfs_close(&other_file));
+        lh_test_require(test, !cnor_fs_vfs_read(&other_file, data, sizeof(data), &other_actual) &&
+                                  !other_actual);
+        lh_test_require(test, cnor_fs_vfs_size(&other_file, &other_bytes) && other_bytes == 15);
+        lh_test_require(test, cnor_fs_vfs_close(&other_file));
         read_budget = UINT64_MAX;
-        CHECK(cnor_fs_vfs_readdir(&other_vfs, "/ext2", 0, &other_entry) &&
-              !strcmp(other_entry.name, "hello.txt"));
-        CHECK(cnor_fs_vfs_unmount(&other_mount));
-        return 0;
+        lh_test_require(test, cnor_fs_vfs_readdir(&other_vfs, "/ext2", 0, &other_entry) &&
+                                  !strcmp(other_entry.name, "hello.txt"));
+        lh_test_require(test, cnor_fs_vfs_unmount(&other_mount));
+        return;
     }
-    CHECK(cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch, sizeof(scratch)));
+    lh_test_require(test, cnor_fs_ext2_init(&volume, &disk.block, 0, length, slots, 4, scratch,
+                                            sizeof(scratch)));
     cnor_fs_vfs_t vfs;
     cnor_fs_vfs_mount_t mount = {0}, *mounts[1];
     cnor_fs_vfs_file_t file = {0};
-    CHECK(cnor_fs_vfs_init(&vfs, mounts, 1));
-    CHECK(cnor_fs_vfs_mount(&vfs, &mount, "ext2", &volume.fs));
+    lh_test_require(test, cnor_fs_vfs_init(&vfs, mounts, 1));
+    lh_test_require(test, cnor_fs_vfs_mount(&vfs, &mount, "ext2", &volume.fs));
     cnor_fs_metadata_t metadata;
     cnor_fs_entry_t entry;
     size_t actual = 0;
     lh_u64_t bytes = 0;
-    if (!strcmp(argv[1], "listing"))
+    if (!strcmp(selected, "listing"))
     {
-        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2", &metadata) &&
-              metadata.kind == CNOR_FS_KIND_DIRECTORY && metadata.size == 0);
-        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2/hello.txt", &metadata) &&
-              metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 15);
-        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2/sub", &metadata) &&
-              metadata.kind == CNOR_FS_KIND_DIRECTORY);
-        CHECK(!cnor_fs_vfs_stat(&vfs, "/ext2/missing.txt", &metadata));
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry) && !strcmp(entry.name, "hello.txt") &&
-              entry.length == 9 && entry.metadata.kind == CNOR_FS_KIND_FILE &&
-              entry.metadata.size == 15);
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/ext2", 1, &entry) && !strcmp(entry.name, "sub") &&
-              entry.metadata.kind == CNOR_FS_KIND_DIRECTORY);
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/ext2", 2, &entry) && !strcmp(entry.name, "big.txt") &&
-              entry.metadata.size == 4u * TEST_BLOCK);
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/ext2", 3, &entry) && !strcmp(entry.name, "indirect.txt"));
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/ext2", 4, &entry) &&
-              !strcmp(entry.name, "dindirect.txt"));
-        CHECK(!cnor_fs_vfs_readdir(&vfs, "/ext2", 5, &entry));
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/ext2/sub", 0, &entry) &&
-              !strcmp(entry.name, "inner.txt") && entry.metadata.size == 5);
-        CHECK(!cnor_fs_vfs_readdir(&vfs, "/ext2/sub", 1, &entry));
-        CHECK(!cnor_fs_vfs_readdir(&vfs, "/ext2/hello.txt", 0, &entry));
+        lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/ext2", &metadata) &&
+                                  metadata.kind == CNOR_FS_KIND_DIRECTORY && metadata.size == 0);
+        lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/ext2/hello.txt", &metadata) &&
+                                  metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 15);
+        lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/ext2/sub", &metadata) &&
+                                  metadata.kind == CNOR_FS_KIND_DIRECTORY);
+        lh_test_require(test, !cnor_fs_vfs_stat(&vfs, "/ext2/missing.txt", &metadata));
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry) &&
+                                  !strcmp(entry.name, "hello.txt") && entry.length == 9 &&
+                                  entry.metadata.kind == CNOR_FS_KIND_FILE &&
+                                  entry.metadata.size == 15);
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/ext2", 1, &entry) &&
+                                  !strcmp(entry.name, "sub") &&
+                                  entry.metadata.kind == CNOR_FS_KIND_DIRECTORY);
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/ext2", 2, &entry) &&
+                                  !strcmp(entry.name, "big.txt") &&
+                                  entry.metadata.size == 4u * TEST_BLOCK);
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/ext2", 3, &entry) &&
+                                  !strcmp(entry.name, "indirect.txt"));
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/ext2", 4, &entry) &&
+                                  !strcmp(entry.name, "dindirect.txt"));
+        lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/ext2", 5, &entry));
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/ext2/sub", 0, &entry) &&
+                                  !strcmp(entry.name, "inner.txt") && entry.metadata.size == 5);
+        lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/ext2/sub", 1, &entry));
+        lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/ext2/hello.txt", 0, &entry));
     }
-    else if (!strcmp(argv[1], "read"))
+    else if (!strcmp(selected, "read"))
     {
-        CHECK(cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
-        CHECK(cnor_fs_vfs_size(&file, &bytes) && bytes == 15);
-        CHECK(cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 15);
-        CHECK(!memcmp(data, "hello ext2 file\n", 15));
-        CHECK(cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 0);
-        CHECK(cnor_fs_vfs_seek(&file, 6));
-        CHECK(cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 9);
-        CHECK(!memcmp(data, "ext2 file\n", 9));
-        CHECK(cnor_fs_vfs_close(&file));
-        CHECK(cnor_fs_vfs_open(&vfs, "/ext2/sub/inner.txt", CNOR_FS_READ, &file));
-        CHECK(cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 5);
-        CHECK(!memcmp(data, "inner", 5));
-        CHECK(cnor_fs_vfs_close(&file));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
+        lh_test_require(test, cnor_fs_vfs_size(&file, &bytes) && bytes == 15);
+        lh_test_require(test, cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 15);
+        lh_test_require(test, !memcmp(data, "hello ext2 file\n", 15));
+        lh_test_require(test, cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 0);
+        lh_test_require(test, cnor_fs_vfs_seek(&file, 6));
+        lh_test_require(test, cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 9);
+        lh_test_require(test, !memcmp(data, "ext2 file\n", 9));
+        lh_test_require(test, cnor_fs_vfs_close(&file));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ext2/sub/inner.txt", CNOR_FS_READ, &file));
+        lh_test_require(test, cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 5);
+        lh_test_require(test, !memcmp(data, "inner", 5));
+        lh_test_require(test, cnor_fs_vfs_close(&file));
     }
-    else if (!strcmp(argv[1], "indirect"))
+    else if (!strcmp(selected, "indirect"))
     {
-        CHECK(cnor_fs_vfs_open(&vfs, "/ext2/indirect.txt", CNOR_FS_READ, &file));
-        CHECK(cnor_fs_vfs_size(&file, &bytes) && bytes == 16u * TEST_BLOCK);
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ext2/indirect.txt", CNOR_FS_READ, &file));
+        lh_test_require(test, cnor_fs_vfs_size(&file, &bytes) && bytes == 16u * TEST_BLOCK);
         for (unsigned offset = 0; offset < 16u * TEST_BLOCK; offset += sizeof(data))
         {
             size_t chunk = sizeof(data);
@@ -809,227 +678,269 @@ main(int argc, char **argv)
             {
                 chunk = 16u * TEST_BLOCK - offset;
             }
-            CHECK(cnor_fs_vfs_read(&file, data, chunk, &actual) && actual == chunk);
+            lh_test_require(test, cnor_fs_vfs_read(&file, data, chunk, &actual) && actual == chunk);
             for (size_t i = 0; i < chunk; ++i)
             {
                 unsigned logical = (unsigned)((offset + i) / TEST_BLOCK);
-                CHECK(data[i] == (uint8_t)(indirect_block(logical) & 0xffu));
+                lh_test_require(test, data[i] == (uint8_t)(indirect_block(logical) & 0xffu));
             }
         }
-        CHECK(cnor_fs_vfs_close(&file));
+        lh_test_require(test, cnor_fs_vfs_close(&file));
     }
-    else if (!strcmp(argv[1], "dindirect"))
+    else if (!strcmp(selected, "dindirect"))
     {
-        CHECK(cnor_fs_vfs_open(&vfs, "/ext2/dindirect.txt", CNOR_FS_READ, &file));
-        CHECK(cnor_fs_vfs_size(&file, &bytes) && bytes == 270u * TEST_BLOCK);
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ext2/dindirect.txt", CNOR_FS_READ, &file));
+        lh_test_require(test, cnor_fs_vfs_size(&file, &bytes) && bytes == 270u * TEST_BLOCK);
         for (unsigned index = 0; index < 270u; ++index)
         {
-            CHECK(cnor_fs_vfs_seek(&file, (lh_u64_t)index * TEST_BLOCK));
-            CHECK(cnor_fs_vfs_read(&file, data, TEST_BLOCK, &actual) && actual == TEST_BLOCK);
+            lh_test_require(test, cnor_fs_vfs_seek(&file, (lh_u64_t)index * TEST_BLOCK));
+            lh_test_require(test, cnor_fs_vfs_read(&file, data, TEST_BLOCK, &actual) &&
+                                      actual == TEST_BLOCK);
             for (unsigned i = 0; i < actual; ++i)
             {
-                CHECK(data[i] == (uint8_t)(large_block(index) & 0xffu));
+                lh_test_require(test, data[i] == (uint8_t)(large_block(index) & 0xffu));
             }
         }
-        CHECK(cnor_fs_vfs_close(&file));
+        lh_test_require(test, cnor_fs_vfs_close(&file));
     }
-    else if (!strcmp(argv[1], "hole"))
+    else if (!strcmp(selected, "hole"))
     {
-        CHECK(cnor_fs_vfs_open(&vfs, "/ext2/big.txt", CNOR_FS_READ, &file));
-        CHECK(cnor_fs_vfs_size(&file, &bytes) && bytes == 4u * TEST_BLOCK);
-        CHECK(cnor_fs_vfs_read(&file, data, sizeof(data), &actual) && actual == 4u * TEST_BLOCK);
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ext2/big.txt", CNOR_FS_READ, &file));
+        lh_test_require(test, cnor_fs_vfs_size(&file, &bytes) && bytes == 4u * TEST_BLOCK);
+        lh_test_require(test, cnor_fs_vfs_read(&file, data, sizeof(data), &actual) &&
+                                  actual == 4u * TEST_BLOCK);
         for (unsigned i = 0; i < actual; ++i)
         {
             unsigned logical = (unsigned)(i / TEST_BLOCK);
             uint32_t physical = big_block(logical);
-            CHECK(data[i] == (uint8_t)(physical & 0xffu));
+            lh_test_require(test, data[i] == (uint8_t)(physical & 0xffu));
         }
-        CHECK(cnor_fs_vfs_close(&file));
+        lh_test_require(test, cnor_fs_vfs_close(&file));
     }
-    else if (!strcmp(argv[1], "flags"))
+    else if (!strcmp(selected, "flags"))
     {
         uint32_t blocks[1] = {8};
         write_inode(11, CNOR_FS_EXT2_MODE_REGULAR | 0644, 15, CNOR_FS_EXT2_INODE_INDEX, blocks, 1);
-        CHECK(!cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
+        lh_test_require(test, !cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
         write_inode(11, CNOR_FS_EXT2_MODE_REGULAR | 0644, 15, CNOR_FS_EXT2_INODE_COMPRESSED, blocks,
                     1);
-        CHECK(!cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
+        lh_test_require(test, !cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
         write_inode(11, CNOR_FS_EXT2_MODE_SYMLINK | 0777, 15, 0, blocks, 1);
-        CHECK(!cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
-        CHECK(!cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
+        lh_test_require(test, !cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
+        lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
     }
-    else if (!strcmp(argv[1], "missing"))
+    else if (!strcmp(selected, "missing"))
     {
-        CHECK(!cnor_fs_vfs_open(&vfs, "/ext2/missing.txt", CNOR_FS_READ, &file));
-        CHECK(!cnor_fs_vfs_open(&vfs, "/ext2/sub", CNOR_FS_READ, &file));
-        CHECK(!cnor_fs_vfs_open(&vfs, "/ext2/hello.txt/other", CNOR_FS_READ, &file));
-        CHECK(!cnor_fs_vfs_open(&vfs, "/ext2/sub/missing.txt", CNOR_FS_READ, &file));
-        CHECK(!cnor_fs_vfs_open(&vfs, "/ext2/HELLO.TXT", CNOR_FS_READ, &file));
-        CHECK(cnor_fs_vfs_open(&vfs, "/ext2/sub/inner.txt", CNOR_FS_READ, &file));
-        CHECK(cnor_fs_vfs_close(&file));
+        lh_test_require(test, !cnor_fs_vfs_open(&vfs, "/ext2/missing.txt", CNOR_FS_READ, &file));
+        lh_test_require(test, !cnor_fs_vfs_open(&vfs, "/ext2/sub", CNOR_FS_READ, &file));
+        lh_test_require(test,
+                        !cnor_fs_vfs_open(&vfs, "/ext2/hello.txt/other", CNOR_FS_READ, &file));
+        lh_test_require(test,
+                        !cnor_fs_vfs_open(&vfs, "/ext2/sub/missing.txt", CNOR_FS_READ, &file));
+        lh_test_require(test, !cnor_fs_vfs_open(&vfs, "/ext2/HELLO.TXT", CNOR_FS_READ, &file));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ext2/sub/inner.txt", CNOR_FS_READ, &file));
+        lh_test_require(test, cnor_fs_vfs_close(&file));
     }
-    else if (!strcmp(argv[1], "mechanisms"))
+    else if (!strcmp(selected, "mechanisms"))
     {
         const cnor_fs_ext2_reader_t *reader = &volume.reader;
         const cnor_fs_ext2_super_t *super = &volume.super;
         cnor_fs_ext2_super_t parsed;
-        CHECK(!cnor_fs_ext2_super_parse(NULL, &parsed));
-        CHECK(!cnor_fs_ext2_super_parse(media + CNOR_FS_EXT2_SUPER_OFFSET, NULL));
-        CHECK(cnor_fs_ext2_super_parse(media + CNOR_FS_EXT2_SUPER_OFFSET, &parsed));
+        lh_test_require(test, !cnor_fs_ext2_super_parse(NULL, &parsed));
+        lh_test_require(test, !cnor_fs_ext2_super_parse(media + CNOR_FS_EXT2_SUPER_OFFSET, NULL));
+        lh_test_require(test, cnor_fs_ext2_super_parse(media + CNOR_FS_EXT2_SUPER_OFFSET, &parsed));
         cnor_fs_ext2_inode_t inode;
-        CHECK(!cnor_fs_ext2_inode_read(NULL, super, 2, &inode));
-        CHECK(!cnor_fs_ext2_inode_read(reader, NULL, 2, &inode));
-        CHECK(!cnor_fs_ext2_inode_read(reader, super, 0, &inode));
-        CHECK(!cnor_fs_ext2_inode_read(reader, super, TEST_INODES + 1u, &inode));
-        CHECK(!cnor_fs_ext2_inode_read(reader, super, 2, NULL));
-        CHECK(cnor_fs_ext2_inode_read(reader, super, 16, &inode));
+        lh_test_require(test, !cnor_fs_ext2_inode_read(NULL, super, 2, &inode));
+        lh_test_require(test, !cnor_fs_ext2_inode_read(reader, NULL, 2, &inode));
+        lh_test_require(test, !cnor_fs_ext2_inode_read(reader, super, 0, &inode));
+        lh_test_require(test, !cnor_fs_ext2_inode_read(reader, super, TEST_INODES + 1u, &inode));
+        lh_test_require(test, !cnor_fs_ext2_inode_read(reader, super, 2, NULL));
+        lh_test_require(test, cnor_fs_ext2_inode_read(reader, super, 16, &inode));
         lh_u32_t physical = 0;
-        CHECK(!cnor_fs_ext2_inode_map(NULL, super, &inode, 0, &physical));
-        CHECK(!cnor_fs_ext2_inode_map(reader, NULL, &inode, 0, &physical));
-        CHECK(!cnor_fs_ext2_inode_map(reader, super, NULL, 0, &physical));
-        CHECK(!cnor_fs_ext2_inode_map(reader, super, &inode, 0, NULL));
-        CHECK(!cnor_fs_ext2_inode_map(
-            reader, super, &inode, 12u + TEST_POINTERS + TEST_POINTERS * TEST_POINTERS, &physical));
-        CHECK(cnor_fs_ext2_inode_map(reader, super, &inode, 12u + TEST_POINTERS, &physical) &&
-              physical == TEST_DOUBLE_DATA);
+        lh_test_require(test, !cnor_fs_ext2_inode_map(NULL, super, &inode, 0, &physical));
+        lh_test_require(test, !cnor_fs_ext2_inode_map(reader, NULL, &inode, 0, &physical));
+        lh_test_require(test, !cnor_fs_ext2_inode_map(reader, super, NULL, 0, &physical));
+        lh_test_require(test, !cnor_fs_ext2_inode_map(reader, super, &inode, 0, NULL));
+        lh_test_require(test, !cnor_fs_ext2_inode_map(
+                                  reader, super, &inode,
+                                  12u + TEST_POINTERS + TEST_POINTERS * TEST_POINTERS, &physical));
+        lh_test_require(
+            test, cnor_fs_ext2_inode_map(reader, super, &inode, 12u + TEST_POINTERS, &physical) &&
+                      physical == TEST_DOUBLE_DATA);
         lh_bool_t directory = lh_bool_true;
-        CHECK(!cnor_fs_ext2_inode_kind(NULL, &directory));
-        CHECK(!cnor_fs_ext2_inode_kind(&inode, NULL));
-        CHECK(cnor_fs_ext2_inode_kind(&inode, &directory) && !directory);
+        lh_test_require(test, !cnor_fs_ext2_inode_kind(NULL, &directory));
+        lh_test_require(test, !cnor_fs_ext2_inode_kind(&inode, NULL));
+        lh_test_require(test, cnor_fs_ext2_inode_kind(&inode, &directory) && !directory);
         cnor_fs_ext2_group_t descriptor;
-        CHECK(!cnor_fs_ext2_group_read(NULL, super, 0, &descriptor));
-        CHECK(!cnor_fs_ext2_group_read(reader, NULL, 0, &descriptor));
-        CHECK(!cnor_fs_ext2_group_read(reader, super, 0, NULL));
-        CHECK(!cnor_fs_ext2_group_read(reader, super, super->groups, &descriptor));
+        lh_test_require(test, !cnor_fs_ext2_group_read(NULL, super, 0, &descriptor));
+        lh_test_require(test, !cnor_fs_ext2_group_read(reader, NULL, 0, &descriptor));
+        lh_test_require(test, !cnor_fs_ext2_group_read(reader, super, 0, NULL));
+        lh_test_require(test, !cnor_fs_ext2_group_read(reader, super, super->groups, &descriptor));
         cnor_fs_ext2_dirent_t found;
         lh_u64_t offset = 0;
-        CHECK(!cnor_fs_ext2_directory_next(NULL, super, &inode, &offset, &found));
-        CHECK(!cnor_fs_ext2_directory_read(reader, super, &inode, 0, NULL));
-        CHECK(!cnor_fs_ext2_directory_find(reader, super, &inode, NULL, 1, &found));
-        CHECK(!cnor_fs_ext2_directory_find(reader, super, &inode, "hello.txt", 0, &found));
+        lh_test_require(test, !cnor_fs_ext2_directory_next(NULL, super, &inode, &offset, &found));
+        lh_test_require(test, !cnor_fs_ext2_directory_read(reader, super, &inode, 0, NULL));
+        lh_test_require(test, !cnor_fs_ext2_directory_find(reader, super, &inode, NULL, 1, &found));
+        lh_test_require(
+            test, !cnor_fs_ext2_directory_find(reader, super, &inode, "hello.txt", 0, &found));
         uint8_t byte = 0;
-        CHECK(!cnor_fs_ext2_read(NULL, 0, &byte, 1));
-        CHECK(!cnor_fs_ext2_read(reader, 0, NULL, 1));
-        CHECK(!cnor_fs_ext2_read(reader, length, &byte, 1));
-        CHECK(!cnor_fs_ext2_read(reader, UINT64_MAX, &byte, 1));
-        CHECK(cnor_fs_ext2_read(reader, 0, NULL, 0));
-        CHECK(cnor_fs_ext2_read(reader, length - 1u, &byte, 1));
+        lh_test_require(test, !cnor_fs_ext2_read(NULL, 0, &byte, 1));
+        lh_test_require(test, !cnor_fs_ext2_read(reader, 0, NULL, 1));
+        lh_test_require(test, !cnor_fs_ext2_read(reader, length, &byte, 1));
+        lh_test_require(test, !cnor_fs_ext2_read(reader, UINT64_MAX, &byte, 1));
+        lh_test_require(test, cnor_fs_ext2_read(reader, 0, NULL, 0));
+        lh_test_require(test, cnor_fs_ext2_read(reader, length - 1u, &byte, 1));
     }
-    else if (!strcmp(argv[1], "slots"))
+    else if (!strcmp(selected, "slots"))
     {
         cnor_fs_vfs_file_t files[4] = {0}, extra = {0};
         for (unsigned i = 0; i < 4u; ++i)
         {
-            CHECK(cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &files[i]));
+            lh_test_require(test,
+                            cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &files[i]));
         }
-        CHECK(!cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &extra));
-        CHECK(!extra.mount);
-        CHECK(cnor_fs_vfs_close(&files[1]));
-        CHECK(!cnor_fs_vfs_close(&files[1]));
-        CHECK(cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &extra));
-        CHECK(cnor_fs_vfs_close(&extra));
+        lh_test_require(test, !cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &extra));
+        lh_test_require(test, !extra.mount);
+        lh_test_require(test, cnor_fs_vfs_close(&files[1]));
+        lh_test_require(test, !cnor_fs_vfs_close(&files[1]));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &extra));
+        lh_test_require(test, cnor_fs_vfs_close(&extra));
         for (unsigned i = 0; i < 4u; ++i)
         {
             if (i != 1u)
             {
-                CHECK(cnor_fs_vfs_close(&files[i]));
+                lh_test_require(test, cnor_fs_vfs_close(&files[i]));
             }
         }
-        CHECK(!volume.fs.close(volume.fs.context, 0));
-        CHECK(!volume.fs.close(volume.fs.context, 5));
-        CHECK(!volume.fs.close(volume.fs.context, 1));
-        CHECK(!volume.fs.size(volume.fs.context, 0, &bytes));
-        CHECK(!volume.fs.read(volume.fs.context, 0, 0, data, sizeof(data), &actual));
-        CHECK(!cnor_fs_ext2_open_slot(&volume, 0));
-        CHECK(!cnor_fs_ext2_open_slot(&volume, 5));
-        CHECK(!cnor_fs_ext2_open_slot(NULL, 1));
-        CHECK(!cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_WRITE, &file));
-        CHECK(!cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ_WRITE, &file));
+        lh_test_require(test, !volume.fs.close(volume.fs.context, 0));
+        lh_test_require(test, !volume.fs.close(volume.fs.context, 5));
+        lh_test_require(test, !volume.fs.close(volume.fs.context, 1));
+        lh_test_require(test, !volume.fs.size(volume.fs.context, 0, &bytes));
+        lh_test_require(test,
+                        !volume.fs.read(volume.fs.context, 0, 0, data, sizeof(data), &actual));
+        lh_test_require(test, !cnor_fs_ext2_open_slot(&volume, 0));
+        lh_test_require(test, !cnor_fs_ext2_open_slot(&volume, 5));
+        lh_test_require(test, !cnor_fs_ext2_open_slot(NULL, 1));
+        lh_test_require(test, !cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_WRITE, &file));
+        lh_test_require(test,
+                        !cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ_WRITE, &file));
     }
-    else if (!strcmp(argv[1], "corrupt"))
+    else if (!strcmp(selected, "corrupt"))
     {
         uint8_t *root = block(TEST_ROOT_BLOCK);
         uint8_t saved[TEST_BLOCK];
         memcpy(saved, root, TEST_BLOCK);
         put32(root + 24, 0);
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry) && !strcmp(entry.name, "sub"));
-        CHECK(!cnor_fs_vfs_readdir(&vfs, "/ext2", 4, &entry));
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry) &&
+                                  !strcmp(entry.name, "sub"));
+        lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/ext2", 4, &entry));
         memcpy(root, saved, TEST_BLOCK);
         put16(root + 24 + CNOR_FS_EXT2_DIR_RECORD_LENGTH, 0);
-        CHECK(!cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
+        lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
         memcpy(root, saved, TEST_BLOCK);
         put16(root + 24 + CNOR_FS_EXT2_DIR_RECORD_LENGTH, 21);
-        CHECK(!cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
+        lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
         memcpy(root, saved, TEST_BLOCK);
         root[24 + CNOR_FS_EXT2_DIR_NAME_LENGTH] = 0;
-        CHECK(!cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
+        lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
         memcpy(root, saved, TEST_BLOCK);
         root[24 + CNOR_FS_EXT2_DIR_NAME_LENGTH] = 24;
-        CHECK(!cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
+        lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
         memcpy(root, saved, TEST_BLOCK);
         put16(root + 24 + CNOR_FS_EXT2_DIR_RECORD_LENGTH, TEST_BLOCK);
-        CHECK(!cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
+        lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
         memcpy(root, saved, TEST_BLOCK);
         root[24 + CNOR_FS_EXT2_DIR_NAME] = 0xffu;
-        CHECK(!cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
+        lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
         memcpy(root, saved, TEST_BLOCK);
         put32(root + 24, TEST_INODES + 1u);
-        CHECK(!cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
+        lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
         memcpy(root, saved, TEST_BLOCK);
         uint32_t none[1] = {0};
         write_inode(2, CNOR_FS_EXT2_MODE_DIRECTORY | 0755, TEST_BLOCK, 0, none, 1);
-        CHECK(!cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
-        CHECK(!cnor_fs_vfs_stat(&vfs, "/ext2/hello.txt", &metadata));
+        lh_test_require(test, !cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry));
+        lh_test_require(test, !cnor_fs_vfs_stat(&vfs, "/ext2/hello.txt", &metadata));
         uint32_t root_blocks[1] = {TEST_ROOT_BLOCK};
         write_inode(2, CNOR_FS_EXT2_MODE_DIRECTORY | 0755, TEST_BLOCK, 0, root_blocks, 1);
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry) && !strcmp(entry.name, "hello.txt"));
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry) &&
+                                  !strcmp(entry.name, "hello.txt"));
         uint32_t outside[1] = {TEST_BLOCKS};
         write_inode(11, CNOR_FS_EXT2_MODE_REGULAR | 0644, 15, 0, outside, 1);
-        CHECK(!cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
+        lh_test_require(test, !cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
         uint32_t hello_blocks[1] = {8};
         write_inode(11, CNOR_FS_EXT2_MODE_REGULAR | 0644, 15, 0, hello_blocks, 1);
-        CHECK(cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
-        CHECK(cnor_fs_vfs_close(&file));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ext2/hello.txt", CNOR_FS_READ, &file));
+        lh_test_require(test, cnor_fs_vfs_close(&file));
     }
-    else if (!strcmp(argv[1], "dates"))
+    else if (!strcmp(selected, "dates"))
     {
         /* Nothing is dated yet. */
-        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2/hello.txt", &metadata));
-        CHECK(dated(&metadata, "0000-00-00 00:00:00"));
+        lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/ext2/hello.txt", &metadata));
+        lh_test_require(test, dated(&metadata, "0000-00-00 00:00:00"));
         write_time(2, 1772600768u);
         write_time(11, 1709164799u);
         write_time(12, 1709164800u);
         write_time(13, INT32_MAX);
         write_time(14, (uint32_t)INT32_MAX + 1u);
         write_time(15, UINT32_MAX);
-        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2", &metadata));
-        CHECK(metadata.kind == CNOR_FS_KIND_DIRECTORY && !metadata.size);
-        CHECK(dated(&metadata, "2026-03-04 05:06:08"));
-        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2/hello.txt", &metadata));
-        CHECK(metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 15u);
-        CHECK(dated(&metadata, "2024-02-28 23:59:59"));
-        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2/sub", &metadata));
-        CHECK(metadata.kind == CNOR_FS_KIND_DIRECTORY && !metadata.size);
-        CHECK(dated(&metadata, "2024-02-29 00:00:00"));
-        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2/sub/inner.txt", &metadata));
-        CHECK(dated(&metadata, "2038-01-19 03:14:07"));
+        lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/ext2", &metadata));
+        lh_test_require(test, metadata.kind == CNOR_FS_KIND_DIRECTORY && !metadata.size);
+        lh_test_require(test, dated(&metadata, "2026-03-04 05:06:08"));
+        lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/ext2/hello.txt", &metadata));
+        lh_test_require(test, metadata.kind == CNOR_FS_KIND_FILE && metadata.size == 15u);
+        lh_test_require(test, dated(&metadata, "2024-02-28 23:59:59"));
+        lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/ext2/sub", &metadata));
+        lh_test_require(test, metadata.kind == CNOR_FS_KIND_DIRECTORY && !metadata.size);
+        lh_test_require(test, dated(&metadata, "2024-02-29 00:00:00"));
+        lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/ext2/sub/inner.txt", &metadata));
+        lh_test_require(test, dated(&metadata, "2038-01-19 03:14:07"));
         /* The upper half of the signed word lies before 1970. */
-        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2/big.txt", &metadata));
-        CHECK(dated(&metadata, "1901-12-13 20:45:52"));
-        CHECK(cnor_fs_vfs_stat(&vfs, "/ext2/indirect.txt", &metadata));
-        CHECK(dated(&metadata, "1969-12-31 23:59:59"));
+        lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/ext2/big.txt", &metadata));
+        lh_test_require(test, dated(&metadata, "1901-12-13 20:45:52"));
+        lh_test_require(test, cnor_fs_vfs_stat(&vfs, "/ext2/indirect.txt", &metadata));
+        lh_test_require(test, dated(&metadata, "1969-12-31 23:59:59"));
         /* A listing reports the same times. */
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry) && !strcmp(entry.name, "hello.txt"));
-        CHECK(entry.metadata.size == 15u && dated(&entry.metadata, "2024-02-28 23:59:59"));
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/ext2", 1, &entry) && !strcmp(entry.name, "sub"));
-        CHECK(!entry.metadata.size && dated(&entry.metadata, "2024-02-29 00:00:00"));
-        CHECK(cnor_fs_vfs_readdir(&vfs, "/ext2", 4, &entry));
-        CHECK(dated(&entry.metadata, "0000-00-00 00:00:00"));
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/ext2", 0, &entry) &&
+                                  !strcmp(entry.name, "hello.txt"));
+        lh_test_require(test, entry.metadata.size == 15u &&
+                                  dated(&entry.metadata, "2024-02-28 23:59:59"));
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/ext2", 1, &entry) &&
+                                  !strcmp(entry.name, "sub"));
+        lh_test_require(test,
+                        !entry.metadata.size && dated(&entry.metadata, "2024-02-29 00:00:00"));
+        lh_test_require(test, cnor_fs_vfs_readdir(&vfs, "/ext2", 4, &entry));
+        lh_test_require(test, dated(&entry.metadata, "0000-00-00 00:00:00"));
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    CHECK(cnor_fs_vfs_unmount(&mount));
-    return 0;
+    lh_test_require(test, cnor_fs_vfs_unmount(&mount));
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("fs.ext2", "geometry", run_case),
+    lh_test_entry_initializer("fs.ext2", "rejects", run_case),
+    lh_test_entry_initializer("fs.ext2", "args", run_case),
+    lh_test_entry_initializer("fs.ext2", "overflow", run_case),
+    lh_test_entry_initializer("fs.ext2", "failure", run_case),
+    lh_test_entry_initializer("fs.ext2", "listing", run_case),
+    lh_test_entry_initializer("fs.ext2", "read", run_case),
+    lh_test_entry_initializer("fs.ext2", "indirect", run_case),
+    lh_test_entry_initializer("fs.ext2", "dindirect", run_case),
+    lh_test_entry_initializer("fs.ext2", "hole", run_case),
+    lh_test_entry_initializer("fs.ext2", "flags", run_case),
+    lh_test_entry_initializer("fs.ext2", "missing", run_case),
+    lh_test_entry_initializer("fs.ext2", "mechanisms", run_case),
+    lh_test_entry_initializer("fs.ext2", "slots", run_case),
+    lh_test_entry_initializer("fs.ext2", "corrupt", run_case),
+    lh_test_entry_initializer("fs.ext2", "dates", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

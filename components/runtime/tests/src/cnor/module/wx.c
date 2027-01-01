@@ -11,8 +11,10 @@
 
 #endif /* _DEFAULT_SOURCE */
 #include "cnor/module/arena.h"
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <signal.h>
-#include <stdio.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/resource.h>
@@ -20,23 +22,6 @@
 #include <unistd.h>
 #include <stdint.h>
 #include <stdbool.h>
-
-/**
- * @brief Return test failure at the assertion site.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Code fixture's expected return value.
@@ -128,38 +113,50 @@ fault(host_page_t *page, lh_bool_t execute)
 
 /**
  * @brief Verify real NX during staging and write denial after sealing.
- * @return Zero for successful assertions.
+ * @param[in,out] test Running test.
  */
-int
-main(void)
+static void
+test_host_wx(lh_test_t *test)
 {
     struct rlimit no_core = {0, 0};
-    CHECK(setrlimit(RLIMIT_CORE, &no_core) == 0);
+    lh_test_require(test, setrlimit(RLIMIT_CORE, &no_core) == 0);
     long size = sysconf(_SC_PAGESIZE);
-    CHECK(size > 0);
+    lh_test_require(test, size > 0);
     host_page_t page;
     page.size = (size_t)size;
     page.bytes = mmap(NULL, page.size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-    CHECK(page.bytes != MAP_FAILED);
+    lh_test_require(test, page.bytes != MAP_FAILED);
     /* x86-64: mov eax, 42; ret. Independent test bytes, never loaded as kernel code. */
     uint8_t code[] = {0xb8, EXPECTED, 0, 0, 0, 0xc3};
     cnor_module_arena_t arena = {0};
     cnor_module_arena_backend_t backend = {CNOR_MODULE_CODE_WX, protect, sync_code, &page};
-    CHECK(cnor_module_arena_init(&arena, page.bytes, page.size, &backend, CNOR_MODULE_CODE_WX));
+    lh_test_require(
+        test, cnor_module_arena_init(&arena, page.bytes, page.size, &backend, CNOR_MODULE_CODE_WX));
     memcpy(page.bytes, code, sizeof(code));
-    CHECK(fault(&page, true));
-    CHECK(cnor_module_arena_stage(&arena, code, sizeof(code)));
+    lh_test_require(test, fault(&page, true));
+    lh_test_require(test, cnor_module_arena_stage(&arena, code, sizeof(code)));
     native_fn_t entry = (native_fn_t)(lh_uaddr_t)page.bytes;
-    CHECK(entry() == EXPECTED);
-    CHECK(fault(&page, false));
-    CHECK(!memcmp(page.bytes, code, sizeof(code)) && entry() == EXPECTED);
-    CHECK(cnor_module_arena_release(&arena));
+    lh_test_require(test, entry() == EXPECTED);
+    lh_test_require(test, fault(&page, false));
+    lh_test_require(test, !memcmp(page.bytes, code, sizeof(code)) && entry() == EXPECTED);
+    lh_test_require(test, cnor_module_arena_release(&arena));
     for (size_t i = 0; i < page.size; ++i)
     {
-        CHECK(!page.bytes[i]);
+        lh_test_require(test, !page.bytes[i]);
     }
     memcpy(page.bytes, code, sizeof(code));
-    CHECK(fault(&page, true));
-    CHECK(munmap(page.bytes, page.size) == 0);
-    return 0;
+    lh_test_require(test, fault(&page, true));
+    lh_test_require(test, munmap(page.bytes, page.size) == 0);
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("module_arena", "host_wx", test_host_wx),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

@@ -5,27 +5,14 @@
 #include "cnor/fs/fat/write.h"
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/vfs.h"
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Report a failed assertion.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Fixture sector size.
  */
@@ -269,17 +256,17 @@ flush(void *context)
 
 /**
  * @brief Exercise a requested case on one FAT variant.
- * @param[in] argc Argument count.
- * @param[in] argv Variant and case.
- * @return Zero for success.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 3);
-    wide = !strcmp(argv[1], "32");
-    CHECK(wide || !strcmp(argv[1], "16"));
-    const char *test = argv[2];
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
+    writes = flushes = fail_write = 0;
+    fail_flush = false;
+    const char *suite = lh_test_entry_get_suite(lh_test_get_entry(test));
+    wide = !strcmp(suite, "fs.fat32");
+    lh_test_require(test, wide || !strcmp(suite, "fs.fat16"));
     cnor_fs_fat_kind_t kind = wide ? CNOR_FS_FAT_KIND_32 : CNOR_FS_FAT_KIND_16;
     uint32_t sectors = wide ? WIDE_SECTORS : SMALL_SECTORS;
     size_t length = (size_t)sectors * SECTOR;
@@ -287,8 +274,9 @@ main(int argc, char **argv)
     fixture(sectors);
     memcpy(expected, media, media_size);
     cnor_fs_ramdisk_t disk;
-    CHECK(cnor_fs_ramdisk_init(&disk, media, media_size, !strcmp(test, "large") ? BASE : SECTOR,
-                               true));
+    lh_test_require(test,
+                    cnor_fs_ramdisk_init(&disk, media, media_size,
+                                         !strcmp(selected, "write_large") ? BASE : SECTOR, true));
     original_write = disk.block.write;
     disk.block.write = write_blocks;
     disk.block.flush = flush;
@@ -296,20 +284,20 @@ main(int argc, char **argv)
     cnor_fs_fat_slot_t slots[3];
     uint8_t scratch[BASE], data[40], readback[40];
     memset(data, 0x44, sizeof(data));
-    if (!strcmp(test, "policy"))
+    if (!strcmp(selected, "write_policy"))
     {
         disk.block.write = NULL;
-        CHECK(!cnor_fs_fat_write_init(&volume, kind, &disk.block, BASE, length, slots, 3, scratch,
-                                      sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_fat_write_init(&volume, kind, &disk.block, BASE, length,
+                                                      slots, 3, scratch, sizeof(scratch)));
         disk.block.write = write_blocks;
         disk.block.flush = NULL;
-        CHECK(!cnor_fs_fat_write_init(&volume, kind, &disk.block, BASE, length, slots, 3, scratch,
-                                      sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_fat_write_init(&volume, kind, &disk.block, BASE, length,
+                                                      slots, 3, scratch, sizeof(scratch)));
         disk.block.flush = flush;
-        CHECK(!cnor_fs_fat_write_init(&volume, kind, &disk.block, BASE - 1u, length, slots, 3,
-                                      scratch, sizeof(scratch)));
-        CHECK(!cnor_fs_fat_write_init(&volume, kind, &disk.block, BASE, length + 1u, slots, 3,
-                                      scratch, sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_fat_write_init(&volume, kind, &disk.block, BASE - 1u, length,
+                                                      slots, 3, scratch, sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_fat_write_init(&volume, kind, &disk.block, BASE, length + 1u,
+                                                      slots, 3, scratch, sizeof(scratch)));
         disk.block.geometry.bytes = BASE;
         disk.block.geometry.count = media_size / BASE;
         if (wide)
@@ -320,109 +308,140 @@ main(int argc, char **argv)
         {
             put16(media + BASE + 19, (uint16_t)(sectors - 1u));
         }
-        CHECK(!cnor_fs_fat_write_init(&volume, kind, &disk.block, BASE, length, slots, 3, scratch,
-                                      sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_fat_write_init(&volume, kind, &disk.block, BASE, length,
+                                                      slots, 3, scratch, sizeof(scratch)));
         fixture(sectors);
         disk.block.geometry.bytes = SECTOR;
         disk.block.geometry.count = media_size / SECTOR;
-        CHECK(cnor_fs_fat_init(&volume, kind, &disk.block, BASE, length, slots, 3, scratch,
-                               sizeof(scratch)));
-        CHECK(!volume.fs.write);
+        lh_test_require(test, cnor_fs_fat_init(&volume, kind, &disk.block, BASE, length, slots, 3,
+                                               scratch, sizeof(scratch)));
+        lh_test_require(test, !volume.fs.write);
         uint32_t cookie;
-        CHECK(!volume.fs.open(&volume, "file.bin", CNOR_FS_WRITE, &cookie));
-        CHECK(!writes && !flushes && !memcmp(media, expected, media_size));
-        return 0;
+        lh_test_require(test, !volume.fs.open(&volume, "file.bin", CNOR_FS_WRITE, &cookie));
+        lh_test_require(test, !writes && !flushes && !memcmp(media, expected, media_size));
+        return;
     }
-    CHECK(cnor_fs_fat_write_init(&volume, kind, &disk.block, BASE, length, slots, 3, scratch,
-                                 sizeof(scratch)));
+    lh_test_require(test, cnor_fs_fat_write_init(&volume, kind, &disk.block, BASE, length, slots, 3,
+                                                 scratch, sizeof(scratch)));
     cnor_fs_vfs_t vfs;
     cnor_fs_vfs_mount_t mount = {0}, *mounts[1];
     cnor_fs_vfs_file_t file = {0};
-    CHECK(cnor_fs_vfs_init(&vfs, mounts, 1));
-    CHECK(cnor_fs_vfs_mount(&vfs, &mount, "disk", &volume.fs));
+    lh_test_require(test, cnor_fs_vfs_init(&vfs, mounts, 1));
+    lh_test_require(test, cnor_fs_vfs_mount(&vfs, &mount, "disk", &volume.fs));
     size_t actual = 99;
-    if (!strcmp(test, "bounds"))
+    if (!strcmp(selected, "write_bounds"))
     {
         uint32_t cookie = 0;
-        CHECK(!volume.fs.open(&volume, "file.bin", (cnor_fs_mode_t)0, &cookie) && !cookie);
-        CHECK(!cnor_fs_vfs_open(&vfs, "/disk/locked.bin", CNOR_FS_WRITE, &file));
-        CHECK(!cnor_fs_vfs_open(&vfs, "/disk/locked.bin", CNOR_FS_READ_WRITE, &file));
-        CHECK(cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &file));
-        CHECK(!volume.fs.write(&volume, file.cookie, 0, data, sizeof(data), &actual));
-        CHECK(cnor_fs_vfs_close(&file));
-        CHECK(cnor_fs_vfs_open(&vfs, "/disk/empty.bin", CNOR_FS_WRITE, &file));
-        CHECK(!cnor_fs_vfs_write(&file, data, 1, &actual));
-        CHECK(volume.fs.write(&volume, file.cookie, 0, NULL, 0, &actual) && !actual);
-        CHECK(cnor_fs_vfs_close(&file));
-        CHECK(cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_WRITE, &file));
+        lh_test_require(test, !volume.fs.open(&volume, "file.bin", (cnor_fs_mode_t)0, &cookie) &&
+                                  !cookie);
+        lh_test_require(test, !cnor_fs_vfs_open(&vfs, "/disk/locked.bin", CNOR_FS_WRITE, &file));
+        lh_test_require(test,
+                        !cnor_fs_vfs_open(&vfs, "/disk/locked.bin", CNOR_FS_READ_WRITE, &file));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &file));
+        lh_test_require(test,
+                        !volume.fs.write(&volume, file.cookie, 0, data, sizeof(data), &actual));
+        lh_test_require(test, cnor_fs_vfs_close(&file));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/empty.bin", CNOR_FS_WRITE, &file));
+        lh_test_require(test, !cnor_fs_vfs_write(&file, data, 1, &actual));
+        lh_test_require(test,
+                        volume.fs.write(&volume, file.cookie, 0, NULL, 0, &actual) && !actual);
+        lh_test_require(test, cnor_fs_vfs_close(&file));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_WRITE, &file));
         actual = 99;
-        CHECK(!volume.fs.read(&volume, file.cookie, 0, readback, 1, &actual));
-        CHECK(!volume.fs.write(&volume, 0, 0, data, 1, &actual));
-        CHECK(!volume.fs.write(&volume, file.cookie, UINT64_MAX, data, 1, &actual));
-        CHECK(!volume.fs.write(&volume, file.cookie, 701, NULL, 0, &actual));
-        CHECK(cnor_fs_vfs_seek(&file, 680));
-        CHECK(!cnor_fs_vfs_write(&file, data, sizeof(data), &actual));
-        CHECK(actual == 99);
+        lh_test_require(test, !volume.fs.read(&volume, file.cookie, 0, readback, 1, &actual));
+        lh_test_require(test, !volume.fs.write(&volume, 0, 0, data, 1, &actual));
+        lh_test_require(test, !volume.fs.write(&volume, file.cookie, UINT64_MAX, data, 1, &actual));
+        lh_test_require(test, !volume.fs.write(&volume, file.cookie, 701, NULL, 0, &actual));
+        lh_test_require(test, cnor_fs_vfs_seek(&file, 680));
+        lh_test_require(test, !cnor_fs_vfs_write(&file, data, sizeof(data), &actual));
+        lh_test_require(test, actual == 99);
         lh_u64_t position;
-        CHECK(cnor_fs_vfs_tell(&file, &position) && position == 680);
-        CHECK(!writes && !flushes && !memcmp(media, expected, media_size));
+        lh_test_require(test, cnor_fs_vfs_tell(&file, &position) && position == 680);
+        lh_test_require(test, !writes && !flushes && !memcmp(media, expected, media_size));
     }
     else
     {
-        CHECK(cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ_WRITE, &file));
-        CHECK(cnor_fs_vfs_seek(&file, 500));
-        if (!strcmp(test, "corruption"))
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ_WRITE, &file));
+        lh_test_require(test, cnor_fs_vfs_seek(&file, 500));
+        if (!strcmp(selected, "write_corruption"))
         {
             fat_copy(1, last_cluster, FIRST_CLUSTER);
             memcpy(expected, media, media_size);
-            CHECK(!cnor_fs_vfs_write(&file, data, sizeof(data), &actual));
-            CHECK(actual == 99 && !writes && !flushes);
+            lh_test_require(test, !cnor_fs_vfs_write(&file, data, sizeof(data), &actual));
+            lh_test_require(test, actual == 99 && !writes && !flushes);
         }
-        else if (!strcmp(test, "write_failure"))
+        else if (!strcmp(selected, "write_write_failure"))
         {
             fail_write = 2;
-            CHECK(!cnor_fs_vfs_write(&file, data, sizeof(data), &actual));
-            CHECK(actual == 99 && writes == 2 && !flushes);
+            lh_test_require(test, !cnor_fs_vfs_write(&file, data, sizeof(data), &actual));
+            lh_test_require(test, actual == 99 && writes == 2 && !flushes);
             memcpy(expected + cluster_offset(FIRST_CLUSTER) + 500, data, 12);
             lh_u64_t position;
-            CHECK(cnor_fs_vfs_tell(&file, &position) && position == 500);
+            lh_test_require(test, cnor_fs_vfs_tell(&file, &position) && position == 500);
         }
-        else if (!strcmp(test, "flush_failure"))
+        else if (!strcmp(selected, "write_flush_failure"))
         {
             fail_flush = true;
-            CHECK(!cnor_fs_vfs_write(&file, data, sizeof(data), &actual));
-            CHECK(actual == 99 && writes == 2 && flushes == 1);
+            lh_test_require(test, !cnor_fs_vfs_write(&file, data, sizeof(data), &actual));
+            lh_test_require(test, actual == 99 && writes == 2 && flushes == 1);
             memcpy(expected + cluster_offset(FIRST_CLUSTER) + 500, data, 12);
             memcpy(expected + cluster_offset(last_cluster), data + 12, 28);
             lh_u64_t position;
-            CHECK(cnor_fs_vfs_tell(&file, &position) && position == 500);
+            lh_test_require(test, cnor_fs_vfs_tell(&file, &position) && position == 500);
         }
         else
         {
-            CHECK(!strcmp(test, "fragment") || !strcmp(test, "large"));
-            CHECK(cnor_fs_vfs_write(&file, data, sizeof(data), &actual) && actual == sizeof(data));
-            CHECK(writes == 2 && flushes == 1);
+            lh_test_require(test, !strcmp(selected, "write_fragment") ||
+                                      !strcmp(selected, "write_large"));
+            lh_test_require(test, cnor_fs_vfs_write(&file, data, sizeof(data), &actual) &&
+                                      actual == sizeof(data));
+            lh_test_require(test, writes == 2 && flushes == 1);
             memcpy(expected + cluster_offset(FIRST_CLUSTER) + 500, data, 12);
             memcpy(expected + cluster_offset(last_cluster), data + 12, 28);
-            CHECK(cnor_fs_vfs_seek(&file, 699));
-            CHECK(cnor_fs_vfs_write(&file, data, 1, &actual) && actual == 1);
+            lh_test_require(test, cnor_fs_vfs_seek(&file, 699));
+            lh_test_require(test, cnor_fs_vfs_write(&file, data, 1, &actual) && actual == 1);
             expected[cluster_offset(last_cluster) + 187] = data[0];
-            CHECK(cnor_fs_vfs_close(&file) && cnor_fs_vfs_unmount(&mount));
-            CHECK(cnor_fs_fat_init(&volume, kind, &disk.block, BASE, length, slots, 3, scratch,
-                                   sizeof(scratch)));
-            CHECK(cnor_fs_vfs_mount(&vfs, &mount, "disk", &volume.fs));
-            CHECK(cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &file));
+            lh_test_require(test, cnor_fs_vfs_close(&file) && cnor_fs_vfs_unmount(&mount));
+            lh_test_require(test, cnor_fs_fat_init(&volume, kind, &disk.block, BASE, length, slots,
+                                                   3, scratch, sizeof(scratch)));
+            lh_test_require(test, cnor_fs_vfs_mount(&vfs, &mount, "disk", &volume.fs));
+            lh_test_require(test, cnor_fs_vfs_open(&vfs, "/disk/file.bin", CNOR_FS_READ, &file));
             lh_u64_t size;
-            CHECK(cnor_fs_vfs_size(&file, &size) && size == 700);
-            CHECK(cnor_fs_vfs_seek(&file, 500));
-            CHECK(cnor_fs_vfs_read(&file, readback, sizeof(readback), &actual) &&
-                  actual == sizeof(readback) && !memcmp(data, readback, sizeof(data)));
-            CHECK(cnor_fs_vfs_seek(&file, 699));
-            CHECK(cnor_fs_vfs_read(&file, readback, sizeof(readback), &actual) && actual == 1 &&
-                  readback[0] == data[0]);
+            lh_test_require(test, cnor_fs_vfs_size(&file, &size) && size == 700);
+            lh_test_require(test, cnor_fs_vfs_seek(&file, 500));
+            lh_test_require(test, cnor_fs_vfs_read(&file, readback, sizeof(readback), &actual) &&
+                                      actual == sizeof(readback) &&
+                                      !memcmp(data, readback, sizeof(data)));
+            lh_test_require(test, cnor_fs_vfs_seek(&file, 699));
+            lh_test_require(test, cnor_fs_vfs_read(&file, readback, sizeof(readback), &actual) &&
+                                      actual == 1 && readback[0] == data[0]);
         }
     }
-    CHECK(!memcmp(media, expected, media_size));
-    CHECK(cnor_fs_vfs_close(&file) && cnor_fs_vfs_unmount(&mount));
-    return 0;
+    lh_test_require(test, !memcmp(media, expected, media_size));
+    lh_test_require(test, cnor_fs_vfs_close(&file) && cnor_fs_vfs_unmount(&mount));
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("fs.fat16", "write_policy", run_case),
+    lh_test_entry_initializer("fs.fat16", "write_bounds", run_case),
+    lh_test_entry_initializer("fs.fat16", "write_fragment", run_case),
+    lh_test_entry_initializer("fs.fat16", "write_large", run_case),
+    lh_test_entry_initializer("fs.fat16", "write_corruption", run_case),
+    lh_test_entry_initializer("fs.fat16", "write_write_failure", run_case),
+    lh_test_entry_initializer("fs.fat16", "write_flush_failure", run_case),
+    lh_test_entry_initializer("fs.fat32", "write_policy", run_case),
+    lh_test_entry_initializer("fs.fat32", "write_bounds", run_case),
+    lh_test_entry_initializer("fs.fat32", "write_fragment", run_case),
+    lh_test_entry_initializer("fs.fat32", "write_large", run_case),
+    lh_test_entry_initializer("fs.fat32", "write_corruption", run_case),
+    lh_test_entry_initializer("fs.fat32", "write_write_failure", run_case),
+    lh_test_entry_initializer("fs.fat32", "write_flush_failure", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

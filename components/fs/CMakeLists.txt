@@ -38,75 +38,48 @@ add_subdirectory(adapters/mbr ${CNOR_PART_EXCLUDE})
 add_subdirectory(adapters/sd ${CNOR_PART_EXCLUDE})
 
 if(CNOR_PROJECT_TESTS)
-    add_executable(cnor_fs_utf16_tests tests/src/cnor/fs/utf16.c)
-    target_link_libraries(cnor_fs_utf16_tests PRIVATE cnor_fs_utf16)
-    foreach(case vectors malformed bounds roundtrip transcode)
-        add_test(NAME fs.utf16.${case} COMMAND cnor_fs_utf16_tests ${case})
-    endforeach()
-    add_executable(cnor_fs_clock_tests tests/src/cnor/fs/clock.c)
-    target_link_libraries(cnor_fs_clock_tests PRIVATE cnor_fs_clock_seconds)
-    foreach(case days range)
-        add_test(NAME fs.clock.${case} COMMAND cnor_fs_clock_tests ${case})
-    endforeach()
-    add_executable(cnor_fs_block_tests tests/src/cnor/fs/block.c)
-    target_link_libraries(cnor_fs_block_tests PRIVATE cnor_fs_block_bytes cnor_fs_ramdisk)
-    foreach(case geometry blocks invalid partial byte_bounds readonly)
-        add_test(NAME fs.block.${case} COMMAND cnor_fs_block_tests ${case})
-    endforeach()
-    add_executable(cnor_fs_mbr_tests tests/src/adapters/mbr/test.c)
-    target_link_libraries(cnor_fs_mbr_tests PRIVATE cnor_fs_mbr cnor_fs_ramdisk)
-    foreach(case valid large signature overlap bounds empty container bootflag scratch)
-        add_test(NAME fs.mbr.${case} COMMAND cnor_fs_mbr_tests ${case})
-    endforeach()
-    add_executable(cnor_fs_gpt_tests tests/src/adapters/gpt/test.c)
-    target_link_libraries(cnor_fs_gpt_tests PRIVATE cnor_fs_gpt cnor_fs_ramdisk)
-    foreach(case valid unused index range_capacity protective protective_signature signature revision header_crc entries_crc backup_crc backup_missing overlap bounds unordered unused_extent scratch)
-        add_test(NAME fs.gpt.${case} COMMAND cnor_fs_gpt_tests ${case})
-    endforeach()
-    add_executable(cnor_fs_ext2_tests tests/src/adapters/ext2/test.c)
-    target_link_libraries(cnor_fs_ext2_tests PRIVATE cnor_fs_ext2 cnor_fs_vfs cnor_fs_ramdisk)
-    foreach(case geometry rejects args overflow failure listing read indirect dindirect hole flags missing mechanisms slots corrupt dates)
-        add_test(NAME fs.ext2.${case} COMMAND cnor_fs_ext2_tests ${case})
-    endforeach()
-    add_executable(cnor_fs_mstick_tests tests/src/adapters/mstick/test.c)
-    target_link_libraries(cnor_fs_mstick_tests PRIVATE cnor_fs_mstick_pro)
-    foreach(case read signature duplicate attribute_bounds geometry identity ready_timeout transfer_failure reject)
-        add_test(NAME fs.mstick.${case} COMMAND cnor_fs_mstick_tests ${case})
-    endforeach()
-    add_executable(cnor_fs_sd_tests tests/src/adapters/sd/card.c)
-    target_link_libraries(cnor_fs_sd_tests PRIVATE cnor_fs_sd_card)
-    foreach(case standard old high absent failure)
-        add_test(NAME fs.sd.${case} COMMAND cnor_fs_sd_tests ${case})
-    endforeach()
-    add_executable(cnor_fs_fat16_tests tests/src/adapters/fat16/test.c)
-    target_link_libraries(cnor_fs_fat16_tests PRIVATE cnor_fs_fat16 cnor_fs_vfs cnor_fs_ramdisk)
-    foreach(case geometry fragment io_failure empty slots paths listing short_chain long_chain cycle directory_cycle bad_cluster outside mirror duplicate)
-        add_test(NAME fs.fat16.${case} COMMAND cnor_fs_fat16_tests ${case})
-    endforeach()
-    add_executable(cnor_fs_fat32_tests tests/src/adapters/fat32/test.c)
-    target_link_libraries(cnor_fs_fat32_tests PRIVATE cnor_fs_fat32 cnor_fs_fat16 cnor_fs_vfs cnor_fs_ramdisk)
-    foreach(case geometry fragment active reserved_bits mirror cycle bad_chain bad_checksum bad_ordinal bad_padding bad_type duplicate unicode unicode_boundary high_start lfn_limit lfn_exact listing)
-        add_test(NAME fs.fat32.${case} COMMAND cnor_fs_fat32_tests ${case})
-    endforeach()
-    add_executable(cnor_fs_fat_write_tests tests/src/adapters/fat/write/test.c)
-    target_link_libraries(cnor_fs_fat_write_tests PRIVATE cnor_fs_fat_write cnor_fs_vfs cnor_fs_ramdisk)
-    foreach(variant 16 32)
-        foreach(case policy bounds fragment large corruption write_failure flush_failure)
-            add_test(NAME fs.fat${variant}.write_${case} COMMAND cnor_fs_fat_write_tests ${variant} ${case})
-        endforeach()
-    endforeach()
-    add_executable(cnor_fs_fat_alias_tests tests/src/adapters/fat/alias.c)
-    target_link_libraries(cnor_fs_fat_alias_tests PRIVATE cnor_fs_fat_alias cnor_fs_fat_lfn_encode)
-    foreach(case alias encode)
-        add_test(NAME fs.fat_alias.${case} COMMAND cnor_fs_fat_alias_tests ${case})
-    endforeach()
-    add_executable(cnor_fs_fat_grow_tests tests/src/adapters/fat/grow.c)
-    target_link_libraries(cnor_fs_fat_grow_tests PRIVATE cnor_fs_fat_rename cnor_fs_fat_remove cnor_fs_fat_mkdir cnor_fs_fat_resize cnor_fs_fat_create cnor_fs_fat_stamp cnor_fs_fat_write cnor_fs_vfs cnor_fs_ramdisk)
-    foreach(variant 16 32)
-        foreach(case create grow shrink refuse directory remove mkdir rename rename_failure long long_failure stamp sequential space failure interruption)
-            add_test(NAME fs.fat${variant}.grow_${case} COMMAND cnor_fs_fat_grow_tests ${variant} ${case})
-        endforeach()
-    endforeach()
+    cnor_add_tests(cnor_fs_utf16_tests
+        SOURCES tests/src/cnor/fs/utf16.c
+        LIBRARIES cnor_fs_utf16)
+    cnor_add_tests(cnor_fs_clock_tests
+        SOURCES tests/src/cnor/fs/clock.c
+        LIBRARIES cnor_fs_clock_seconds)
+    cnor_add_tests(cnor_fs_block_tests
+        SOURCES tests/src/cnor/fs/block.c
+        LIBRARIES cnor_fs_block_bytes cnor_fs_ramdisk)
+    cnor_add_tests(cnor_fs_mbr_tests
+        SOURCES tests/src/adapters/mbr/test.c
+        LIBRARIES cnor_fs_mbr cnor_fs_ramdisk)
+    cnor_add_tests(cnor_fs_gpt_tests
+        SOURCES tests/src/adapters/gpt/test.c
+        LIBRARIES cnor_fs_gpt cnor_fs_ramdisk)
+    cnor_add_tests(cnor_fs_ext2_tests
+        SOURCES tests/src/adapters/ext2/test.c
+        LIBRARIES cnor_fs_ext2 cnor_fs_vfs cnor_fs_ramdisk)
+    cnor_add_tests(cnor_fs_ext2_image_tests
+        SOURCES tests/src/adapters/ext2/image.c
+        LIBRARIES cnor_fs_ext2 cnor_fs_vfs cnor_fs_ramdisk)
+    cnor_add_tests(cnor_fs_mstick_tests
+        SOURCES tests/src/adapters/mstick/test.c
+        LIBRARIES cnor_fs_mstick_pro)
+    cnor_add_tests(cnor_fs_sd_tests
+        SOURCES tests/src/adapters/sd/card.c
+        LIBRARIES cnor_fs_sd_card)
+    cnor_add_tests(cnor_fs_fat16_tests
+        SOURCES tests/src/adapters/fat16/test.c
+        LIBRARIES cnor_fs_fat16 cnor_fs_vfs cnor_fs_ramdisk)
+    cnor_add_tests(cnor_fs_fat32_tests
+        SOURCES tests/src/adapters/fat32/test.c
+        LIBRARIES cnor_fs_fat32 cnor_fs_fat16 cnor_fs_vfs cnor_fs_ramdisk)
+    cnor_add_tests(cnor_fs_fat_write_tests
+        SOURCES tests/src/adapters/fat/write/test.c
+        LIBRARIES cnor_fs_fat_write cnor_fs_vfs cnor_fs_ramdisk)
+    cnor_add_tests(cnor_fs_fat_alias_tests
+        SOURCES tests/src/adapters/fat/alias.c
+        LIBRARIES cnor_fs_fat_alias cnor_fs_fat_lfn_encode)
+    cnor_add_tests(cnor_fs_fat_grow_tests
+        SOURCES tests/src/adapters/fat/grow.c
+        LIBRARIES cnor_fs_fat_rename cnor_fs_fat_remove cnor_fs_fat_mkdir cnor_fs_fat_resize cnor_fs_fat_create cnor_fs_fat_stamp cnor_fs_fat_write cnor_fs_vfs cnor_fs_ramdisk)
     option(CNOR_TEST_FAT16_IMAGE "Test an independently formatted FAT16 image" OFF)
     option(CNOR_TEST_FAT32_IMAGE "Test an independently formatted FAT32 image" OFF)
     if(CNOR_TEST_FAT16_IMAGE OR CNOR_TEST_FAT32_IMAGE)
@@ -117,8 +90,10 @@ if(CNOR_PROJECT_TESTS)
         if(NOT CNOR_MKFS_FAT OR NOT CNOR_MMD OR NOT CNOR_MCOPY OR NOT CNOR_FSCK_FAT)
             message(FATAL_ERROR "FAT image test requires mkfs.fat, fsck.fat, mmd and mcopy")
         endif()
+        # Its only case needs an image, which the scripts below prepare.
+        cnor_require_test()
         add_executable(cnor_fs_fat_image_tests tests/src/adapters/fat/image.c)
-        target_link_libraries(cnor_fs_fat_image_tests PRIVATE cnor_fs_fat_rename cnor_fs_fat_remove cnor_fs_fat_mkdir cnor_fs_fat_create cnor_fs_fat_resize cnor_fs_fat_write cnor_fs_fat16 cnor_fs_fat32 cnor_fs_vfs cnor_fs_ramdisk)
+        target_link_libraries(cnor_fs_fat_image_tests PRIVATE cnor_test cnor_fs_fat_rename cnor_fs_fat_remove cnor_fs_fat_mkdir cnor_fs_fat_create cnor_fs_fat_resize cnor_fs_fat_write cnor_fs_fat16 cnor_fs_fat32 cnor_fs_vfs cnor_fs_ramdisk)
         if(CNOR_TEST_FAT16_IMAGE)
             add_test(NAME fs.fat16.external_image COMMAND "${CMAKE_COMMAND}"
                 "-DMKFS=${CNOR_MKFS_FAT}" "-DMMD=${CNOR_MMD}" "-DMCOPY=${CNOR_MCOPY}"
@@ -136,9 +111,7 @@ if(CNOR_PROJECT_TESTS)
                 -P "${PROJECT_SOURCE_DIR}/tests/src/adapters/fat/image.cmake")
         endif()
     endif()
-    add_executable(cnor_fs_vfs_tests tests/src/cnor/fs/vfs.c)
-    target_link_libraries(cnor_fs_vfs_tests PRIVATE cnor_fs_vfs cnor_fs_extent cnor_fs_ramdisk)
-    foreach(case read_write mounts paths permissions lifetime bounds extents close_retry listing arguments release)
-        add_test(NAME fs.vfs.${case} COMMAND cnor_fs_vfs_tests ${case})
-    endforeach()
+    cnor_add_tests(cnor_fs_vfs_tests
+        SOURCES tests/src/cnor/fs/vfs.c
+        LIBRARIES cnor_fs_vfs cnor_fs_extent cnor_fs_ramdisk)
 endif()

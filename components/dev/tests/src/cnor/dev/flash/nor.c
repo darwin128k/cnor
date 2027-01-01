@@ -3,26 +3,11 @@
  * @brief Hosted NOR bounds, transfer and provider failure tests.
  */
 #include "cnor/dev/flash/nor.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
-
-/**
- * @brief Fail the current test if an assertion fails.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Record callback invocations and inject a transfer failure.
@@ -66,52 +51,65 @@ read_fixture(void *context, lh_u64_t offset, lh_u8_t *data, lh_usize_t size)
 
 /**
  * @brief Execute an independent NOR contract test.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for success, one for assertion failure, two for unknown test.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     struct fixture f = {0, 0, lh_bool_false};
     cnor_dev_flash_nor_t nor = {UINT64_MAX, read_fixture, &f};
     uint8_t bytes[4] = {0xa5, 0xa5, 0xa5, 0xa5};
-    CHECK(argc == 2);
-    if (!strcmp(argv[1], "read"))
+    if (!strcmp(selected, "read"))
     {
-        CHECK(cnor_dev_flash_nor_read(&nor, UINT64_MAX - 2, bytes + 1, 2));
-        CHECK(f.calls == 1 && f.offset == UINT64_MAX - 2);
-        CHECK(bytes[0] == 0xa5 && bytes[1] == 0xfd && bytes[2] == 0xfe && bytes[3] == 0xa5);
+        lh_test_require(test, cnor_dev_flash_nor_read(&nor, UINT64_MAX - 2, bytes + 1, 2));
+        lh_test_require(test, f.calls == 1 && f.offset == UINT64_MAX - 2);
+        lh_test_require(test, bytes[0] == 0xa5 && bytes[1] == 0xfd && bytes[2] == 0xfe &&
+                                  bytes[3] == 0xa5);
     }
-    else if (!strcmp(argv[1], "bounds"))
+    else if (!strcmp(selected, "bounds"))
     {
-        CHECK(!cnor_dev_flash_nor_read(&nor, UINT64_MAX - 1, bytes, 2));
-        CHECK(!cnor_dev_flash_nor_read(&nor, UINT64_MAX, bytes, 1));
-        CHECK(cnor_dev_flash_nor_read(&nor, UINT64_MAX, NULL, 0));
-        CHECK(!cnor_dev_flash_nor_read(&nor, 0, NULL, 1));
+        lh_test_require(test, !cnor_dev_flash_nor_read(&nor, UINT64_MAX - 1, bytes, 2));
+        lh_test_require(test, !cnor_dev_flash_nor_read(&nor, UINT64_MAX, bytes, 1));
+        lh_test_require(test, cnor_dev_flash_nor_read(&nor, UINT64_MAX, NULL, 0));
+        lh_test_require(test, !cnor_dev_flash_nor_read(&nor, 0, NULL, 1));
         nor.capacity = 4;
-        CHECK(!cnor_dev_flash_nor_read(&nor, 5, NULL, 0));
-        CHECK(f.calls == 0 && bytes[0] == 0xa5);
+        lh_test_require(test, !cnor_dev_flash_nor_read(&nor, 5, NULL, 0));
+        lh_test_require(test, f.calls == 0 && bytes[0] == 0xa5);
     }
-    else if (!strcmp(argv[1], "invalid"))
+    else if (!strcmp(selected, "invalid"))
     {
-        CHECK(!cnor_dev_flash_nor_read(NULL, 0, bytes, 1));
+        lh_test_require(test, !cnor_dev_flash_nor_read(NULL, 0, bytes, 1));
         nor.capacity = 0;
-        CHECK(!cnor_dev_flash_nor_read(&nor, 0, bytes, 1));
+        lh_test_require(test, !cnor_dev_flash_nor_read(&nor, 0, bytes, 1));
         nor.capacity = 4;
         nor.read = NULL;
-        CHECK(!cnor_dev_flash_nor_read(&nor, 0, bytes, 1));
-        CHECK(f.calls == 0);
+        lh_test_require(test, !cnor_dev_flash_nor_read(&nor, 0, bytes, 1));
+        lh_test_require(test, f.calls == 0);
     }
-    else if (!strcmp(argv[1], "failure"))
+    else if (!strcmp(selected, "failure"))
     {
         f.fail = lh_bool_true;
-        CHECK(!cnor_dev_flash_nor_read(&nor, 9, bytes, 1));
-        CHECK(f.calls == 1 && bytes[0] == 9);
+        lh_test_require(test, !cnor_dev_flash_nor_read(&nor, 9, bytes, 1));
+        lh_test_require(test, f.calls == 1 && bytes[0] == 9);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("dev.flash_nor", "read", run_case),
+    lh_test_entry_initializer("dev.flash_nor", "bounds", run_case),
+    lh_test_entry_initializer("dev.flash_nor", "invalid", run_case),
+    lh_test_entry_initializer("dev.flash_nor", "failure", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

@@ -6,27 +6,13 @@
 #include "cnor/sys/user/directory/abi.h"
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/extent.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Fail at the assertion site.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Size of one simulated page in bytes.
  */
@@ -237,18 +223,15 @@ dated(void *context, const char *path, size_t index, cnor_fs_entry_t *found)
 
 /**
  * @brief Run the selected case.
- * @param[in] argc Argument count.
- * @param[in] argv Name of the case.
- * @return Zero on success, one on a failed check, two for an unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
-    const char *name = argv[1];
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_virtual_backend_t backend = {map, unmap, lookup, NULL};
     cnor_virtual_t space;
-    CHECK(cnor_virtual_init(&space, CNOR_TEST_PAGE, &backend));
+    lh_test_require(test, cnor_virtual_init(&space, CNOR_TEST_PAGE, &backend));
     cnor_process_page_t owned[] = {
         {0x1000, 0x9000, true}, {0x2000, 0xa000, true}, {0x3000, 0xb000, true}};
     cnor_process_pages_t pages = {0};
@@ -265,115 +248,163 @@ main(int argc, char **argv)
     cnor_fs_extent_entry_t files[] = {{"readme", 0, 32, 5, false},
                                       {"bin/shell", 32, 32, 17, false},
                                       {"bin/hello", 64, 32, 32, false}};
-    CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, true));
-    CHECK(cnor_fs_extent_init(&volume, &disk.block, files, 3, scratch, sizeof(scratch)));
+    lh_test_require(test, cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, true));
+    lh_test_require(test,
+                    cnor_fs_extent_init(&volume, &disk.block, files, 3, scratch, sizeof(scratch)));
     cnor_fs_vfs_t vfs;
     cnor_fs_vfs_mount_t mount = {0}, *mounts[1];
-    CHECK(cnor_fs_vfs_init(&vfs, mounts, 1) && cnor_fs_vfs_mount(&vfs, &mount, "ram", &volume.fs));
+    lh_test_require(test, cnor_fs_vfs_init(&vfs, mounts, 1) &&
+                              cnor_fs_vfs_mount(&vfs, &mount, "ram", &volume.fs));
     const cnor_sys_user_directory_grant_t grants[] = {{"/ram", false}, {"/ram/bin", false}};
     const uint32_t buffer = CNOR_TEST_DATA + CNOR_TEST_BUFFER;
     const uint8_t *record = bytes + CNOR_TEST_BUFFER;
     cnor_sys_user_directory_t table;
-    CHECK(cnor_sys_user_directory_init(&table, &vfs, grants, 2, &access, &entry));
-    if (!strcmp(name, "list"))
+    lh_test_require(test, cnor_sys_user_directory_init(&table, &vfs, grants, 2, &access, &entry));
+    if (!strcmp(selected, "list"))
     {
         cnor_syscall_result_t result = list(&table, "/ram", 0, buffer, 64);
-        CHECK(result.status == CNOR_SYSCALL_OK && result.value == 6);
-        CHECK(unpack(record) == CNOR_SYS_USER_DIRECTORY_FILE && unpack(record + 4) == 5 &&
-              !unpack(record + 8) && !strcmp((const char *)record + 20, "readme"));
+        lh_test_require(test, result.status == CNOR_SYSCALL_OK && result.value == 6);
+        lh_test_require(test, unpack(record) == CNOR_SYS_USER_DIRECTORY_FILE &&
+                                  unpack(record + 4) == 5 && !unpack(record + 8) &&
+                                  !strcmp((const char *)record + 20, "readme"));
         static const uint8_t unknown[8] = {0};
-        CHECK(!memcmp(record + 12, unknown, sizeof(unknown)));
+        lh_test_require(test, !memcmp(record + 12, unknown, sizeof(unknown)));
         result = list(&table, "/ram", 1, buffer, 64);
-        CHECK(result.status == CNOR_SYSCALL_OK && result.value == 3);
-        CHECK(unpack(record) == CNOR_SYS_USER_DIRECTORY_DIRECTORY &&
-              !strcmp((const char *)record + 20, "bin"));
+        lh_test_require(test, result.status == CNOR_SYSCALL_OK && result.value == 3);
+        lh_test_require(test, unpack(record) == CNOR_SYS_USER_DIRECTORY_DIRECTORY &&
+                                  !strcmp((const char *)record + 20, "bin"));
         result = list(&table, "/ram/bin", 1, buffer, 64);
-        CHECK(result.status == CNOR_SYSCALL_OK && unpack(record + 4) == 32 &&
-              !strcmp((const char *)record + 20, "hello"));
+        lh_test_require(test, result.status == CNOR_SYSCALL_OK && unpack(record + 4) == 32 &&
+                                  !strcmp((const char *)record + 20, "hello"));
         static const uint8_t packed[8] = {0xea, 0x07, 3, 4, 5, 6, 8, 0};
         original = volume.fs.readdir;
         volume.fs.readdir = dated;
         result = list(&table, "/ram", 0, buffer, 64);
-        CHECK(result.status == CNOR_SYSCALL_OK && !memcmp(record + 12, packed, sizeof(packed)));
+        lh_test_require(test, result.status == CNOR_SYSCALL_OK &&
+                                  !memcmp(record + 12, packed, sizeof(packed)));
     }
-    else if (!strcmp(name, "end"))
+    else if (!strcmp(selected, "end"))
     {
-        CHECK(list(&table, "/ram", 2, buffer, 64).status == CNOR_SYSCALL_UNAVAILABLE);
-        CHECK(list(&table, "/ram/bin", 2, buffer, 64).status == CNOR_SYSCALL_UNAVAILABLE);
-        CHECK(list(&table, "/ram/bin", UINT32_MAX, buffer, 64).status == CNOR_SYSCALL_UNAVAILABLE);
+        lh_test_require(test,
+                        list(&table, "/ram", 2, buffer, 64).status == CNOR_SYSCALL_UNAVAILABLE);
+        lh_test_require(test,
+                        list(&table, "/ram/bin", 2, buffer, 64).status == CNOR_SYSCALL_UNAVAILABLE);
+        lh_test_require(test, list(&table, "/ram/bin", UINT32_MAX, buffer, 64).status ==
+                                  CNOR_SYSCALL_UNAVAILABLE);
     }
-    else if (!strcmp(name, "rights"))
+    else if (!strcmp(selected, "rights"))
     {
         /* A plain permission does not extend to directories below it. */
-        CHECK(cnor_sys_user_directory_init(&table, &vfs, grants, 1, &access, &entry));
-        CHECK(list(&table, "/ram", 0, buffer, 64).status == CNOR_SYSCALL_OK);
-        CHECK(list(&table, "/ram/bin", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
-        CHECK(list(&table, "/ram/none", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
-        CHECK(list(&table, "/ra", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
-        CHECK(list(&table, "", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
-        CHECK(cnor_sys_user_directory_init(&table, &vfs, NULL, 0, &access, &entry));
-        CHECK(list(&table, "/ram", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test,
+                        cnor_sys_user_directory_init(&table, &vfs, grants, 1, &access, &entry));
+        lh_test_require(test, list(&table, "/ram", 0, buffer, 64).status == CNOR_SYSCALL_OK);
+        lh_test_require(test,
+                        list(&table, "/ram/bin", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test,
+                        list(&table, "/ram/none", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, list(&table, "/ra", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, list(&table, "", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, cnor_sys_user_directory_init(&table, &vfs, NULL, 0, &access, &entry));
+        lh_test_require(test, list(&table, "/ram", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
     }
-    else if (!strcmp(name, "below"))
+    else if (!strcmp(selected, "below"))
     {
         const cnor_sys_user_directory_grant_t tree[] = {{"/ram", true}};
         const cnor_sys_user_directory_grant_t branch[] = {{"/ram/bin", true}};
-        CHECK(cnor_sys_user_directory_init(&table, &vfs, tree, 1, &access, &entry));
-        CHECK(list(&table, "/ram", 0, buffer, 64).status == CNOR_SYSCALL_OK);
-        CHECK(list(&table, "/ram/bin", 1, buffer, 64).status == CNOR_SYSCALL_OK);
-        CHECK(list(&table, "/ram/none", 0, buffer, 64).status == CNOR_SYSCALL_UNAVAILABLE);
-        CHECK(list(&table, "/ram/", 0, buffer, 64).status == CNOR_SYSCALL_UNAVAILABLE);
-        CHECK(list(&table, "/ram/../ram", 0, buffer, 64).status == CNOR_SYSCALL_UNAVAILABLE);
-        CHECK(list(&table, "/rambo", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
-        CHECK(list(&table, "/", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
-        CHECK(cnor_sys_user_directory_init(&table, &vfs, branch, 1, &access, &entry));
-        CHECK(list(&table, "/ram/bin", 0, buffer, 64).status == CNOR_SYSCALL_OK);
-        CHECK(list(&table, "/ram", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
-        CHECK(list(&table, "/ram/binary", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, cnor_sys_user_directory_init(&table, &vfs, tree, 1, &access, &entry));
+        lh_test_require(test, list(&table, "/ram", 0, buffer, 64).status == CNOR_SYSCALL_OK);
+        lh_test_require(test, list(&table, "/ram/bin", 1, buffer, 64).status == CNOR_SYSCALL_OK);
+        lh_test_require(test, list(&table, "/ram/none", 0, buffer, 64).status ==
+                                  CNOR_SYSCALL_UNAVAILABLE);
+        lh_test_require(test,
+                        list(&table, "/ram/", 0, buffer, 64).status == CNOR_SYSCALL_UNAVAILABLE);
+        lh_test_require(test, list(&table, "/ram/../ram", 0, buffer, 64).status ==
+                                  CNOR_SYSCALL_UNAVAILABLE);
+        lh_test_require(test, list(&table, "/rambo", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, list(&table, "/", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test,
+                        cnor_sys_user_directory_init(&table, &vfs, branch, 1, &access, &entry));
+        lh_test_require(test, list(&table, "/ram/bin", 0, buffer, 64).status == CNOR_SYSCALL_OK);
+        lh_test_require(test, list(&table, "/ram", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test,
+                        list(&table, "/ram/binary", 0, buffer, 64).status == CNOR_SYSCALL_DENIED);
     }
-    else if (!strcmp(name, "bounds"))
+    else if (!strcmp(selected, "bounds"))
     {
         /* Header, six letters and the terminating zero. */
-        CHECK(list(&table, "/ram", 0, buffer, 27).status == CNOR_SYSCALL_OK);
+        lh_test_require(test, list(&table, "/ram", 0, buffer, 27).status == CNOR_SYSCALL_OK);
         memset(bytes + CNOR_TEST_BUFFER, 0x5a, 27);
-        CHECK(list(&table, "/ram", 0, buffer, 26).status == CNOR_SYSCALL_DENIED);
-        CHECK(list(&table, "/ram", 0, buffer, 0).status == CNOR_SYSCALL_DENIED);
-        CHECK(record[0] == 0x5a && record[26] == 0x5a);
-        CHECK(list(&table, "/ram", 0, CNOR_TEST_RO, 64).status == CNOR_SYSCALL_DENIED);
-        CHECK(list(&table, "/ram", 0, CNOR_TEST_FOREIGN, 64).status == CNOR_SYSCALL_DENIED);
-        CHECK(list(&table, "/ram", 0, UINT32_MAX, 64).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, list(&table, "/ram", 0, buffer, 26).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, list(&table, "/ram", 0, buffer, 0).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, record[0] == 0x5a && record[26] == 0x5a);
+        lh_test_require(test,
+                        list(&table, "/ram", 0, CNOR_TEST_RO, 64).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, list(&table, "/ram", 0, CNOR_TEST_FOREIGN, 64).status ==
+                                  CNOR_SYSCALL_DENIED);
+        lh_test_require(test,
+                        list(&table, "/ram", 0, UINT32_MAX, 64).status == CNOR_SYSCALL_DENIED);
         /* The record ends in a page that the process must not write. */
-        CHECK(list(&table, "/ram", 0, CNOR_TEST_RO - 13u, 64).status == CNOR_SYSCALL_DENIED);
-        CHECK(!bytes[CNOR_TEST_RO - 13u - CNOR_TEST_DATA]);
+        lh_test_require(test, list(&table, "/ram", 0, CNOR_TEST_RO - 13u, 64).status ==
+                                  CNOR_SYSCALL_DENIED);
+        lh_test_require(test, !bytes[CNOR_TEST_RO - 13u - CNOR_TEST_DATA]);
         cnor_syscall_request_t request = {CNOR_SYS_USER_DIRECTORY_READ, CNOR_TEST_DATA,
                                           CNOR_TEST_FOREIGN - 8u};
-        CHECK(cnor_sys_user_directory_call(&table, &request).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, cnor_sys_user_directory_call(&table, &request).status ==
+                                  CNOR_SYSCALL_DENIED);
         request.first = CNOR_TEST_FOREIGN;
-        CHECK(cnor_sys_user_directory_call(&table, &request).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, cnor_sys_user_directory_call(&table, &request).status ==
+                                  CNOR_SYSCALL_DENIED);
     }
-    else if (!strcmp(name, "invalid"))
+    else if (!strcmp(selected, "invalid"))
     {
         const cnor_sys_user_directory_grant_t relative[] = {{"ram", false}},
                                               open[] = {{"/ram/../ram", false}},
                                               missing[] = {{NULL, false}};
         cnor_user_memory_access_t blind = {&pages, read_user, NULL, NULL};
-        CHECK(!cnor_sys_user_directory_init(&table, &vfs, relative, 1, &access, &entry));
-        CHECK(!cnor_sys_user_directory_init(&table, &vfs, open, 1, &access, &entry));
-        CHECK(!cnor_sys_user_directory_init(&table, &vfs, missing, 1, &access, &entry));
-        CHECK(!cnor_sys_user_directory_init(&table, &vfs, NULL, 1, &access, &entry));
-        CHECK(!cnor_sys_user_directory_init(&table, NULL, grants, 2, &access, &entry));
-        CHECK(!cnor_sys_user_directory_init(&table, &vfs, grants, 2, NULL, &entry));
-        CHECK(!cnor_sys_user_directory_init(&table, &vfs, grants, 2, &blind, &entry));
-        CHECK(!cnor_sys_user_directory_init(&table, &vfs, grants, 2, &access, NULL));
-        CHECK(!cnor_sys_user_directory_init(NULL, &vfs, grants, 2, &access, &entry));
+        lh_test_require(test,
+                        !cnor_sys_user_directory_init(&table, &vfs, relative, 1, &access, &entry));
+        lh_test_require(test,
+                        !cnor_sys_user_directory_init(&table, &vfs, open, 1, &access, &entry));
+        lh_test_require(test,
+                        !cnor_sys_user_directory_init(&table, &vfs, missing, 1, &access, &entry));
+        lh_test_require(test,
+                        !cnor_sys_user_directory_init(&table, &vfs, NULL, 1, &access, &entry));
+        lh_test_require(test,
+                        !cnor_sys_user_directory_init(&table, NULL, grants, 2, &access, &entry));
+        lh_test_require(test, !cnor_sys_user_directory_init(&table, &vfs, grants, 2, NULL, &entry));
+        lh_test_require(test,
+                        !cnor_sys_user_directory_init(&table, &vfs, grants, 2, &blind, &entry));
+        lh_test_require(test,
+                        !cnor_sys_user_directory_init(&table, &vfs, grants, 2, &access, NULL));
+        lh_test_require(test,
+                        !cnor_sys_user_directory_init(NULL, &vfs, grants, 2, &access, &entry));
         cnor_syscall_request_t request = {CNOR_SYS_USER_DIRECTORY_READ + 1u, 0, 0};
-        CHECK(cnor_sys_user_directory_call(&table, &request).status == CNOR_SYSCALL_UNSUPPORTED);
-        CHECK(cnor_sys_user_directory_call(&table, NULL).status == CNOR_SYSCALL_DENIED);
-        CHECK(cnor_sys_user_directory_call(NULL, &request).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test, cnor_sys_user_directory_call(&table, &request).status ==
+                                  CNOR_SYSCALL_UNSUPPORTED);
+        lh_test_require(test,
+                        cnor_sys_user_directory_call(&table, NULL).status == CNOR_SYSCALL_DENIED);
+        lh_test_require(test,
+                        cnor_sys_user_directory_call(NULL, &request).status == CNOR_SYSCALL_DENIED);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("sys.user_directory", "list", run_case),
+    lh_test_entry_initializer("sys.user_directory", "end", run_case),
+    lh_test_entry_initializer("sys.user_directory", "rights", run_case),
+    lh_test_entry_initializer("sys.user_directory", "below", run_case),
+    lh_test_entry_initializer("sys.user_directory", "bounds", run_case),
+    lh_test_entry_initializer("sys.user_directory", "invalid", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

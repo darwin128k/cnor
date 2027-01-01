@@ -3,25 +3,10 @@
  * @brief Hosted channel notification and scheduler wait integration tests.
  */
 #include "cnor/ipc/channel.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
-
-/**
- * @brief Stop the test when an assertion fails.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Receive one scalar after an optional scheduler wait.
@@ -46,76 +31,92 @@ receive(void *context)
 
 /**
  * @brief Execute the selected channel test.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for success, one for assertion failure, two for unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_scheduler_t scheduler;
     cnor_task_slot_t slot;
     cnor_ipc_channel_t channel;
     cnor_ipc_message_t message;
-    CHECK(cnor_scheduler_init(&scheduler, &slot, 1));
-    CHECK(cnor_ipc_channel_init(&channel, &scheduler, 1, &message, 1));
-    CHECK(cnor_scheduler_add(&scheduler, receive, &channel));
-    if (!strcmp(argv[1], "early"))
+    lh_test_require(test, cnor_scheduler_init(&scheduler, &slot, 1));
+    lh_test_require(test, cnor_ipc_channel_init(&channel, &scheduler, 1, &message, 1));
+    lh_test_require(test, cnor_scheduler_add(&scheduler, receive, &channel));
+    if (!strcmp(selected, "early"))
     {
-        CHECK(cnor_ipc_channel_send(&channel, 2, 42));
-        CHECK(!cnor_ipc_channel_send(&channel, 2, 99));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(slot.status == CNOR_TASK_COMPLETE);
+        lh_test_require(test, cnor_ipc_channel_send(&channel, 2, 42));
+        lh_test_require(test, !cnor_ipc_channel_send(&channel, 2, 99));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, slot.status == CNOR_TASK_COMPLETE);
     }
-    else if (!strcmp(argv[1], "blocked") || !strcmp(argv[1], "stale"))
+    else if (!strcmp(selected, "blocked") || !strcmp(selected, "stale"))
     {
-        if (!strcmp(argv[1], "stale"))
+        if (!strcmp(selected, "stale"))
         {
             cnor_ipc_message_t old;
-            CHECK(cnor_ipc_channel_send(&channel, 2, 11));
-            CHECK(cnor_ipc_channel_receive(&channel, 1, &old) && old.value == 11);
+            lh_test_require(test, cnor_ipc_channel_send(&channel, 2, 11));
+            lh_test_require(test, cnor_ipc_channel_receive(&channel, 1, &old) && old.value == 11);
         }
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(slot.status == CNOR_TASK_WAITING);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING);
-        CHECK(cnor_ipc_channel_send(&channel, 2, 42) && slot.status == CNOR_TASK_READY);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(slot.status == CNOR_TASK_COMPLETE);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, slot.status == CNOR_TASK_WAITING);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING);
+        lh_test_require(test,
+                        cnor_ipc_channel_send(&channel, 2, 42) && slot.status == CNOR_TASK_READY);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, slot.status == CNOR_TASK_COMPLETE);
     }
-    else if (!strcmp(argv[1], "close_waiting"))
+    else if (!strcmp(selected, "close_waiting"))
     {
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(!cnor_ipc_channel_close(&channel, 1));
-        CHECK(cnor_scheduler_cancel(&scheduler, receive, &channel));
-        CHECK(cnor_scheduler_remove(&scheduler, receive, &channel));
-        CHECK(cnor_ipc_channel_close(&channel, 1) && cnor_ipc_channel_close(&channel, 1));
-        CHECK(!cnor_ipc_channel_send(&channel, 2, 42));
-        CHECK(!cnor_ipc_channel_receive(&channel, 1, &message));
-        CHECK(cnor_ipc_channel_wait(&channel, 1) == CNOR_WAIT_ERROR);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, !cnor_ipc_channel_close(&channel, 1));
+        lh_test_require(test, cnor_scheduler_cancel(&scheduler, receive, &channel));
+        lh_test_require(test, cnor_scheduler_remove(&scheduler, receive, &channel));
+        lh_test_require(test,
+                        cnor_ipc_channel_close(&channel, 1) && cnor_ipc_channel_close(&channel, 1));
+        lh_test_require(test, !cnor_ipc_channel_send(&channel, 2, 42));
+        lh_test_require(test, !cnor_ipc_channel_receive(&channel, 1, &message));
+        lh_test_require(test, cnor_ipc_channel_wait(&channel, 1) == CNOR_WAIT_ERROR);
     }
-    else if (!strcmp(argv[1], "close_queued"))
+    else if (!strcmp(selected, "close_queued"))
     {
-        CHECK(cnor_ipc_channel_send(&channel, 2, 42));
-        CHECK(!cnor_ipc_channel_close(&channel, 2));
-        CHECK(cnor_scheduler_cancel(&scheduler, receive, &channel));
-        CHECK(cnor_scheduler_remove(&scheduler, receive, &channel));
-        CHECK(cnor_ipc_channel_close(&channel, 1));
-        CHECK(!channel.mailbox.count && !channel.event.pending);
-        CHECK(!cnor_ipc_channel_send(&channel, 2, 42));
+        lh_test_require(test, cnor_ipc_channel_send(&channel, 2, 42));
+        lh_test_require(test, !cnor_ipc_channel_close(&channel, 2));
+        lh_test_require(test, cnor_scheduler_cancel(&scheduler, receive, &channel));
+        lh_test_require(test, cnor_scheduler_remove(&scheduler, receive, &channel));
+        lh_test_require(test, cnor_ipc_channel_close(&channel, 1));
+        lh_test_require(test, !channel.mailbox.count && !channel.event.pending);
+        lh_test_require(test, !cnor_ipc_channel_send(&channel, 2, 42));
     }
-    else if (!strcmp(argv[1], "denied"))
+    else if (!strcmp(selected, "denied"))
     {
-        CHECK(cnor_ipc_channel_wait(&channel, 2) == CNOR_WAIT_ERROR);
-        CHECK(cnor_ipc_channel_send(&channel, 2, 42));
-        CHECK(!cnor_ipc_channel_receive(&channel, 2, &message));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(slot.status == CNOR_TASK_COMPLETE);
+        lh_test_require(test, cnor_ipc_channel_wait(&channel, 2) == CNOR_WAIT_ERROR);
+        lh_test_require(test, cnor_ipc_channel_send(&channel, 2, 42));
+        lh_test_require(test, !cnor_ipc_channel_receive(&channel, 2, &message));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, slot.status == CNOR_TASK_COMPLETE);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
-    return 0;
+    lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("channel", "early", run_case),
+    lh_test_entry_initializer("channel", "blocked", run_case),
+    lh_test_entry_initializer("channel", "stale", run_case),
+    lh_test_entry_initializer("channel", "denied", run_case),
+    lh_test_entry_initializer("channel", "close_waiting", run_case),
+    lh_test_entry_initializer("channel", "close_queued", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

@@ -3,27 +3,12 @@
  * @brief Hosted timer lifecycle and notification tests.
  */
 #include "cnor/timer.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
-
-/**
- * @brief Fail the current test if a condition is false.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Observable timer backend state.
@@ -96,64 +81,77 @@ listener(void *context)
 
 /**
  * @brief Run a selected timer test.
- * @param[in] argc Argument count.
- * @param[in] argv Test name argument.
- * @return Zero for success, nonzero for failed or unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_test_timer_state_t state = {0, 0, 0, 0, false};
     cnor_timer_backend_t backend = {program, stop, &state};
     cnor_timer_t timer;
-    CHECK(argc == 2);
-    CHECK(cnor_timer_init(&timer, &backend));
-    if (!strcmp(argv[1], "events"))
+    lh_test_require(test, cnor_timer_init(&timer, &backend));
+    if (!strcmp(selected, "events"))
     {
-        CHECK(cnor_timer_start(&timer, 100, listener, &state));
-        CHECK(state.programs == 1 && state.frequency == 100);
-        CHECK(cnor_timer_notify(&timer) && cnor_timer_notify(&timer));
-        CHECK(state.ticks == 2);
+        lh_test_require(test, cnor_timer_start(&timer, 100, listener, &state));
+        lh_test_require(test, state.programs == 1 && state.frequency == 100);
+        lh_test_require(test, cnor_timer_notify(&timer) && cnor_timer_notify(&timer));
+        lh_test_require(test, state.ticks == 2);
         cnor_timer_stop(&timer);
-        CHECK(state.stops == 1 && !cnor_timer_notify(&timer));
+        lh_test_require(test, state.stops == 1 && !cnor_timer_notify(&timer));
     }
-    else if (!strcmp(argv[1], "inactive"))
+    else if (!strcmp(selected, "inactive"))
     {
-        CHECK(!cnor_timer_notify(&timer));
+        lh_test_require(test, !cnor_timer_notify(&timer));
         cnor_timer_stop(&timer);
-        CHECK(!state.ticks && !state.stops);
+        lh_test_require(test, !state.ticks && !state.stops);
     }
-    else if (!strcmp(argv[1], "invalid"))
+    else if (!strcmp(selected, "invalid"))
     {
-        CHECK(!cnor_timer_init(NULL, &backend));
-        CHECK(!cnor_timer_init(&timer, NULL));
-        CHECK(!cnor_timer_start(&timer, 0, listener, &state));
-        CHECK(!cnor_timer_start(&timer, 100, NULL, &state));
-        CHECK(!state.programs);
+        lh_test_require(test, !cnor_timer_init(NULL, &backend));
+        lh_test_require(test, !cnor_timer_init(&timer, NULL));
+        lh_test_require(test, !cnor_timer_start(&timer, 0, listener, &state));
+        lh_test_require(test, !cnor_timer_start(&timer, 100, NULL, &state));
+        lh_test_require(test, !state.programs);
     }
-    else if (!strcmp(argv[1], "busy"))
+    else if (!strcmp(selected, "busy"))
     {
-        CHECK(cnor_timer_start(&timer, 100, listener, &state));
-        CHECK(!cnor_timer_start(&timer, 200, listener, &state));
-        CHECK(state.programs == 1 && state.frequency == 100);
+        lh_test_require(test, cnor_timer_start(&timer, 100, listener, &state));
+        lh_test_require(test, !cnor_timer_start(&timer, 200, listener, &state));
+        lh_test_require(test, state.programs == 1 && state.frequency == 100);
         cnor_timer_stop(&timer);
         cnor_timer_stop(&timer);
-        CHECK(state.stops == 1);
-        CHECK(cnor_timer_start(&timer, 200, listener, &state));
-        CHECK(state.programs == 2 && state.frequency == 200);
+        lh_test_require(test, state.stops == 1);
+        lh_test_require(test, cnor_timer_start(&timer, 200, listener, &state));
+        lh_test_require(test, state.programs == 2 && state.frequency == 200);
         cnor_timer_stop(&timer);
     }
-    else if (!strcmp(argv[1], "failure"))
+    else if (!strcmp(selected, "failure"))
     {
         state.fail = true;
-        CHECK(!cnor_timer_start(&timer, 100, listener, &state));
-        CHECK(state.programs == 1 && !cnor_timer_notify(&timer));
+        lh_test_require(test, !cnor_timer_start(&timer, 100, listener, &state));
+        lh_test_require(test, state.programs == 1 && !cnor_timer_notify(&timer));
         cnor_timer_stop(&timer);
-        CHECK(!state.stops && !state.ticks);
+        lh_test_require(test, !state.stops && !state.ticks);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("timer", "events", run_case),
+    lh_test_entry_initializer("timer", "inactive", run_case),
+    lh_test_entry_initializer("timer", "invalid", run_case),
+    lh_test_entry_initializer("timer", "busy", run_case),
+    lh_test_entry_initializer("timer", "failure", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

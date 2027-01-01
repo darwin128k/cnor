@@ -8,27 +8,13 @@
 #include "cnor/fs/extent.h"
 #include "cnor/module/image/signed/format.h"
 #include "cnor/service.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Report a failed assertion at its line.
- * @param[in] x Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(x)                                                                               \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(x))                                                                              \
-            {                                                                                      \
-                fprintf(stderr, "%d: %s\n", __LINE__, #x);                                         \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Test envelope length with one export and eight code bytes.
  */
@@ -294,57 +280,56 @@ retry_close(void *context, uint32_t file)
 
 /**
  * @brief Verify bounded file reads and pending source cleanup.
- * @return Zero for successful assertions.
+ * @param[in,out] test Running test.
  */
-static int
-file_test(void)
+static void
+file_test(lh_test_t *test)
 {
     uint8_t media[128], block_scratch[16], scratch[32];
     memset(media, 0x5a, sizeof(media));
     cnor_fs_ramdisk_t disk;
-    CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, false));
+    lh_test_require(test, cnor_fs_ramdisk_init(&disk, media, sizeof(media), 16, false));
     cnor_fs_extent_entry_t entry = {"driver.cnm", 0, 32, 32, false};
     cnor_fs_extent_t volume;
-    CHECK(
-        cnor_fs_extent_init(&volume, &disk.block, &entry, 1, block_scratch, sizeof(block_scratch)));
+    lh_test_require(test, cnor_fs_extent_init(&volume, &disk.block, &entry, 1, block_scratch,
+                                              sizeof(block_scratch)));
     cnor_fs_t provider = volume.fs;
     provider.close = retry_close;
     cnor_fs_vfs_t vfs;
     cnor_fs_vfs_mount_t *slots[1], mount = {0};
-    CHECK(cnor_fs_vfs_init(&vfs, slots, 1));
-    CHECK(cnor_fs_vfs_mount(&vfs, &mount, "ram", &provider));
+    lh_test_require(test, cnor_fs_vfs_init(&vfs, slots, 1));
+    lh_test_require(test, cnor_fs_vfs_mount(&vfs, &mount, "ram", &provider));
     cnor_sys_dev_catalog_file_t source = {&vfs, {0}};
     size_t size = 99;
-    CHECK(!cnor_sys_dev_catalog_file_read(&source, "/ram/driver.cnm", scratch, 31, &size));
-    CHECK(size == 99 && !source.file.mount);
+    lh_test_require(
+        test, !cnor_sys_dev_catalog_file_read(&source, "/ram/driver.cnm", scratch, 31, &size));
+    lh_test_require(test, size == 99 && !source.file.mount);
     fail_close = true;
-    CHECK(!cnor_sys_dev_catalog_file_read(&source, "/ram/driver.cnm", scratch, sizeof(scratch),
-                                          &size));
-    CHECK(size == 99 && source.file.mount && !cnor_fs_vfs_unmount(&mount));
-    CHECK(!cnor_sys_dev_catalog_file_read(&source, "/ram/driver.cnm", scratch, sizeof(scratch),
-                                          &size));
+    lh_test_require(test, !cnor_sys_dev_catalog_file_read(&source, "/ram/driver.cnm", scratch,
+                                                          sizeof(scratch), &size));
+    lh_test_require(test, size == 99 && source.file.mount && !cnor_fs_vfs_unmount(&mount));
+    lh_test_require(test, !cnor_sys_dev_catalog_file_read(&source, "/ram/driver.cnm", scratch,
+                                                          sizeof(scratch), &size));
     fail_close = false;
-    CHECK(cnor_sys_dev_catalog_file_close(&source));
-    CHECK(cnor_sys_dev_catalog_file_read(&source, "/ram/driver.cnm", scratch, sizeof(scratch),
-                                         &size));
-    CHECK(size == sizeof(scratch) && !memcmp(scratch, media, size) && cnor_fs_vfs_unmount(&mount));
-    return 0;
+    lh_test_require(test, cnor_sys_dev_catalog_file_close(&source));
+    lh_test_require(test, cnor_sys_dev_catalog_file_read(&source, "/ram/driver.cnm", scratch,
+                                                         sizeof(scratch), &size));
+    lh_test_require(test, size == sizeof(scratch) && !memcmp(scratch, media, size) &&
+                              cnor_fs_vfs_unmount(&mount));
 }
 
 /**
  * @brief Exercise one catalog behavior.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for successful assertions.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
-    const char *test = argv[1];
-    if (!strcmp(test, "file"))
+    const char *case_name = lh_test_entry_get_name(lh_test_get_entry(test));
+    if (!strcmp(case_name, "file"))
     {
-        return file_test();
+        file_test(test);
+        return;
     }
     fixture_t f = {0};
     make_image(&f);
@@ -354,22 +339,26 @@ main(int argc, char **argv)
         {"test,generic", "generic", 3, 1, 7, NULL, NULL, NULL},
         {"test,specific", "specific", 2, 1, 7, NULL, NULL, NULL}};
     const cnor_device_catalog_entry_t *selected = NULL;
-    CHECK(cnor_device_catalog_select(&device, entries, 2, &selected) == CNOR_CATALOG_OK);
-    CHECK(selected == &entries[1]);
-    if (!strcmp(test, "selection"))
+    lh_test_require(test,
+                    cnor_device_catalog_select(&device, entries, 2, &selected) == CNOR_CATALOG_OK);
+    lh_test_require(test, selected == &entries[1]);
+    if (!strcmp(case_name, "selection"))
     {
         entries[0] = entries[1];
-        CHECK(cnor_device_catalog_select(&device, entries, 2, &selected) == CNOR_CATALOG_AMBIGUOUS);
-        CHECK(cnor_device_catalog_select(&device, NULL, 0, &selected) == CNOR_CATALOG_NO_MATCH);
+        lh_test_require(test, cnor_device_catalog_select(&device, entries, 2, &selected) ==
+                                  CNOR_CATALOG_AMBIGUOUS);
+        lh_test_require(test, cnor_device_catalog_select(&device, NULL, 0, &selected) ==
+                                  CNOR_CATALOG_NO_MATCH);
         entries[0].key = 0;
-        CHECK(cnor_device_catalog_select(&device, entries, 2, &selected) == CNOR_CATALOG_INVALID);
-        return 0;
+        lh_test_require(test, cnor_device_catalog_select(&device, entries, 2, &selected) ==
+                                  CNOR_CATALOG_INVALID);
+        return;
     }
     cnor_memory_range_t memory = {4096, 65536, CNOR_MEMORY_AVAILABLE};
     cnor_boot_info_t boot = {CNOR_BOOT_VERSION, &memory, 1, NULL};
     cnor_module_runtime_t runtime;
     const cnor_service_t *slots[3];
-    CHECK(cnor_module_runtime_init(&runtime, slots, 3, &boot));
+    lh_test_require(test, cnor_module_runtime_init(&runtime, slots, 3, &boot));
     cnor_device_catalog_binding_t instance = {0};
     cnor_device_catalog_source_t source = {read_image, &f};
     cnor_module_verifier_t verifier = {verify, &f};
@@ -383,33 +372,33 @@ main(int argc, char **argv)
     entries[1].bindings = &bindings;
     uint8_t scratch[ENVELOPE_BYTES];
     cnor_device_catalog_status_t expected = CNOR_CATALOG_OK;
-    if (!strcmp(test, "signer"))
+    if (!strcmp(case_name, "signer"))
     {
         entries[1].key = 8;
         expected = CNOR_CATALOG_AUTH_FAILED;
     }
-    else if (!strcmp(test, "identity"))
+    else if (!strcmp(case_name, "identity"))
     {
         entries[1].module_id = 4;
         expected = CNOR_CATALOG_AUTH_FAILED;
     }
-    else if (!strcmp(test, "signature"))
+    else if (!strcmp(case_name, "signature"))
     {
         f.bytes[ENVELOPE_BYTES - 1] = 0;
         expected = CNOR_CATALOG_AUTH_FAILED;
     }
-    else if (!strcmp(test, "no_stop"))
+    else if (!strcmp(case_name, "no_stop"))
     {
         put(f.bytes + CNOR_MODULE_SIGNED_HEADER_BYTES + CNOR_MODULE_IMAGE_STOP_OFFSET,
             CNOR_MODULE_IMAGE_NO_STOP);
         expected = CNOR_CATALOG_AUTH_FAILED;
     }
-    else if (!strcmp(test, "source"))
+    else if (!strcmp(case_name, "source"))
     {
         f.source_fail = true;
         expected = CNOR_CATALOG_SOURCE_FAILED;
     }
-    else if (!strcmp(test, "missing_export"))
+    else if (!strcmp(case_name, "missing_export"))
     {
         exported.contract = "test.other";
         uint8_t *record = f.bytes + CNOR_MODULE_SIGNED_HEADER_BYTES +
@@ -418,66 +407,94 @@ main(int argc, char **argv)
         memcpy(record, "test.other", sizeof("test.other"));
         expected = CNOR_CATALOG_BIND_FAILED;
     }
-    else if (!strcmp(test, "mismatch"))
+    else if (!strcmp(case_name, "mismatch"))
     {
         driver.compatible = compatible[1];
         expected = CNOR_CATALOG_BIND_FAILED;
     }
-    else if (!strcmp(test, "probe"))
+    else if (!strcmp(case_name, "probe"))
     {
         f.probe_fail = true;
         expected = CNOR_CATALOG_BIND_FAILED;
     }
-    CHECK(cnor_device_catalog_attach(&instance, &runtime, &device, entries, 2, &source, scratch,
-                                     sizeof(scratch), &verifier, &f) == expected);
+    lh_test_require(test, cnor_device_catalog_attach(&instance, &runtime, &device, entries, 2,
+                                                     &source, scratch, sizeof(scratch), &verifier,
+                                                     &f) == expected);
     if (expected != CNOR_CATALOG_OK)
     {
-        CHECK(!instance.self && !instance.image.prepared && !runtime.registry.count &&
-              !runtime.registry.leases);
-        CHECK(f.reads == 1);
-        CHECK(f.starts == f.stops && f.stages == f.releases);
-        if (expected != CNOR_CATALOG_BIND_FAILED || !strcmp(test, "missing_export"))
+        lh_test_require(test, !instance.self && !instance.image.prepared &&
+                                  !runtime.registry.count && !runtime.registry.leases);
+        lh_test_require(test, f.reads == 1);
+        lh_test_require(test, f.starts == f.stops && f.stages == f.releases);
+        if (expected != CNOR_CATALOG_BIND_FAILED || !strcmp(case_name, "missing_export"))
         {
-            CHECK(!f.stages && !f.probes);
+            lh_test_require(test, !f.stages && !f.probes);
         }
-        return 0;
+        return;
     }
-    CHECK(f.stages == 1 && f.starts == 1 && f.probes == 1 && instance.binding.driver == &driver);
-    CHECK(cnor_module_image_unload(&instance.image) == CNOR_BUSY);
+    lh_test_require(test, f.stages == 1 && f.starts == 1 && f.probes == 1 &&
+                              instance.binding.driver == &driver);
+    lh_test_require(test, cnor_module_image_unload(&instance.image) == CNOR_BUSY);
     cnor_device_catalog_binding_t other = {0};
-    CHECK(cnor_device_catalog_attach(&other, &runtime, &device, entries, 2, &source, scratch,
-                                     sizeof(scratch), &verifier, &f) == CNOR_CATALOG_BUSY);
-    CHECK(!other.self && f.reads == 1 && f.stages == 1);
+    lh_test_require(test, cnor_device_catalog_attach(&other, &runtime, &device, entries, 2, &source,
+                                                     scratch, sizeof(scratch), &verifier,
+                                                     &f) == CNOR_CATALOG_BUSY);
+    lh_test_require(test, !other.self && f.reads == 1 && f.stages == 1);
     cnor_device_catalog_binding_t copy = instance;
-    CHECK(cnor_device_catalog_detach(&copy) == CNOR_CATALOG_INVALID);
-    CHECK(cnor_device_catalog_attach(&instance, &runtime, &device, entries, 2, &source, scratch,
-                                     sizeof(scratch), &verifier, &f) == CNOR_CATALOG_BUSY);
-    if (!strcmp(test, "remove_retry"))
+    lh_test_require(test, cnor_device_catalog_detach(&copy) == CNOR_CATALOG_INVALID);
+    lh_test_require(test, cnor_device_catalog_attach(&instance, &runtime, &device, entries, 2,
+                                                     &source, scratch, sizeof(scratch), &verifier,
+                                                     &f) == CNOR_CATALOG_BUSY);
+    if (!strcmp(case_name, "remove_retry"))
     {
         f.remove_fail = true;
-        CHECK(cnor_device_catalog_detach(&instance) == CNOR_CATALOG_CLEANUP_FAILED);
-        CHECK(instance.binding.driver && instance.lease.registry && !f.stops);
+        lh_test_require(test, cnor_device_catalog_detach(&instance) == CNOR_CATALOG_CLEANUP_FAILED);
+        lh_test_require(test, instance.binding.driver && instance.lease.registry && !f.stops);
         f.remove_fail = false;
     }
-    if (!strcmp(test, "external_lease"))
+    if (!strcmp(case_name, "external_lease"))
     {
         cnor_service_lease_t external = {0};
-        CHECK(cnor_module_runtime_acquire(&runtime, 2, &external));
-        CHECK(cnor_device_catalog_detach(&instance) == CNOR_CATALOG_BUSY);
-        CHECK(!instance.binding.driver && instance.image.prepared && !f.stops);
-        CHECK(cnor_service_release(&external));
+        lh_test_require(test, cnor_module_runtime_acquire(&runtime, 2, &external));
+        lh_test_require(test, cnor_device_catalog_detach(&instance) == CNOR_CATALOG_BUSY);
+        lh_test_require(test, !instance.binding.driver && instance.image.prepared && !f.stops);
+        lh_test_require(test, cnor_service_release(&external));
     }
-    if (!strcmp(test, "release_retry"))
+    if (!strcmp(case_name, "release_retry"))
     {
         f.release_fail = true;
-        CHECK(cnor_device_catalog_detach(&instance) == CNOR_CATALOG_CLEANUP_FAILED);
-        CHECK(!instance.binding.driver && instance.image.prepared && f.stops == 1);
+        lh_test_require(test, cnor_device_catalog_detach(&instance) == CNOR_CATALOG_CLEANUP_FAILED);
+        lh_test_require(test, !instance.binding.driver && instance.image.prepared && f.stops == 1);
         f.release_fail = false;
     }
-    CHECK(cnor_device_catalog_detach(&instance) == CNOR_CATALOG_OK);
-    CHECK(!instance.self && !instance.image.prepared && !runtime.registry.count &&
-          !runtime.registry.leases);
-    CHECK(f.starts == 1 && f.stops == 1);
-    CHECK(cnor_device_catalog_detach(&instance) == CNOR_CATALOG_OK);
-    return 0;
+    lh_test_require(test, cnor_device_catalog_detach(&instance) == CNOR_CATALOG_OK);
+    lh_test_require(test, !instance.self && !instance.image.prepared && !runtime.registry.count &&
+                              !runtime.registry.leases);
+    lh_test_require(test, f.starts == 1 && f.stops == 1);
+    lh_test_require(test, cnor_device_catalog_detach(&instance) == CNOR_CATALOG_OK);
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("sys.dev_catalog", "selection", run_case),
+    lh_test_entry_initializer("sys.dev_catalog", "signer", run_case),
+    lh_test_entry_initializer("sys.dev_catalog", "identity", run_case),
+    lh_test_entry_initializer("sys.dev_catalog", "signature", run_case),
+    lh_test_entry_initializer("sys.dev_catalog", "no_stop", run_case),
+    lh_test_entry_initializer("sys.dev_catalog", "source", run_case),
+    lh_test_entry_initializer("sys.dev_catalog", "missing_export", run_case),
+    lh_test_entry_initializer("sys.dev_catalog", "mismatch", run_case),
+    lh_test_entry_initializer("sys.dev_catalog", "probe", run_case),
+    lh_test_entry_initializer("sys.dev_catalog", "lifecycle", run_case),
+    lh_test_entry_initializer("sys.dev_catalog", "remove_retry", run_case),
+    lh_test_entry_initializer("sys.dev_catalog", "external_lease", run_case),
+    lh_test_entry_initializer("sys.dev_catalog", "release_retry", run_case),
+    lh_test_entry_initializer("sys.dev_catalog", "file", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

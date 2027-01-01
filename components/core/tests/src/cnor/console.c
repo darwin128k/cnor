@@ -4,25 +4,10 @@
  */
 #include "cnor/console/input.h"
 #include "cnor/console/reader.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
-
-/**
- * @brief Fail the current test if a condition is false.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Provider callback over an unshared queue.
@@ -40,113 +25,136 @@ provide(void *context, char *data, lh_usize_t capacity, lh_usize_t *size)
 
 /**
  * @brief Execute the selected console input test.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for success, one for assertion failure, two for unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     char slots[4];
     char data[8];
     lh_usize_t size = 99;
     cnor_console_input_t input;
-    if (argc != 2 || !cnor_console_input_init(&input, slots, sizeof(slots)))
-    {
-        return 2;
-    }
-    if (!strcmp(argv[1], "invalid"))
+    lh_test_require(test, cnor_console_input_init(&input, slots, sizeof(slots)));
+    if (!strcmp(selected, "invalid"))
     {
         cnor_console_input_t blank = {0};
-        CHECK(!cnor_console_input_init(NULL, slots, sizeof(slots)));
-        CHECK(!cnor_console_input_init(&input, NULL, sizeof(slots)));
-        CHECK(!cnor_console_input_init(&input, slots, 0));
-        CHECK(!cnor_console_input_push(NULL, 'a') && !cnor_console_input_push(&blank, 'a'));
-        CHECK(!cnor_console_input_lose(NULL) && !cnor_console_input_lose(&blank));
-        CHECK(!cnor_console_input_ready(NULL) && !cnor_console_input_ready(&blank));
-        CHECK(cnor_console_input_push(&input, 'a'));
-        CHECK(cnor_console_input_read(NULL, data, sizeof(data), &size) ==
-              CNOR_CONSOLE_READER_INVALID);
-        CHECK(cnor_console_input_read(&blank, data, sizeof(data), &size) ==
-              CNOR_CONSOLE_READER_INVALID);
-        CHECK(cnor_console_input_read(&input, NULL, sizeof(data), &size) ==
-              CNOR_CONSOLE_READER_INVALID);
-        CHECK(cnor_console_input_read(&input, data, 0, &size) == CNOR_CONSOLE_READER_INVALID);
-        CHECK(cnor_console_input_read(&input, data, sizeof(data), NULL) ==
-              CNOR_CONSOLE_READER_INVALID);
-        CHECK(size == 99 && cnor_console_input_ready(&input));
+        lh_test_require(test, !cnor_console_input_init(NULL, slots, sizeof(slots)));
+        lh_test_require(test, !cnor_console_input_init(&input, NULL, sizeof(slots)));
+        lh_test_require(test, !cnor_console_input_init(&input, slots, 0));
+        lh_test_require(test, !cnor_console_input_push(NULL, 'a') &&
+                                  !cnor_console_input_push(&blank, 'a'));
+        lh_test_require(test, !cnor_console_input_lose(NULL) && !cnor_console_input_lose(&blank));
+        lh_test_require(test, !cnor_console_input_ready(NULL) && !cnor_console_input_ready(&blank));
+        lh_test_require(test, cnor_console_input_push(&input, 'a'));
+        lh_test_require(test, cnor_console_input_read(NULL, data, sizeof(data), &size) ==
+                                  CNOR_CONSOLE_READER_INVALID);
+        lh_test_require(test, cnor_console_input_read(&blank, data, sizeof(data), &size) ==
+                                  CNOR_CONSOLE_READER_INVALID);
+        lh_test_require(test, cnor_console_input_read(&input, NULL, sizeof(data), &size) ==
+                                  CNOR_CONSOLE_READER_INVALID);
+        lh_test_require(test, cnor_console_input_read(&input, data, 0, &size) ==
+                                  CNOR_CONSOLE_READER_INVALID);
+        lh_test_require(test, cnor_console_input_read(&input, data, sizeof(data), NULL) ==
+                                  CNOR_CONSOLE_READER_INVALID);
+        lh_test_require(test, size == 99 && cnor_console_input_ready(&input));
     }
-    else if (!strcmp(argv[1], "empty"))
+    else if (!strcmp(selected, "empty"))
     {
-        CHECK(!cnor_console_input_ready(&input));
-        CHECK(cnor_console_input_read(&input, data, sizeof(data), &size) ==
-              CNOR_CONSOLE_READER_EMPTY);
-        CHECK(size == 0);
+        lh_test_require(test, !cnor_console_input_ready(&input));
+        lh_test_require(test, cnor_console_input_read(&input, data, sizeof(data), &size) ==
+                                  CNOR_CONSOLE_READER_EMPTY);
+        lh_test_require(test, size == 0);
     }
-    else if (!strcmp(argv[1], "order"))
+    else if (!strcmp(selected, "order"))
     {
         /* Every byte value is data, a zero included. */
-        CHECK(cnor_console_input_push(&input, 'a') && cnor_console_input_push(&input, '\0') &&
-              cnor_console_input_push(&input, (char)0xFF));
-        CHECK(cnor_console_input_ready(&input));
-        CHECK(cnor_console_input_read(&input, data, sizeof(data), &size) ==
-              CNOR_CONSOLE_READER_DATA);
-        CHECK(size == 3 && !memcmp(data, "a\0\xFF", 3));
-        CHECK(!cnor_console_input_ready(&input));
+        lh_test_require(test, cnor_console_input_push(&input, 'a') &&
+                                  cnor_console_input_push(&input, '\0') &&
+                                  cnor_console_input_push(&input, (char)0xFF));
+        lh_test_require(test, cnor_console_input_ready(&input));
+        lh_test_require(test, cnor_console_input_read(&input, data, sizeof(data), &size) ==
+                                  CNOR_CONSOLE_READER_DATA);
+        lh_test_require(test, size == 3 && !memcmp(data, "a\0\xFF", 3));
+        lh_test_require(test, !cnor_console_input_ready(&input));
     }
-    else if (!strcmp(argv[1], "wrap"))
+    else if (!strcmp(selected, "wrap"))
     {
-        CHECK(cnor_console_input_push(&input, 'a') && cnor_console_input_push(&input, 'b') &&
-              cnor_console_input_push(&input, 'c'));
-        CHECK(cnor_console_input_read(&input, data, 2, &size) == CNOR_CONSOLE_READER_DATA);
-        CHECK(size == 2 && !memcmp(data, "ab", 2));
-        CHECK(cnor_console_input_push(&input, 'd') && cnor_console_input_push(&input, 'e') &&
-              cnor_console_input_push(&input, 'f'));
-        CHECK(cnor_console_input_read(&input, data, sizeof(data), &size) ==
-              CNOR_CONSOLE_READER_DATA);
-        CHECK(size == 4 && !memcmp(data, "cdef", 4));
+        lh_test_require(test, cnor_console_input_push(&input, 'a') &&
+                                  cnor_console_input_push(&input, 'b') &&
+                                  cnor_console_input_push(&input, 'c'));
+        lh_test_require(test, cnor_console_input_read(&input, data, 2, &size) ==
+                                  CNOR_CONSOLE_READER_DATA);
+        lh_test_require(test, size == 2 && !memcmp(data, "ab", 2));
+        lh_test_require(test, cnor_console_input_push(&input, 'd') &&
+                                  cnor_console_input_push(&input, 'e') &&
+                                  cnor_console_input_push(&input, 'f'));
+        lh_test_require(test, cnor_console_input_read(&input, data, sizeof(data), &size) ==
+                                  CNOR_CONSOLE_READER_DATA);
+        lh_test_require(test, size == 4 && !memcmp(data, "cdef", 4));
     }
-    else if (!strcmp(argv[1], "overflow"))
+    else if (!strcmp(selected, "overflow"))
     {
-        CHECK(cnor_console_input_push(&input, 'a') && cnor_console_input_push(&input, 'b') &&
-              cnor_console_input_push(&input, 'c') && cnor_console_input_push(&input, 'd'));
-        CHECK(!cnor_console_input_push(&input, 'e'));
-        CHECK(cnor_console_input_read(&input, data, 3, &size) == CNOR_CONSOLE_READER_DATA);
-        CHECK(size == 3 && !memcmp(data, "abc", 3));
+        lh_test_require(
+            test, cnor_console_input_push(&input, 'a') && cnor_console_input_push(&input, 'b') &&
+                      cnor_console_input_push(&input, 'c') && cnor_console_input_push(&input, 'd'));
+        lh_test_require(test, !cnor_console_input_push(&input, 'e'));
+        lh_test_require(test, cnor_console_input_read(&input, data, 3, &size) ==
+                                  CNOR_CONSOLE_READER_DATA);
+        lh_test_require(test, size == 3 && !memcmp(data, "abc", 3));
         /* Nothing may close the gap before the reader has seen it. */
-        CHECK(!cnor_console_input_push(&input, 'f'));
-        CHECK(cnor_console_input_read(&input, data, sizeof(data), &size) ==
-              CNOR_CONSOLE_READER_DATA);
-        CHECK(size == 1 && data[0] == 'd' && cnor_console_input_ready(&input));
-        CHECK(cnor_console_input_read(&input, data, sizeof(data), &size) ==
-              CNOR_CONSOLE_READER_LOST);
-        CHECK(size == 0 && !cnor_console_input_ready(&input));
-        CHECK(cnor_console_input_push(&input, 'g'));
-        CHECK(cnor_console_input_read(&input, data, sizeof(data), &size) ==
-              CNOR_CONSOLE_READER_DATA);
-        CHECK(size == 1 && data[0] == 'g');
+        lh_test_require(test, !cnor_console_input_push(&input, 'f'));
+        lh_test_require(test, cnor_console_input_read(&input, data, sizeof(data), &size) ==
+                                  CNOR_CONSOLE_READER_DATA);
+        lh_test_require(test, size == 1 && data[0] == 'd' && cnor_console_input_ready(&input));
+        lh_test_require(test, cnor_console_input_read(&input, data, sizeof(data), &size) ==
+                                  CNOR_CONSOLE_READER_LOST);
+        lh_test_require(test, size == 0 && !cnor_console_input_ready(&input));
+        lh_test_require(test, cnor_console_input_push(&input, 'g'));
+        lh_test_require(test, cnor_console_input_read(&input, data, sizeof(data), &size) ==
+                                  CNOR_CONSOLE_READER_DATA);
+        lh_test_require(test, size == 1 && data[0] == 'g');
     }
-    else if (!strcmp(argv[1], "lose"))
+    else if (!strcmp(selected, "lose"))
     {
-        CHECK(cnor_console_input_push(&input, 'a') && cnor_console_input_lose(&input) &&
-              cnor_console_input_lose(&input));
-        CHECK(cnor_console_input_read(&input, data, sizeof(data), &size) ==
-              CNOR_CONSOLE_READER_DATA);
-        CHECK(cnor_console_input_read(&input, data, sizeof(data), &size) ==
-              CNOR_CONSOLE_READER_LOST);
-        CHECK(cnor_console_input_read(&input, data, sizeof(data), &size) ==
-              CNOR_CONSOLE_READER_EMPTY);
+        lh_test_require(test, cnor_console_input_push(&input, 'a') &&
+                                  cnor_console_input_lose(&input) &&
+                                  cnor_console_input_lose(&input));
+        lh_test_require(test, cnor_console_input_read(&input, data, sizeof(data), &size) ==
+                                  CNOR_CONSOLE_READER_DATA);
+        lh_test_require(test, cnor_console_input_read(&input, data, sizeof(data), &size) ==
+                                  CNOR_CONSOLE_READER_LOST);
+        lh_test_require(test, cnor_console_input_read(&input, data, sizeof(data), &size) ==
+                                  CNOR_CONSOLE_READER_EMPTY);
     }
-    else if (!strcmp(argv[1], "reader"))
+    else if (!strcmp(selected, "reader"))
     {
         cnor_console_reader_t reader = {provide, &input};
-        CHECK(cnor_console_input_push(&input, 'a'));
-        CHECK(reader.read(reader.context, data, sizeof(data), &size) == CNOR_CONSOLE_READER_DATA);
-        CHECK(size == 1 && data[0] == 'a');
+        lh_test_require(test, cnor_console_input_push(&input, 'a'));
+        lh_test_require(test, reader.read(reader.context, data, sizeof(data), &size) ==
+                                  CNOR_CONSOLE_READER_DATA);
+        lh_test_require(test, size == 1 && data[0] == 'a');
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("console", "invalid", run_case),
+    lh_test_entry_initializer("console", "empty", run_case),
+    lh_test_entry_initializer("console", "order", run_case),
+    lh_test_entry_initializer("console", "wrap", run_case),
+    lh_test_entry_initializer("console", "overflow", run_case),
+    lh_test_entry_initializer("console", "lose", run_case),
+    lh_test_entry_initializer("console", "reader", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

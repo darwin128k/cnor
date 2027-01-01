@@ -4,26 +4,11 @@
  */
 #include "cnor/event.h"
 #include "cnor/scheduler.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdbool.h>
-
-/**
- * @brief Fail the current test if a condition is false.
- * @param[in] condition Assertion expression.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Mock task executing a single event wait.
@@ -113,117 +98,146 @@ invalid_block(void *context)
 
 /**
  * @brief Execute the selected event wait test.
- * @param[in] argc Argument count.
- * @param[in] argv Name of the selected test.
- * @return Zero for success, nonzero for failed or unknown case.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     cnor_event_t event;
     cnor_scheduler_t scheduler;
     cnor_task_slot_t slots[2];
     cnor_test_wait_t first = {&scheduler, &event, 0, false, false};
     cnor_test_wait_t second = {&scheduler, &event, 0, false, false};
-    CHECK(argc == 2);
-    CHECK(cnor_event_init(&event));
-    CHECK(cnor_scheduler_init(&scheduler, slots, 2));
-    if (!strcmp(argv[1], "token"))
+    lh_test_require(test, cnor_event_init(&event));
+    lh_test_require(test, cnor_scheduler_init(&scheduler, slots, 2));
+    if (!strcmp(selected, "token"))
     {
-        CHECK(!cnor_event_take(&event));
-        CHECK(cnor_event_post(&event) && cnor_event_post(&event));
-        CHECK(cnor_event_take(&event) && !cnor_event_take(&event));
-        CHECK(!cnor_event_init(NULL) && !cnor_event_post(NULL) && !cnor_event_take(NULL));
+        lh_test_require(test, !cnor_event_take(&event));
+        lh_test_require(test, cnor_event_post(&event) && cnor_event_post(&event));
+        lh_test_require(test, cnor_event_take(&event) && !cnor_event_take(&event));
+        lh_test_require(test,
+                        !cnor_event_init(NULL) && !cnor_event_post(NULL) && !cnor_event_take(NULL));
     }
-    else if (!strcmp(argv[1], "early"))
+    else if (!strcmp(selected, "early"))
     {
-        CHECK(cnor_scheduler_signal(&scheduler, &event));
-        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(first.calls == 1 && slots[0].status == CNOR_TASK_COMPLETE && !event.pending);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
+        lh_test_require(test, cnor_scheduler_signal(&scheduler, &event));
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &first));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, first.calls == 1 && slots[0].status == CNOR_TASK_COMPLETE &&
+                                  !event.pending);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
     }
-    else if (!strcmp(argv[1], "blocked"))
+    else if (!strcmp(selected, "blocked"))
     {
-        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(slots[0].status == CNOR_TASK_WAITING && slots[0].event == &event);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING && first.calls == 1);
-        CHECK(cnor_scheduler_signal(&scheduler, &event));
-        CHECK(slots[0].status == CNOR_TASK_READY && !slots[0].event && !event.pending);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && first.calls == 2);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &first));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, slots[0].status == CNOR_TASK_WAITING && slots[0].event == &event);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING &&
+                                  first.calls == 1);
+        lh_test_require(test, cnor_scheduler_signal(&scheduler, &event));
+        lh_test_require(test,
+                        slots[0].status == CNOR_TASK_READY && !slots[0].event && !event.pending);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS &&
+                                  first.calls == 2);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE);
     }
-    else if (!strcmp(argv[1], "peer"))
+    else if (!strcmp(selected, "peer"))
     {
-        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
-        CHECK(cnor_scheduler_add(&scheduler, signal_peer, &second));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(slots[0].status == CNOR_TASK_READY && slots[1].status == CNOR_TASK_COMPLETE);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && first.calls == 2);
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &first));
+        lh_test_require(test, cnor_scheduler_add(&scheduler, signal_peer, &second));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, slots[0].status == CNOR_TASK_READY &&
+                                  slots[1].status == CNOR_TASK_COMPLETE);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS &&
+                                  first.calls == 2);
     }
-    else if (!strcmp(argv[1], "multiple"))
+    else if (!strcmp(selected, "multiple"))
     {
-        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
-        CHECK(cnor_scheduler_add(&scheduler, resume, &second));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING);
-        CHECK(cnor_scheduler_signal(&scheduler, &event));
-        CHECK(slots[0].status == CNOR_TASK_READY && slots[1].status == CNOR_TASK_WAITING);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING);
-        CHECK(cnor_scheduler_signal(&scheduler, &event));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE && !event.pending);
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &first));
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &second));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING);
+        lh_test_require(test, cnor_scheduler_signal(&scheduler, &event));
+        lh_test_require(test,
+                        slots[0].status == CNOR_TASK_READY && slots[1].status == CNOR_TASK_WAITING);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_WAITING);
+        lh_test_require(test, cnor_scheduler_signal(&scheduler, &event));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test,
+                        cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE && !event.pending);
     }
-    else if (!strcmp(argv[1], "cancel_waiter"))
+    else if (!strcmp(selected, "cancel_waiter"))
     {
-        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
-        CHECK(cnor_scheduler_add(&scheduler, resume, &second));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(cnor_scheduler_has_waiter(&scheduler, &event));
-        CHECK(!cnor_scheduler_remove(&scheduler, resume, &first));
-        CHECK(cnor_scheduler_cancel(&scheduler, resume, &first));
-        CHECK(!slots[0].event && slots[0].status == CNOR_TASK_CANCELLED);
-        CHECK(cnor_scheduler_remove(&scheduler, resume, &first));
-        CHECK(cnor_scheduler_has_waiter(&scheduler, &event));
-        CHECK(cnor_scheduler_signal(&scheduler, &event) && !event.pending);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(first.calls == 1 && second.calls == 2 &&
-              !cnor_scheduler_has_waiter(&scheduler, &event));
-        CHECK(cnor_scheduler_signal(&scheduler, &event) && event.pending);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE && first.calls == 1);
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &first));
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &second));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, cnor_scheduler_has_waiter(&scheduler, &event));
+        lh_test_require(test, !cnor_scheduler_remove(&scheduler, resume, &first));
+        lh_test_require(test, cnor_scheduler_cancel(&scheduler, resume, &first));
+        lh_test_require(test, !slots[0].event && slots[0].status == CNOR_TASK_CANCELLED);
+        lh_test_require(test, cnor_scheduler_remove(&scheduler, resume, &first));
+        lh_test_require(test, cnor_scheduler_has_waiter(&scheduler, &event));
+        lh_test_require(test, cnor_scheduler_signal(&scheduler, &event) && !event.pending);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, first.calls == 1 && second.calls == 2 &&
+                                  !cnor_scheduler_has_waiter(&scheduler, &event));
+        lh_test_require(test, cnor_scheduler_signal(&scheduler, &event) && event.pending);
+        lh_test_require(test,
+                        cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE && first.calls == 1);
     }
-    else if (!strcmp(argv[1], "race"))
+    else if (!strcmp(selected, "race"))
     {
         first.race = true;
-        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
-        CHECK(slots[0].status == CNOR_TASK_READY && !event.pending);
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && first.calls == 2);
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &first));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS);
+        lh_test_require(test, slots[0].status == CNOR_TASK_READY && !event.pending);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS &&
+                                  first.calls == 2);
     }
-    else if (!strcmp(argv[1], "invalid"))
+    else if (!strcmp(selected, "invalid"))
     {
-        CHECK(cnor_scheduler_wait(&scheduler, &event) == CNOR_WAIT_ERROR);
-        CHECK(!cnor_scheduler_signal(NULL, &event) && !cnor_scheduler_signal(&scheduler, NULL));
-        CHECK(cnor_scheduler_add(&scheduler, invalid_block, NULL));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_FAILURE);
-        CHECK(slots[0].status == CNOR_TASK_FAILED);
+        lh_test_require(test, cnor_scheduler_wait(&scheduler, &event) == CNOR_WAIT_ERROR);
+        lh_test_require(test, !cnor_scheduler_signal(NULL, &event) &&
+                                  !cnor_scheduler_signal(&scheduler, NULL));
+        lh_test_require(test, cnor_scheduler_add(&scheduler, invalid_block, NULL));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_FAILURE);
+        lh_test_require(test, slots[0].status == CNOR_TASK_FAILED);
     }
-    else if (!strcmp(argv[1], "mismatch"))
+    else if (!strcmp(selected, "mismatch"))
     {
         first.mismatch = true;
-        CHECK(cnor_scheduler_add(&scheduler, resume, &first));
-        CHECK(cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_FAILURE);
-        CHECK(slots[0].status == CNOR_TASK_FAILED && !slots[0].event);
-        CHECK(cnor_scheduler_signal(&scheduler, &event) && event.pending);
+        lh_test_require(test, cnor_scheduler_add(&scheduler, resume, &first));
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_FAILURE);
+        lh_test_require(test, slots[0].status == CNOR_TASK_FAILED && !slots[0].event);
+        lh_test_require(test, cnor_scheduler_signal(&scheduler, &event) && event.pending);
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    return 0;
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("wait", "token", run_case),
+    lh_test_entry_initializer("wait", "early", run_case),
+    lh_test_entry_initializer("wait", "blocked", run_case),
+    lh_test_entry_initializer("wait", "peer", run_case),
+    lh_test_entry_initializer("wait", "multiple", run_case),
+    lh_test_entry_initializer("wait", "race", run_case),
+    lh_test_entry_initializer("wait", "invalid", run_case),
+    lh_test_entry_initializer("wait", "mismatch", run_case),
+    lh_test_entry_initializer("wait", "cancel_waiter", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

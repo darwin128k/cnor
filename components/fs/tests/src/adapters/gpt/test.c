@@ -8,27 +8,12 @@
 #include "cnor/fs/gpt.h"
 #include "cnor/fs/gpt/format.h"
 #include "cnor/fs/ramdisk.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
-
-/**
- * @brief Return test failure at the assertion site.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 
 /**
  * @brief Number of logical blocks in the test media.
@@ -171,14 +156,12 @@ checksums(void)
 
 /**
  * @brief Run selected GUID partition table checks.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for successful assertions.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     protective();
     header(1u, 1u);
     header(MEDIA_BLOCKS - 1u, MEDIA_BLOCKS - 1u);
@@ -190,98 +173,99 @@ main(int argc, char **argv)
     entry(1u, 40u, 45u, true);
     checksums();
     cnor_fs_ramdisk_t disk;
-    CHECK(cnor_fs_ramdisk_init(&disk, media, sizeof(media), MEDIA_BLOCK, false));
+    lh_test_require(test, cnor_fs_ramdisk_init(&disk, media, sizeof(media), MEDIA_BLOCK, false));
     cnor_fs_gpt_partition_t partition;
     memset(&partition, 0, sizeof(partition));
     cnor_fs_gpt_range_t ranges[ENTRY_COUNT];
     uint8_t scratch[MEDIA_BLOCK];
     memset(ranges, 0, sizeof(ranges));
 
-    if (!strcmp(argv[1], "valid"))
+    if (!strcmp(selected, "valid"))
     {
-        CHECK(cnor_fs_gpt_read(&disk.block, 0, &partition, ranges, ENTRY_COUNT, scratch,
-                               sizeof(scratch)));
-        CHECK(partition.base == 34u * MEDIA_BLOCK);
-        CHECK(partition.length == 4u * MEDIA_BLOCK);
-        CHECK(partition.type[0] == 0xa0u && partition.type[15] == 0xafu);
-        CHECK(partition.id[0] == 0xb0u && partition.id[15] == 0xbfu);
-        CHECK(cnor_fs_gpt_read(&disk.block, 1, &partition, ranges, ENTRY_COUNT, scratch,
-                               sizeof(scratch)));
-        CHECK(partition.base == 40u * MEDIA_BLOCK);
-        CHECK(partition.length == 6u * MEDIA_BLOCK);
+        lh_test_require(test, cnor_fs_gpt_read(&disk.block, 0, &partition, ranges, ENTRY_COUNT,
+                                               scratch, sizeof(scratch)));
+        lh_test_require(test, partition.base == 34u * MEDIA_BLOCK);
+        lh_test_require(test, partition.length == 4u * MEDIA_BLOCK);
+        lh_test_require(test, partition.type[0] == 0xa0u && partition.type[15] == 0xafu);
+        lh_test_require(test, partition.id[0] == 0xb0u && partition.id[15] == 0xbfu);
+        lh_test_require(test, cnor_fs_gpt_read(&disk.block, 1, &partition, ranges, ENTRY_COUNT,
+                                               scratch, sizeof(scratch)));
+        lh_test_require(test, partition.base == 40u * MEDIA_BLOCK);
+        lh_test_require(test, partition.length == 6u * MEDIA_BLOCK);
         /* An unallocated entry is never reported as a partition. */
-        CHECK(!cnor_fs_gpt_read(&disk.block, 2, &partition, ranges, ENTRY_COUNT, scratch,
-                                sizeof(scratch)));
-        return 0;
+        lh_test_require(test, !cnor_fs_gpt_read(&disk.block, 2, &partition, ranges, ENTRY_COUNT,
+                                                scratch, sizeof(scratch)));
+        return;
     }
-    else if (!strcmp(argv[1], "unused"))
+    else if (!strcmp(selected, "unused"))
     {
-        CHECK(!cnor_fs_gpt_read(&disk.block, 2, &partition, ranges, ENTRY_COUNT, scratch,
-                                sizeof(scratch)));
+        lh_test_require(test, !cnor_fs_gpt_read(&disk.block, 2, &partition, ranges, ENTRY_COUNT,
+                                                scratch, sizeof(scratch)));
         /* An allocated entry stays readable when a later entry is unused. */
-        CHECK(cnor_fs_gpt_read(&disk.block, 0, &partition, ranges, ENTRY_COUNT, scratch,
-                               sizeof(scratch)));
-        return 0;
+        lh_test_require(test, cnor_fs_gpt_read(&disk.block, 0, &partition, ranges, ENTRY_COUNT,
+                                               scratch, sizeof(scratch)));
+        return;
     }
-    else if (!strcmp(argv[1], "index"))
+    else if (!strcmp(selected, "index"))
     {
-        CHECK(!cnor_fs_gpt_read(&disk.block, ENTRY_COUNT, &partition, ranges, ENTRY_COUNT, scratch,
-                                sizeof(scratch)));
-        return 0;
+        lh_test_require(test, !cnor_fs_gpt_read(&disk.block, ENTRY_COUNT, &partition, ranges,
+                                                ENTRY_COUNT, scratch, sizeof(scratch)));
+        return;
     }
-    else if (!strcmp(argv[1], "range_capacity"))
+    else if (!strcmp(selected, "range_capacity"))
     {
-        CHECK(!cnor_fs_gpt_read(&disk.block, 0, &partition, ranges, 0, scratch, sizeof(scratch)));
-        return 0;
+        lh_test_require(test, !cnor_fs_gpt_read(&disk.block, 0, &partition, ranges, 0, scratch,
+                                                sizeof(scratch)));
+        return;
     }
-    else if (!strcmp(argv[1], "protective"))
+    else if (!strcmp(selected, "protective"))
     {
         media[450] = 0x83u;
     }
-    else if (!strcmp(argv[1], "protective_signature"))
+    else if (!strcmp(selected, "protective_signature"))
     {
         media[510] = 0u;
     }
-    else if (!strcmp(argv[1], "signature"))
+    else if (!strcmp(selected, "signature"))
     {
         media[MEDIA_BLOCK] = 'X';
     }
-    else if (!strcmp(argv[1], "revision"))
+    else if (!strcmp(selected, "revision"))
     {
         put(media + MEDIA_BLOCK + 8, 0x00020000u, 4);
     }
-    else if (!strcmp(argv[1], "header_crc"))
+    else if (!strcmp(selected, "header_crc"))
     {
         media[MEDIA_BLOCK + 40] ^= 0x01u;
     }
-    else if (!strcmp(argv[1], "entries_crc"))
+    else if (!strcmp(selected, "entries_crc"))
     {
         media[2u * MEDIA_BLOCK + 32] ^= 0x01u;
     }
-    else if (!strcmp(argv[1], "backup_crc"))
+    else if (!strcmp(selected, "backup_crc"))
     {
         media[(MEDIA_BLOCKS - 1u) * MEDIA_BLOCK + 40] ^= 0x01u;
     }
-    else if (!strcmp(argv[1], "backup_missing"))
+    else if (!strcmp(selected, "backup_missing"))
     {
         put(media + MEDIA_BLOCK + 32, 0u, 8);
     }
-    else if (!strcmp(argv[1], "overlap"))
+    else if (!strcmp(selected, "overlap"))
     {
         entry(1u, 36u, 45u, true);
         checksums();
     }
-    else if (!strcmp(argv[1], "bounds"))
+    else if (!strcmp(selected, "bounds"))
     {
         entry(0u, 34u, MEDIA_BLOCKS + 4u, true);
         checksums();
     }
-    else if (!strcmp(argv[1], "unordered"))
+    else if (!strcmp(selected, "unordered"))
     {
         entry(0u, 45u, 37u, true);
         checksums();
     }
-    else if (!strcmp(argv[1], "unused_extent"))
+    else if (!strcmp(selected, "unused_extent"))
     {
         uint8_t *record = media + 2u * MEDIA_BLOCK + 2u * ENTRY_SIZE;
         memset(record, 0, ENTRY_SIZE);
@@ -289,18 +273,45 @@ main(int argc, char **argv)
         put(record + 40, 35u, 8);
         checksums();
     }
-    else if (!strcmp(argv[1], "scratch"))
+    else if (!strcmp(selected, "scratch"))
     {
-        CHECK(!cnor_fs_gpt_read(&disk.block, 0, &partition, ranges, ENTRY_COUNT, scratch,
-                                MEDIA_BLOCK - 1u));
-        return 0;
+        lh_test_require(test, !cnor_fs_gpt_read(&disk.block, 0, &partition, ranges, ENTRY_COUNT,
+                                                scratch, MEDIA_BLOCK - 1u));
+        return;
     }
     else
     {
-        return 2;
+        lh_test_require(test, !"a known case");
     }
-    CHECK(!cnor_fs_gpt_read(&disk.block, 0, &partition, ranges, ENTRY_COUNT, scratch,
-                            sizeof(scratch)));
-    CHECK(partition.base == 0 && partition.length == 0);
-    return 0;
+    lh_test_require(test, !cnor_fs_gpt_read(&disk.block, 0, &partition, ranges, ENTRY_COUNT,
+                                            scratch, sizeof(scratch)));
+    lh_test_require(test, partition.base == 0 && partition.length == 0);
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("fs.gpt", "valid", run_case),
+    lh_test_entry_initializer("fs.gpt", "unused", run_case),
+    lh_test_entry_initializer("fs.gpt", "index", run_case),
+    lh_test_entry_initializer("fs.gpt", "range_capacity", run_case),
+    lh_test_entry_initializer("fs.gpt", "protective", run_case),
+    lh_test_entry_initializer("fs.gpt", "protective_signature", run_case),
+    lh_test_entry_initializer("fs.gpt", "signature", run_case),
+    lh_test_entry_initializer("fs.gpt", "revision", run_case),
+    lh_test_entry_initializer("fs.gpt", "header_crc", run_case),
+    lh_test_entry_initializer("fs.gpt", "entries_crc", run_case),
+    lh_test_entry_initializer("fs.gpt", "backup_crc", run_case),
+    lh_test_entry_initializer("fs.gpt", "backup_missing", run_case),
+    lh_test_entry_initializer("fs.gpt", "overlap", run_case),
+    lh_test_entry_initializer("fs.gpt", "bounds", run_case),
+    lh_test_entry_initializer("fs.gpt", "unordered", run_case),
+    lh_test_entry_initializer("fs.gpt", "unused_extent", run_case),
+    lh_test_entry_initializer("fs.gpt", "scratch", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);

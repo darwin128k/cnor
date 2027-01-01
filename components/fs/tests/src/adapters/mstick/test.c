@@ -4,27 +4,13 @@
  */
 #include "cnor/fs/mstick/pro.h"
 #include "cnor/fs/mstick/attributes.h"
-#include <stdio.h>
+#include "cnor/test/list.h"
+#include <lh/test/check.h>
+#include <lh/test/entry/initializer.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/**
- * @brief Return test failure at the assertion site.
- * @param[in] condition Test assertion.
- */
-#ifndef CHECK
-#    define CHECK(condition)                                                                       \
-        do                                                                                         \
-        {                                                                                          \
-            if (!(condition))                                                                      \
-            {                                                                                      \
-                fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                            \
-                return 1;                                                                          \
-            }                                                                                      \
-        } while (0)
-
-#endif /* CHECK */
 /**
  * @brief Independent scripted peer with a two-sector attribute directory.
  */
@@ -219,81 +205,99 @@ exchange(void *context, uint8_t tpc, const uint8_t *tx, uint8_t *rx, size_t byte
 
 /**
  * @brief Run the selected card protocol regression.
- * @param[in] argc Argument count.
- * @param[in] argv Test selector.
- * @return Zero for a successful check.
+ * @param[in,out] test Running test; its name selects the case.
  */
-int
-main(int argc, char **argv)
+static void
+run_case(lh_test_t *test)
 {
-    CHECK(argc == 2);
+    const char *selected = lh_test_entry_get_name(lh_test_get_entry(test));
     peer_t peer;
     fixture(&peer);
     cnor_fs_mstick_transport_t transport = {exchange, &peer};
     cnor_fs_mstick_pro_t card;
-    if (!strcmp(argv[1], "signature"))
+    if (!strcmp(selected, "signature"))
     {
         peer.attributes[0] = 0;
     }
-    else if (!strcmp(argv[1], "duplicate"))
+    else if (!strcmp(selected, "duplicate"))
     {
         peer.attributes[4] = 2;
         memcpy(peer.attributes + 28, peer.attributes + 16, 12);
     }
-    else if (!strcmp(argv[1], "attribute_bounds"))
+    else if (!strcmp(selected, "attribute_bounds"))
     {
         put32(peer.attributes + 16, UINT32_MAX);
     }
-    else if (!strcmp(argv[1], "geometry"))
+    else if (!strcmp(selected, "geometry"))
     {
         put16(peer.attributes + 544, 1024);
     }
-    else if (!strcmp(argv[1], "identity"))
+    else if (!strcmp(selected, "identity"))
     {
         peer.wrong_type = true;
     }
-    else if (!strcmp(argv[1], "ready_timeout"))
+    else if (!strcmp(selected, "ready_timeout"))
     {
         peer.flags = 0;
     }
     else
     {
-        CHECK(cnor_fs_mstick_pro_init(&card, &transport));
-        CHECK(card.block.geometry.bytes == 512 && card.block.geometry.count == 131072 &&
-              !card.block.write);
+        lh_test_require(test, cnor_fs_mstick_pro_init(&card, &transport));
+        lh_test_require(test, card.block.geometry.bytes == 512 &&
+                                  card.block.geometry.count == 131072 && !card.block.write);
         uint8_t data[1536];
-        if (!strcmp(argv[1], "read"))
+        if (!strcmp(selected, "read"))
         {
-            CHECK(cnor_fs_block_read(&card.block, 1000, 3, data, sizeof(data)));
-            CHECK(peer.read_commands == 1 && peer.reads == 3);
+            lh_test_require(test, cnor_fs_block_read(&card.block, 1000, 3, data, sizeof(data)));
+            lh_test_require(test, peer.read_commands == 1 && peer.reads == 3);
             for (size_t i = 0; i < sizeof(data); ++i)
             {
-                CHECK(data[i] == (uint8_t)(1000 + i / 512));
+                lh_test_require(test, data[i] == (uint8_t)(1000 + i / 512));
             }
-            CHECK(!cnor_fs_block_read(&card.block, 131071, 2, data, sizeof(data)));
-            CHECK(!cnor_fs_block_write(&card.block, 0, 1, data, sizeof(data)));
-            CHECK(peer.read_commands == 1);
-            return 0;
+            lh_test_require(test, !cnor_fs_block_read(&card.block, 131071, 2, data, sizeof(data)));
+            lh_test_require(test, !cnor_fs_block_write(&card.block, 0, 1, data, sizeof(data)));
+            lh_test_require(test, peer.read_commands == 1);
+            return;
         }
-        if (!strcmp(argv[1], "transfer_failure"))
+        if (!strcmp(selected, "transfer_failure"))
         {
             peer.fail_read = true;
         }
-        else if (!strcmp(argv[1], "reject"))
+        else if (!strcmp(selected, "reject"))
         {
             peer.reject = true;
         }
         else
         {
-            return 2;
+            lh_test_require(test, !"a known case");
         }
-        CHECK(!cnor_fs_block_read(&card.block, 1, 1, data, sizeof(data)) && !card.ready);
+        lh_test_require(test,
+                        !cnor_fs_block_read(&card.block, 1, 1, data, sizeof(data)) && !card.ready);
         peer.fail_read = false;
         peer.reject = false;
-        CHECK(!cnor_fs_block_read(&card.block, 1, 1, data, sizeof(data)) &&
-              peer.read_commands == 1);
-        return 0;
+        lh_test_require(test, !cnor_fs_block_read(&card.block, 1, 1, data, sizeof(data)) &&
+                                  peer.read_commands == 1);
+        return;
     }
-    CHECK(!cnor_fs_mstick_pro_init(&card, &transport));
-    return 0;
+    lh_test_require(test, !cnor_fs_mstick_pro_init(&card, &transport));
 }
+
+/**
+ * @brief Cases of this program.
+ */
+const lh_test_entry_t cnor_test_list[] = {
+    lh_test_entry_initializer("fs.mstick", "read", run_case),
+    lh_test_entry_initializer("fs.mstick", "signature", run_case),
+    lh_test_entry_initializer("fs.mstick", "duplicate", run_case),
+    lh_test_entry_initializer("fs.mstick", "attribute_bounds", run_case),
+    lh_test_entry_initializer("fs.mstick", "geometry", run_case),
+    lh_test_entry_initializer("fs.mstick", "identity", run_case),
+    lh_test_entry_initializer("fs.mstick", "ready_timeout", run_case),
+    lh_test_entry_initializer("fs.mstick", "transfer_failure", run_case),
+    lh_test_entry_initializer("fs.mstick", "reject", run_case),
+};
+
+/**
+ * @brief Number of cases.
+ */
+const lh_usize_t cnor_test_list_count = sizeof(cnor_test_list) / sizeof(cnor_test_list[0]);
