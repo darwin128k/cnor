@@ -82,6 +82,8 @@ function(cnor_require_lh)
         set(flags ${CNOR_ARM_C_FLAGS})
     endif()
     if(flags)
+        # A kernel can then drop every function that it does not use.
+        list(APPEND flags -ffunction-sections -fdata-sections)
         set(LH_POSITION_INDEPENDENT_CODE OFF)
         set(LH_LIBRARY_OPTION_THREAD_LOCAL OFF)
         set(LH_LIBRARY_OPTION_ATOMIC CRITICAL CACHE STRING "LH atomics without an operating system")

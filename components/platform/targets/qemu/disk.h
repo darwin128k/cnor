@@ -6,6 +6,7 @@
 #define CNOR_QEMU_DISK_H
 
 #include "cnor/fs/block.h"
+#include "cnor/fs/clock.h"
 #include "cnor/fs/fat.h"
 #include "lh/core/numeric/fixed/types.h"
 
@@ -50,9 +51,11 @@ typedef struct cnor_qemu_disk cnor_qemu_disk_t;
  * Its files can be extended and shortened, its files and directories created, renamed and removed.
  * @param[out] disk Stable storage, kept while the provider is used.
  * @param[in] block Initialized writable disk, kept as well.
+ * @param[in] clock Clock that dates all changes, kept as well.
  * @return Provider to mount, or NULL if there is no supported volume.
  */
 const cnor_fs_t *
-cnor_qemu_disk_open(cnor_qemu_disk_t *disk, const cnor_fs_block_t *block);
+cnor_qemu_disk_open(cnor_qemu_disk_t *disk, const cnor_fs_block_t *block,
+                    const cnor_fs_clock_t *clock);
 
 #endif /* CNOR_QEMU_DISK_H */

@@ -8,13 +8,15 @@
 #include "cnor/fs/fat/remove.h"
 #include "cnor/fs/fat/rename.h"
 #include "cnor/fs/fat/resize.h"
+#include "cnor/fs/fat/stamp.h"
 #include "cnor/fs/fat/write.h"
 #include "lh/core/numeric/fixed/types.h"
 #include "lh/core/size.h"
 #include "lh/core/null.h"
 
 const cnor_fs_t *
-cnor_qemu_disk_open(cnor_qemu_disk_t *disk, const cnor_fs_block_t *block)
+cnor_qemu_disk_open(cnor_qemu_disk_t *disk, const cnor_fs_block_t *block,
+                    const cnor_fs_clock_t *clock)
 {
     static const cnor_fs_fat_kind_t kinds[] = {CNOR_FS_FAT_KIND_32, CNOR_FS_FAT_KIND_16};
     lh_u64_t capacity;
@@ -28,7 +30,8 @@ cnor_qemu_disk_open(cnor_qemu_disk_t *disk, const cnor_fs_block_t *block)
                                    CNOR_QEMU_DISK_FILES, disk->scratch, sizeof(disk->scratch)) &&
             cnor_fs_fat_resize_enable(&disk->volume) && cnor_fs_fat_create_enable(&disk->volume) &&
             cnor_fs_fat_remove_enable(&disk->volume) && cnor_fs_fat_mkdir_enable(&disk->volume) &&
-            cnor_fs_fat_rename_enable(&disk->volume))
+            cnor_fs_fat_rename_enable(&disk->volume) &&
+            cnor_fs_fat_stamp_enable(&disk->volume, clock))
         {
             return &disk->volume.fs;
         }

@@ -26,6 +26,12 @@
 #    define CNOR_VERSATILE_CARD_BASE 0x10005000u
 #endif /* CNOR_VERSATILE_CARD_BASE */
 /**
+ * @brief Base of the real-time clock.
+ */
+#ifndef CNOR_VERSATILE_RTC_BASE
+#    define CNOR_VERSATILE_RTC_BASE 0x101E8000u
+#endif /* CNOR_VERSATILE_RTC_BASE */
+/**
  * @brief PL190 source wired to UART0.
  */
 #ifndef CNOR_VERSATILE_UART_SOURCE

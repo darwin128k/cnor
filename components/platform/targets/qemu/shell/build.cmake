@@ -32,10 +32,12 @@ function(cnor_qemu_shell_build kernel arch)
     target_compile_definitions(${kernel} PRIVATE CNOR_QEMU_USE_SHELL=1)
 endfunction()
 
-# Add the driver of the native disk and the growing FAT volume on it.
+# Add the drivers of the native disk and clock and the growing FAT volume on it.
 function(cnor_qemu_shell_disk kernel)
     target_sources(${kernel} PRIVATE "${PROJECT_SOURCE_DIR}/targets/qemu/disk.c" ${ARGN})
     target_link_libraries(${kernel} PRIVATE cnor_fs_fat_resize cnor_fs_fat_create
-        cnor_fs_fat_remove cnor_fs_fat_mkdir cnor_fs_fat_rename cnor_fs_fat_write)
+        cnor_fs_fat_remove cnor_fs_fat_mkdir cnor_fs_fat_rename cnor_fs_fat_stamp cnor_fs_fat_write)
+    # Discard unused calendar functions of LH, which divide 64-bit numbers.
+    set_property(TARGET ${kernel} APPEND_STRING PROPERTY LINK_FLAGS " -Wl,--gc-sections")
     target_compile_definitions(${kernel} PRIVATE CNOR_QEMU_USE_DISK=1)
 endfunction()

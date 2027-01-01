@@ -231,6 +231,8 @@ if(NOT CNOR_QEMU)
 endif()
 
 if(CNOR_INTERACTIVE)
+    # FAT stores local times.
+    list(APPEND arguments -rtc base=localtime)
     message(STATUS "The shell starts after the self-tests; its exit command ends QEMU")
     execute_process(
         COMMAND "${CMAKE_COMMAND}" -E env QEMU_AUDIO_DRV=none "${CNOR_QEMU}" ${arguments}
@@ -241,11 +243,12 @@ if(CNOR_INTERACTIVE)
     return()
 endif()
 
-# Send one session to a fresh QEMU and require its answers in the given order.
+# Send one session to a fresh QEMU, whose clock starts at the given time, and require
+# its answers in the given order.
 # QEMU offers the bytes as soon as it starts and holds back what does not fit in the
 # port, so only the first ones can get lost while the guest resets it: a filler line
 # takes that.
-function(check_session session)
+function(check_session session rtc)
     # All bytes can arrive before the shell reads the first one.
     string(LENGTH "${session}" length)
     if(length GREATER 900)
@@ -256,7 +259,7 @@ function(check_session session)
         "################################################################\n${session}")
     execute_process(
         COMMAND "${CMAKE_COMMAND}" -E env QEMU_AUDIO_DRV=none
-            "${CNOR_QEMU}" ${arguments}
+            "${CNOR_QEMU}" ${arguments} -rtc "base=${rtc}"
         INPUT_FILE "${input}"
         RESULT_VARIABLE result OUTPUT_VARIABLE serial ERROR_VARIABLE diagnostic
         TIMEOUT 25)
@@ -282,7 +285,7 @@ function(check_session session)
     endforeach()
 endfunction()
 
-check_session("${session}" ${markers})
+check_session("${session}" 2026-03-04T05:06:08 ${markers})
 
 # Start the machine again with the same disk, then let independent tools judge it.
 if(CNOR_DISK_FAT)
@@ -303,7 +306,7 @@ if(CNOR_DISK_FAT)
         "ls \"/disk/a directory\"\n"
         "cat \"/disk/A directory/myothe~1.txt\"\n"
         "exit\n")
-    check_session("${session}"
+    check_session("${session}" 2027-12-31T22:10:20
         "cnor> cat /disk/notes.txt\nfirst line\nsecond line\n"
         "cnor> cat /disk/in/a.txt\nkept\ncnor> cat /disk/in/e.txt\nmoved\n"
         "cnor> ls /disk/made\ncnor> rm /disk/made\ncnor> ls /disk\nbin/\nnotes.txt 23 bytes\ncnor> append"
@@ -316,10 +319,15 @@ if(CNOR_DISK_FAT)
         message(FATAL_ERROR "The disk is damaged: fsck.fat result ${result}")
     endif()
     file(REMOVE "${elf}.notes")
-    execute_process(COMMAND "${CNOR_MCOPY}" -i "${CNOR_DISK}" ::/notes.txt "${elf}.notes")
+    execute_process(COMMAND "${CNOR_MCOPY}" -m -i "${CNOR_DISK}" ::/notes.txt "${elf}.notes")
     file(READ "${elf}.notes" notes)
     if(NOT notes STREQUAL "first line\nsecond line\nafter the restart\n")
         message(FATAL_ERROR "The disk holds a different text: ${notes}")
+    endif()
+    # A few seconds may pass before the shell writes; the first session had another year.
+    file(TIMESTAMP "${elf}.notes" written "%Y-%m-%d %H:%M")
+    if(NOT written MATCHES "^2027-12-31 22:1[0-1]$")
+        message(FATAL_ERROR "The disk holds a different time: ${written}")
     endif()
     file(REMOVE "${elf}.notes")
     execute_process(COMMAND "${CNOR_MCOPY}" -i "${CNOR_DISK}" "::/A directory/My other notes.txt"

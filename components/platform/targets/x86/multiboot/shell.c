@@ -11,6 +11,7 @@
 #    include "targets/qemu/disk.h"
 #    include "adapters/hardware/x86/ata/ata.h"
 #    include "adapters/hardware/x86/ata/register.h"
+#    include "adapters/hardware/x86/rtc/rtc.h"
 
 #endif /* defined(CNOR_QEMU_USE_DISK) */
 
@@ -24,11 +25,12 @@ cnor_qemu_x86_shell(cnor_physical_t *physical, const cnor_qemu_runtime_t *runtim
 #if defined(CNOR_QEMU_USE_DISK)
     static cnor_x86_ata_t device;
     static cnor_qemu_disk_t storage;
+    static const cnor_fs_clock_t clock = {cnor_x86_rtc_now, lh_null};
     device.base = CNOR_X86_ATA_PRIMARY_BASE;
     device.control = CNOR_X86_ATA_PRIMARY_CONTROL;
     if (cnor_x86_ata_init(&device))
     {
-        disk = cnor_qemu_disk_open(&storage, &device.block);
+        disk = cnor_qemu_disk_open(&storage, &device.block, &clock);
     }
 
 #endif /* defined(CNOR_QEMU_USE_DISK) */

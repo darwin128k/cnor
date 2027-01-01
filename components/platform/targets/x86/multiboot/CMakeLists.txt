@@ -81,7 +81,8 @@ if(CNOR_QEMU_USE_SHELL)
     cnor_qemu_shell_build(cnor_x86_multiboot x86)
     target_sources(cnor_x86_multiboot PRIVATE shell.c)
     if(CNOR_QEMU_USE_DISK)
-        cnor_qemu_shell_disk(cnor_x86_multiboot "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/ata/ata.c")
+        cnor_qemu_shell_disk(cnor_x86_multiboot "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/ata/ata.c"
+            "${PROJECT_SOURCE_DIR}/adapters/hardware/x86/rtc/rtc.c")
     endif()
     # Talk to the shell from this terminal; its exit command ends QEMU.
     add_custom_target(cnor_x86_shell
