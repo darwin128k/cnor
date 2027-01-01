@@ -120,6 +120,9 @@ jobs:
       - run: cmake -S . -B build-arm-tests -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build-arm-tests --parallel
       - run: ctest --test-dir build-arm-tests --output-on-failure
+      # Only the build: the model of this board needs a patched QEMU.
+      - run: cmake -S . -B build-db2010-tests -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_DB2010=ON -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build-db2010-tests --parallel
       - run: cmake -S . -B build-arm-dtb -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_VERSATILE_USE_DTB=ON -DCNOR_QEMU_USE_VFS=ON
       - run: cmake --build build-arm-dtb --target cnor_arm_smoke
       - run: cmake -S . -B build-arm-shell -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm926.cmake -DCNOR_BUILD_ARM_VERSATILE=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCNOR_QEMU_USE_VFS=ON -DCNOR_QEMU_USE_SHELL=ON

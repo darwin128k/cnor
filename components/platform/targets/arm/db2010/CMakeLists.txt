@@ -33,7 +33,9 @@ add_executable(cnor_arm_db2010
 target_include_directories(cnor_arm_db2010 PRIVATE "${PROJECT_SOURCE_DIR}")
 target_link_libraries(cnor_arm_db2010 PRIVATE cnor_core lh_core cnor_db2010_handoff cnor_memory_physical cnor_irq
     cnor_timer cnor_exception cnor_process_preempt cnor_ipc_channel cnor_scheduler cnor_stack_task
-    cnor_preempt cnor_sleep gcc)
+    cnor_preempt cnor_sleep)
+# After every archive: in Debug the assert messages of LH divide 64-bit numbers.
+set(CMAKE_C_STANDARD_LIBRARIES "-lgcc")
 target_compile_options(cnor_arm_db2010 PRIVATE ${CNOR_ARM_C_FLAGS})
 set_target_properties(cnor_arm_db2010 PROPERTIES SUFFIX ".elf"
     LINK_FLAGS "-nostdlib -Wl,-T,${CMAKE_CURRENT_SOURCE_DIR}/link.ld -Wl,-z,noexecstack -Wl,--build-id=none -Wl,--no-undefined"
@@ -220,4 +222,8 @@ if(CNOR_DB2010_USE_MSTICK)
             "-DCNOR_CARD=${CNOR_DB2010_CARD_IMAGE}" "-DCNOR_DD=${CNOR_DD}"
             -P "${CNOR_REPO_ROOT}/tools/check-db2010-mstick-negative.cmake"
         DEPENDS cnor_db2010_image VERBATIM)
+endif()
+
+if(CNOR_NATIVE_TESTS)
+    add_subdirectory(test)
 endif()

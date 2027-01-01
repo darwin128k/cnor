@@ -153,6 +153,8 @@ Read before changing the project. These are design constraints, not just style.
   the C library apart from `string.h`; use LH types, because `size_t` and
   `lh_usize_t` differ on 32-bit targets. Declare a test that needs the host only
   when `CNOR_NATIVE_TESTS` is off.
+- Give a test program with a large static medium its need as `MEMORY` in MiB. A board
+  with less memory lists it as disabled.
 - A board joins by providing the target `cnor_test_machine`
   (`cnor/test/machine.h`, `cmake/tests.cmake`). Nothing else may depend on it.
 - Every independent mechanism should have focused tests. Test build and

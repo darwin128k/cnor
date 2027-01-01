@@ -1,7 +1,7 @@
 # ARM Versatile/PB in QEMU as a machine for tests.
 add_library(cnor_test_machine STATIC
     start.c
-    vectors.S
+    "${PROJECT_SOURCE_DIR}/targets/arm/test/vectors.S"
     "${PROJECT_SOURCE_DIR}/targets/qemu/arm/semihost.S"
     "${PROJECT_SOURCE_DIR}/adapters/boot/versatile/entry.S"
     "${PROJECT_SOURCE_DIR}/adapters/hardware/arm/pl011/pl011.c"

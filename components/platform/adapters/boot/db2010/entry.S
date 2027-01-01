@@ -5,7 +5,10 @@
 .set cpsr_svc, 0x13
 .set cpsr_i, 0x80
 .set cpsr_f, 0x40
+/* A test program asks for a larger one. */
+.ifndef svc_stack_bytes
 .set svc_stack_bytes, 8192
+.endif
 .set irq_stack_bytes, 4096
 .set abort_stack_bytes, 4096
 .set word_bytes, 4

@@ -1,6 +1,6 @@
 # Hosted tests on lh_test, the test library of LH.
 #
-#   cnor_add_tests(<name> SOURCES <files...> LIBRARIES <targets...>)
+#   cnor_add_tests(<name> SOURCES <files...> LIBRARIES <targets...> [MEMORY <MiB>])
 #
 # builds one test program and registers each of its cases with CTest. The names
 # are not repeated here: the built program lists them (cmake/tests/discover.cmake).
@@ -13,6 +13,9 @@
 # property CNOR_TEST_RUNNER with a CMake script that runs the image CNOR_ELF.
 # A program that needs files of the host, or that replaces the register access
 # of a board by its own, is not declared in such a build.
+#
+# MEMORY names a static need that a small board cannot meet. Such a board sets
+# CNOR_TEST_MEMORY, and CTest shows the program there as disabled, not as passed.
 
 # The entry point shared by all test programs.
 function(cnor_require_test)
@@ -34,7 +37,13 @@ function(cnor_require_test)
 endfunction()
 
 function(cnor_add_tests name)
-    cmake_parse_arguments(TESTS "" "" "SOURCES;LIBRARIES" ${ARGN})
+    cmake_parse_arguments(TESTS "" "MEMORY" "SOURCES;LIBRARIES" ${ARGN})
+    if(CNOR_NATIVE_TESTS AND TESTS_MEMORY AND CNOR_TEST_MEMORY AND
+            TESTS_MEMORY GREATER CNOR_TEST_MEMORY)
+        add_test(NAME ${name} COMMAND "${CMAKE_COMMAND}" -E false)
+        set_tests_properties(${name} PROPERTIES DISABLED TRUE)
+        return()
+    endif()
     cnor_require_test()
     add_executable(${name} ${TESTS_SOURCES})
     if(CNOR_NATIVE_TESTS)

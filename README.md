@@ -141,6 +141,9 @@ cmake --build build-arm-tests
 ctest --test-dir build-arm-tests --output-on-failure
 ```
 
+The model of the DB2010 board runs them too, with a patched QEMU. See
+[Decision 0127](docs/decisions/0127-db2010-tests.md).
+
 Another board needs its startup code, an output and a way to report the result. See
 [Decision 0126](docs/decisions/0126-tests-on-a-machine.md).
 

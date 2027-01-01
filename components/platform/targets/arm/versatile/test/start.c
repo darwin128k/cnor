@@ -4,7 +4,7 @@
  */
 #include "targets/arm/versatile/start.h"
 #include "targets/arm/versatile/layout.h"
-#include "targets/arm/versatile/test/fault.h"
+#include "targets/arm/test/fault.h"
 #include "targets/qemu/arm/semihost.h"
 #include "adapters/hardware/arm/pl011/pl011.h"
 #include "cnor/test/machine.h"
@@ -30,7 +30,7 @@ finish(void *context, lh_bool_t passed)
 }
 
 void
-cnor_arm_versatile_test_fault(void)
+cnor_arm_test_fault(void)
 {
     cnor_pl011_t uart = {CNOR_VERSATILE_UART_BASE};
     (void)cnor_pl011_write(&uart, CNOR_VERSATILE_TEST_FAULT_MESSAGE,

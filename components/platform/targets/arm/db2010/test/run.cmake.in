@@ -1,0 +1,21 @@
+# Run the test program CNOR_ELF on the DB2010 model of the patched QEMU.
+set(qemu "@CNOR_DB2010_QEMU_EXECUTABLE@")
+if(NOT qemu)
+    set(qemu qemu-cnor)
+endif()
+set(success 0)
+
+# The model starts from a prepared state: a flat image in external RAM and no devices.
+set(CNOR_DB2010_IMAGE "${CNOR_ELF}.bin")
+set(CNOR_DB2010_RECORD_DIAGNOSTICS false)
+execute_process(COMMAND "@CMAKE_OBJCOPY@" -O binary "${CNOR_ELF}" "${CNOR_DB2010_IMAGE}"
+    RESULT_VARIABLE result)
+if(NOT result STREQUAL "0")
+    message(FATAL_ERROR "Cannot make the flat image: ${result}")
+endif()
+configure_file("@CMAKE_CURRENT_SOURCE_DIR@/../state.json.in" "${CNOR_ELF}.json" @ONLY)
+
+set(arguments -machine "db2010,state=${CNOR_ELF}.json,research-guards=off"
+    -icount shift=3,align=off,sleep=off
+    -semihosting-config enable=on,target=native)
+include("@CNOR_REPO_ROOT@/tools/run-qemu-test.cmake")

@@ -72,16 +72,19 @@ if(CNOR_PROJECT_TESTS)
         LIBRARIES cnor_fs_fat16 cnor_fs_vfs cnor_fs_ramdisk)
     cnor_add_tests(cnor_fs_fat32_tests
         SOURCES tests/src/adapters/fat32/test.c
-        LIBRARIES cnor_fs_fat32 cnor_fs_fat16 cnor_fs_vfs cnor_fs_ramdisk)
+        LIBRARIES cnor_fs_fat32 cnor_fs_fat16 cnor_fs_vfs cnor_fs_ramdisk
+        MEMORY 40)
     cnor_add_tests(cnor_fs_fat_write_tests
         SOURCES tests/src/adapters/fat/write/test.c
-        LIBRARIES cnor_fs_fat_write cnor_fs_vfs cnor_fs_ramdisk)
+        LIBRARIES cnor_fs_fat_write cnor_fs_vfs cnor_fs_ramdisk
+        MEMORY 40)
     cnor_add_tests(cnor_fs_fat_alias_tests
         SOURCES tests/src/adapters/fat/alias.c
         LIBRARIES cnor_fs_fat_alias cnor_fs_fat_lfn_encode)
     cnor_add_tests(cnor_fs_fat_grow_tests
         SOURCES tests/src/adapters/fat/grow.c
-        LIBRARIES cnor_fs_fat_rename cnor_fs_fat_remove cnor_fs_fat_mkdir cnor_fs_fat_resize cnor_fs_fat_create cnor_fs_fat_stamp cnor_fs_fat_write cnor_fs_vfs cnor_fs_ramdisk)
+        LIBRARIES cnor_fs_fat_rename cnor_fs_fat_remove cnor_fs_fat_mkdir cnor_fs_fat_resize cnor_fs_fat_create cnor_fs_fat_stamp cnor_fs_fat_write cnor_fs_vfs cnor_fs_ramdisk
+        MEMORY 40)
     option(CNOR_TEST_FAT16_IMAGE "Test an independently formatted FAT16 image" OFF)
     option(CNOR_TEST_FAT32_IMAGE "Test an independently formatted FAT32 image" OFF)
     if(CNOR_TEST_FAT16_IMAGE OR CNOR_TEST_FAT32_IMAGE)

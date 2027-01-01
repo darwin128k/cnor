@@ -44,7 +44,7 @@ vectors:
 fault:
     /* Every mode has its own stack pointer, and the run is over anyway. */
     ldr sp, =fault_stack_top
-    bl cnor_arm_versatile_test_fault
+    bl cnor_arm_test_fault
 2:
     b 2b
 .ltorg
