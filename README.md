@@ -141,6 +141,12 @@ cmake --build build-arm-tests
 ctest --test-dir build-arm-tests --output-on-failure
 ```
 
+An image runs all its cases. `CNOR_TEST_NAME` chooses some of them or lists them:
+
+```sh
+CNOR_TEST_NAME="fs.fat16.*" ctest --test-dir build-arm-tests -R fat16 -V
+```
+
 The model of the DB2010 board runs them too, with a patched QEMU. See
 [Decision 0127](docs/decisions/0127-db2010-tests.md).
 

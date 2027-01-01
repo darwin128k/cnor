@@ -45,7 +45,10 @@ if(CNOR_PROJECT_TESTS)
     cnor_add_tests(cnor_keypad_tests
         SOURCES tests/src/adapters/hardware/db2010/keypad.c
         LIBRARIES cnor_db2010_keypad_matrix)
-    # A part of the test machines itself, checked with a machine that only records.
+    # Parts of the test machines themselves.
+    cnor_add_tests(cnor_test_name_tests
+        SOURCES "${CNOR_REPO_ROOT}/tests/native/tests/name.c" "${CNOR_REPO_ROOT}/tests/src/cnor/test/machine/name.c"
+        LIBRARIES lh_core)
     cnor_add_tests(cnor_test_fault_tests
         SOURCES "${CNOR_REPO_ROOT}/tests/native/tests/fault.c" "${CNOR_REPO_ROOT}/tests/src/cnor/test/machine/fault.c"
         LIBRARIES cnor_core_headers lh_core)

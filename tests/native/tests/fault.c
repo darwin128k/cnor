@@ -71,7 +71,7 @@ static void
 test_report(lh_test_t *test)
 {
     struct record record = {0, 0, lh_bool_true, lh_bool_true};
-    cnor_test_machine_t machine = {{write_record, &record}, finish_record, &record};
+    cnor_test_machine_t machine = {{write_record, &record}, finish_record, &record, lh_null};
     cnor_test_machine_fault(&machine);
     lh_test_check(test, record.bytes > 0);
     lh_test_check_eq(test, record.ends, 1);
@@ -86,7 +86,7 @@ static void
 test_broken_output(lh_test_t *test)
 {
     struct record record = {0, 0, lh_bool_true, lh_bool_false};
-    cnor_test_machine_t machine = {{write_record, &record}, finish_record, &record};
+    cnor_test_machine_t machine = {{write_record, &record}, finish_record, &record, lh_null};
     cnor_test_machine_fault(&machine);
     lh_test_check_eq(test, record.ends, 1);
     lh_test_check(test, !record.passed);

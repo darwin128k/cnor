@@ -22,6 +22,20 @@
 #endif /* CNOR_MULTIBOOT_MAP_FLAG */
 
 /**
+ * @brief Bit indicating that a command line is present.
+ */
+#ifndef CNOR_MULTIBOOT_COMMAND_FLAG
+#    define CNOR_MULTIBOOT_COMMAND_FLAG (1u << 2)
+#endif /* CNOR_MULTIBOOT_COMMAND_FLAG */
+
+/**
+ * @brief Byte offset of the command line address in the information record.
+ */
+#ifndef CNOR_MULTIBOOT_COMMAND_OFFSET
+#    define CNOR_MULTIBOOT_COMMAND_OFFSET 16u
+#endif /* CNOR_MULTIBOOT_COMMAND_OFFSET */
+
+/**
  * @brief Bit indicating the presence of a loader module list.
  */
 #ifndef CNOR_MULTIBOOT_MODULES_FLAG

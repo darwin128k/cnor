@@ -28,6 +28,10 @@ struct cnor_test_machine
      * @brief Board state for the end of the run, or null.
      */
     void *context;
+    /**
+     * @brief Name or pattern of the cases to run, `--list` to write all names, or null for all.
+     */
+    const char *name;
 };
 /**
  * @brief Alias for the services of a board that runs tests.

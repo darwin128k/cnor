@@ -5,6 +5,9 @@
 #include "cnor/test/machine/run.h"
 #include "cnor/test/list.h"
 #include <lh/test/main.h>
+#include <lh/test/report/text.h>
+#include <lh/test/run.h>
+#include <lh/test/summary.h>
 
 /**
  * @brief Pass a part of the report to the console of the board.
@@ -23,11 +26,18 @@ write_report(lh_self_ptr self, const lh_ptr buf, lh_usize_t size)
 void
 cnor_test_machine_run(const cnor_test_machine_t *machine)
 {
-    /* If a case takes the machine down, its name is the last one in the output. */
-    lh_char_t name[] = "cnor", option[] = "--trace";
-    lh_char_t *arguments[] = {name, option, lh_null};
     lh_io_writer_t writer;
     lh_io_writer_init(&writer, write_report, (lh_ptr)machine);
-    int status = lh_test_main(2, arguments, cnor_test_list, cnor_test_list_count, &writer);
-    machine->finish(machine->context, status == LH_TEST_MAIN_PASSED);
+    if (machine->name && lh_test_main_is_option(machine->name, "--list"))
+    {
+        lh_test_main_list(cnor_test_list, cnor_test_list_count, &writer);
+        machine->finish(machine->context, lh_bool_true);
+        return;
+    }
+    /* If a case takes the machine down, its name is the last one in the output. */
+    lh_test_report_t report;
+    lh_test_report_text_init(&report, &writer, lh_bool_true);
+    const lh_test_summary_t summary =
+        lh_test_run(cnor_test_list, cnor_test_list_count, machine->name, &report);
+    machine->finish(machine->context, lh_test_summary_is_success(&summary));
 }

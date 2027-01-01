@@ -1,4 +1,5 @@
 # Run the test program CNOR_ELF on the DB2010 model of the patched QEMU.
+include("@CNOR_REPO_ROOT@/tools/test-name.cmake")
 set(qemu "@CNOR_DB2010_QEMU_EXECUTABLE@")
 if(NOT qemu)
     set(qemu qemu-cnor)
@@ -17,5 +18,5 @@ configure_file("@CMAKE_CURRENT_SOURCE_DIR@/../state.json.in" "${CNOR_ELF}.json" 
 
 set(arguments -machine "db2010,state=${CNOR_ELF}.json,research-guards=off"
     -icount shift=3,align=off,sleep=off
-    -semihosting-config enable=on,target=native)
+    -semihosting-config "enable=on,target=native,arg=test=${name}")
 include("@CNOR_REPO_ROOT@/tools/run-qemu-test.cmake")

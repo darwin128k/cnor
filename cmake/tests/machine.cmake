@@ -2,6 +2,7 @@
 #
 #   cnor_test_string          string.h and the compiler options of an image
 #   cnor_test_machine_run     run the list and finish with the result
+#   cnor_test_machine_name    find the chosen test in a command line
 #   cnor_test_machine_fault   explain a run that an exception stopped
 #
 # The board composes those it needs in the target cnor_test_machine. That is a library
@@ -20,7 +21,7 @@ function(cnor_test_machine_require)
     target_include_directories(cnor_test_string PUBLIC "${CNOR_REPO_ROOT}/tests/native/include")
     target_compile_options(cnor_test_string PUBLIC ${CNOR_X86_C_FLAGS} ${CNOR_ARM_C_FLAGS})
     target_link_libraries(cnor_test_string PUBLIC lh_core)
-    foreach(part run fault)
+    foreach(part run name fault)
         add_library(cnor_test_machine_${part} STATIC EXCLUDE_FROM_ALL
             "${CNOR_REPO_ROOT}/tests/src/cnor/test/machine/${part}.c")
         target_include_directories(cnor_test_machine_${part} PUBLIC "${CNOR_REPO_ROOT}/tests/include")

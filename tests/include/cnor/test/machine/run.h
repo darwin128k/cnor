@@ -8,7 +8,9 @@
 #include "cnor/test/machine.h"
 
 /**
- * @brief Run every case of this program and finish with the result.
+ * @brief Run the chosen cases of this program and finish with the result.
+ *
+ * A name that no case has is a failure.
  * @param[in] machine Borrowed complete board services.
  */
 void

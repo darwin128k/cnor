@@ -2,6 +2,7 @@
  * @file
  * @brief Hosted tests of the Multiboot memory adapter.
  */
+#include "adapters/boot/multiboot/command.h"
 #include "adapters/boot/multiboot/memory.h"
 #include "adapters/boot/multiboot/layout.h"
 #include "cnor/test/list.h"
@@ -111,6 +112,21 @@ run_case(lh_test_t *test)
 }
 
 /**
+ * @brief The address counts only together with its flag.
+ * @param[in,out] test Running test.
+ */
+static void
+test_command(lh_test_t *test)
+{
+    lh_u8_t information[CNOR_MULTIBOOT_COMMAND_OFFSET + sizeof(lh_u32_t)] = {0};
+    information[CNOR_MULTIBOOT_COMMAND_OFFSET] = 0x34;
+    information[CNOR_MULTIBOOT_COMMAND_OFFSET + 1u] = 0x12;
+    lh_test_check_eq(test, cnor_multiboot_command(information), 0);
+    information[CNOR_MULTIBOOT_FLAGS_OFFSET] = CNOR_MULTIBOOT_COMMAND_FLAG;
+    lh_test_check_eq(test, cnor_multiboot_command(information), 0x1234);
+}
+
+/**
  * @brief Cases of this program.
  */
 const lh_test_entry_t cnor_test_list[] = {
@@ -120,6 +136,7 @@ const lh_test_entry_t cnor_test_list[] = {
     lh_test_entry_initializer("multiboot", "overlap", run_case),
     lh_test_entry_initializer("multiboot", "wide", run_case),
     lh_test_entry_initializer("multiboot", "short", run_case),
+    lh_test_entry_initializer("multiboot", "command", test_command),
 };
 
 /**

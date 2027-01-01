@@ -4,9 +4,13 @@
  */
 #include "targets/x86/multiboot/start.h"
 #include "targets/x86/multiboot/layout.h"
+#include "adapters/boot/multiboot/command.h"
+#include "adapters/boot/multiboot/layout.h"
 #include "adapters/hardware/x86/port.h"
 #include "adapters/hardware/x86/uart.h"
+#include "cnor/test/machine/name.h"
 #include "cnor/test/machine/run.h"
+#include "lh/core/addr.h"
 #include "lh/core/null.h"
 
 /**
@@ -25,10 +29,13 @@ finish(void *context, lh_bool_t passed)
 void
 cnor_qemu_entry(lh_u32_t magic, lh_u32_t information)
 {
-    (void)magic;
-    (void)information;
     cnor_x86_uart_t uart = {CNOR_QEMU_UART_PORT};
     cnor_x86_uart_init(&uart);
-    cnor_test_machine_t machine = {{cnor_x86_uart_write, &uart}, finish, lh_null};
+    cnor_test_machine_t machine = {{cnor_x86_uart_write, &uart}, finish, lh_null, lh_null};
+    if (magic == CNOR_MULTIBOOT_LOADER_MAGIC)
+    {
+        lh_u32_t line = cnor_multiboot_command((const lh_u8_t *)(lh_uaddr_t)information);
+        machine.name = cnor_test_machine_name((const char *)(lh_uaddr_t)line);
+    }
     cnor_test_machine_run(&machine);
 }
