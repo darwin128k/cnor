@@ -77,7 +77,7 @@ report(const char *subject, const char *message)
 }
 
 /**
- * @brief Cut the first word off a text.
+ * @brief Cut the first word off a text. Quotation marks around it keep its spaces.
  * @param[in,out] text Text; on return it starts at the next word.
  * @return Terminated word, possibly empty.
  */
@@ -89,12 +89,17 @@ word(char **text)
     {
         ++start;
     }
+    char stop = ' ';
+    if (*start == '"')
+    {
+        stop = *start++;
+    }
     char *end = start;
-    while (*end && *end != ' ')
+    while (*end && *end != stop)
     {
         ++end;
     }
-    *text = end;
+    *text = *end ? end + 1 : end;
     while (**text == ' ')
     {
         ++*text;
@@ -329,7 +334,8 @@ execute(char *line)
                               "mkdir path            create a directory\n"
                               "mv path new           rename or move a file or a directory\n"
                               "run program [text]    run a program and wait for it\n"
-                              "exit                  end the shell\n");
+                              "exit                  end the shell\n"
+                              "Put a path with spaces in quotation marks.\n");
         return lh_bool_true;
     }
     const char *path = word(&line);

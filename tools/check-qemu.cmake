@@ -246,6 +246,11 @@ endif()
 # port, so only the first ones can get lost while the guest resets it: a filler line
 # takes that.
 function(check_session session)
+    # All bytes can arrive before the shell reads the first one.
+    string(LENGTH "${session}" length)
+    if(length GREATER 900)
+        message(FATAL_ERROR "The session does not fit in the input queue of the kernel: ${length}")
+    endif()
     set(input "${elf}.input")
     file(WRITE "${input}"
         "################################################################\n${session}")
@@ -292,11 +297,18 @@ if(CNOR_DISK_FAT)
         "rm /disk/made\n"
         "ls /disk\n"
         "append /disk/notes.txt after the restart\n"
+        "mkdir \"/disk/A directory\"\n"
+        "write \"/disk/My long notes.txt\" two words\n"
+        "mv \"/disk/My long notes.txt\" \"/disk/A directory/My other notes.txt\"\n"
+        "ls \"/disk/a directory\"\n"
+        "cat \"/disk/A directory/myothe~1.txt\"\n"
         "exit\n")
     check_session("${session}"
         "cnor> cat /disk/notes.txt\nfirst line\nsecond line\n"
         "cnor> cat /disk/in/a.txt\nkept\ncnor> cat /disk/in/e.txt\nmoved\n"
         "cnor> ls /disk/made\ncnor> rm /disk/made\ncnor> ls /disk\nbin/\nnotes.txt 23 bytes\ncnor> append"
+        "cnor> ls \"/disk/a directory\"\nMy other notes.txt 10 bytes\ncnor> cat"
+        "myothe~1.txt\"\ntwo words\n"
         "cnor> exit\n"
         "${prefix}: shell OK")
     execute_process(COMMAND "${CNOR_FSCK}" -n "${CNOR_DISK}" RESULT_VARIABLE result)
@@ -308,6 +320,12 @@ if(CNOR_DISK_FAT)
     file(READ "${elf}.notes" notes)
     if(NOT notes STREQUAL "first line\nsecond line\nafter the restart\n")
         message(FATAL_ERROR "The disk holds a different text: ${notes}")
+    endif()
+    file(REMOVE "${elf}.notes")
+    execute_process(COMMAND "${CNOR_MCOPY}" -i "${CNOR_DISK}" "::/A directory/My other notes.txt"
+        "${elf}.notes" RESULT_VARIABLE result)
+    if(NOT result STREQUAL "0")
+        message(FATAL_ERROR "The file with a long name is missing: ${result}")
     endif()
 endif()
 message(STATUS "CNOR ${CNOR_SMOKE_TARGET} smoke test passed")
