@@ -6,6 +6,8 @@
 #include "cnor/module/irq.h"
 #include "cnor/module/timer.h"
 #include "cnor/module/deadline.h"
+#include "cnor/module/task.h"
+#include "cnor/scheduler.h"
 #include "cnor/time/deadline.h"
 #include "cnor/timer.h"
 #include "cnor/irq.h"
@@ -340,6 +342,18 @@ deadline_count(void *context, lh_u64_t now)
 }
 
 /**
+ * @brief Finish a synthetic module task.
+ * @param[in,out] context Counter.
+ * @return Finished.
+ */
+static cnor_task_result_t
+task_count(void *context)
+{
+    ++*(unsigned *)context;
+    return CNOR_TASK_FINISHED;
+}
+
+/**
  * @brief Exercise one resolver regression.
  * @param[in,out] test Running test; its name selects the case.
  */
@@ -622,6 +636,25 @@ run_case(lh_test_t *test)
         lh_test_require(test, cnor_deadline_advance(&queue, 2) && count == 1 && !binding.self);
         lh_test_require(test, cnor_deadline_advance(&queue, 2) && count == 1);
     }
+    if (!strcmp(selected, "signed_task_lease"))
+    {
+        cnor_module_task_t binding = {0};
+        cnor_scheduler_t scheduler;
+        cnor_task_slot_t slot;
+        unsigned count = 0;
+        lh_test_require(test, cnor_scheduler_init(&scheduler, &slot, 1));
+        lh_test_require(test, cnor_module_task_add(&binding, &runtime, 3, &scheduler, task_count,
+                                                   &count) == CNOR_OK);
+        lh_test_require(test, cnor_module_resolver_unload(&resolver) == CNOR_BUSY);
+        lh_test_require(test, trace.count == 3 && !b.releases && !c.releases);
+        lh_test_require(test,
+                        cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_PROGRESS && count == 1);
+        lh_test_require(test, cnor_module_task_detach(&binding) == CNOR_OK);
+        lh_test_require(test, cnor_module_resolver_unload(&resolver) == CNOR_BUSY);
+        lh_test_require(test, trace.count == 3 && !b.releases && !c.releases);
+        lh_test_require(test, cnor_module_task_release(&binding) == CNOR_OK);
+        lh_test_require(test, cnor_scheduler_step(&scheduler) == CNOR_SCHEDULER_IDLE && count == 1);
+    }
     if (!strcmp(selected, "lease_retry"))
     {
         cnor_service_lease_t external = {0};
@@ -687,6 +720,7 @@ const lh_test_entry_t cnor_test_list[] = {
     lh_test_entry_initializer("module_resolver", "signed_irq_lease", run_case),
     lh_test_entry_initializer("module_resolver", "signed_timer_lease", run_case),
     lh_test_entry_initializer("module_resolver", "signed_deadline_lease", run_case),
+    lh_test_entry_initializer("module_resolver", "signed_task_lease", run_case),
     lh_test_entry_initializer("module_resolver", "signed_memory_chain", run_case),
     lh_test_entry_initializer("module_resolver", "signed_memory_tamper", run_case),
     lh_test_entry_initializer("module_resolver", "signed_memory_missing", run_case),
