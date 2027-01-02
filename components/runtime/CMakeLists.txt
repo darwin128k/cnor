@@ -8,6 +8,7 @@ add_subdirectory(src/cnor/device/catalog ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/module/runtime ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/module/irq ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/module/timer ${CNOR_PART_EXCLUDE})
+add_subdirectory(src/cnor/module/deadline ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/module/image ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/module/arena ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/module/arena/pool ${CNOR_PART_EXCLUDE})
@@ -28,6 +29,9 @@ if(CNOR_PROJECT_TESTS)
     cnor_add_tests(cnor_module_timer_tests
         SOURCES tests/src/cnor/module/timer.c
         LIBRARIES cnor_module_timer)
+    cnor_add_tests(cnor_module_deadline_tests
+        SOURCES tests/src/cnor/module/deadline.c
+        LIBRARIES cnor_module_deadline)
     cnor_add_tests(cnor_module_arena_tests
         SOURCES tests/src/cnor/module/arena.c
         LIBRARIES cnor_module_arena)
@@ -45,7 +49,7 @@ if(CNOR_PROJECT_TESTS)
     endif()
     cnor_add_tests(cnor_module_resolver_tests
         SOURCES tests/src/cnor/module/resolver.c
-        LIBRARIES cnor_module_resolver cnor_load_source_memory cnor_module_irq cnor_module_timer)
+        LIBRARIES cnor_module_resolver cnor_load_source_memory cnor_module_irq cnor_module_timer cnor_module_deadline)
     if(CNOR_MONOCYPHER_SOURCE_DIR)
         cnor_add_tests(cnor_ed25519_tests
             SOURCES tests/src/adapters/crypto/ed25519/test.c

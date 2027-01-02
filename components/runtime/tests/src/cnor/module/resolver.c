@@ -5,6 +5,8 @@
 #include "cnor/module/resolver.h"
 #include "cnor/module/irq.h"
 #include "cnor/module/timer.h"
+#include "cnor/module/deadline.h"
+#include "cnor/time/deadline.h"
 #include "cnor/timer.h"
 #include "cnor/irq.h"
 #include "cnor/load/source/memory.h"
@@ -326,6 +328,18 @@ timer_count(void *context)
 }
 
 /**
+ * @brief Count one deadline notification.
+ * @param[in,out] context Counter.
+ * @param[in] now Current logical time.
+ */
+static void
+deadline_count(void *context, lh_u64_t now)
+{
+    (void)now;
+    ++*(unsigned *)context;
+}
+
+/**
  * @brief Exercise one resolver regression.
  * @param[in,out] test Running test; its name selects the case.
  */
@@ -593,6 +607,21 @@ run_case(lh_test_t *test)
         lh_test_require(test, cnor_module_timer_stop(&binding) == CNOR_OK);
         lh_test_require(test, !cnor_timer_notify(&timer) && count == 2);
     }
+    if (!strcmp(selected, "signed_deadline_lease"))
+    {
+        cnor_module_deadline_t binding = {0};
+        cnor_deadline_queue_t queue;
+        cnor_deadline_slot_t slot;
+        unsigned count = 0;
+        lh_test_require(test, cnor_deadline_init(&queue, &slot, 1, 0));
+        lh_test_require(test, cnor_module_deadline_schedule(&binding, &runtime, 3, &queue, 2,
+                                                            deadline_count, &count) == CNOR_OK);
+        lh_test_require(test, cnor_module_resolver_unload(&resolver) == CNOR_BUSY);
+        lh_test_require(test, trace.count == 3 && !b.releases && !c.releases &&
+                                  runtime.registry.count == 3);
+        lh_test_require(test, cnor_deadline_advance(&queue, 2) && count == 1 && !binding.self);
+        lh_test_require(test, cnor_deadline_advance(&queue, 2) && count == 1);
+    }
     if (!strcmp(selected, "lease_retry"))
     {
         cnor_service_lease_t external = {0};
@@ -657,6 +686,7 @@ const lh_test_entry_t cnor_test_list[] = {
     lh_test_entry_initializer("module_resolver", "signed_chain", run_case),
     lh_test_entry_initializer("module_resolver", "signed_irq_lease", run_case),
     lh_test_entry_initializer("module_resolver", "signed_timer_lease", run_case),
+    lh_test_entry_initializer("module_resolver", "signed_deadline_lease", run_case),
     lh_test_entry_initializer("module_resolver", "signed_memory_chain", run_case),
     lh_test_entry_initializer("module_resolver", "signed_memory_tamper", run_case),
     lh_test_entry_initializer("module_resolver", "signed_memory_missing", run_case),

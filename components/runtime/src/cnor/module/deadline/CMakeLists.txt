@@ -1,0 +1,2 @@
+cnor_part(cnor_module_deadline deadline.c)
+target_link_libraries(cnor_module_deadline PUBLIC lh_core cnor_module_runtime cnor_deadline)
