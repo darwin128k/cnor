@@ -6,6 +6,7 @@
 #include "targets/qemu/module/fixture.h"
 #include "targets/qemu/module/native.h"
 #include "targets/qemu/module/lifecycle.h"
+#include "targets/qemu/module/task.h"
 #include "cnor/sys/module/image/file.h"
 #include "cnor/service.h"
 #include "lh/core/numeric/fixed/types.h"
@@ -308,6 +309,8 @@ run_cycle(const cnor_boot_info_t *boot, cnor_virtual_t *space, cnor_qemu_module_
     }
     ok = ok && cnor_qemu_module_lifecycle_probe(&runtime, &native, &fixture.work, unload_busy,
                                                 cancel_pending);
+    ok = ok && cnor_qemu_module_task_probe(&runtime, &native, &fixture.work.stack, unload_busy,
+                                           cancel_pending);
     ok = ok && (!hardware || cnor_qemu_module_hardware_probe(hardware, &runtime, &native,
                                                              &fixture.work, unload_busy));
     /* Prove stop reads its still-pinned import, not a stale result. */
@@ -349,6 +352,7 @@ run_cycle(const cnor_boot_info_t *boot, cnor_virtual_t *space, cnor_qemu_module_
            fixture.stops == 1u && fixture.cookie == CNOR_QEMU_MODULE_STOPPED && !fixture.input &&
            fixture.result.value == CNOR_QEMU_MODULE_COOKIE && !fixture.work.irq &&
            !fixture.work.timer && !fixture.work.deadline && !fixture.work.task &&
+           !fixture.work.stack.entry &&
            (!hardware || cnor_qemu_module_hardware_retired(hardware, &fixture.work));
 }
 

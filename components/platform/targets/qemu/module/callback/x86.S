@@ -44,3 +44,17 @@ cnor_qemu_native_work_callbacks:
     ret
 .size cnor_qemu_native_work_callbacks, .-cnor_qemu_native_work_callbacks
 .section .note.GNU-stack,""
+
+.section .text
+.globl cnor_qemu_native_stack_callback
+.hidden cnor_qemu_native_stack_callback
+.hidden cnor_qemu_native_stack_entry
+.type cnor_qemu_native_stack_callback,@function
+cnor_qemu_native_stack_callback:
+    call 3f
+3:  popl %eax
+    movl 4(%esp), %ecx
+    leal cnor_qemu_native_stack_entry-3b(%eax), %edx
+    movl %edx, (%ecx)
+    ret
+.size cnor_qemu_native_stack_callback, .-cnor_qemu_native_stack_callback

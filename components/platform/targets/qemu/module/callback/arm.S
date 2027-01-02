@@ -53,3 +53,18 @@ cnor_qemu_native_work_callbacks:
 .size cnor_qemu_native_work_callbacks, .-cnor_qemu_native_work_callbacks
 
 .section .note.GNU-stack,""
+
+.section .text
+.align 2
+.global cnor_qemu_native_stack_callback
+.hidden cnor_qemu_native_stack_callback
+.hidden cnor_qemu_native_stack_entry
+.type cnor_qemu_native_stack_callback,%function
+cnor_qemu_native_stack_callback:
+    adr r1, 3f
+    ldr r2, [r1]
+    add r2, r1, r2
+    str r2, [r0]
+    bx lr
+3:  .word cnor_qemu_native_stack_entry-3b
+.size cnor_qemu_native_stack_callback, .-cnor_qemu_native_stack_callback

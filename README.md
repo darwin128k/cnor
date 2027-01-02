@@ -659,6 +659,15 @@ reused for a second load with cancelled work. The isolated test dispatchers
 are synthetic; module code execution and page protection are native.
 See [Decision 0140](docs/decisions/0140-module-resource-lifecycle.md).
 
+The optional native module smoke also exercises actual IRQs on x86 and
+ARM Versatile/PB, using the existing timer and IRQ leases
+([Decision 0141](docs/decisions/0141-module-hardware-irq.md)). A separately
+loaded module task runs on its own native stack, resumes with preserved
+local state, or is cancelled before the module lease is released. The
+ordinary unload path rejects both a live and a detached but not yet
+retired continuation. See
+[Decision 0142](docs/decisions/0142-module-native-stack.md).
+
 ### Optional NOR and XIP proof
 
 The `cnor_dev_flash_nor` and `cnor_dev_xip` device targets are independent: read-only

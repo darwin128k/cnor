@@ -9,6 +9,7 @@
 #include "cnor/timer/listener.h"
 #include "cnor/time/deadline/handler.h"
 #include "cnor/task/resume.h"
+#include "targets/qemu/module/task/work.h"
 #include "lh/core/numeric/fixed/types.h"
 
 /**
@@ -56,6 +57,10 @@ struct cnor_qemu_module_work
      * @brief Number of task intervals.
      */
     unsigned steps;
+    /**
+     * @brief Independent native stackful entry and its observations.
+     */
+    cnor_qemu_module_task_work_t stack;
 };
 
 /**

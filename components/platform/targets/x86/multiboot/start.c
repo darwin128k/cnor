@@ -186,11 +186,13 @@ cnor_qemu_entry(lh_u32_t magic, lh_u32_t information)
              CNOR_SIGNED_MODULE_MESSAGE
              "CNOR: module code write protection OK\nCNOR: dynamic module load and unload OK\n"
              "CNOR: module resource lifecycle and reload OK\n"
-             "CNOR: module hardware IRQ and timer OK\n",
+             "CNOR: module hardware IRQ and timer OK\n"
+             "CNOR: module native stack task OK\n",
              sizeof(CNOR_SIGNED_MODULE_MESSAGE
                     "CNOR: module code write protection OK\nCNOR: dynamic module load and unload "
                     "OK\nCNOR: module resource lifecycle and reload OK\n"
-                    "CNOR: module hardware IRQ and timer OK\n") -
+                    "CNOR: module hardware IRQ and timer OK\n"
+                    "CNOR: module native stack task OK\n") -
                  1u)))
     {
         status = CNOR_START_FAILED;

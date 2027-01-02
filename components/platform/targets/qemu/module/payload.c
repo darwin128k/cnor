@@ -113,6 +113,35 @@ cnor_qemu_native_work_callbacks(cnor_irq_handler_fn_t *irq, cnor_timer_listener_
                                 cnor_deadline_handler_fn_t *deadline, cnor_task_resume_fn_t *task)
     __attribute__((visibility("hidden")));
 
+/**
+ * @brief Preserve a real local variable across a resident scheduler suspension.
+ * @param[in,out] context Trusted stack probe observations.
+ * @param[in] control Borrowed yield operation.
+ * @return true only after successful native resumption with intact local state.
+ */
+lh_bool_t
+cnor_qemu_native_stack_entry(void *context, const cnor_task_control_t *control)
+{
+    cnor_qemu_module_task_work_t *work = context;
+    volatile lh_u32_t local = CNOR_QEMU_MODULE_COOKIE;
+    work->local = (lh_uaddr_t)&local;
+    ++work->intervals;
+    if (!control->yield(control->context) || local != CNOR_QEMU_MODULE_COOKIE ||
+        work->local != (lh_uaddr_t)&local)
+    {
+        return lh_bool_false;
+    }
+    ++work->intervals;
+    return lh_bool_true;
+}
+
+/**
+ * @brief Resolve the relocated stackful entry relative to the copied payload.
+ * @param[out] entry Native stackful task entry.
+ */
+void
+cnor_qemu_native_stack_callback(cnor_task_entry_fn_t *entry) __attribute__((visibility("hidden")));
+
 cnor_status_t
 cnor_native_module_start(void *context, const cnor_boot_info_t *boot)
 {
@@ -132,6 +161,7 @@ cnor_native_module_start(void *context, const cnor_boot_info_t *boot)
     cnor_qemu_native_driver_callbacks(&fixture->driver.probe, &fixture->driver.remove);
     cnor_qemu_native_work_callbacks(&fixture->work.irq, &fixture->work.timer,
                                     &fixture->work.deadline, &fixture->work.task);
+    cnor_qemu_native_stack_callback(&fixture->work.stack.entry);
     ++fixture->starts;
     return CNOR_OK;
 }
@@ -149,5 +179,6 @@ cnor_native_module_stop(void *context)
     fixture->work.timer = lh_null;
     fixture->work.deadline = lh_null;
     fixture->work.task = lh_null;
+    fixture->work.stack.entry = lh_null;
     ++fixture->stops;
 }

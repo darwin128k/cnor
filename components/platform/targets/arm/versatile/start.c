@@ -167,11 +167,13 @@ cnor_arm_versatile_entry(void)
              CNOR_SIGNED_MODULE_MESSAGE
              "CNOR ARM: module code write protection OK\nCNOR ARM: dynamic module load "
              "and unload OK\nCNOR ARM: module resource lifecycle and reload OK\n"
-             "CNOR ARM: module hardware IRQ and timer OK\n",
+             "CNOR ARM: module hardware IRQ and timer OK\n"
+             "CNOR ARM: module native stack task OK\n",
              sizeof(CNOR_SIGNED_MODULE_MESSAGE
                     "CNOR ARM: module code write protection OK\nCNOR ARM: dynamic module "
                     "load and unload OK\nCNOR ARM: module resource lifecycle and reload OK\n"
-                    "CNOR ARM: module hardware IRQ and timer OK\n") -
+                    "CNOR ARM: module hardware IRQ and timer OK\n"
+                    "CNOR ARM: module native stack task OK\n") -
                  1u);
 
 #endif /* defined(CNOR_QEMU_USE_DYNAMIC_MODULE) */
