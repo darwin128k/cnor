@@ -1,0 +1,2 @@
+cnor_part(cnor_load_source_memory memory.c)
+target_link_libraries(cnor_load_source_memory PUBLIC lh_core cnor_load_source)

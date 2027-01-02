@@ -582,3 +582,21 @@ cnor_load_source_tests_exe = executable('cnor_load_source_tests',
     dependencies: [cnor_test_dep, cnor_load_source_dep],
 )
 test('cnor_load_source_tests', cnor_load_source_tests_exe)
+
+cnor_load_source_memory_lib = static_library('cnor_load_source_memory',
+    'src/cnor/load/source/memory/memory.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_load_source_dep],
+)
+cnor_load_source_memory_dep = declare_dependency(
+    link_with: cnor_load_source_memory_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_load_source_dep],
+)
+
+cnor_load_source_memory_tests_exe = executable('cnor_load_source_memory_tests',
+    'tests/src/cnor/load/source/memory.c',
+    dependencies: [cnor_test_dep, cnor_load_source_memory_dep],
+)
+test('cnor_load_source_memory_tests', cnor_load_source_memory_tests_exe)

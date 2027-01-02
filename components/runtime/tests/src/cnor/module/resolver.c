@@ -3,6 +3,7 @@
  * @brief Runtime dependency graph ordering, signed policy and rollback tests.
  */
 #include "cnor/module/resolver.h"
+#include "cnor/load/source/memory.h"
 #include "cnor/module/image/signed/format.h"
 #include "cnor/service.h"
 #include "cnor/test/list.h"
@@ -416,7 +417,7 @@ run_case(lh_test_t *test)
     {
         expected = CNOR_INVALID;
     }
-    else if (!strcmp(selected, "signed_tamper"))
+    else if (!strcmp(selected, "signed_tamper") || !strcmp(selected, "signed_memory_tamper"))
     {
         source.b[source.b_size - 1u] = 0;
         expected = CNOR_AUTH_FAILED;
@@ -437,9 +438,26 @@ run_case(lh_test_t *test)
         c.fail_release = true;
         expected = CNOR_RELEASE_FAILED;
     }
+    cnor_load_source_memory_t memory_source;
+    const cnor_load_source_memory_entry_t images[] = {
+        {"a", source.a, source.a_size},
+        {"b", source.b, source.b_size},
+    };
+    lh_bool_t use_memory = !strncmp(selected, "signed_memory_", 14);
+    if (use_memory)
+    {
+        lh_usize_t image_count = 2;
+        if (!strcmp(selected, "signed_memory_missing"))
+        {
+            image_count = 1;
+            expected = CNOR_LOAD_FAILED;
+        }
+        lh_test_require(test, cnor_load_source_memory_init(&memory_source, images, image_count));
+    }
+    const cnor_module_source_t *selected_source = use_memory ? &memory_source.source : &reader;
     cnor_status_t result = cnor_module_resolver_load(
         &resolver, &runtime, slots, capacity, specs, 3, root,
-        signed_case && strcmp(selected, "signed_missing_source") ? &reader : NULL,
+        signed_case && strcmp(selected, "signed_missing_source") ? selected_source : NULL,
         signed_case ? scratch : NULL, signed_case ? sizeof(scratch) : 0,
         signed_case ? &verifier : NULL);
     lh_test_require(test, result == expected);
@@ -469,6 +487,10 @@ run_case(lh_test_t *test)
     }
     if (expected != CNOR_OK)
     {
+        if (use_memory)
+        {
+            lh_test_require(test, b.stages == 1 && b.releases == 1 && !c.stages);
+        }
         lh_test_require(test, !resolver.self); /* Root never completed activation. */
         lh_test_require(test, trace.count == (existing.owner ? 3u : 4u));
         lh_test_require(test,
@@ -494,7 +516,8 @@ run_case(lh_test_t *test)
     }
     if (signed_case)
     {
-        lh_test_require(test, source.reads == 2 && b.stages == 1 && c.stages == 1);
+        lh_test_require(test,
+                        source.reads == (use_memory ? 0u : 2u) && b.stages == 1 && c.stages == 1);
     }
     cnor_module_resolver_t copied = resolver;
     lh_test_require(test, cnor_module_resolver_unload(&copied) == CNOR_INVALID);
@@ -560,6 +583,9 @@ const lh_test_entry_t cnor_test_list[] = {
     lh_test_entry_initializer("module_resolver", "lease_retry", run_case),
     lh_test_entry_initializer("module_resolver", "reuse", run_case),
     lh_test_entry_initializer("module_resolver", "signed_chain", run_case),
+    lh_test_entry_initializer("module_resolver", "signed_memory_chain", run_case),
+    lh_test_entry_initializer("module_resolver", "signed_memory_tamper", run_case),
+    lh_test_entry_initializer("module_resolver", "signed_memory_missing", run_case),
     lh_test_entry_initializer("module_resolver", "signed_key", run_case),
     lh_test_entry_initializer("module_resolver", "signed_graph", run_case),
     lh_test_entry_initializer("module_resolver", "signed_tamper", run_case),

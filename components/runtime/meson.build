@@ -113,6 +113,6 @@ test('cnor_module_pool_tests', cnor_module_pool_tests_exe)
 
 cnor_module_resolver_tests_exe = executable('cnor_module_resolver_tests',
     'tests/src/cnor/module/resolver.c',
-    dependencies: [cnor_test_dep, cnor_module_resolver_dep],
+    dependencies: [cnor_test_dep, cnor_module_resolver_dep, cnor_load_source_memory_dep],
 )
 test('cnor_module_resolver_tests', cnor_module_resolver_tests_exe)

@@ -34,7 +34,7 @@ if(CNOR_PROJECT_TESTS)
     endif()
     cnor_add_tests(cnor_module_resolver_tests
         SOURCES tests/src/cnor/module/resolver.c
-        LIBRARIES cnor_module_resolver)
+        LIBRARIES cnor_module_resolver cnor_load_source_memory)
     if(CNOR_MONOCYPHER_SOURCE_DIR)
         cnor_add_tests(cnor_ed25519_tests
             SOURCES tests/src/adapters/crypto/ed25519/test.c
