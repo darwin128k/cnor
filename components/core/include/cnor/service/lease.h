@@ -6,29 +6,19 @@
 #define CNOR_SERVICE_LEASE_H
 
 #include "cnor/service/capability.h"
-#include "lh/core/numeric/fixed/types.h"
-
-struct cnor_service_registry;
+#include "lh/core/ref/set/ref.h"
 
 /**
- * @brief Intrusive live lease, initialized to zero and never copied or moved.
- * All fields are owned by the registry mechanism. Storage must remain alive
- * and at the same address until the lease is successfully released.
+ * @brief Live capability lease, initialized to zero and never copied or moved.
+ * LH tracks the exact reference to the provider. The capability is borrowed
+ * while that reference is live. Storage must remain stable until release.
  */
 struct cnor_service_lease
 {
     /**
-     * @brief Owning registry while acquired, otherwise null.
+     * @brief Reference to the immutable provider descriptor.
      */
-    struct cnor_service_registry *registry;
-    /**
-     * @brief Next live lease, internal to the registry.
-     */
-    struct cnor_service_lease *next;
-    /**
-     * @brief Service identity held by this lease.
-     */
-    lh_u32_t id;
+    lh_ref_set_ref_t reference;
     /**
      * @brief Borrowed selected capability while acquired.
      */

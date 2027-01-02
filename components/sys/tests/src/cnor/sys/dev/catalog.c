@@ -425,7 +425,8 @@ run_case(lh_test_t *test)
     if (expected != CNOR_CATALOG_OK)
     {
         lh_test_require(test, !instance.self && !instance.image.prepared &&
-                                  !runtime.registry.count && !runtime.registry.leases);
+                                  !runtime.registry.count &&
+                                  !cnor_service_ref_count(&runtime.registry, 0));
         lh_test_require(test, f.reads == 1);
         lh_test_require(test, f.starts == f.stops && f.stages == f.releases);
         if (expected != CNOR_CATALOG_BIND_FAILED || !strcmp(case_name, "missing_export"))
@@ -451,7 +452,8 @@ run_case(lh_test_t *test)
     {
         f.remove_fail = true;
         lh_test_require(test, cnor_device_catalog_detach(&instance) == CNOR_CATALOG_CLEANUP_FAILED);
-        lh_test_require(test, instance.binding.driver && instance.lease.registry && !f.stops);
+        lh_test_require(test, instance.binding.driver &&
+                                  lh_ref_set_ref_get_owner(&instance.lease.reference) && !f.stops);
         f.remove_fail = false;
     }
     if (!strcmp(case_name, "external_lease"))
@@ -471,7 +473,7 @@ run_case(lh_test_t *test)
     }
     lh_test_require(test, cnor_device_catalog_detach(&instance) == CNOR_CATALOG_OK);
     lh_test_require(test, !instance.self && !instance.image.prepared && !runtime.registry.count &&
-                              !runtime.registry.leases);
+                              !cnor_service_ref_count(&runtime.registry, 0));
     lh_test_require(test, f.starts == 1 && f.stops == 1);
     lh_test_require(test, cnor_device_catalog_detach(&instance) == CNOR_CATALOG_OK);
 }

@@ -83,29 +83,6 @@ valid(const cnor_service_t *service)
     return lh_bool_true;
 }
 
-/**
- * @brief Check whether an acquired lease is tracked by exact storage identity.
- * @param[in] lease Lease with a live registry pointer.
- * @return true if this exact lease is linked.
- */
-static lh_bool_t
-tracked(const cnor_service_lease_t *lease)
-{
-    if (!lease || !lease->registry)
-    {
-        return lh_bool_false;
-    }
-    for (const cnor_service_lease_t *current = lease->registry->leases; current;
-         current = current->next)
-    {
-        if (current == lease)
-        {
-            return lh_bool_true;
-        }
-    }
-    return lh_bool_false;
-}
-
 lh_bool_t
 cnor_service_init(cnor_service_registry_t *registry, const cnor_service_t **slots,
                   lh_usize_t capacity)
@@ -117,14 +94,15 @@ cnor_service_init(cnor_service_registry_t *registry, const cnor_service_t **slot
     registry->slots = slots;
     registry->capacity = capacity;
     registry->count = 0;
-    registry->leases = lh_null;
+    lh_ref_set_init(&registry->references);
     return lh_bool_true;
 }
 
 cnor_service_status_t
 cnor_service_publish(cnor_service_registry_t *registry, const cnor_service_t *service)
 {
-    if (!registry || !registry->slots || !valid(service))
+    if (!registry || !lh_ref_set_is_valid(&registry->references) || !registry->slots ||
+        !valid(service))
     {
         return CNOR_SERVICE_INVALID;
     }
@@ -154,7 +132,7 @@ cnor_service_publish(cnor_service_registry_t *registry, const cnor_service_t *se
 cnor_service_status_t
 cnor_service_withdraw(cnor_service_registry_t *registry, lh_u32_t id)
 {
-    if (!registry || !registry->slots || !id)
+    if (!registry || !lh_ref_set_is_valid(&registry->references) || !registry->slots || !id)
     {
         return CNOR_SERVICE_INVALID;
     }
@@ -163,12 +141,9 @@ cnor_service_withdraw(cnor_service_registry_t *registry, lh_u32_t id)
     {
         return CNOR_SERVICE_NOT_FOUND;
     }
-    for (const cnor_service_lease_t *lease = registry->leases; lease; lease = lease->next)
+    if (lh_ref_set_has_refs(&registry->references, registry->slots[index]))
     {
-        if (lease->id == id)
-        {
-            return CNOR_SERVICE_BUSY;
-        }
+        return CNOR_SERVICE_BUSY;
     }
     for (lh_usize_t i = 0; i < registry->count; ++i)
     {
@@ -198,7 +173,7 @@ lh_bool_t
 cnor_service_child(const cnor_service_registry_t *registry, lh_u32_t parent, lh_u32_t after,
                    lh_u32_t *id)
 {
-    if (!registry || !registry->slots || !id)
+    if (!registry || !lh_ref_set_is_valid(&registry->references) || !registry->slots || !id)
     {
         return lh_bool_false;
     }
@@ -223,11 +198,12 @@ cnor_service_status_t
 cnor_service_acquire(cnor_service_registry_t *registry, lh_u32_t id, const char *contract,
                      lh_u32_t version, cnor_service_lease_t *lease)
 {
-    if (!registry || !registry->slots || !id || !contract || !*contract || !version || !lease)
+    if (!registry || !lh_ref_set_is_valid(&registry->references) || !registry->slots || !id ||
+        !contract || !*contract || !version || !lease)
     {
         return CNOR_SERVICE_INVALID;
     }
-    if (lease->registry)
+    if (lh_ref_set_ref_get_owner(&lease->reference))
     {
         return CNOR_SERVICE_BUSY;
     }
@@ -243,11 +219,11 @@ cnor_service_acquire(cnor_service_registry_t *registry, lh_u32_t id, const char 
         if (capability->version == version &&
             lh_str_ptr_equals(capability->contract, contract, lh_bool_false))
         {
-            lease->registry = registry;
-            lease->next = registry->leases;
-            lease->id = id;
+            if (!lh_ref_set_try_acquire(&registry->references, service, &lease->reference))
+            {
+                return CNOR_SERVICE_INVALID;
+            }
             lease->capability = capability;
-            registry->leases = lease;
             return CNOR_SERVICE_OK;
         }
     }
@@ -257,33 +233,33 @@ cnor_service_acquire(cnor_service_registry_t *registry, lh_u32_t id, const char 
 const void *
 cnor_service_interface(const cnor_service_lease_t *lease)
 {
-    return tracked(lease) ? lease->capability->interface : lh_null;
+    return lease && lh_ref_set_ref_is_live(&lease->reference) ? lease->capability->interface : lh_null;
 }
 
 lh_bool_t
 cnor_service_release(cnor_service_lease_t *lease)
 {
-    if (!lease)
+    if (!lease || !lh_ref_set_ref_try_release(&lease->reference))
     {
         return lh_bool_false;
     }
-    if (!lease->registry)
-    {
-        return lh_bool_true;
-    }
-    cnor_service_lease_t **link = &lease->registry->leases;
-    while (*link && *link != lease)
-    {
-        link = &(*link)->next;
-    }
-    if (!*link)
-    {
-        return lh_bool_false;
-    }
-    *link = lease->next;
-    lease->registry = lh_null;
-    lease->next = lh_null;
-    lease->id = 0;
     lease->capability = lh_null;
     return lh_bool_true;
+}
+
+lh_usize_t
+cnor_service_ref_count(const cnor_service_registry_t *registry, lh_u32_t id)
+{
+    if (!registry || !lh_ref_set_is_valid(&registry->references) || !registry->slots)
+    {
+        return 0;
+    }
+    if (!id)
+    {
+        return lh_ref_set_get_count(&registry->references, lh_null);
+    }
+    lh_usize_t index = find(registry, id);
+    return index == LH_USIZE_T_MAX
+               ? 0
+               : lh_ref_set_get_count(&registry->references, registry->slots[index]);
 }

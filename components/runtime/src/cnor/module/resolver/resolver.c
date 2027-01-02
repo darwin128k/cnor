@@ -118,7 +118,8 @@ discover(cnor_module_resolver_t *resolver, const cnor_module_resolver_spec_t *sp
         return CNOR_CAPACITY;
     }
     cnor_module_resolver_slot_t *slot = &resolver->slots[resolver->count];
-    if (slot->borrowed.registry || slot->entry.owner || slot->image.prepared)
+    if (lh_ref_set_ref_get_owner(&slot->borrowed.reference) || slot->entry.owner ||
+        slot->image.prepared)
     {
         return CNOR_INVALID;
     }
@@ -164,10 +165,9 @@ has_import(cnor_module_resolver_t *resolver, const cnor_module_import_t *import)
     {
         return lh_bool_false;
     }
-    if (slot->borrowed.registry)
+    if (lh_ref_set_ref_get_owner(&slot->borrowed.reference))
     {
-        cnor_service_lease_t lease;
-        lease.registry = lh_null;
+        cnor_service_lease_t lease = {0};
         if (cnor_module_runtime_acquire_service(resolver->runtime, import->provider,
                                                 import->contract, import->version,
                                                 &lease) != CNOR_SERVICE_OK)
@@ -203,7 +203,7 @@ ready(const cnor_module_resolver_t *resolver, const cnor_module_resolver_spec_t 
     for (lh_usize_t i = 0; i < spec->requires_count; ++i)
     {
         cnor_module_resolver_slot_t *dep = lookup(resolver, spec->requires[i]);
-        if (!dep || (!dep->borrowed.registry && !dep->sequence))
+        if (!dep || (!lh_ref_set_ref_get_owner(&dep->borrowed.reference) && !dep->sequence))
         {
             return lh_bool_false;
         }
@@ -214,7 +214,7 @@ ready(const cnor_module_resolver_t *resolver, const cnor_module_resolver_spec_t 
         {
             cnor_module_resolver_slot_t *dep =
                 lookup(resolver, spec->bindings->imports[i].provider);
-            if (!dep || (!dep->borrowed.registry && !dep->sequence))
+            if (!dep || (!lh_ref_set_ref_get_owner(&dep->borrowed.reference) && !dep->sequence))
             {
                 return lh_bool_false;
             }

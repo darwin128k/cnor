@@ -221,11 +221,7 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
         {CNOR_QEMU_MODULE_DRIVER, CNOR_QEMU_MODULE_SERVICE_VERSION, &fixture.driver}};
     cnor_module_bindings_t bindings = {&required, 1, &fixture.input, exports,
                                        sizeof(exports) / sizeof(exports[0])};
-    cnor_service_lease_t lease;
-    lease.registry = lh_null;
-    lease.next = lh_null;
-    lease.id = 0;
-    lease.capability = lh_null;
+    cnor_service_lease_t lease = {0};
     if (!cnor_module_runtime_init(&runtime, slots, 2, boot))
     {
         return lh_bool_false;
@@ -283,14 +279,14 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
 
 #endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
     }
-    if (lease.registry)
+    if (lh_ref_set_ref_get_owner(&lease.reference))
     {
         ok = cnor_module_runtime_release(&runtime, &lease) && ok;
     }
     /* Prove stop reads its still-pinned import, not a stale result. */
     fixture.result.value = 0;
 #if defined(CNOR_QEMU_USE_SIGNED_MODULE)
-    if (provider_lease.registry)
+    if (lh_ref_set_ref_get_owner(&provider_lease.reference))
     {
         /* Driver stops and its page is wiped, while the independent provider stays callable. */
         const lh_u8_t *driver_page =
@@ -321,8 +317,8 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
 
 #endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
     lh_bool_t drained = cnor_qemu_module_finish(&pool);
-    return ok && stopped && drained && !runtime.registry.count && !runtime.registry.leases &&
-           fixture.starts == 1u && fixture.stops == 1u &&
-           fixture.cookie == CNOR_QEMU_MODULE_STOPPED && !fixture.input &&
+    return ok && stopped && drained && !runtime.registry.count &&
+           !cnor_service_ref_count(&runtime.registry, 0) && fixture.starts == 1u &&
+           fixture.stops == 1u && fixture.cookie == CNOR_QEMU_MODULE_STOPPED && !fixture.input &&
            fixture.result.value == CNOR_QEMU_MODULE_COOKIE;
 }

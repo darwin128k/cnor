@@ -298,7 +298,7 @@ bound_test(lh_test_t *test, const char *selector, cnor_module_runtime_t *runtime
                         cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
                                                      loaded_state, &plan) == CNOR_DEPENDENCY);
         lh_test_require(test, !image->prepared && !interfaces[0] && !loaded_state->starts &&
-                                  !runtime->registry.leases);
+                                  !cnor_service_ref_count(&runtime->registry, 0));
     }
     else if (!strcmp(selector, "bound_invalid"))
     {
@@ -322,7 +322,8 @@ bound_test(lh_test_t *test, const char *selector, cnor_module_runtime_t *runtime
                                                               &plan) == CNOR_INVALID &&
                                   interfaces[0] == &input);
         interfaces[0] = NULL;
-        lh_test_require(test, !loaded_state->starts && !runtime->registry.leases &&
+        lh_test_require(test, !loaded_state->starts &&
+                                  !cnor_service_ref_count(&runtime->registry, 0) &&
                                   !consumer_entry.owner);
     }
     else if (!strcmp(selector, "bound_rollback"))
@@ -332,13 +333,15 @@ bound_test(lh_test_t *test, const char *selector, cnor_module_runtime_t *runtime
         plan.import_count = 2;
         lh_test_require(test, cnor_module_runtime_start_bound(runtime, &consumer_entry, &consumer,
                                                               &plan) == CNOR_DEPENDENCY);
-        lh_test_require(test, !interfaces[0] && !interfaces[1] && !runtime->registry.leases);
+        lh_test_require(test, !interfaces[0] && !interfaces[1] &&
+                                  !cnor_service_ref_count(&runtime->registry, 0));
         plan.import_count = 1;
         loaded_state->fail = true;
         lh_test_require(test,
                         cnor_module_image_load_bound(image, runtime, data, sizeof(data), backend,
                                                      loaded_state, &plan) == CNOR_START_FAILED);
-        lh_test_require(test, !image->prepared && !interfaces[0] && !runtime->registry.leases &&
+        lh_test_require(test, !image->prepared && !interfaces[0] &&
+                                  !cnor_service_ref_count(&runtime->registry, 0) &&
                                   runtime->registry.count == 1 && !loaded_state->starts);
     }
     else
@@ -372,7 +375,8 @@ bound_test(lh_test_t *test, const char *selector, cnor_module_runtime_t *runtime
         lh_test_require(test, cnor_module_image_unload(image) == CNOR_OK && !interfaces[0]);
     }
     lh_test_require(test, cnor_module_runtime_stop(base_entry) == CNOR_OK &&
-                              !runtime->registry.count && !runtime->registry.leases);
+                              !runtime->registry.count &&
+                              !cnor_service_ref_count(&runtime->registry, 0));
 }
 
 /**

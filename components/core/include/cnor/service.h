@@ -89,4 +89,14 @@ cnor_service_interface(const cnor_service_lease_t *lease);
 lh_bool_t
 cnor_service_release(cnor_service_lease_t *lease);
 
+/**
+ * @brief Count exact live capability leases for a published provider.
+ * @param[in] registry Initialized stable registry, serialized by caller.
+ * @param[in] id Provider identity, or zero to count all leases.
+ * @return Number of live leases; zero for an absent provider or invalid registry.
+ * Dependencies are a separate policy and are not included in this count.
+ */
+lh_usize_t
+cnor_service_ref_count(const cnor_service_registry_t *registry, lh_u32_t id);
+
 #endif /* CNOR_SERVICE_H */

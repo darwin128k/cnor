@@ -30,7 +30,7 @@ cnor_module_irq_bind(cnor_module_irq_t *binding, cnor_module_runtime_t *runtime,
     {
         return CNOR_INVALID;
     }
-    if (binding->self || binding->lease.registry)
+    if (binding->self || lh_ref_set_ref_get_owner(&binding->lease.reference))
     {
         return CNOR_BUSY;
     }
@@ -63,7 +63,7 @@ cnor_module_irq_unbind(cnor_module_irq_t *binding)
     }
     if (!binding->self)
     {
-        return binding->lease.registry ? CNOR_INVALID : CNOR_OK;
+        return lh_ref_set_ref_get_owner(&binding->lease.reference) ? CNOR_INVALID : CNOR_OK;
     }
     if (binding->running)
     {

@@ -183,7 +183,7 @@ cnor_device_catalog_attach(cnor_device_catalog_binding_t *instance, cnor_module_
         return CNOR_CATALOG_INVALID;
     }
     if (runtime->busy || instance->self || instance->busy || instance->image.prepared ||
-        instance->lease.registry || instance->binding.driver)
+        lh_ref_set_ref_get_owner(&instance->lease.reference) || instance->binding.driver)
     {
         return CNOR_CATALOG_BUSY;
     }
@@ -254,9 +254,9 @@ cnor_device_catalog_attach_resolved(cnor_device_catalog_binding_t *instance,
     {
         return CNOR_CATALOG_INVALID;
     }
-    if (instance->self || instance->busy || instance->image.prepared || instance->lease.registry ||
-        instance->binding.driver || instance->resolver || resolver->self || resolver->busy ||
-        runtime->busy)
+    if (instance->self || instance->busy || instance->image.prepared ||
+        lh_ref_set_ref_get_owner(&instance->lease.reference) || instance->binding.driver ||
+        instance->resolver || resolver->self || resolver->busy || runtime->busy)
     {
         return CNOR_CATALOG_BUSY;
     }

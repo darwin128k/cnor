@@ -2,6 +2,7 @@
  * @file
  * @brief Independent native image lifecycle and reentrant callback checks.
  */
+#include "cnor/service.h"
 #include "cnor/module/image.h"
 #include "cnor/test/list.h"
 #include "lh/core/bit/endian.h"
@@ -243,7 +244,8 @@ run_case(lh_test_t *test)
         lh_test_require(test, f.stops == 1 && f.releases == 1);
     }
     lh_test_require(test, !image.prepared && !image.self && !image.busy && !image.entry.owner &&
-                              !runtime.registry.count && !runtime.registry.leases);
+                              !runtime.registry.count &&
+                              !cnor_service_ref_count(&runtime.registry, 0));
     lh_test_require(test, cnor_module_image_unload(&image) == CNOR_INVALID);
 }
 

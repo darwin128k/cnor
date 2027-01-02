@@ -2,6 +2,7 @@
  * @file
  * @brief Verify real independently signed native module bytes and deliberate modifications.
  */
+#include "cnor/service.h"
 #include "targets/qemu/module/sign/load.h"
 #include "targets/qemu/module/sign/fixture.h"
 #include "adapters/crypto/ed25519/ed25519.h"
@@ -131,8 +132,9 @@ cnor_qemu_module_signed_load(cnor_device_catalog_binding_t *catalog, cnor_module
             catalog, runtime, &device, &entry, 1, &resolver, graph_slots,
             sizeof(graph_slots) / sizeof(graph_slots[0]), specs, sizeof(specs) / sizeof(specs[0]),
             &reader, scratch, capacity, &verifier, context) != CNOR_CATALOG_AUTH_FAILED ||
-        runtime->registry.count || runtime->registry.leases || resolver.self || context->starts ||
-        provider->active || provider->input.read || provider->starts != 1u || provider->stops != 1u)
+        runtime->registry.count || cnor_service_ref_count(&runtime->registry, 0) || resolver.self ||
+        context->starts || provider->active || provider->input.read || provider->starts != 1u ||
+        provider->stops != 1u)
     {
         return lh_bool_false;
     }

@@ -478,7 +478,7 @@ run_case(lh_test_t *test)
     if (!strcmp(selected, "root_busy") || !strcmp(selected, "borrowed_version"))
     {
         lh_test_require(test, trace.count == 1 && runtime.registry.count == 1 && !resolver.self &&
-                                  !runtime.registry.leases && !source.reads);
+                                  !cnor_service_ref_count(&runtime.registry, 0) && !source.reads);
         lh_test_require(test, cnor_module_runtime_stop(&existing) == CNOR_OK);
         return;
     }
@@ -495,8 +495,9 @@ run_case(lh_test_t *test)
                         resolver.self == &resolver && runtime.registry.count == 2 && c.stages == 1);
         c.fail_release = false;
         lh_test_require(test, cnor_module_resolver_unload(&resolver) == CNOR_OK);
-        lh_test_require(test,
-                        !runtime.registry.count && !runtime.registry.leases && trace.count == 4);
+        lh_test_require(test, !runtime.registry.count &&
+                                  !cnor_service_ref_count(&runtime.registry, 0) &&
+                                  trace.count == 4);
         return;
     }
     if (expected != CNOR_OK)
@@ -518,7 +519,7 @@ run_case(lh_test_t *test)
         {
             lh_test_require(test, !runtime.registry.count && trace.events[3] == -1);
         }
-        lh_test_require(test, !runtime.registry.leases);
+        lh_test_require(test, !cnor_service_ref_count(&runtime.registry, 0));
         return;
     }
     lh_test_require(test, trace.count == 3 && trace.events[0] == 1 && trace.events[1] == 2 &&
@@ -580,7 +581,7 @@ run_case(lh_test_t *test)
         lh_test_require(test, cnor_module_runtime_stop(&existing) == CNOR_OK);
     }
     lh_test_require(test, trace.count == 6 && trace.events[5] == -1 && !runtime.registry.count &&
-                              !runtime.registry.leases);
+                              !cnor_service_ref_count(&runtime.registry, 0));
     lh_test_require(test, cnor_module_resolver_unload(&resolver) == CNOR_OK);
     if (!strcmp(selected, "reuse"))
     {
@@ -588,8 +589,8 @@ run_case(lh_test_t *test)
                                                         &reader, scratch, sizeof(scratch),
                                                         &verifier) == CNOR_OK);
         lh_test_require(test, cnor_module_resolver_unload(&resolver) == CNOR_OK);
-        lh_test_require(test,
-                        trace.count == 12 && !runtime.registry.count && !runtime.registry.leases);
+        lh_test_require(test, trace.count == 12 && !runtime.registry.count &&
+                                  !cnor_service_ref_count(&runtime.registry, 0));
     }
 }
 

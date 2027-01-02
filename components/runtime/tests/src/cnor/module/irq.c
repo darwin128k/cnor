@@ -2,6 +2,7 @@
  * @file irq.c
  * @brief Verify the lifetime boundary between IRQ callbacks and module shutdown.
  */
+#include "cnor/service.h"
 #include "cnor/module/irq.h"
 #include "cnor/irq.h"
 #include "cnor/test/list.h"
@@ -111,11 +112,11 @@ run_case(lh_test_t *test)
     {
         lh_test_require(test, cnor_module_irq_bind(&binding, &runtime, 2, &dispatcher, 0, handle,
                                                    &f) == CNOR_DEPENDENCY);
-        lh_test_require(test, !runtime.registry.leases && !binding.self);
+        lh_test_require(test, !cnor_service_ref_count(&runtime.registry, 0) && !binding.self);
         lh_test_require(test, cnor_irq_bind(&dispatcher, 0, handle, &f));
         lh_test_require(test, cnor_module_irq_bind(&binding, &runtime, 1, &dispatcher, 0, handle,
                                                    &f) == CNOR_BUSY);
-        lh_test_require(test, !binding.self && !runtime.registry.leases);
+        lh_test_require(test, !binding.self && !cnor_service_ref_count(&runtime.registry, 0));
         lh_test_require(test, cnor_irq_unbind_exact(&dispatcher, 0, handle, &f));
         lh_test_require(test, cnor_module_runtime_stop(&entry) == CNOR_OK && f.stopped == 1);
         return;
@@ -125,7 +126,8 @@ run_case(lh_test_t *test)
     lh_test_require(test, cnor_module_runtime_stop(&entry) == CNOR_BUSY && !f.stopped);
     lh_test_require(test, cnor_module_irq_bind(&second, &runtime, 1, &dispatcher, 0, handle, &f) ==
                               CNOR_BUSY);
-    lh_test_require(test, !second.self && runtime.registry.leases == &binding.lease);
+    lh_test_require(test, !second.self && (cnor_service_ref_count(&runtime.registry, 0) == 1 &&
+                                           lh_ref_set_ref_is_live(&binding.lease.reference)));
     cnor_module_irq_t copied = binding;
     lh_test_require(test, cnor_module_irq_unbind(&copied) == CNOR_INVALID);
     lh_test_require(test, cnor_irq_dispatch(&dispatcher, 0) && f.handled == 1 && f.completed == 1);
@@ -138,8 +140,9 @@ run_case(lh_test_t *test)
         lh_test_require(test, cnor_irq_unbind(&dispatcher, 0));
         lh_test_require(test, cnor_irq_bind(&dispatcher, 0, handle, &f));
         lh_test_require(test, cnor_module_irq_unbind(&binding) == CNOR_INVALID);
-        lh_test_require(test,
-                        slots[0].handler == handle && runtime.registry.leases == &binding.lease);
+        lh_test_require(test, slots[0].handler == handle &&
+                                  (cnor_service_ref_count(&runtime.registry, 0) == 1 &&
+                                   lh_ref_set_ref_is_live(&binding.lease.reference)));
         lh_test_require(test, cnor_module_runtime_stop(&entry) == CNOR_BUSY && !f.stopped);
         lh_test_require(test, cnor_irq_unbind_exact(&dispatcher, 0, handle, &f));
         lh_test_require(test, cnor_irq_bind(&dispatcher, 0, saved.handler, saved.context));
@@ -149,13 +152,14 @@ run_case(lh_test_t *test)
         runtime.busy = lh_bool_true;
         lh_test_require(test, cnor_module_irq_unbind(&binding) == CNOR_RELEASE_FAILED);
         lh_test_require(test, binding.self == &binding && !binding.registered &&
-                                  runtime.registry.leases == &binding.lease);
+                                  (cnor_service_ref_count(&runtime.registry, 0) == 1 &&
+                                   lh_ref_set_ref_is_live(&binding.lease.reference)));
         runtime.busy = lh_bool_false;
         lh_test_require(test, cnor_module_runtime_stop(&entry) == CNOR_BUSY && !f.stopped);
         lh_test_require(test, !cnor_irq_dispatch(&dispatcher, 0) && f.completed == 2);
     }
     lh_test_require(test, cnor_module_irq_unbind(&binding) == CNOR_OK);
-    lh_test_require(test, !binding.self && !runtime.registry.leases);
+    lh_test_require(test, !binding.self && !cnor_service_ref_count(&runtime.registry, 0));
     lh_test_require(test, !cnor_irq_dispatch(&dispatcher, 0) && f.handled == 1 &&
                               f.completed == (!strcmp(selected, "release_retry") ? 3u : 2u));
     lh_test_require(test, cnor_module_runtime_stop(&entry) == CNOR_OK && f.stopped == 1);

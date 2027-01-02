@@ -48,10 +48,7 @@ cnor_user_service_init(cnor_user_service_t *table, cnor_service_registry_t *regi
     {
         slots[i].token = 0;
         slots[i].grant = lh_null;
-        slots[i].lease.registry = lh_null;
-        slots[i].lease.next = lh_null;
-        slots[i].lease.id = 0;
-        slots[i].lease.capability = lh_null;
+        slots[i].lease = (cnor_service_lease_t){0};
     }
     return lh_bool_true;
 }

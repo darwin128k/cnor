@@ -7,10 +7,11 @@
 
 #include "cnor/service/descriptor.h"
 #include "cnor/service/lease.h"
+#include "lh/core/ref/set.h"
 #include "lh/core/size.h"
 
 /**
- * @brief Serialized registry state; callers must use its operations.
+ * @brief Serialized stable registry state; never copy or move an initialized registry.
  */
 struct cnor_service_registry
 {
@@ -27,9 +28,9 @@ struct cnor_service_registry
      */
     lh_usize_t count;
     /**
-     * @brief Intrusive list of acquired leases in caller-owned storage.
+     * @brief Independent LH reference set for acquired capability leases.
      */
-    cnor_service_lease_t *leases;
+    lh_ref_set_t references;
 };
 /**
  * @brief Alias for the service registry.

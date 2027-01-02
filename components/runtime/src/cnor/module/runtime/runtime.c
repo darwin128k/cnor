@@ -149,7 +149,7 @@ acquire_imports(cnor_module_runtime_t *runtime, cnor_module_runtime_entry_t *ent
         for (lh_usize_t i = 0; i < entry->bindings->import_count; ++i)
         {
             const cnor_module_import_t *import = &entry->bindings->imports[i];
-            entry->imports[i].registry = lh_null;
+            entry->imports[i] = (cnor_service_lease_t){0};
             if (cnor_service_acquire(&runtime->registry, import->provider, import->contract,
                                      import->version, &entry->imports[i]) != CNOR_SERVICE_OK)
             {
@@ -321,6 +321,7 @@ lh_bool_t
 cnor_module_runtime_release(cnor_module_runtime_t *runtime, cnor_service_lease_t *lease)
 {
     return runtime && !runtime->busy && lease &&
-           (!lease->registry || lease->registry == &runtime->registry) &&
+           (!lh_ref_set_ref_get_owner(&lease->reference) ||
+            lh_ref_set_ref_get_owner(&lease->reference) == &runtime->registry.references) &&
            cnor_service_release(lease);
 }

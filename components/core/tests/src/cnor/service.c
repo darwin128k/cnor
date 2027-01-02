@@ -133,10 +133,15 @@ run_case(lh_test_t *test)
                                   CNOR_SERVICE_BUSY);
         lh_test_require(test, cnor_service_interface(&first) == &v1 &&
                                   cnor_service_interface(&second) == &v2);
+        lh_test_require(test, cnor_service_ref_count(&registry, 2) == 2 &&
+                                  cnor_service_ref_count(&registry, 1) == 0 &&
+                                  cnor_service_ref_count(&registry, 0) == 2);
         lh_test_require(test, cnor_service_withdraw(&registry, 2) == CNOR_SERVICE_BUSY);
         lh_test_require(test, cnor_service_release(&first) && cnor_service_release(&first));
+        lh_test_require(test, cnor_service_ref_count(&registry, 2) == 1);
         lh_test_require(test, cnor_service_withdraw(&registry, 2) == CNOR_SERVICE_BUSY);
         lh_test_require(test, cnor_service_release(&second));
+        lh_test_require(test, cnor_service_ref_count(&registry, 0) == 0);
         lh_test_require(test, cnor_service_withdraw(&registry, 2) == CNOR_SERVICE_OK);
         lh_test_require(test, cnor_service_publish(&registry, &clock) == CNOR_SERVICE_OK);
         lh_test_require(test, cnor_service_acquire(&registry, 2, "test.clock", 1, &first) ==
@@ -151,7 +156,10 @@ run_case(lh_test_t *test)
                                   CNOR_SERVICE_OK);
         second = first;
         lh_test_require(test, !cnor_service_release(&second));
+        lh_test_require(test, cnor_service_ref_count(&registry, 2) == 1);
         lh_test_require(test, !cnor_service_interface(&second));
+        cnor_service_registry_t copy = registry;
+        lh_test_require(test, cnor_service_withdraw(&copy, 2) == CNOR_SERVICE_INVALID);
         lh_test_require(test, cnor_service_withdraw(&registry, 2) == CNOR_SERVICE_BUSY);
         lh_test_require(test, cnor_service_release(&first));
         lh_test_require(test, cnor_service_withdraw(&registry, 2) == CNOR_SERVICE_OK);

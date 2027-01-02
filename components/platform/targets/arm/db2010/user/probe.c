@@ -270,7 +270,7 @@ run_app(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout,
                 const cnor_process_session_t *session = cnor_process_instance_session(&process);
                 lh_bool_t clean = removed && !cpu.active && process.reaped && !pages.count &&
                                   session->outcome == CNOR_PROCESS_CANCELLED &&
-                                  caller.handles.sealed && !registry->leases;
+                                  caller.handles.sealed && !cnor_service_ref_count(registry, 0);
                 if (clean)
                 {
                     cnor_arm_semihost_write("CNOR DB2010: cancelled input waiter OK\n");
@@ -291,11 +291,11 @@ run_app(cnor_physical_t *physical, const cnor_qemu_arm_memory_t *layout,
         }
     } while (result == CNOR_SCHEDULER_PROGRESS || result == CNOR_SCHEDULER_WAITING);
     const cnor_process_session_t *session = cnor_process_instance_session(&process);
-    lh_bool_t ok = !cancel && result == CNOR_SCHEDULER_IDLE &&
-                   blocked == CNOR_DB2010_USER_KEY_IRQS && !cpu.active && process.reaped &&
-                   !pages.count && session->outcome == CNOR_PROCESS_EXITED &&
-                   session->exit_code == CNOR_QEMU_PROGRAM_SUCCESS && caller.handles.sealed &&
-                   !registry->leases && cnor_process_instance_unregister(&process);
+    lh_bool_t ok =
+        !cancel && result == CNOR_SCHEDULER_IDLE && blocked == CNOR_DB2010_USER_KEY_IRQS &&
+        !cpu.active && process.reaped && !pages.count && session->outcome == CNOR_PROCESS_EXITED &&
+        session->exit_code == CNOR_QEMU_PROGRAM_SUCCESS && caller.handles.sealed &&
+        !cnor_service_ref_count(registry, 0) && cnor_process_instance_unregister(&process);
     if (!ok && !process.finished)
     {
         (void)cnor_process_instance_cancel(&process);

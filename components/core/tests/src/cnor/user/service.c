@@ -89,7 +89,7 @@ run_case(lh_test_t *test)
                                   CNOR_SYSCALL_UNAVAILABLE);
         lh_test_require(test,
                         call(&first, CNOR_USER_SERVICE_OPEN, 7, 1).status == CNOR_SYSCALL_DENIED);
-        lh_test_require(test, !registry.leases && !calls);
+        lh_test_require(test, !cnor_service_ref_count(&registry, 0) && !calls);
         cnor_syscall_result_t open = call(&first, CNOR_USER_SERVICE_OPEN, 7, 0);
         lh_test_require(test, open.status == CNOR_SYSCALL_OK && open.value);
         lh_test_require(test, call(&first, CNOR_USER_SERVICE_INVOKE, open.value, 5).value == 47 &&
@@ -135,8 +135,8 @@ run_case(lh_test_t *test)
         lh_test_require(test, token && cnor_service_withdraw(&registry, 1) == CNOR_SERVICE_BUSY);
         lh_test_require(test,
                         cnor_user_service_close_all(&first) && cnor_user_service_close_all(&first));
-        lh_test_require(test,
-                        !registry.leases && cnor_service_withdraw(&registry, 1) == CNOR_SERVICE_OK);
+        lh_test_require(test, !cnor_service_ref_count(&registry, 0) &&
+                                  cnor_service_withdraw(&registry, 1) == CNOR_SERVICE_OK);
         lh_test_require(test,
                         call(&first, CNOR_USER_SERVICE_OPEN, 7, 0).status == CNOR_SYSCALL_DENIED);
         lh_test_require(test, call(&first, CNOR_USER_SERVICE_INVOKE, token, 0).status ==
@@ -150,7 +150,7 @@ run_case(lh_test_t *test)
         lh_test_require(test,
                         call(&first, CNOR_USER_SERVICE_INVOKE, 0, 0).status == CNOR_SYSCALL_DENIED);
         lh_test_require(test, call(&first, 0, 0, 0).status == CNOR_SYSCALL_UNSUPPORTED);
-        lh_test_require(test, !calls && !registry.leases);
+        lh_test_require(test, !calls && !cnor_service_ref_count(&registry, 0));
     }
     else if (!strcmp(selected, "wait"))
     {
