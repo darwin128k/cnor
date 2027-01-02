@@ -85,8 +85,9 @@ mount_source(cnor_qemu_module_visitor_fn_t visitor, void *context)
 }
 
 lh_bool_t
-cnor_qemu_module_ram_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space)
+cnor_qemu_module_ram_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
+                           const cnor_qemu_module_hardware_t *hardware)
 {
     return cnor_qemu_module_probe(boot, space, mount_source, "/module/runtime.cnm",
-                                  "/module/provider.cnm");
+                                  "/module/provider.cnm", hardware);
 }

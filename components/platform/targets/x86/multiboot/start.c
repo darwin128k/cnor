@@ -177,24 +177,26 @@ cnor_qemu_entry(lh_u32_t magic, lh_u32_t information)
     }
 
 #endif /* defined(CNOR_QEMU_USE_SHELL) */
+    cnor_modules_stop(&session);
 #if defined(CNOR_QEMU_USE_DYNAMIC_MODULE)
     if (status == CNOR_OK &&
-        (!cnor_qemu_x86_module_probe(&boot) ||
+        (!cnor_qemu_x86_module_probe(&boot, &clock) ||
          !writer.write(
              writer.context,
              CNOR_SIGNED_MODULE_MESSAGE
              "CNOR: module code write protection OK\nCNOR: dynamic module load and unload OK\n"
-             "CNOR: module resource lifecycle and reload OK\n",
+             "CNOR: module resource lifecycle and reload OK\n"
+             "CNOR: module hardware IRQ and timer OK\n",
              sizeof(CNOR_SIGNED_MODULE_MESSAGE
                     "CNOR: module code write protection OK\nCNOR: dynamic module load and unload "
-                    "OK\nCNOR: module resource lifecycle and reload OK\n") -
+                    "OK\nCNOR: module resource lifecycle and reload OK\n"
+                    "CNOR: module hardware IRQ and timer OK\n") -
                  1u)))
     {
         status = CNOR_START_FAILED;
     }
 
 #endif /* defined(CNOR_QEMU_USE_DYNAMIC_MODULE) */
-    cnor_modules_stop(&session);
     cnor_x86_port_write32(CNOR_QEMU_EXIT_PORT,
                           status == CNOR_OK ? CNOR_QEMU_EXIT_SUCCESS : CNOR_QEMU_EXIT_FAILURE);
 }

@@ -159,20 +159,22 @@ cnor_arm_versatile_entry(void)
                      sizeof(CNOR_VERSATILE_CONSOLE_MESSAGE) - 1);
 
 #endif /* defined(CNOR_QEMU_USE_SHELL) */
+    cnor_modules_stop(&session);
 #if defined(CNOR_QEMU_USE_DYNAMIC_MODULE)
-    ok = ok && cnor_versatile_module_probe(&boot, &paging) &&
+    ok = ok && cnor_versatile_module_probe(&boot, &paging, &clock) &&
          writer.write(
              writer.context,
              CNOR_SIGNED_MODULE_MESSAGE
              "CNOR ARM: module code write protection OK\nCNOR ARM: dynamic module load "
-             "and unload OK\nCNOR ARM: module resource lifecycle and reload OK\n",
+             "and unload OK\nCNOR ARM: module resource lifecycle and reload OK\n"
+             "CNOR ARM: module hardware IRQ and timer OK\n",
              sizeof(CNOR_SIGNED_MODULE_MESSAGE
                     "CNOR ARM: module code write protection OK\nCNOR ARM: dynamic module "
-                    "load and unload OK\nCNOR ARM: module resource lifecycle and reload OK\n") -
+                    "load and unload OK\nCNOR ARM: module resource lifecycle and reload OK\n"
+                    "CNOR ARM: module hardware IRQ and timer OK\n") -
                  1u);
 
 #endif /* defined(CNOR_QEMU_USE_DYNAMIC_MODULE) */
-    cnor_modules_stop(&session);
     if (ok && clock.binding.driver)
     {
         ok = lh_bool_false;

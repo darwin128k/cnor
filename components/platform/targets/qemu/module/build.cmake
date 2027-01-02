@@ -98,7 +98,7 @@ function(cnor_qemu_module_build kernel arch embed)
     endif()
     set(CNOR_QEMU_MODULE_IMAGE "${image}" PARENT_SCOPE)
     set(CNOR_QEMU_PROVIDER_IMAGE "${provider_signed}" PARENT_SCOPE)
-    target_sources(${kernel} PRIVATE "${root}/probe.c" "${root}/native.c" "${root}/lifecycle/lifecycle.c" "${root}/${arch}.S")
+    target_sources(${kernel} PRIVATE "${root}/probe.c" "${root}/native.c" "${root}/lifecycle/lifecycle.c" "${root}/hardware/hardware.c" "${root}/${arch}.S")
     # Both signed and unsigned probes share the fixture's driver descriptor.
     target_link_libraries(${kernel} PRIVATE cnor_sys_module_image_file cnor_module_arena_pool
         cnor_module_irq cnor_module_timer cnor_module_deadline cnor_module_task

@@ -185,13 +185,14 @@ unload_busy(void)
  * @param[in] path Native module path.
  * @param[in] provider_path Independent provider path.
  * @param[in,out] pool Live executable arena pool, retained across reload.
+ * @param[in] hardware Optional exclusive native timer route.
  * @param[in] cancel_pending Cancel outstanding work rather than complete it.
  * @return true after full unload and arena clearing.
  */
 static lh_bool_t
 run_cycle(const cnor_boot_info_t *boot, cnor_virtual_t *space, cnor_qemu_module_mount_fn_t mount,
           const char *path, const char *provider_path, cnor_qemu_module_pool_t *pool,
-          lh_bool_t cancel_pending)
+          const cnor_qemu_module_hardware_t *hardware, lh_bool_t cancel_pending)
 {
     cnor_qemu_module_native_t native;
     cnor_module_image_backend_t backend;
@@ -307,6 +308,8 @@ run_cycle(const cnor_boot_info_t *boot, cnor_virtual_t *space, cnor_qemu_module_
     }
     ok = ok && cnor_qemu_module_lifecycle_probe(&runtime, &native, &fixture.work, unload_busy,
                                                 cancel_pending);
+    ok = ok && (!hardware || cnor_qemu_module_hardware_probe(hardware, &runtime, &native,
+                                                             &fixture.work, unload_busy));
     /* Prove stop reads its still-pinned import, not a stale result. */
     fixture.result.value = 0;
 #if defined(CNOR_QEMU_USE_SIGNED_MODULE)
@@ -345,16 +348,17 @@ run_cycle(const cnor_boot_info_t *boot, cnor_virtual_t *space, cnor_qemu_module_
            !cnor_service_ref_count(&runtime.registry, 0) && fixture.starts == 1u &&
            fixture.stops == 1u && fixture.cookie == CNOR_QEMU_MODULE_STOPPED && !fixture.input &&
            fixture.result.value == CNOR_QEMU_MODULE_COOKIE && !fixture.work.irq &&
-           !fixture.work.timer && !fixture.work.deadline && !fixture.work.task;
+           !fixture.work.timer && !fixture.work.deadline && !fixture.work.task &&
+           (!hardware || cnor_qemu_module_hardware_retired(hardware, &fixture.work));
 }
 
 lh_bool_t
 cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
                        cnor_qemu_module_mount_fn_t mount, const char *path,
-                       const char *provider_path)
+                       const char *provider_path, const cnor_qemu_module_hardware_t *hardware)
 {
     static cnor_qemu_module_pool_t pool;
     return mount && path && cnor_qemu_module_pool_init(&pool, space) &&
-           run_cycle(boot, space, mount, path, provider_path, &pool, lh_bool_false) &&
-           run_cycle(boot, space, mount, path, provider_path, &pool, lh_bool_true);
+           run_cycle(boot, space, mount, path, provider_path, &pool, hardware, lh_bool_false) &&
+           run_cycle(boot, space, mount, path, provider_path, &pool, hardware, lh_bool_true);
 }

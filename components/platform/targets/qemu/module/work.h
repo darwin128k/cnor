@@ -35,15 +35,15 @@ struct cnor_qemu_module_work
     /**
      * @brief Number of IRQ deliveries.
      */
-    unsigned irqs;
+    volatile unsigned irqs;
     /**
      * @brief Last logical interrupt source.
      */
-    lh_u32_t source;
+    volatile lh_u32_t source;
     /**
      * @brief Number of timer notifications.
      */
-    unsigned ticks;
+    volatile unsigned ticks;
     /**
      * @brief Number of deadline exposures.
      */
