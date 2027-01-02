@@ -122,7 +122,9 @@ run_case(lh_test_t *test)
     else if (!strcmp(selected, "unbind"))
     {
         lh_test_require(test, cnor_irq_bind(&dispatcher, 1, handler, &state));
-        lh_test_require(test, cnor_irq_unbind(&dispatcher, 1));
+        lh_test_require(test, !cnor_irq_unbind_exact(&dispatcher, 1, handler, NULL));
+        lh_test_require(test, !cnor_irq_unbind_exact(&dispatcher, 1, complete, &state));
+        lh_test_require(test, cnor_irq_unbind_exact(&dispatcher, 1, handler, &state));
         lh_test_require(test, !cnor_irq_unbind(&dispatcher, 1));
         lh_test_require(test, !cnor_irq_dispatch(&dispatcher, 1));
         lh_test_require(test, !state.handled && state.completed == 1);

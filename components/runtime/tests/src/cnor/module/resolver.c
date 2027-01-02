@@ -3,6 +3,8 @@
  * @brief Runtime dependency graph ordering, signed policy and rollback tests.
  */
 #include "cnor/module/resolver.h"
+#include "cnor/module/irq.h"
+#include "cnor/irq.h"
 #include "cnor/load/source/memory.h"
 #include "cnor/module/image/signed/format.h"
 #include "cnor/service.h"
@@ -287,6 +289,18 @@ verify(void *context, lh_u32_t algorithm, lh_u32_t key, const lh_u8_t *message,
 }
 
 /**
+ * @brief Record one delivered interrupt or completion.
+ * @param[in,out] context Counter.
+ * @param[in] source Controller-local source.
+ */
+static void
+irq_count(void *context, lh_u32_t source)
+{
+    (void)source;
+    ++*(unsigned *)context;
+}
+
+/**
  * @brief Exercise one resolver regression.
  * @param[in,out] test Running test; its name selects the case.
  */
@@ -521,6 +535,22 @@ run_case(lh_test_t *test)
     }
     cnor_module_resolver_t copied = resolver;
     lh_test_require(test, cnor_module_resolver_unload(&copied) == CNOR_INVALID);
+    if (!strcmp(selected, "signed_irq_lease"))
+    {
+        cnor_module_irq_t binding = {0};
+        cnor_irq_dispatcher_t dispatcher;
+        cnor_irq_slot_t irq_slots[1];
+        unsigned count = 0;
+        lh_test_require(test, cnor_irq_init(&dispatcher, irq_slots, 1, irq_count, &count));
+        lh_test_require(test, cnor_module_irq_bind(&binding, &runtime, 3, &dispatcher, 0, irq_count,
+                                                   &count) == CNOR_OK);
+        lh_test_require(test, cnor_module_resolver_unload(&resolver) == CNOR_BUSY);
+        lh_test_require(test, trace.count == 3 && !b.releases && !c.releases &&
+                                  runtime.registry.count == 3);
+        lh_test_require(test, cnor_irq_dispatch(&dispatcher, 0) && count == 2);
+        lh_test_require(test, cnor_module_irq_unbind(&binding) == CNOR_OK);
+        lh_test_require(test, !cnor_irq_dispatch(&dispatcher, 0) && count == 3);
+    }
     if (!strcmp(selected, "lease_retry"))
     {
         cnor_service_lease_t external = {0};
@@ -583,6 +613,7 @@ const lh_test_entry_t cnor_test_list[] = {
     lh_test_entry_initializer("module_resolver", "lease_retry", run_case),
     lh_test_entry_initializer("module_resolver", "reuse", run_case),
     lh_test_entry_initializer("module_resolver", "signed_chain", run_case),
+    lh_test_entry_initializer("module_resolver", "signed_irq_lease", run_case),
     lh_test_entry_initializer("module_resolver", "signed_memory_chain", run_case),
     lh_test_entry_initializer("module_resolver", "signed_memory_tamper", run_case),
     lh_test_entry_initializer("module_resolver", "signed_memory_missing", run_case),

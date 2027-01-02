@@ -86,6 +86,8 @@ cnor_module_image_load_bound(cnor_module_image_t *image, cnor_module_runtime_t *
 
 /**
  * @brief Stop only an unreferenced module and release its staged code.
+ * This applies to tracked dependencies and leases. Privileged modules and
+ * resident managers must drain untracked work before permitting release.
  * @param[in,out] image Stable prepared module, active or pending release.
  * @return CNOR_BUSY while dependents or leases exist; release failure can be retried.
  */

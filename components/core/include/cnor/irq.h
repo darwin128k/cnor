@@ -51,6 +51,19 @@ lh_bool_t
 cnor_irq_unbind(cnor_irq_dispatcher_t *dispatcher, lh_u32_t source);
 
 /**
+ * @brief Remove a registration only when its handler and context still match.
+ * Deliveries must be masked and any in-flight use drained before detaching.
+ * @param[in,out] dispatcher Initialized dispatcher.
+ * @param[in] source Source identifier within the table.
+ * @param[in] handler Exact nonnull registered handler.
+ * @param[in] context Exact registered context, which may be null.
+ * @return true only when the matching registration was removed.
+ */
+lh_bool_t
+cnor_irq_unbind_exact(cnor_irq_dispatcher_t *dispatcher, lh_u32_t source,
+                      cnor_irq_handler_fn_t handler, const void *context);
+
+/**
  * @brief Dispatch one actual controller delivery and complete it afterward.
  * @param[in,out] dispatcher Initialized dispatcher.
  * @param[in] source Delivered source identifier within the table.

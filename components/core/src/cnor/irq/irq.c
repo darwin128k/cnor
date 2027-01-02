@@ -66,6 +66,19 @@ cnor_irq_unbind(cnor_irq_dispatcher_t *dispatcher, lh_u32_t source)
 }
 
 lh_bool_t
+cnor_irq_unbind_exact(cnor_irq_dispatcher_t *dispatcher, lh_u32_t source,
+                      cnor_irq_handler_fn_t handler, const void *context)
+{
+    if (!source_valid(dispatcher, source) || !handler ||
+        dispatcher->slots[source].handler != handler ||
+        dispatcher->slots[source].context != context)
+    {
+        return lh_bool_false;
+    }
+    return cnor_irq_unbind(dispatcher, source);
+}
+
+lh_bool_t
 cnor_irq_dispatch(cnor_irq_dispatcher_t *dispatcher, lh_u32_t source)
 {
     if (!source_valid(dispatcher, source))

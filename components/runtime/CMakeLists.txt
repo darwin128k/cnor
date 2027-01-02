@@ -6,6 +6,7 @@ cnor_require(dev cnor_dev)
 
 add_subdirectory(src/cnor/device/catalog ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/module/runtime ${CNOR_PART_EXCLUDE})
+add_subdirectory(src/cnor/module/irq ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/module/image ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/module/arena ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/module/arena/pool ${CNOR_PART_EXCLUDE})
@@ -17,6 +18,9 @@ if(CNOR_MONOCYPHER_SOURCE_DIR)
 endif()
 
 if(CNOR_PROJECT_TESTS)
+    cnor_add_tests(cnor_module_irq_tests
+        SOURCES tests/src/cnor/module/irq.c
+        LIBRARIES cnor_module_irq)
     cnor_add_tests(cnor_module_arena_tests
         SOURCES tests/src/cnor/module/arena.c
         LIBRARIES cnor_module_arena)
@@ -34,7 +38,7 @@ if(CNOR_PROJECT_TESTS)
     endif()
     cnor_add_tests(cnor_module_resolver_tests
         SOURCES tests/src/cnor/module/resolver.c
-        LIBRARIES cnor_module_resolver cnor_load_source_memory)
+        LIBRARIES cnor_module_resolver cnor_load_source_memory cnor_module_irq)
     if(CNOR_MONOCYPHER_SOURCE_DIR)
         cnor_add_tests(cnor_ed25519_tests
             SOURCES tests/src/adapters/crypto/ed25519/test.c
