@@ -15,6 +15,8 @@
 /**
  * @brief Stable caller-owned loaded module; do not copy, move or reinitialize while prepared.
  * No source file buffer is retained.
+ * Callers serialize access. A backend or lifecycle callback cannot reenter
+ * loading or unloading of this same image.
  */
 struct cnor_module_image
 {
@@ -44,6 +46,10 @@ struct cnor_module_image
      * @brief Stable active runtime entry, if attached.
      */
     cnor_module_runtime_entry_t entry;
+    /**
+     * @brief A load or unload transaction is executing; reject reentry.
+     */
+    lh_bool_t busy;
 };
 /**
  * @brief Alias for a dynamically staged module instance.
@@ -59,7 +65,8 @@ typedef struct cnor_module_image cnor_module_image_t;
  * @param[in] size Image length in bytes.
  * @param[in] backend Stable exclusive native code backend.
  * @param[in,out] context Trusted module callback context kept live through shutdown.
- * @return Explicit lifecycle status; CNOR_RELEASE_FAILED retains staged ownership for retry.
+ * @return Explicit lifecycle status; CNOR_BUSY for a reentrant operation;
+ * CNOR_RELEASE_FAILED retains staged ownership for retry.
  */
 cnor_status_t
 cnor_module_image_load(cnor_module_image_t *image, cnor_module_runtime_t *runtime,
@@ -89,7 +96,8 @@ cnor_module_image_load_bound(cnor_module_image_t *image, cnor_module_runtime_t *
  * This applies to tracked dependencies and leases. Privileged modules and
  * resident managers must drain untracked work before permitting release.
  * @param[in,out] image Stable prepared module, active or pending release.
- * @return CNOR_BUSY while dependents or leases exist; release failure can be retried.
+ * @return CNOR_BUSY during a transaction or while dependents or leases exist;
+ * release failure can be retried.
  */
 cnor_status_t
 cnor_module_image_unload(cnor_module_image_t *image);

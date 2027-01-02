@@ -18,6 +18,9 @@ if(CNOR_MONOCYPHER_SOURCE_DIR)
 endif()
 
 if(CNOR_PROJECT_TESTS)
+    cnor_add_tests(cnor_module_image_tests
+        SOURCES tests/src/cnor/module/image.c
+        LIBRARIES cnor_module_image)
     cnor_add_tests(cnor_module_irq_tests
         SOURCES tests/src/cnor/module/irq.c
         LIBRARIES cnor_module_irq)

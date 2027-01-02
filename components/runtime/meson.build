@@ -134,3 +134,9 @@ cnor_module_irq_tests_exe = executable('cnor_module_irq_tests',
     dependencies: [cnor_test_dep, cnor_module_irq_dep],
 )
 test('cnor_module_irq_tests', cnor_module_irq_tests_exe)
+
+cnor_module_image_tests_exe = executable('cnor_module_image_tests',
+    'tests/src/cnor/module/image.c',
+    dependencies: [cnor_test_dep, cnor_module_image_dep],
+)
+test('cnor_module_image_tests', cnor_module_image_tests_exe)
