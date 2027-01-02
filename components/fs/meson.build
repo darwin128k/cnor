@@ -440,23 +440,29 @@ cnor_fs_fat32_tests_exe = executable('cnor_fs_fat32_tests',
 )
 test('cnor_fs_fat32_tests', cnor_fs_fat32_tests_exe)
 
-cnor_fs_fat_write_tests_exe = executable('cnor_fs_fat_write_tests',
-    'tests/src/adapters/fat/write/test.c',
-    dependencies: [cnor_test_dep, cnor_fs_fat_write_dep, cnor_fs_vfs_dep, cnor_fs_ramdisk_dep],
-)
-test('cnor_fs_fat_write_tests', cnor_fs_fat_write_tests_exe)
-
 cnor_fs_fat_alias_tests_exe = executable('cnor_fs_fat_alias_tests',
     'tests/src/adapters/fat/alias.c',
     dependencies: [cnor_test_dep, cnor_fs_fat_alias_dep, cnor_fs_fat_lfn_encode_dep],
 )
 test('cnor_fs_fat_alias_tests', cnor_fs_fat_alias_tests_exe)
 
-cnor_fs_fat_grow_tests_exe = executable('cnor_fs_fat_grow_tests',
-    'tests/src/adapters/fat/grow.c',
-    dependencies: [cnor_test_dep, cnor_fs_fat_rename_dep, cnor_fs_fat_remove_dep, cnor_fs_fat_mkdir_dep, cnor_fs_fat_resize_dep, cnor_fs_fat_create_dep, cnor_fs_fat_stamp_dep, cnor_fs_fat_write_dep, cnor_fs_vfs_dep, cnor_fs_ramdisk_dep],
-)
-test('cnor_fs_fat_grow_tests', cnor_fs_fat_grow_tests_exe)
+foreach variant : ['fat16', 'fat32']
+    wide = variant == 'fat32' ? '1' : '0'
+    write_name = 'cnor_fs_' + variant + '_write_tests'
+    grow_name = 'cnor_fs_' + variant + '_grow_tests'
+    write_exe = executable(write_name,
+        'tests/src/adapters/fat/write/test.c',
+        c_args: ['-DCNOR_TEST_FAT_WIDE=' + wide],
+        dependencies: [cnor_test_dep, cnor_fs_fat_write_dep, cnor_fs_vfs_dep, cnor_fs_ramdisk_dep],
+    )
+    test(write_name, write_exe)
+    grow_exe = executable(grow_name,
+        'tests/src/adapters/fat/grow.c',
+        c_args: ['-DCNOR_TEST_FAT_WIDE=' + wide],
+        dependencies: [cnor_test_dep, cnor_fs_fat_rename_dep, cnor_fs_fat_remove_dep, cnor_fs_fat_mkdir_dep, cnor_fs_fat_resize_dep, cnor_fs_fat_create_dep, cnor_fs_fat_stamp_dep, cnor_fs_fat_write_dep, cnor_fs_vfs_dep, cnor_fs_ramdisk_dep],
+    )
+    test(grow_name, grow_exe)
+endforeach
 
 cnor_fs_vfs_tests_exe = executable('cnor_fs_vfs_tests',
     'tests/src/cnor/fs/vfs.c',

@@ -2,6 +2,7 @@
  * @file
  * @brief Verify bounded FAT overwrites on fragmented FAT16 and FAT32 media.
  */
+#include "../variant.h"
 #include "cnor/fs/fat/write.h"
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/vfs.h"
@@ -27,21 +28,9 @@
 #    define BASE 4096u
 #endif /* BASE */
 /**
- * @brief FAT32 volume sectors, sufficient for more than 65525 clusters.
- */
-#ifndef WIDE_SECTORS
-#    define WIDE_SECTORS 67072u
-#endif /* WIDE_SECTORS */
-/**
- * @brief FAT16 volume sectors.
- */
-#ifndef SMALL_SECTORS
-#    define SMALL_SECTORS 5000u
-#endif /* SMALL_SECTORS */
-/**
  * @brief Fixture medium plus guard blocks on both sides.
  */
-static lh_u8_t media[BASE + WIDE_SECTORS * SECTOR + BASE];
+static lh_u8_t media[BASE + CNOR_TEST_FAT_SECTORS * SECTOR + BASE];
 /**
  * @brief Independent expected medium for whole-image comparison.
  */
@@ -269,7 +258,7 @@ run_case(lh_test_t *test)
     wide = !strcmp(suite, "fs.fat32");
     lh_test_require(test, wide || !strcmp(suite, "fs.fat16"));
     cnor_fs_fat_kind_t kind = wide ? CNOR_FS_FAT_KIND_32 : CNOR_FS_FAT_KIND_16;
-    lh_u32_t sectors = wide ? WIDE_SECTORS : SMALL_SECTORS;
+    lh_u32_t sectors = CNOR_TEST_FAT_SECTORS;
     lh_usize_t length = (lh_usize_t)sectors * SECTOR;
     lh_usize_t media_size = BASE + length + BASE;
     fixture(sectors);
@@ -426,20 +415,13 @@ run_case(lh_test_t *test)
  * @brief Cases of this program.
  */
 const lh_test_entry_t cnor_test_list[] = {
-    lh_test_entry_initializer("fs.fat16", "write_policy", run_case),
-    lh_test_entry_initializer("fs.fat16", "write_bounds", run_case),
-    lh_test_entry_initializer("fs.fat16", "write_fragment", run_case),
-    lh_test_entry_initializer("fs.fat16", "write_large", run_case),
-    lh_test_entry_initializer("fs.fat16", "write_corruption", run_case),
-    lh_test_entry_initializer("fs.fat16", "write_write_failure", run_case),
-    lh_test_entry_initializer("fs.fat16", "write_flush_failure", run_case),
-    lh_test_entry_initializer("fs.fat32", "write_policy", run_case),
-    lh_test_entry_initializer("fs.fat32", "write_bounds", run_case),
-    lh_test_entry_initializer("fs.fat32", "write_fragment", run_case),
-    lh_test_entry_initializer("fs.fat32", "write_large", run_case),
-    lh_test_entry_initializer("fs.fat32", "write_corruption", run_case),
-    lh_test_entry_initializer("fs.fat32", "write_write_failure", run_case),
-    lh_test_entry_initializer("fs.fat32", "write_flush_failure", run_case),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "write_policy", run_case),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "write_bounds", run_case),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "write_fragment", run_case),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "write_large", run_case),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "write_corruption", run_case),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "write_write_failure", run_case),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "write_flush_failure", run_case),
 };
 
 /**

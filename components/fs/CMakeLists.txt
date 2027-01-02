@@ -74,17 +74,36 @@ if(CNOR_PROJECT_TESTS)
         SOURCES tests/src/adapters/fat32/test.c
         LIBRARIES cnor_fs_fat32 cnor_fs_fat16 cnor_fs_vfs cnor_fs_ramdisk
         MEMORY 40)
-    cnor_add_tests(cnor_fs_fat_write_tests
-        SOURCES tests/src/adapters/fat/write/test.c
-        LIBRARIES cnor_fs_fat_write cnor_fs_vfs cnor_fs_ramdisk
-        MEMORY 40)
     cnor_add_tests(cnor_fs_fat_alias_tests
         SOURCES tests/src/adapters/fat/alias.c
         LIBRARIES cnor_fs_fat_alias cnor_fs_fat_lfn_encode)
-    cnor_add_tests(cnor_fs_fat_grow_tests
-        SOURCES tests/src/adapters/fat/grow.c
-        LIBRARIES cnor_fs_fat_rename cnor_fs_fat_remove cnor_fs_fat_mkdir cnor_fs_fat_resize cnor_fs_fat_create cnor_fs_fat_stamp cnor_fs_fat_write cnor_fs_vfs cnor_fs_ramdisk
-        MEMORY 40)
+    # The same mutation cases run with a small FAT16 medium or a large FAT32 medium.
+    # Each reserves two complete copies, plus the test machine's stack and code.
+    foreach(variant fat16 fat32)
+        if(variant STREQUAL "fat16")
+            set(wide 0)
+            set(memory 8)
+        else()
+            set(wide 1)
+            set(memory 72)
+        endif()
+        set(write_target cnor_fs_${variant}_write_tests)
+        set(grow_target cnor_fs_${variant}_grow_tests)
+        cnor_add_tests(${write_target}
+            SOURCES tests/src/adapters/fat/write/test.c
+            LIBRARIES cnor_fs_fat_write cnor_fs_vfs cnor_fs_ramdisk
+            MEMORY ${memory})
+        cnor_add_tests(${grow_target}
+            SOURCES tests/src/adapters/fat/grow.c
+            LIBRARIES cnor_fs_fat_rename cnor_fs_fat_remove cnor_fs_fat_mkdir cnor_fs_fat_resize cnor_fs_fat_create cnor_fs_fat_stamp cnor_fs_fat_write cnor_fs_vfs cnor_fs_ramdisk
+            MEMORY ${memory})
+        # A board unable to hold an image registers a disabled test, not a target.
+        foreach(target ${write_target} ${grow_target})
+            if(TARGET ${target})
+                target_compile_definitions(${target} PRIVATE CNOR_TEST_FAT_WIDE=${wide})
+            endif()
+        endforeach()
+    endforeach()
     option(CNOR_TEST_FAT16_IMAGE "Test an independently formatted FAT16 image" OFF)
     option(CNOR_TEST_FAT32_IMAGE "Test an independently formatted FAT32 image" OFF)
     if(CNOR_TEST_FAT16_IMAGE OR CNOR_TEST_FAT32_IMAGE)

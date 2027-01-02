@@ -2,6 +2,7 @@
  * @file
  * @brief Verify every change of files and directories on FAT16 and FAT32 media.
  */
+#include "variant.h"
 #include "cnor/fs/fat/create.h"
 #include "cnor/fs/fat/mkdir.h"
 #include "cnor/fs/fat/remove.h"
@@ -26,18 +27,6 @@
 #ifndef SECTOR
 #    define SECTOR 512u
 #endif /* SECTOR */
-/**
- * @brief FAT32 volume sectors, sufficient for more than 65525 clusters.
- */
-#ifndef WIDE_SECTORS
-#    define WIDE_SECTORS 67072u
-#endif /* WIDE_SECTORS */
-/**
- * @brief FAT16 volume sectors.
- */
-#ifndef SMALL_SECTORS
-#    define SMALL_SECTORS 5000u
-#endif /* SMALL_SECTORS */
 /**
  * @brief Initial length of the fixture file, inside its second cluster.
  */
@@ -104,7 +93,7 @@ static struct layout layout;
 /**
  * @brief Complete medium.
  */
-static lh_u8_t media[WIDE_SECTORS * SECTOR];
+static lh_u8_t media[CNOR_TEST_FAT_SECTORS * SECTOR];
 /**
  * @brief Copy for comparison.
  */
@@ -310,7 +299,7 @@ fixture(bool wide)
     lh_u32_t fat_sectors = wide ? 520u : 20u;
     lh_u32_t end = wide ? 0xffffffffu : 0xffffu;
     layout.wide = wide;
-    layout.sectors = wide ? WIDE_SECTORS : SMALL_SECTORS;
+    layout.sectors = CNOR_TEST_FAT_SECTORS;
     layout.fat = (lh_usize_t)reserved * SECTOR;
     layout.fat_bytes = (lh_usize_t)fat_sectors * SECTOR;
     layout.root = layout.fat + layout.fat_bytes * 2u;
@@ -1527,38 +1516,22 @@ test_sequential(lh_test_t *test)
  * @brief Cases of this program.
  */
 const lh_test_entry_t cnor_test_list[] = {
-    lh_test_entry_initializer("fs.fat16", "grow_create", test_create),
-    lh_test_entry_initializer("fs.fat16", "grow_grow", test_grow),
-    lh_test_entry_initializer("fs.fat16", "grow_shrink", test_shrink),
-    lh_test_entry_initializer("fs.fat16", "grow_refuse", test_refuse),
-    lh_test_entry_initializer("fs.fat16", "grow_directory", test_directory),
-    lh_test_entry_initializer("fs.fat16", "grow_remove", test_remove),
-    lh_test_entry_initializer("fs.fat16", "grow_mkdir", test_mkdir),
-    lh_test_entry_initializer("fs.fat16", "grow_rename", test_rename),
-    lh_test_entry_initializer("fs.fat16", "grow_rename_failure", test_rename_failure),
-    lh_test_entry_initializer("fs.fat16", "grow_long", test_long),
-    lh_test_entry_initializer("fs.fat16", "grow_long_failure", test_long_failure),
-    lh_test_entry_initializer("fs.fat16", "grow_stamp", test_stamp),
-    lh_test_entry_initializer("fs.fat16", "grow_sequential", test_sequential),
-    lh_test_entry_initializer("fs.fat16", "grow_space", test_space),
-    lh_test_entry_initializer("fs.fat16", "grow_failure", test_failure),
-    lh_test_entry_initializer("fs.fat16", "grow_interruption", test_interruption),
-    lh_test_entry_initializer("fs.fat32", "grow_create", test_create),
-    lh_test_entry_initializer("fs.fat32", "grow_grow", test_grow),
-    lh_test_entry_initializer("fs.fat32", "grow_shrink", test_shrink),
-    lh_test_entry_initializer("fs.fat32", "grow_refuse", test_refuse),
-    lh_test_entry_initializer("fs.fat32", "grow_directory", test_directory),
-    lh_test_entry_initializer("fs.fat32", "grow_remove", test_remove),
-    lh_test_entry_initializer("fs.fat32", "grow_mkdir", test_mkdir),
-    lh_test_entry_initializer("fs.fat32", "grow_rename", test_rename),
-    lh_test_entry_initializer("fs.fat32", "grow_rename_failure", test_rename_failure),
-    lh_test_entry_initializer("fs.fat32", "grow_long", test_long),
-    lh_test_entry_initializer("fs.fat32", "grow_long_failure", test_long_failure),
-    lh_test_entry_initializer("fs.fat32", "grow_stamp", test_stamp),
-    lh_test_entry_initializer("fs.fat32", "grow_sequential", test_sequential),
-    lh_test_entry_initializer("fs.fat32", "grow_space", test_space),
-    lh_test_entry_initializer("fs.fat32", "grow_failure", test_failure),
-    lh_test_entry_initializer("fs.fat32", "grow_interruption", test_interruption),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_create", test_create),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_grow", test_grow),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_shrink", test_shrink),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_refuse", test_refuse),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_directory", test_directory),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_remove", test_remove),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_mkdir", test_mkdir),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_rename", test_rename),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_rename_failure", test_rename_failure),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_long", test_long),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_long_failure", test_long_failure),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_stamp", test_stamp),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_sequential", test_sequential),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_space", test_space),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_failure", test_failure),
+    lh_test_entry_initializer(CNOR_TEST_FAT_SUITE, "grow_interruption", test_interruption),
 };
 
 /**
