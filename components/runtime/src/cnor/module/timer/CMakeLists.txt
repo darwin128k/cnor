@@ -1,0 +1,2 @@
+cnor_part(cnor_module_timer timer.c)
+target_link_libraries(cnor_module_timer PUBLIC lh_core cnor_module_runtime cnor_timer)

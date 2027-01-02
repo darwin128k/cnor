@@ -4,6 +4,8 @@
  */
 #include "cnor/module/resolver.h"
 #include "cnor/module/irq.h"
+#include "cnor/module/timer.h"
+#include "cnor/timer.h"
 #include "cnor/irq.h"
 #include "cnor/load/source/memory.h"
 #include "cnor/module/image/signed/format.h"
@@ -301,6 +303,29 @@ irq_count(void *context, lh_u32_t source)
 }
 
 /**
+ * @brief Accept a nonzero timer frequency.
+ * @param[in,out] context Borrowed counter, unused during programming.
+ * @param[in] frequency_hz Requested frequency.
+ * @return true for nonzero frequency.
+ */
+static lh_bool_t
+timer_program(void *context, lh_u32_t frequency_hz)
+{
+    (void)context;
+    return frequency_hz != 0;
+}
+
+/**
+ * @brief Count a timer callback or stop.
+ * @param[in,out] context Counter.
+ */
+static void
+timer_count(void *context)
+{
+    ++*(unsigned *)context;
+}
+
+/**
  * @brief Exercise one resolver regression.
  * @param[in,out] test Running test; its name selects the case.
  */
@@ -552,6 +577,22 @@ run_case(lh_test_t *test)
         lh_test_require(test, cnor_module_irq_unbind(&binding) == CNOR_OK);
         lh_test_require(test, !cnor_irq_dispatch(&dispatcher, 0) && count == 3);
     }
+    if (!strcmp(selected, "signed_timer_lease"))
+    {
+        cnor_module_timer_t binding = {0};
+        cnor_timer_t timer;
+        unsigned count = 0;
+        cnor_timer_backend_t backend = {timer_program, timer_count, &count};
+        lh_test_require(test, cnor_timer_init(&timer, &backend));
+        lh_test_require(test, cnor_module_timer_start(&binding, &runtime, 3, &timer, 100,
+                                                      timer_count, &count) == CNOR_OK);
+        lh_test_require(test, cnor_module_resolver_unload(&resolver) == CNOR_BUSY);
+        lh_test_require(test, trace.count == 3 && !b.releases && !c.releases &&
+                                  runtime.registry.count == 3);
+        lh_test_require(test, cnor_timer_notify(&timer) && count == 1);
+        lh_test_require(test, cnor_module_timer_stop(&binding) == CNOR_OK);
+        lh_test_require(test, !cnor_timer_notify(&timer) && count == 2);
+    }
     if (!strcmp(selected, "lease_retry"))
     {
         cnor_service_lease_t external = {0};
@@ -615,6 +656,7 @@ const lh_test_entry_t cnor_test_list[] = {
     lh_test_entry_initializer("module_resolver", "reuse", run_case),
     lh_test_entry_initializer("module_resolver", "signed_chain", run_case),
     lh_test_entry_initializer("module_resolver", "signed_irq_lease", run_case),
+    lh_test_entry_initializer("module_resolver", "signed_timer_lease", run_case),
     lh_test_entry_initializer("module_resolver", "signed_memory_chain", run_case),
     lh_test_entry_initializer("module_resolver", "signed_memory_tamper", run_case),
     lh_test_entry_initializer("module_resolver", "signed_memory_missing", run_case),

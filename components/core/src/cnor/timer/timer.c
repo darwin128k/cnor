@@ -49,6 +49,18 @@ cnor_timer_stop(cnor_timer_t *timer)
 }
 
 lh_bool_t
+cnor_timer_stop_exact(cnor_timer_t *timer, cnor_timer_listener_fn_t listener, void *context)
+{
+    if (!timer || !timer->active || !listener || timer->listener != listener ||
+        timer->context != context || !timer->backend || !timer->backend->stop)
+    {
+        return lh_bool_false;
+    }
+    cnor_timer_stop(timer);
+    return lh_bool_true;
+}
+
+lh_bool_t
 cnor_timer_notify(cnor_timer_t *timer)
 {
     if (!timer || !timer->active || !timer->listener)

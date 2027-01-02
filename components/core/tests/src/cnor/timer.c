@@ -100,6 +100,16 @@ run_case(lh_test_t *test)
         cnor_timer_stop(&timer);
         lh_test_require(test, state.stops == 1 && !cnor_timer_notify(&timer));
     }
+    else if (!strcmp(selected, "exact_stop"))
+    {
+        lh_test_require(test, cnor_timer_start(&timer, 100, listener, &state));
+        lh_test_require(test, !cnor_timer_stop_exact(&timer, listener, NULL));
+        lh_test_require(test, !cnor_timer_stop_exact(&timer, NULL, &state));
+        lh_test_require(test, timer.active && !state.stops && cnor_timer_notify(&timer));
+        lh_test_require(test, cnor_timer_stop_exact(&timer, listener, &state));
+        lh_test_require(test, !cnor_timer_stop_exact(&timer, listener, &state));
+        lh_test_require(test, state.stops == 1 && !cnor_timer_notify(&timer));
+    }
     else if (!strcmp(selected, "inactive"))
     {
         lh_test_require(test, !cnor_timer_notify(&timer));
@@ -145,6 +155,7 @@ run_case(lh_test_t *test)
  */
 const lh_test_entry_t cnor_test_list[] = {
     lh_test_entry_initializer("timer", "events", run_case),
+    lh_test_entry_initializer("timer", "exact_stop", run_case),
     lh_test_entry_initializer("timer", "inactive", run_case),
     lh_test_entry_initializer("timer", "invalid", run_case),
     lh_test_entry_initializer("timer", "busy", run_case),

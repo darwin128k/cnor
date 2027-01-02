@@ -27,6 +27,18 @@ cnor_module_irq_dep = declare_dependency(
     dependencies: [lh_dep, cnor_module_runtime_dep, cnor_irq_dep],
 )
 
+cnor_module_timer_lib = static_library('cnor_module_timer',
+    'src/cnor/module/timer/timer.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_module_runtime_dep, cnor_timer_dep],
+)
+cnor_module_timer_dep = declare_dependency(
+    link_with: cnor_module_timer_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_module_runtime_dep, cnor_timer_dep],
+)
+
 cnor_module_image_lib = static_library('cnor_module_image',
     'src/cnor/module/image/parse.c', 'src/cnor/module/image/image.c',
     c_args: cnor_part_args,
@@ -125,7 +137,7 @@ test('cnor_module_pool_tests', cnor_module_pool_tests_exe)
 
 cnor_module_resolver_tests_exe = executable('cnor_module_resolver_tests',
     'tests/src/cnor/module/resolver.c',
-    dependencies: [cnor_test_dep, cnor_module_resolver_dep, cnor_load_source_memory_dep, cnor_module_irq_dep],
+    dependencies: [cnor_test_dep, cnor_module_resolver_dep, cnor_load_source_memory_dep, cnor_module_irq_dep, cnor_module_timer_dep],
 )
 test('cnor_module_resolver_tests', cnor_module_resolver_tests_exe)
 
@@ -134,6 +146,12 @@ cnor_module_irq_tests_exe = executable('cnor_module_irq_tests',
     dependencies: [cnor_test_dep, cnor_module_irq_dep],
 )
 test('cnor_module_irq_tests', cnor_module_irq_tests_exe)
+
+cnor_module_timer_tests_exe = executable('cnor_module_timer_tests',
+    'tests/src/cnor/module/timer.c',
+    dependencies: [cnor_test_dep, cnor_module_timer_dep],
+)
+test('cnor_module_timer_tests', cnor_module_timer_tests_exe)
 
 cnor_module_image_tests_exe = executable('cnor_module_image_tests',
     'tests/src/cnor/module/image.c',
