@@ -183,10 +183,11 @@ cnor_qemu_entry(lh_u32_t magic, lh_u32_t information)
          !writer.write(
              writer.context,
              CNOR_SIGNED_MODULE_MESSAGE
-             "CNOR: module code write protection OK\nCNOR: dynamic module load and unload OK\n",
+             "CNOR: module code write protection OK\nCNOR: dynamic module load and unload OK\n"
+             "CNOR: module resource lifecycle and reload OK\n",
              sizeof(CNOR_SIGNED_MODULE_MESSAGE
                     "CNOR: module code write protection OK\nCNOR: dynamic module load and unload "
-                    "OK\n") -
+                    "OK\nCNOR: module resource lifecycle and reload OK\n") -
                  1u)))
     {
         status = CNOR_START_FAILED;

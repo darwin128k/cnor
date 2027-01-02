@@ -1,0 +1,67 @@
+/**
+ * @file work.h
+ * @brief Callback contract for the independent native module lifecycle fixture.
+ */
+#ifndef CNOR_QEMU_MODULE_WORK_H
+#define CNOR_QEMU_MODULE_WORK_H
+
+#include "cnor/irq/handler.h"
+#include "cnor/timer/listener.h"
+#include "cnor/time/deadline/handler.h"
+#include "cnor/task/resume.h"
+#include "lh/core/numeric/fixed/types.h"
+
+/**
+ * @brief Trusted mutable state shared with independently staged callback code.
+ */
+struct cnor_qemu_module_work
+{
+    /**
+     * @brief IRQ callback address installed by module start.
+     */
+    cnor_irq_handler_fn_t irq;
+    /**
+     * @brief Timer listener address installed by module start.
+     */
+    cnor_timer_listener_fn_t timer;
+    /**
+     * @brief Deadline handler address installed by module start.
+     */
+    cnor_deadline_handler_fn_t deadline;
+    /**
+     * @brief Task resume address installed by module start.
+     */
+    cnor_task_resume_fn_t task;
+    /**
+     * @brief Number of IRQ deliveries.
+     */
+    unsigned irqs;
+    /**
+     * @brief Last logical interrupt source.
+     */
+    lh_u32_t source;
+    /**
+     * @brief Number of timer notifications.
+     */
+    unsigned ticks;
+    /**
+     * @brief Number of deadline exposures.
+     */
+    unsigned deadlines;
+    /**
+     * @brief Last delivered deadline tick.
+     */
+    lh_u64_t now;
+    /**
+     * @brief Number of task intervals.
+     */
+    unsigned steps;
+};
+
+/**
+ * @typedef cnor_qemu_module_work_t
+ * @brief Native module callback state.
+ */
+typedef struct cnor_qemu_module_work cnor_qemu_module_work_t;
+
+#endif /* CNOR_QEMU_MODULE_WORK_H */

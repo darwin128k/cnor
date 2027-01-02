@@ -652,6 +652,13 @@ resolved device catalog uses the same ordinary runtime and driver lifecycle;
 failure unwinds newly activated modules in reverse order. See
 [Decision 0049](docs/decisions/0049-runtime-dependencies.md).
 
+The native dynamic-module smoke also checks all four managed resource
+leases together. Actual callbacks in the loaded image execute, unload is
+refused while any resource is pinned, and the same executable arena is
+reused for a second load with cancelled work. The isolated test dispatchers
+are synthetic; module code execution and page protection are native.
+See [Decision 0140](docs/decisions/0140-module-resource-lifecycle.md).
+
 ### Optional NOR and XIP proof
 
 The `cnor_dev_flash_nor` and `cnor_dev_xip` device targets are independent: read-only

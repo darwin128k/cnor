@@ -20,4 +20,36 @@ cnor_qemu_native_driver_callbacks:
 1:  .word cnor_qemu_native_driver_probe-1b
     .word cnor_qemu_native_driver_remove-1b
 .size cnor_qemu_native_driver_callbacks, .-cnor_qemu_native_driver_callbacks
+
+.align 2
+.section .text
+.global cnor_qemu_native_work_callbacks
+.hidden cnor_qemu_native_work_callbacks
+.hidden cnor_qemu_native_work_irq
+.hidden cnor_qemu_native_work_timer
+.hidden cnor_qemu_native_work_deadline
+.hidden cnor_qemu_native_work_task
+.type cnor_qemu_native_work_callbacks,%function
+cnor_qemu_native_work_callbacks:
+    push {r4, lr}
+    adr r12, 2f
+    ldr r4, [r12]
+    add r4, r12, r4
+    str r4, [r0]
+    ldr r4, [r12, #4]
+    add r4, r12, r4
+    str r4, [r1]
+    ldr r4, [r12, #8]
+    add r4, r12, r4
+    str r4, [r2]
+    ldr r4, [r12, #12]
+    add r4, r12, r4
+    str r4, [r3]
+    pop {r4, pc}
+2:  .word cnor_qemu_native_work_irq-2b
+    .word cnor_qemu_native_work_timer-2b
+    .word cnor_qemu_native_work_deadline-2b
+    .word cnor_qemu_native_work_task-2b
+.size cnor_qemu_native_work_callbacks, .-cnor_qemu_native_work_callbacks
+
 .section .note.GNU-stack,""

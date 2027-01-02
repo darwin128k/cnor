@@ -16,4 +16,31 @@ cnor_qemu_native_driver_callbacks:
     movl %edx, (%ecx)
     ret
 .size cnor_qemu_native_driver_callbacks, .-cnor_qemu_native_driver_callbacks
+
+
+.section .text
+.globl cnor_qemu_native_work_callbacks
+.hidden cnor_qemu_native_work_callbacks
+.hidden cnor_qemu_native_work_irq
+.hidden cnor_qemu_native_work_timer
+.hidden cnor_qemu_native_work_deadline
+.hidden cnor_qemu_native_work_task
+.type cnor_qemu_native_work_callbacks,@function
+cnor_qemu_native_work_callbacks:
+    call 2f
+2:  popl %eax
+    movl 4(%esp), %ecx
+    leal cnor_qemu_native_work_irq-2b(%eax), %edx
+    movl %edx, (%ecx)
+    movl 8(%esp), %ecx
+    leal cnor_qemu_native_work_timer-2b(%eax), %edx
+    movl %edx, (%ecx)
+    movl 12(%esp), %ecx
+    leal cnor_qemu_native_work_deadline-2b(%eax), %edx
+    movl %edx, (%ecx)
+    movl 16(%esp), %ecx
+    leal cnor_qemu_native_work_task-2b(%eax), %edx
+    movl %edx, (%ecx)
+    ret
+.size cnor_qemu_native_work_callbacks, .-cnor_qemu_native_work_callbacks
 .section .note.GNU-stack,""

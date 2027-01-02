@@ -53,6 +53,66 @@ cnor_qemu_native_driver_callbacks(cnor_dev_driver_probe_fn_t *probe,
                                   cnor_dev_driver_remove_fn_t *remove)
     __attribute__((visibility("hidden")));
 
+/**
+ * @brief Record one IRQ delivery from the loaded image.
+ * @param[in,out] context Trusted callback state.
+ * @param[in] source Controller-local source.
+ */
+void
+cnor_qemu_native_work_irq(void *context, lh_u32_t source)
+{
+    cnor_qemu_module_work_t *work = context;
+    ++work->irqs;
+    work->source = source;
+}
+
+/**
+ * @brief Record a timer notification from the loaded image.
+ * @param[in,out] context Trusted callback state.
+ */
+void
+cnor_qemu_native_work_timer(void *context)
+{
+    ++((cnor_qemu_module_work_t *)context)->ticks;
+}
+
+/**
+ * @brief Record one logical deadline from the loaded image.
+ * @param[in,out] context Trusted callback state.
+ * @param[in] now Delivered logical tick.
+ */
+void
+cnor_qemu_native_work_deadline(void *context, lh_u64_t now)
+{
+    cnor_qemu_module_work_t *work = context;
+    ++work->deadlines;
+    work->now = now;
+}
+
+/**
+ * @brief Yield once and then finish from the loaded image.
+ * @param[in,out] context Trusted task state.
+ * @return Yielded on the first interval, finished thereafter.
+ */
+cnor_task_result_t
+cnor_qemu_native_work_task(void *context)
+{
+    return ++((cnor_qemu_module_work_t *)context)->steps == 1u ? CNOR_TASK_YIELDED
+                                                               : CNOR_TASK_FINISHED;
+}
+
+/**
+ * @brief Resolve local callback addresses relative to the copied payload.
+ * @param[out] irq Interrupt callback.
+ * @param[out] timer Timer listener.
+ * @param[out] deadline Deadline handler.
+ * @param[out] task Task resume callback.
+ */
+void
+cnor_qemu_native_work_callbacks(cnor_irq_handler_fn_t *irq, cnor_timer_listener_fn_t *timer,
+                                cnor_deadline_handler_fn_t *deadline, cnor_task_resume_fn_t *task)
+    __attribute__((visibility("hidden")));
+
 cnor_status_t
 cnor_native_module_start(void *context, const cnor_boot_info_t *boot)
 {
@@ -70,6 +130,8 @@ cnor_native_module_start(void *context, const cnor_boot_info_t *boot)
     fixture->result.value = input->read(input->context);
     fixture->cookie = CNOR_QEMU_MODULE_STARTED;
     cnor_qemu_native_driver_callbacks(&fixture->driver.probe, &fixture->driver.remove);
+    cnor_qemu_native_work_callbacks(&fixture->work.irq, &fixture->work.timer,
+                                    &fixture->work.deadline, &fixture->work.task);
     ++fixture->starts;
     return CNOR_OK;
 }
@@ -83,5 +145,9 @@ cnor_native_module_stop(void *context)
     fixture->cookie = CNOR_QEMU_MODULE_STOPPED;
     fixture->driver.probe = lh_null;
     fixture->driver.remove = lh_null;
+    fixture->work.irq = lh_null;
+    fixture->work.timer = lh_null;
+    fixture->work.deadline = lh_null;
+    fixture->work.task = lh_null;
     ++fixture->stops;
 }

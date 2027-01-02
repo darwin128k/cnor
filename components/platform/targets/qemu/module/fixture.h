@@ -9,6 +9,7 @@
 #include "targets/qemu/module/input.h"
 #include "cnor/dev/driver.h"
 #include "targets/qemu/module/contracts.h"
+#include "targets/qemu/module/work.h"
 #include "lh/core/numeric/fixed/types.h"
 
 /**
@@ -75,6 +76,10 @@ struct cnor_qemu_module_fixture
      * @brief Number of successful native device removals.
      */
     unsigned removes;
+    /**
+     * @brief Native callback state populated by module start.
+     */
+    cnor_qemu_module_work_t work;
 };
 /**
  * @brief Alias for the test module's C11 calling contract.

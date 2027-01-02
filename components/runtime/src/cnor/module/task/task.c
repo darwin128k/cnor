@@ -101,6 +101,11 @@ cnor_module_task_release(cnor_module_task_t *binding)
     {
         return CNOR_RELEASE_FAILED;
     }
-    *binding = (cnor_module_task_t){0};
+    binding->self = lh_null;
+    binding->runtime = lh_null;
+    binding->scheduler = lh_null;
+    binding->resume = lh_null;
+    binding->context = lh_null;
+    binding->registered = lh_bool_false;
     return CNOR_OK;
 }

@@ -4,6 +4,7 @@
  */
 #include "cnor/module/timer.h"
 #include "cnor/timer.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Resident trampoline guards the dynamic extent of a module listener.
@@ -85,6 +86,12 @@ cnor_module_timer_stop(cnor_module_timer_t *binding)
     {
         return CNOR_RELEASE_FAILED;
     }
-    *binding = (cnor_module_timer_t){0};
+    binding->self = lh_null;
+    binding->runtime = lh_null;
+    binding->timer = lh_null;
+    binding->listener = lh_null;
+    binding->context = lh_null;
+    binding->registered = lh_bool_false;
+    binding->busy = lh_bool_false;
     return CNOR_OK;
 }

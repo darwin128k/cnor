@@ -161,14 +161,15 @@ cnor_arm_versatile_entry(void)
 #endif /* defined(CNOR_QEMU_USE_SHELL) */
 #if defined(CNOR_QEMU_USE_DYNAMIC_MODULE)
     ok = ok && cnor_versatile_module_probe(&boot, &paging) &&
-         writer.write(writer.context,
-                      CNOR_SIGNED_MODULE_MESSAGE
-                      "CNOR ARM: module code write protection OK\nCNOR ARM: dynamic module load "
-                      "and unload OK\n",
-                      sizeof(CNOR_SIGNED_MODULE_MESSAGE
-                             "CNOR ARM: module code write protection OK\nCNOR ARM: dynamic module "
-                             "load and unload OK\n") -
-                          1u);
+         writer.write(
+             writer.context,
+             CNOR_SIGNED_MODULE_MESSAGE
+             "CNOR ARM: module code write protection OK\nCNOR ARM: dynamic module load "
+             "and unload OK\nCNOR ARM: module resource lifecycle and reload OK\n",
+             sizeof(CNOR_SIGNED_MODULE_MESSAGE
+                    "CNOR ARM: module code write protection OK\nCNOR ARM: dynamic module "
+                    "load and unload OK\nCNOR ARM: module resource lifecycle and reload OK\n") -
+                 1u);
 
 #endif /* defined(CNOR_QEMU_USE_DYNAMIC_MODULE) */
     cnor_modules_stop(&session);

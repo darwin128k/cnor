@@ -5,6 +5,7 @@
 #include "targets/qemu/module/probe.h"
 #include "targets/qemu/module/fixture.h"
 #include "targets/qemu/module/native.h"
+#include "targets/qemu/module/lifecycle.h"
 #include "cnor/sys/module/image/file.h"
 #include "cnor/service.h"
 #include "lh/core/numeric/fixed/types.h"
@@ -12,6 +13,7 @@
 #include "lh/core/addr.h"
 #include "lh/core/bool.h"
 #include "lh/core/null.h"
+#include "lh/core/memory/std.h"
 #if defined(CNOR_QEMU_USE_SIGNED_MODULE)
 #    include "targets/qemu/module/sign/load.h"
 #    include "cnor/device/catalog.h"
@@ -160,19 +162,43 @@ load_source(void *context, cnor_fs_vfs_t *vfs)
 #endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
 }
 
-lh_bool_t
-cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
-                       cnor_qemu_module_mount_fn_t mount, const char *path,
-                       const char *provider_path)
+/**
+ * @brief Attempt ordinary unload while the runtime retains a root lease.
+ * @return true only when the image or resolved catalog reports busy.
+ */
+static lh_bool_t
+unload_busy(void)
 {
-    static cnor_qemu_module_pool_t pool;
+#if defined(CNOR_QEMU_USE_SIGNED_MODULE)
+    return cnor_device_catalog_detach(&catalog) == CNOR_CATALOG_BUSY;
+#else
+    return cnor_module_image_unload(&image) == CNOR_BUSY;
+
+#endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
+}
+
+/**
+ * @brief Execute one full load, resource registration and retirement cycle.
+ * @param[in] boot Valid boot information.
+ * @param[in,out] space Exclusive identity space or null.
+ * @param[in] mount Source visitor.
+ * @param[in] path Native module path.
+ * @param[in] provider_path Independent provider path.
+ * @param[in,out] pool Live executable arena pool, retained across reload.
+ * @param[in] cancel_pending Cancel outstanding work rather than complete it.
+ * @return true after full unload and arena clearing.
+ */
+static lh_bool_t
+run_cycle(const cnor_boot_info_t *boot, cnor_virtual_t *space, cnor_qemu_module_mount_fn_t mount,
+          const char *path, const char *provider_path, cnor_qemu_module_pool_t *pool,
+          lh_bool_t cancel_pending)
+{
     cnor_qemu_module_native_t native;
     cnor_module_image_backend_t backend;
     native.lease.pool = lh_null;
     cnor_module_code_policy_t minimum = space ? CNOR_MODULE_CODE_READ_ONLY : CNOR_MODULE_CODE_FLAT;
-    if (!mount || !path || !cnor_qemu_module_pool_init(&pool, space) ||
-        cnor_qemu_module_backend(&backend, &native, &pool, CNOR_MODULE_CODE_WX) ||
-        !cnor_qemu_module_backend(&backend, &native, &pool, minimum))
+    if (cnor_qemu_module_backend(&backend, &native, pool, CNOR_MODULE_CODE_WX) ||
+        !cnor_qemu_module_backend(&backend, &native, pool, minimum))
     {
         return lh_bool_false;
     }
@@ -186,7 +212,7 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
     cnor_qemu_module_provider_t provider = {{lh_null, lh_null}, lh_bool_false, 0, 0};
     cnor_service_lease_t provider_lease = {0};
     if (!provider_path ||
-        !cnor_qemu_module_backend(&provider_backend, &provider_native, &pool, minimum))
+        !cnor_qemu_module_backend(&provider_backend, &provider_native, pool, minimum))
     {
         return lh_bool_false;
     }
@@ -205,14 +231,10 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
                                              CNOR_QEMU_MODULE_SERVICE_VERSION, &input};
 
 #endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
-    cnor_qemu_module_fixture_t fixture = {CNOR_QEMU_MODULE_COOKIE,
-                                          0,
-                                          0,
-                                          lh_null,
-                                          {0},
-                                          {CNOR_QEMU_MODULE_COMPATIBLE, lh_null, lh_null},
-                                          0,
-                                          0};
+    cnor_qemu_module_fixture_t fixture;
+    lh_memory_std_set(&fixture, 0, sizeof(fixture));
+    fixture.cookie = CNOR_QEMU_MODULE_COOKIE;
+    fixture.driver.compatible = CNOR_QEMU_MODULE_COMPATIBLE;
     cnor_module_bindings_t base_bindings = {lh_null, 0, lh_null, &base_export, 1};
     cnor_module_import_t required = {CNOR_QEMU_MODULE_BASE_ID, CNOR_QEMU_MODULE_INPUT,
                                      CNOR_QEMU_MODULE_SERVICE_VERSION};
@@ -258,7 +280,7 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
 #if defined(CNOR_QEMU_USE_SIGNED_MODULE)
         ok = ok && provider.active && provider.starts == 2u && provider.stops == 1u &&
              (!space || provider_native.fault_seen) &&
-             cnor_module_arena_pool_used(&pool.pool) == 2u &&
+             cnor_module_arena_pool_used(&pool->pool) == 2u &&
              cnor_qemu_module_contains(&provider_native, (lh_uaddr_t)provider.input.read) &&
              cnor_qemu_module_contains(&native, (lh_uaddr_t)fixture.driver.probe) &&
              !cnor_qemu_module_contains(&native, (lh_uaddr_t)provider.input.read) &&
@@ -271,9 +293,9 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
              provider.input.read(provider.input.context) == CNOR_QEMU_MODULE_COOKIE &&
              fixture.probes == 1u && !fixture.removes &&
              cnor_device_catalog_detach(&catalog) == CNOR_CATALOG_BUSY && fixture.removes == 1u &&
-             !fixture.stops && provider.active && cnor_module_arena_pool_used(&pool.pool) == 2u;
+             !fixture.stops && provider.active && cnor_module_arena_pool_used(&pool->pool) == 2u;
 #else
-        ok = ok && base_active && cnor_module_arena_pool_used(&pool.pool) == 1u &&
+        ok = ok && base_active && cnor_module_arena_pool_used(&pool->pool) == 1u &&
              cnor_module_runtime_stop(&base_entry) == CNOR_BUSY &&
              cnor_module_image_unload(&image) == CNOR_BUSY;
 
@@ -283,6 +305,8 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
     {
         ok = cnor_module_runtime_release(&runtime, &lease) && ok;
     }
+    ok = ok && cnor_qemu_module_lifecycle_probe(&runtime, &native, &fixture.work, unload_busy,
+                                                cancel_pending);
     /* Prove stop reads its still-pinned import, not a stale result. */
     fixture.result.value = 0;
 #if defined(CNOR_QEMU_USE_SIGNED_MODULE)
@@ -290,7 +314,7 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
     {
         /* Driver stops and its page is wiped, while the independent provider stays callable. */
         const lh_u8_t *driver_page =
-            native.lease.pool ? pool.slots[native.lease.index].bytes : lh_null;
+            native.lease.pool ? pool->slots[native.lease.index].bytes : lh_null;
         lh_bool_t busy = cnor_device_catalog_detach(&catalog) == CNOR_CATALOG_BUSY;
         lh_bool_t cleared = driver_page != lh_null;
         for (lh_usize_t i = 0; cleared && i < CNOR_QEMU_MODULE_PAGE_BYTES; ++i)
@@ -300,7 +324,7 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
         ok = ok && busy && cleared && !native.lease.pool && provider.active &&
              fixture.stops == 1u && fixture.result.value == CNOR_QEMU_MODULE_COOKIE &&
              !fixture.input && provider.stops == 1u &&
-             cnor_module_arena_pool_used(&pool.pool) == 1u &&
+             cnor_module_arena_pool_used(&pool->pool) == 1u &&
              cnor_qemu_module_contains(&provider_native, (lh_uaddr_t)provider.input.read) &&
              provider.input.read(provider.input.context) == CNOR_QEMU_MODULE_COOKIE;
         ok = cnor_module_runtime_release(&runtime, &provider_lease) && ok;
@@ -316,9 +340,21 @@ cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
     lh_bool_t stopped = cnor_module_runtime_stop(&base_entry) == CNOR_OK && !base_active;
 
 #endif /* defined(CNOR_QEMU_USE_SIGNED_MODULE) */
-    lh_bool_t drained = cnor_qemu_module_finish(&pool);
+    lh_bool_t drained = cnor_qemu_module_finish(pool);
     return ok && stopped && drained && !runtime.registry.count &&
            !cnor_service_ref_count(&runtime.registry, 0) && fixture.starts == 1u &&
            fixture.stops == 1u && fixture.cookie == CNOR_QEMU_MODULE_STOPPED && !fixture.input &&
-           fixture.result.value == CNOR_QEMU_MODULE_COOKIE;
+           fixture.result.value == CNOR_QEMU_MODULE_COOKIE && !fixture.work.irq &&
+           !fixture.work.timer && !fixture.work.deadline && !fixture.work.task;
+}
+
+lh_bool_t
+cnor_qemu_module_probe(const cnor_boot_info_t *boot, cnor_virtual_t *space,
+                       cnor_qemu_module_mount_fn_t mount, const char *path,
+                       const char *provider_path)
+{
+    static cnor_qemu_module_pool_t pool;
+    return mount && path && cnor_qemu_module_pool_init(&pool, space) &&
+           run_cycle(boot, space, mount, path, provider_path, &pool, lh_bool_false) &&
+           run_cycle(boot, space, mount, path, provider_path, &pool, lh_bool_true);
 }

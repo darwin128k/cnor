@@ -4,6 +4,7 @@
  */
 #include "cnor/module/deadline.h"
 #include "cnor/time/deadline.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Release a detached binding, retaining it if release fails.
@@ -17,7 +18,13 @@ release(cnor_module_deadline_t *binding)
     {
         return CNOR_RELEASE_FAILED;
     }
-    *binding = (cnor_module_deadline_t){0};
+    binding->self = lh_null;
+    binding->runtime = lh_null;
+    binding->queue = lh_null;
+    binding->handler = lh_null;
+    binding->context = lh_null;
+    binding->registered = lh_bool_false;
+    binding->running = lh_bool_false;
     return CNOR_OK;
 }
 

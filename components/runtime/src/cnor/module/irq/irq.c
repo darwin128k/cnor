@@ -4,6 +4,7 @@
  */
 #include "cnor/module/irq.h"
 #include "cnor/irq.h"
+#include "lh/core/null.h"
 
 /**
  * @brief Resident trampoline that guards the borrowed callback's dynamic extent.
@@ -81,6 +82,13 @@ cnor_module_irq_unbind(cnor_module_irq_t *binding)
     {
         return CNOR_RELEASE_FAILED;
     }
-    *binding = (cnor_module_irq_t){0};
+    binding->self = lh_null;
+    binding->runtime = lh_null;
+    binding->dispatcher = lh_null;
+    binding->source = 0;
+    binding->handler = lh_null;
+    binding->context = lh_null;
+    binding->registered = lh_bool_false;
+    binding->running = lh_bool_false;
     return CNOR_OK;
 }

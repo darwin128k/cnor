@@ -173,9 +173,10 @@ cnor_db2010_entry(void)
 #if defined(CNOR_DB2010_USE_DYNAMIC_MODULE)
     if (ok)
     {
-        ok = checked(cnor_db2010_module_probe(&boot, &paging),
-                     CNOR_SIGNED_MODULE_MESSAGE "CNOR DB2010: module code write protection OK\n"
-                                                "CNOR DB2010: dynamic module load and unload OK\n");
+        ok = checked(cnor_db2010_module_probe(&boot, &paging), CNOR_SIGNED_MODULE_MESSAGE
+                     "CNOR DB2010: module code write protection OK\n"
+                     "CNOR DB2010: dynamic module load and unload OK\n"
+                     "CNOR DB2010: module resource lifecycle and reload OK\n");
     }
 
 #endif /* defined(CNOR_DB2010_USE_DYNAMIC_MODULE) */
