@@ -206,8 +206,7 @@ cnor_device_catalog_attach(cnor_device_catalog_binding_t *instance, cnor_module_
         return fail(instance, CNOR_CATALOG_BUSY);
     }
     lh_usize_t size = 0;
-    if (!source->read(source->context, entry->locator, scratch, capacity, &size) || !size ||
-        size > capacity)
+    if (!cnor_load_source_read(source, entry->locator, scratch, capacity, &size))
     {
         return fail(instance, CNOR_CATALOG_SOURCE_FAILED);
     }

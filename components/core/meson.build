@@ -3,6 +3,18 @@
 
 cnor_inc_include = include_directories('include')
 
+cnor_load_source_lib = static_library('cnor_load_source',
+    'src/cnor/load/source/source.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep],
+)
+cnor_load_source_dep = declare_dependency(
+    link_with: cnor_load_source_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep],
+)
+
 cnor_pixel_lib = static_library('cnor_pixel',
     'src/cnor/pixel/pixel.c',
     c_args: cnor_part_args,
@@ -564,3 +576,9 @@ cnor_pixel_tests_exe = executable('cnor_pixel_tests',
     dependencies: [cnor_test_dep, cnor_pixel_dep],
 )
 test('cnor_pixel_tests', cnor_pixel_tests_exe)
+
+cnor_load_source_tests_exe = executable('cnor_load_source_tests',
+    'tests/src/cnor/load/source.c',
+    dependencies: [cnor_test_dep, cnor_load_source_dep],
+)
+test('cnor_load_source_tests', cnor_load_source_tests_exe)

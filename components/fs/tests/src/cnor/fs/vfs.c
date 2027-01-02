@@ -3,6 +3,7 @@
  * @brief Hosted VFS mounting, regular file access and extent validation tests.
  */
 #include "cnor/fs/vfs.h"
+#include "cnor/fs/vfs/read.h"
 #include "cnor/fs/path.h"
 #include "cnor/fs/ramdisk.h"
 #include "cnor/fs/extent.h"
@@ -31,6 +32,34 @@ retry_close(void *context, lh_u32_t file)
 {
     cnor_fs_extent_t *volume = context;
     return !fail_close && volume->fs.close(context, file);
+}
+
+/**
+ * @brief End a test read prematurely after its first short transfer.
+ */
+static lh_bool_t short_end;
+
+/**
+ * @brief Read at most two bytes per call or simulate a premature end.
+ * @param[in,out] context Live extent volume.
+ * @param[in] file Native cookie.
+ * @param[in] offset Byte offset.
+ * @param[out] data Destination bytes.
+ * @param[in] size Maximum byte count.
+ * @param[out] actual Actual count.
+ * @return true on successful transfer.
+ */
+static lh_bool_t
+short_read(void *context, lh_u32_t file, lh_u64_t offset, lh_u8_t *data, lh_usize_t size,
+           lh_usize_t *actual)
+{
+    cnor_fs_extent_t *volume = context;
+    if (short_end && offset)
+    {
+        *actual = 0;
+        return lh_bool_true;
+    }
+    return volume->fs.read(context, file, offset, data, size > 2 ? 2 : size, actual);
 }
 
 /**
@@ -75,6 +104,34 @@ run_case(lh_test_t *test)
                                   actual == sizeof(text));
         lh_test_require(test,
                         !memcmp(text, data, sizeof(text)) && media[2] == 0x55 && media[10] == 0x55);
+        lh_test_require(test, cnor_fs_vfs_close(&file));
+    }
+    else if (!strcmp(selected, "read_all"))
+    {
+        lh_test_require(test, cnor_fs_vfs_unmount(&a));
+        cnor_fs_t provider = volume.fs;
+        provider.read = short_read;
+        short_end = lh_bool_false;
+        lh_test_require(test, cnor_fs_vfs_mount(&vfs, &a, "ram", &provider));
+        lh_test_require(test, cnor_fs_vfs_open(&vfs, "/ram/bin/test", CNOR_FS_READ_WRITE, &file));
+        lh_test_require(test, cnor_fs_vfs_read_all(&file, data, sizeof(data), &actual) ==
+                                      CNOR_FS_VFS_READ_INVALID &&
+                                  actual == 99);
+        lh_test_require(test, cnor_fs_vfs_write(&file, text, sizeof(text), &actual));
+        actual = 99;
+        lh_test_require(test,
+                        cnor_fs_vfs_read_all(&file, data, 1, &actual) == CNOR_FS_VFS_READ_INVALID &&
+                            actual == 99);
+        lh_test_require(test, cnor_fs_vfs_read_all(&file, data, sizeof(data), &actual) ==
+                                      CNOR_FS_VFS_READ_OK &&
+                                  actual == sizeof(text));
+        lh_test_require(test, !memcmp(text, data, sizeof(text)));
+        lh_test_require(test, cnor_fs_vfs_tell(&file, &size) && size == sizeof(text));
+        short_end = lh_bool_true;
+        actual = 99;
+        lh_test_require(test, cnor_fs_vfs_read_all(&file, data, sizeof(data), &actual) ==
+                                      CNOR_FS_VFS_READ_FAILED &&
+                                  actual == 99);
         lh_test_require(test, cnor_fs_vfs_close(&file));
     }
     else if (!strcmp(selected, "mounts"))
@@ -289,6 +346,7 @@ run_case(lh_test_t *test)
  */
 const lh_test_entry_t cnor_test_list[] = {
     lh_test_entry_initializer("fs.vfs", "read_write", run_case),
+    lh_test_entry_initializer("fs.vfs", "read_all", run_case),
     lh_test_entry_initializer("fs.vfs", "mounts", run_case),
     lh_test_entry_initializer("fs.vfs", "paths", run_case),
     lh_test_entry_initializer("fs.vfs", "permissions", run_case),

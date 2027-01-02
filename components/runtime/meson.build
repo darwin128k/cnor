@@ -43,12 +43,12 @@ cnor_module_resolver_lib = static_library('cnor_module_resolver',
     'src/cnor/module/resolver/resolver.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_module_image_signed_dep],
+    dependencies: [lh_dep, cnor_module_image_signed_dep, cnor_load_source_dep],
 )
 cnor_module_resolver_dep = declare_dependency(
     link_with: cnor_module_resolver_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_module_image_signed_dep],
+    dependencies: [lh_dep, cnor_module_image_signed_dep, cnor_load_source_dep],
 )
 
 cnor_device_catalog_lib = static_library('cnor_device_catalog',
@@ -60,6 +60,7 @@ cnor_device_catalog_lib = static_library('cnor_device_catalog',
         cnor_dev_binding_dep,
         cnor_module_image_signed_dep,
         cnor_module_resolver_dep,
+        cnor_load_source_dep,
     ],
 )
 cnor_device_catalog_dep = declare_dependency(
@@ -70,6 +71,7 @@ cnor_device_catalog_dep = declare_dependency(
         cnor_dev_binding_dep,
         cnor_module_image_signed_dep,
         cnor_module_resolver_dep,
+        cnor_load_source_dep,
     ],
 )
 

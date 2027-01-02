@@ -8,6 +8,7 @@ target_include_directories(cnor_core_headers INTERFACE "${PROJECT_SOURCE_DIR}/in
 target_link_libraries(cnor_core_headers INTERFACE lh_core)
 
 add_subdirectory(src/cnor/pixel ${CNOR_PART_EXCLUDE})
+add_subdirectory(src/cnor/load/source ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/service ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/memory/map ${CNOR_PART_EXCLUDE})
 add_subdirectory(src/cnor/memory/physical ${CNOR_PART_EXCLUDE})
@@ -47,6 +48,9 @@ target_link_libraries(cnor_core INTERFACE cnor_kernel)
 add_subdirectory(tests/src/cnor/elf32)
 
 if(CNOR_PROJECT_TESTS)
+    cnor_add_tests(cnor_load_source_tests
+        SOURCES tests/src/cnor/load/source.c
+        LIBRARIES cnor_load_source)
     cnor_add_tests(cnor_pixel_tests
         SOURCES tests/src/cnor/pixel.c
         LIBRARIES cnor_pixel)

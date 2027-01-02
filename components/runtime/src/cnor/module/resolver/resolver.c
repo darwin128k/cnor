@@ -314,8 +314,7 @@ activate(cnor_module_resolver_t *resolver, cnor_module_resolver_slot_t *slot,
     }
     lh_usize_t length = 0;
     if (!source || !source->read || !scratch || !bytes || !verifier || !verifier->verify ||
-        !source->read(source->context, spec->locator, scratch, bytes, &length) || !length ||
-        length > bytes)
+        !cnor_load_source_read(source, spec->locator, scratch, bytes, &length))
     {
         return CNOR_LOAD_FAILED;
     }

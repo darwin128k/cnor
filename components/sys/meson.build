@@ -7,12 +7,12 @@ cnor_sys_module_image_read_file_lib = static_library('cnor_sys_module_image_read
     'src/cnor/sys/module/image/file/read.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_fs_vfs_dep, cnor_core_headers_dep],
+    dependencies: [lh_dep, cnor_fs_vfs_read_dep, cnor_core_headers_dep],
 )
 cnor_sys_module_image_read_file_dep = declare_dependency(
     link_with: cnor_sys_module_image_read_file_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_fs_vfs_dep, cnor_core_headers_dep],
+    dependencies: [lh_dep, cnor_fs_vfs_read_dep, cnor_core_headers_dep],
 )
 
 cnor_sys_dev_catalog_file_lib = static_library('cnor_sys_dev_catalog_file',
@@ -31,12 +31,12 @@ cnor_sys_process_load_file_lib = static_library('cnor_sys_process_load_file',
     'src/cnor/sys/process/load/file/file.c',
     c_args: cnor_part_args,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_process_load_dep, cnor_fs_vfs_dep],
+    dependencies: [lh_dep, cnor_process_load_dep, cnor_fs_vfs_read_dep],
 )
 cnor_sys_process_load_file_dep = declare_dependency(
     link_with: cnor_sys_process_load_file_lib,
     include_directories: [cnor_inc_include],
-    dependencies: [lh_dep, cnor_process_load_dep, cnor_fs_vfs_dep],
+    dependencies: [lh_dep, cnor_process_load_dep, cnor_fs_vfs_read_dep],
 )
 
 cnor_sys_user_path_lib = static_library('cnor_sys_user_path',

@@ -1,6 +1,6 @@
 cnor_part(cnor_sys_module_image_read_file read.c)
 target_link_libraries(cnor_sys_module_image_read_file PUBLIC lh_core)
-target_link_libraries(cnor_sys_module_image_read_file PUBLIC cnor_fs_vfs)
+target_link_libraries(cnor_sys_module_image_read_file PUBLIC cnor_fs_vfs_read)
 cnor_part(cnor_sys_module_image_file file.c)
 target_link_libraries(cnor_sys_module_image_file PUBLIC lh_core)
 target_link_libraries(cnor_sys_module_image_file PUBLIC cnor_module_image cnor_sys_module_image_read_file)

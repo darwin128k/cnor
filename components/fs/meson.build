@@ -95,6 +95,18 @@ cnor_fs_vfs_dep = declare_dependency(
     dependencies: [cnor_fs_path_dep, lh_dep],
 )
 
+cnor_fs_vfs_read_lib = static_library('cnor_fs_vfs_read',
+    'src/cnor/fs/vfs/read/read.c',
+    c_args: cnor_part_args,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_fs_vfs_dep],
+)
+cnor_fs_vfs_read_dep = declare_dependency(
+    link_with: cnor_fs_vfs_read_lib,
+    include_directories: [cnor_inc_include],
+    dependencies: [lh_dep, cnor_fs_vfs_dep],
+)
+
 cnor_fs_ramdisk_lib = static_library('cnor_fs_ramdisk',
     'adapters/ramdisk/ramdisk.c',
     c_args: cnor_part_args,
@@ -466,7 +478,7 @@ endforeach
 
 cnor_fs_vfs_tests_exe = executable('cnor_fs_vfs_tests',
     'tests/src/cnor/fs/vfs.c',
-    dependencies: [cnor_test_dep, cnor_fs_vfs_dep, cnor_fs_extent_dep, cnor_fs_ramdisk_dep],
+    dependencies: [cnor_test_dep, cnor_fs_vfs_read_dep, cnor_fs_extent_dep, cnor_fs_ramdisk_dep],
 )
 test('cnor_fs_vfs_tests', cnor_fs_vfs_tests_exe)
 
